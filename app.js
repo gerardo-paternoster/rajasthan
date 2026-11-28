@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-28.9';
+const VERSIONE = '2026-11-28.10';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -1037,6 +1037,8 @@ async function grSincronizza() {
   grInCorso = true; statoGr.fase = 'sync';
   try {
     const tok = await tokenAcc();
+    // Una spunta su una voce del gruppo cancellata nel frattempo verrebbe rifiutata e bloccherebbe tutte le altre scritture.
+    Object.keys(coda).forEach((k) => { const m = /^cose\/([^/]+)\/fatti\//.exec(k); if (m && !/^b-/.test(m[1]) && !((GR.cose || {})[m[1]]) && !coda['cose/' + m[1]]) delete coda[k]; });
     const invio = Object.assign({}, coda);
     if (Object.keys(invio).length) {
       const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(invio) });
@@ -1055,7 +1057,7 @@ async function grSincronizza() {
     statoGr.errore = /fetch|Network|Load failed/i.test(e.message) ? 'Rete non raggiungibile: riprovo da solo.' : e.message;
   }
   grInCorso = false;
-  if (['giorno', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
+  if (['giorno', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
   const x = io(); x.n = String(n || '').trim().slice(0, 40); LS.set('rj.io', x);
@@ -1717,6 +1719,123 @@ async function azioneGruppo(az, el) {
   return false;
 }
 
+/* ---------- Da fare: voci del gruppo (tutti vedono chi le ha fatte) e voci personali ----------
+   Gruppo: voci dell'app in tappe.json (daFare, id "b-…") più cose/{id} = {t, n, autore {id, n}, ts} nel ramo del gruppo;
+   chi l'ha fatta: cose/{id}/fatti/{uid} = ora. Personali: privati/{uid}/cose/{id} = {t, n, fatto, ts},
+   leggibili solo da chi le ha scritte (fuori dal ramo del gruppo, che tutti i compagni possono leggere). */
+let MIE = LS.get('rj.mie', {});            // ultima copia delle voci personali
+let codaMie = LS.get('rj.mieCoda', {});    // scritture in attesa: id -> voce (null = cancella)
+let statoMie = { errore: '' }, mieInCorso = false, timerMie = null;
+let DF = { aperta: '' };                   // voce in modifica
+function mieTutte() { const x = Object.assign({}, MIE); Object.keys(codaMie).forEach((k) => { if (codaMie[k] === null) delete x[k]; else x[k] = codaMie[k]; }); return x; }
+function mieScrivi(id, val) { codaMie[id] = val; LS.set('rj.mieCoda', codaMie); clearTimeout(timerMie); timerMie = setTimeout(mieSincronizza, 800); }
+async function mieSincronizza() {
+  if (!FIREBASE_DB || !ACC || mieInCorso || !navigator.onLine) return;
+  mieInCorso = true;
+  try {
+    const tok = await tokenAcc(), u = FB() + '/privati/' + encodeURIComponent(ACC.uid) + '/cose.json?auth=' + encodeURIComponent(tok);
+    const invio = Object.assign({}, codaMie);
+    if (Object.keys(invio).length) {
+      const r = await fetch(u, { method: 'PATCH', body: JSON.stringify(invio) });
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Il database non lascia salvare le tue voci: nelle regole di Firebase va aggiunto il ramo "privati".' : 'Il database ha risposto con un errore (' + r.status + ').');
+      Object.keys(invio).forEach((k) => { if (JSON.stringify(codaMie[k]) === JSON.stringify(invio[k])) delete codaMie[k]; });
+      LS.set('rj.mieCoda', codaMie);
+    }
+    const r2 = await fetch(u);
+    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Il database non lascia leggere le tue voci: nelle regole di Firebase va aggiunto il ramo "privati".' : 'Il database ha risposto con un errore (' + r2.status + ').');
+    MIE = (await r2.json()) || {}; LS.set('rj.mie', MIE); statoMie.errore = '';
+  } catch (e) { statoMie.errore = /fetch|Network|Load failed/i.test(e.message) ? '' : e.message; }
+  mieInCorso = false;
+  if (rotta.nome === 'dafare') disegnaSePossibile();
+}
+function coseGruppo() {
+  const g = gruppo().cose || {};
+  const base = (CONT.daFare || []).map((x) => Object.assign({}, x, { base: true, fatti: (g[x.id] || {}).fatti || {} }));
+  const agg = Object.entries(g).filter(([k, x]) => !/^b-/.test(k) && x && x.t).map(([k, x]) => Object.assign({}, x, { id: k, fatti: x.fatti || {} })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  return base.concat(agg);
+}
+function puoiCambiareCosa(x) { return !x.base && (superadmin() || (x.autore && x.autore.id === io().id)); }
+function nomiPersone(ids) { return ids.map((k) => k === io().id ? 'tu' : ((gruppo().persone || {})[k] || {}).n || 'qualcuno'); }
+function htmlModificaCosa(x, dove) {
+  return '<div class="df-mod"><label>Che cosa<input id="dfT" maxlength="200" value="' + esc(x.t || '') + '"></label><label>Nota (facoltativa)<textarea id="dfN" maxlength="1000">' + esc(x.n || '') + '</textarea></label>' +
+    '<div class="azioni larghe"><button class="btn piccolo" data-az="dfSalva" data-id="' + esc(x.id) + '" data-dove="' + dove + '">Salva</button><button class="btn chiaro piccolo" data-az="dfChiudi">Annulla</button><button class="btn pericolo piccolo" data-az="dfElimina" data-id="' + esc(x.id) + '" data-dove="' + dove + '">Elimina</button></div></div>';
+}
+function vistaDaFare() {
+  const nel = !!(codiceGruppo() && ACC), pers = Object.entries(gruppo().persone || {}).filter(([k]) => !((gruppo().meta || {}).bloccati || {})[k]).map(([k]) => k);
+  let h = '<p class="tenue df-intro">Le voci <b>del gruppo</b> le vedono tutti, con chi le ha già fatte. Le voci <b>solo per te</b> le vedi solo tu' + (nel ? '' : ', su questo telefono') + '.</p>';
+  if (!nel) h += '<div class="pannello"><p>Per segnare le voci del gruppo e vedere chi le ha fatte, entra dal link d\'invito che trovi nel gruppo WhatsApp.</p></div>';
+  h += '<section class="pannello"><h2>Per il gruppo</h2><ul class="lista df">';
+  coseGruppo().forEach((x) => {
+    const chi = Object.keys(x.fatti).filter((k) => pers.indexOf(k) >= 0), mio = !!x.fatti[io().id];
+    if (DF.aperta === 'g|' + x.id) { h += '<li>' + htmlModificaCosa(x, 'g') + '</li>'; return; }
+    h += '<li class="' + (mio ? 'fatto' : '') + '"><button class="spunta' + (mio ? ' on' : '') + '" data-az="dfFattoG" data-id="' + esc(x.id) + '" aria-pressed="' + mio + '" aria-label="Fatto da me: ' + esc(x.t) + '"' + (nel ? '' : ' disabled') + '></button><div class="corpo-df"><h3>' + esc(x.t) + '</h3>';
+    if (x.n) h += '<p>' + testoAParagrafi(x.n) + '</p>';
+    const manca = pers.filter((k) => chi.indexOf(k) < 0);
+    if (pers.length) h += '<p class="df-chi"><span class="et' + (manca.length ? '' : ' fatta') + '">' + chi.length + ' di ' + pers.length + '</span>' + (chi.length ? ' Fatto: ' + esc(nomiPersone(chi).join(', ')) + '.' : '') + (manca.length && chi.length ? ' Manca: ' + esc(nomiPersone(manca).join(', ')) + '.' : '') + '</p>';
+    if (!x.base) h += '<p class="tenue df-autore">Aggiunta da ' + esc(x.autore && x.autore.id === io().id ? 'te' : (x.autore && x.autore.n) || 'qualcuno') + '</p>';
+    if (puoiCambiareCosa(x)) h += '<p class="comandi"><button class="link-btn" data-az="dfApri" data-id="' + esc(x.id) + '" data-dove="g">Modifica</button></p>';
+    h += '</div></li>';
+  });
+  h += '</ul></section>';
+  const mie = Object.entries(mieTutte()).map(([k, x]) => Object.assign({}, x, { id: k })).sort((a, b) => (!!a.fatto - !!b.fatto) || (a.ts || 0) - (b.ts || 0));
+  h += '<section class="pannello"><h2>Solo per te</h2>';
+  if (statoMie.errore) h += '<p class="err">' + esc(statoMie.errore) + '</p>';
+  if (!mie.length) h += '<p class="tenue">Nessuna voce. Aggiungine una qui sotto scegliendo "Solo per me".</p>';
+  else {
+    h += '<ul class="lista df">';
+    mie.forEach((x) => {
+      if (DF.aperta === 'p|' + x.id) { h += '<li>' + htmlModificaCosa(x, 'p') + '</li>'; return; }
+      h += '<li class="' + (x.fatto ? 'fatto' : '') + '"><button class="spunta' + (x.fatto ? ' on' : '') + '" data-az="dfFattoP" data-id="' + esc(x.id) + '" aria-pressed="' + !!x.fatto + '" aria-label="Fatto: ' + esc(x.t) + '"></button><div class="corpo-df"><h3>' + esc(x.t) + '</h3>' + (x.n ? '<p>' + testoAParagrafi(x.n) + '</p>' : '') +
+        '<p class="comandi"><button class="link-btn" data-az="dfApri" data-id="' + esc(x.id) + '" data-dove="p">Modifica</button></p></div></li>';
+    });
+    h += '</ul>';
+  }
+  h += '</section>';
+  h += '<section class="pannello"><h2>Aggiungi una voce</h2><label>Che cosa<input id="dfNuova" maxlength="200" placeholder="Per esempio: comprare un adattatore per le prese"></label>' +
+    '<div class="scelta-completo" role="radiogroup" aria-label="Per chi">' + [['p', 'Solo per me'], ['g', 'Per il gruppo']].map(([k, n], i) => '<label class="pill' + (i === 0 ? ' on' : '') + '"><input type="radio" name="dfDove" value="' + k + '"' + (i === 0 ? ' checked' : '') + (k === 'g' && !nel ? ' disabled' : '') + '>' + n + '</label>').join('') + '</div>' +
+    '<p class="err" id="errDf" hidden></p><div class="azioni larghe"><button class="btn" data-az="dfAggiungi">Aggiungi</button></div></section>';
+  return { titolo: 'Da fare', html: h };
+}
+async function azioneDaFare(az, el) {
+  const id = el.dataset.id;
+  if (az === 'dfFattoG') {
+    if (!codiceGruppo() || !ACC) return true;
+    const x = coseGruppo().find((c) => c.id === id); if (!x) return true;
+    grScrivi({ ['cose/' + id + '/fatti/' + io().id]: x.fatti[io().id] ? null : Date.now() }); disegna(); return true;
+  }
+  if (az === 'dfFattoP') { const x = mieTutte()[id]; if (x) { mieScrivi(id, Object.assign({}, x, { fatto: !x.fatto })); disegna(); } return true; }
+  if (az === 'dfApri') { DF.aperta = el.dataset.dove + '|' + id; disegna(); const i = $('#dfT'); if (i) i.focus(); return true; }
+  if (az === 'dfChiudi') { DF.aperta = ''; disegna(); return true; }
+  if (az === 'dfSalva') {
+    const t = $('#dfT').value.trim().slice(0, 200), n = $('#dfN').value.trim().slice(0, 1000); if (!t) { $('#dfT').focus(); return true; }
+    if (el.dataset.dove === 'p') { const x = mieTutte()[id]; if (x) mieScrivi(id, Object.assign({}, x, { t, n })); }
+    else grScrivi({ ['cose/' + id + '/t']: t, ['cose/' + id + '/n']: n });
+    DF.aperta = ''; disegna(); return true;
+  }
+  if (az === 'dfElimina') {
+    if (!el.dataset.conferma) { el.dataset.conferma = '1'; el.textContent = 'Conferma: elimina'; return true; }
+    if (el.dataset.dove === 'p') mieScrivi(id, null); else grScrivi({ ['cose/' + id]: null });
+    DF.aperta = ''; disegna(); return true;
+  }
+  if (az === 'dfAggiungi') {
+    const i = $('#dfNuova'), t = i.value.trim().slice(0, 200), dove = (document.querySelector('input[name="dfDove"]:checked') || {}).value || 'p', err = $('#errDf');
+    if (!t) { err.textContent = 'Scrivi che cosa c\'è da fare.'; err.hidden = false; i.focus(); return true; }
+    const nid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (dove === 'g') { if (!codiceGruppo() || !ACC) return true; grScrivi({ ['cose/' + nid]: { t, n: '', autore: { id: io().id, n: io().n || '' }, ts: Date.now() } }); }
+    else mieScrivi(nid, { t, n: '', fatto: false, ts: Date.now() });
+    disegna(); return true;
+  }
+  return false;
+}
+// Le pagine vecchie in cache non hanno la scheda "Da fare": la crea lo script.
+document.addEventListener('change', (e) => { if (e.target.name === 'dfDove') document.querySelectorAll('input[name="dfDove"]').forEach((x) => x.parentNode.classList.toggle('on', x.checked)); });
+function aggiungiSchedaDaFare() {
+  const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="dafare"]')) return;
+  const a = document.createElement('a'); a.href = '#dafare'; a.dataset.tab = 'dafare';
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.3 2.3 4.7-5"/></svg>Da fare';
+  const dopo = nav.querySelector('[data-tab="tappe"]'); nav.insertBefore(a, dopo ? dopo.nextSibling : null);
+}
+
 let rotta = { nome: 'viaggio', arg: '' };
 let disegnoRimandato = false;
 function leggiRotta() {
@@ -1734,7 +1853,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, admin: vistaAdmin, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1789,7 +1908,7 @@ function vistaViaggio() {
     h += '</div></div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste, diario e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte e posti aggiunti.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste, diario e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
@@ -2362,6 +2481,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneAccount(az, el)) return;
   if (await azioneGruppo(az, el)) return;
   if (await azioneAdmin(az, el)) return;
+  if (await azioneDaFare(az, el)) return;
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
   else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }
@@ -2432,9 +2552,9 @@ $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; }
   $('#btnVersione').addEventListener('click', (e) => { e.target.disabled = true; aggiornaApp($('#msgVersione')).then(() => { e.target.disabled = false; }); });
 })();
 window.addEventListener('hashchange', () => { leggiRotta(); disegna(); window.scrollTo(0, 0); });
-window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); });
+window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); mieSincronizza(); });
 window.addEventListener('offline', aggiornaStato);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installa = e; if (rotta.nome === 'impostazioni') disegna(); });
 setInterval(() => sincronizza(false), 5 * 60 * 1000);
 setInterval(() => { if (document.visibilityState === 'visible') grSincronizza(); }, 2 * 60 * 1000);
@@ -2443,6 +2563,7 @@ setInterval(() => { if (document.visibilityState === 'visible') grSincronizza();
 (async function avvio() {
   if (!memoriaOk) mostraAvvisoMemoria();
   leggiRotta();
+  aggiungiSchedaDaFare();
   await caricaContenuti();
   disegna();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker l'app funziona solo online */ });
@@ -2452,5 +2573,5 @@ setInterval(() => { if (document.visibilityState === 'visible') grSincronizza();
   controllaVersione();
   // All'avvio si scaricano le foto mancanti (testate, luoghi e piatti), una alla volta, senza bloccare l'app.
   scaricaFoto().then(() => { const c = navigator.connection; if (!(c && c.saveData)) setTimeout(() => scaricaFotoVoci(), 4000); });
-  grSincronizza(); codiceAdmin();
+  grSincronizza(); codiceAdmin(); mieSincronizza();
 })();

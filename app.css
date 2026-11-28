@@ -546,3 +546,16 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .volo-gr li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 3px 0; border-top: 1px solid rgba(0,0,0,.08); }
 .volo-gr li:first-child { border-top: 0; }
 .volo-gr p { margin: 4px 0 0; }
+
+/* ---------- Da fare ---------- */
+.df-intro { margin: 0 2px 16px; }
+.lista.df li { align-items: flex-start; }
+.corpo-df { flex: 1; min-width: 0; }
+.corpo-df p { margin-top: 4px; }
+.df-chi { font-size: 14.5px; }
+.df-chi .et { margin-right: 6px; }
+.df-chi .et.fatta { border-color: var(--foglia); color: var(--foglia); }
+.df-autore { font-size: 13.5px; }
+.df-mod { flex: 1; }
+.spunta:disabled { opacity: .4; }
+.tab a { min-width: 0; font-size: 12.5px; }

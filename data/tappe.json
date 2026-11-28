@@ -6101,5 +6101,22 @@
    }
   }
  ],
- "percorsi": []
+ "percorsi": [],
+ "daFare": [
+  {
+   "id": "b-evisa",
+   "t": "e-Visa India",
+   "n": "Obbligatorio. Si chiede online sul portale ufficiale del governo indiano (indianvisaonline.gov.in): usa solo siti .gov.in, quelli che li imitano si fanno pagare di più. Tempi di rilascio e validità residua del passaporto: da controllare sul portale."
+  },
+  {
+   "id": "b-arrival",
+   "t": "Digital Arrival Card",
+   "n": "Obbligatoria, online, nelle 72 ore prima dell'arrivo in India. Va compilata dopo aver ottenuto l'e-Visa."
+  },
+  {
+   "id": "b-sdf",
+   "t": "Modulo SDF (Air Suvidha)",
+   "n": "Obbligatorio secondo il programma del coordinatore del 25 novembre: autodichiarazione online su airsuvidha.civilaviation.gov.in prima della partenza, da mostrare all'arrivo. Se hai dubbi, chiedi al coordinatore."
+  }
+ ]
 }
