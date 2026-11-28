@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-28.2';
+const VERSIONE = '2026-11-28.3';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -692,7 +692,7 @@ function vistaInvito(t) {
     h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci, ne proponi di tuoi e aggiungi posti alle tappe. Gli altri vedranno il tuo nome, i tuoi voti, le tue proposte e i posti che aggiungi.</p>';
     if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e la tua password.</p>';
     h += htmlEntraConNome(INVITO.x.g, ok ? 'Scegli il nome con cui ti vedranno gli altri e una password.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
-    h += '<p class="tenue" style="margin-top:12px"><a href="privacy.html">Informativa sulla privacy</a></p></div>';
+    h += '</div>';
   }
   return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
 }
@@ -726,14 +726,34 @@ async function scriviInvito(t, x) {
   if (!r.ok) throw new Error('Il database ha rifiutato il link (' + r.status + '): vanno aggiornate le regole.');
 }
 // L'organizzatore ritrova il codice del gruppo su un dispositivo nuovo: admin/gruppo, leggibile solo da lui.
+// Il gruppo è uno solo e il suo codice sta in admin/gruppo, leggibile e scrivibile solo dall'organizzatore.
+// Se non c'è ancora lo genera l'app la prima volta; su ogni altro dispositivo dell'organizzatore lo ritrova da lì.
+// REC.fase: '' (da fare), 'cerco', 'errore'.
+let REC = { fase: '', errore: '' };
 async function codiceAdmin() {
-  if (!superadmin() || !navigator.onLine) return;
+  if (!superadmin()) return;
+  if (!navigator.onLine) { if (!codiceGruppo()) { REC = { fase: 'errore', errore: 'Serve la rete per aprire il gruppo la prima volta su questo dispositivo.' }; disegnaSePossibile(); } return; }
+  if (REC.fase === 'cerco') return;
+  const senza = !codiceGruppo();
+  if (senza) REC = { fase: 'cerco', errore: '' };
   try {
     const tok = await tokenAcc(), u = FB() + '/admin/gruppo.json?auth=' + encodeURIComponent(tok);
-    if (codiceGruppo()) { const r = await fetch(u); if (r.ok && !(await r.json())) await fetch(u, { method: 'PUT', body: JSON.stringify(codiceGruppo()) }); return; }
-    const r = await fetch(u); const c = r.ok ? await r.json() : null;
-    if (c) { LS.set('rj.gruppo', c); GR = {}; GRV = null; await grSincronizza(); disegnaSePossibile(); }
-  } catch (e) { /* riprova al prossimo avvio */ }
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('Il database non lascia leggere il gruppo all\'organizzatore (errore ' + r.status + '): nelle regole di Firebase va aggiunto il ramo "admin", leggibile e scrivibile solo dal tuo account.');
+    let c = await r.json();
+    if (!c) {
+      c = codiceGruppo() || nuovoCodice();
+      const w = await fetch(u, { method: 'PUT', body: JSON.stringify(c) });
+      if (!w.ok) throw new Error('Il database non lascia salvare il gruppo (errore ' + w.status + '): nelle regole di Firebase va aggiunto il ramo "admin", leggibile e scrivibile solo dal tuo account.');
+    }
+    REC = { fase: '', errore: '' };
+    if (c !== codiceGruppo()) { LS.set('rj.gruppo', c); GR = {}; GRV = null; LS.set('rj.gr', GR); await grSincronizza(); }
+    if (senza) disegnaSePossibile();
+  } catch (e) { if (senza) { REC = { fase: 'errore', errore: e.message || 'Non riesco a raggiungere il database.' }; disegnaSePossibile(); } }
+}
+function htmlSenzaGruppo() {
+  if (REC.fase !== 'errore') { if (REC.fase === '') codiceAdmin(); return '<div class="pannello vuoto"><p class="tenue">Apro il gruppo…</p></div>'; }
+  return '<section class="pannello pieno"><h3>Non riesco ad aprire il gruppo</h3><p class="err">' + esc(REC.errore) + '</p><div class="azioni"><button class="btn chiaro piccolo" data-az="admRiprova">Riprova</button></div></section>';
 }
 
 /* ---------- Amministrazione del gruppo (solo superadmin) ---------- */
@@ -741,7 +761,7 @@ let ADM = { rinomina: '', unisci: '' };
 function vistaAdmin() {
   if (!superadmin()) return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><h3>Solo per l\'organizzatore</h3><p class="tenue">Questa sezione la vede solo chi gestisce il gruppo.</p></div>', indietro: '#impostazioni' };
   const g = gruppo(), pers = g.persone || {}, nomi = g.nomi || {}, voti = g.voti || {}, prop = g.proposte || {}, posti = g.posti || {}, blocc = (g.meta && g.meta.bloccati) || {};
-  if (!codiceGruppo()) { codiceAdmin(); return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><p class="tenue">Recupero il gruppo…</p></div>', indietro: '#impostazioni' }; }
+  if (!codiceGruppo()) return { titolo: 'Amministrazione', html: htmlSenzaGruppo(), indietro: '#impostazioni' };
   let h = htmlInviti(g);
   const lista = Object.entries(pers).filter(([, p]) => p).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
   h += '<h2 class="sez">Partecipanti (' + lista.length + ')</h2><section class="pannello pieno"><ul class="adm-lista">';
@@ -767,6 +787,7 @@ async function azioneAdmin(az, el) {
   if (!superadmin()) return true;
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
+  if (az === 'admRiprova') { REC = { fase: '', errore: '' }; disegna(); return true; }
   if (az === 'admNuovoInvito') {
     const t = nuovoCodice().slice(0, 16), scade = scadenzaDa($('#fDurata').value), nota = $('#fNotaInvito').value.trim().slice(0, 60), msg = $('#msgGruppo');
     try { await scriviInvito(t, { scade, attivo: true }); } catch (e) { msg.textContent = e.message; return true; }
@@ -1662,8 +1683,6 @@ async function azioneGruppo(az, el) {
     if (!ACC) { err.textContent = 'Prima accedi.'; err.hidden = false; return true; }
     if (az === 'entra') { await entraNelGruppo(el.dataset.codice, n); return true; }
     return true;
-    LS.set('rj.gruppo', nuovoCodice()); GR = {}; GRV = null; salvaNome(n); await grSincronizza(); disegna();
-    return true;
   }
   if (az === 'esciAccount') { esciAccount(); disegna(); return true; }
   if (az === 'entraNome') {
@@ -1769,7 +1788,7 @@ function vistaViaggio() {
     h += '</div></div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app di viaggio gratuita: itinerario, tappe, meteo, liste e diario, anche senza rete. I tuoi dati restano sul tuo dispositivo o nel tuo spazio personale. <a href="privacy.html">Informativa sulla privacy</a></p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste, diario e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte e posti aggiunti.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
@@ -2230,7 +2249,7 @@ function vistaImpostazioni() {
   h += '<p>' + (versioneNuova ? '<b>È pronta una versione nuova.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '</div><p class="tenue" id="msgApp"></p>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
-    '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section><p class="pie"><a href="privacy.html">Informativa sulla privacy</a></p>';
+    '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';
   return {
     titolo: 'Impostazioni', html: h, indietro: '#viaggio', dopo() {
       // Lo script di Google va caricato prima del tocco: una finestra di accesso aperta in ritardo verrebbe bloccata.
