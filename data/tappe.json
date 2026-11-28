@@ -356,7 +356,7 @@
       77.2334
      ],
      "w": {
-      "it": "Jama Masjid (Delhi)",
+      "it": "Jama Masjid",
       "en": "Jama Masjid, Delhi"
      },
      "f": {
@@ -881,8 +881,7 @@
       ]
      ],
      "w": {
-      "en": "Capparis decidua",
-      "it": "Capparis decidua"
+      "en": "Capparis decidua"
      },
      "top": true,
      "f": {
@@ -1090,7 +1089,7 @@
       73.3194
      ],
      "w": {
-      "it": "Forte di Junagarh",
+      "it": "Forte Junagarh",
       "en": "Junagarh Fort"
      },
      "f": {
@@ -1127,11 +1126,7 @@
      "c": [
       28.0145,
       73.3119
-     ],
-     "w": {
-      "it": "Rampuria Haveli",
-      "en": "Rampuria Haveli"
-     }
+     ]
     },
     {
      "t": "Tempio di Karni Mata a Deshnok",
@@ -1195,7 +1190,6 @@
       73.38
      ],
      "w": {
-      "it": "National Research Centre on Camel",
       "en": "National Research Centre on Camels, Bikaner"
      }
     },
@@ -1218,7 +1212,6 @@
       72.95
      ],
      "w": {
-      "it": "Kolayat",
       "en": "Kolayat"
      },
      "f": {
@@ -1573,7 +1566,6 @@
       70.9118
      ],
      "w": {
-      "it": "Templi giainisti di Jaisalmer",
       "en": "Jaisalmer Fort Jain temples"
      }
     },
@@ -1606,7 +1598,6 @@
       70.916
      ],
      "w": {
-      "it": "Patwon Ki Haveli",
       "en": "Patwon Ki Haveli"
      }
     },
@@ -1640,7 +1631,6 @@
       70.923
      ],
      "w": {
-      "it": "Gadisar",
       "en": "Gadisar Lake"
      }
     },
@@ -1673,7 +1663,6 @@
       70.876
      ],
      "w": {
-      "it": "Bada Bagh",
       "en": "Bada Bagh"
      }
     },
@@ -1707,8 +1696,7 @@
       70.51
      ],
      "w": {
-      "it": "Deserto del Thar",
-      "en": "Sam Sand Dunes"
+      "it": "Deserto del Thar"
      }
     },
     {
@@ -1766,8 +1754,7 @@
       ]
      ],
      "w": {
-      "en": "Capparis decidua",
-      "it": "Capparis decidua"
+      "en": "Capparis decidua"
      },
      "top": true,
      "f": {
@@ -1829,9 +1816,6 @@
        "Con riso o roti."
       ]
      ],
-     "w": {
-      "en": "Gatte ki sabzi"
-     },
      "top": true,
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg/500px-Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg",
@@ -2088,7 +2072,7 @@
       73.0185
      ],
      "w": {
-      "it": "Forte di Mehrangarh",
+      "it": "Forte Mehrangarh",
       "en": "Mehrangarh"
      },
      "f": {
@@ -2127,7 +2111,6 @@
       73.0228
      ],
      "w": {
-      "it": "Jaswant Thada",
       "en": "Jaswant Thada"
      }
     },
@@ -2160,7 +2143,6 @@
       73.021
      ],
      "w": {
-      "it": "Jodhpur città blu",
       "en": "Jodhpur"
      }
     },
@@ -2193,7 +2175,6 @@
       73.022
      ],
      "w": {
-      "it": "Toorji Ka Jhalra",
       "en": "Toorji Ka Jhalra"
      }
     },
@@ -2220,7 +2201,6 @@
       73.0244
      ],
      "w": {
-      "it": "Ghanta Ghar Jodhpur",
       "en": "Ghanta Ghar (Jodhpur)"
      },
      "f": {
@@ -2284,7 +2264,6 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Osiyan1_photo_wiki.jpg"
      },
      "w": {
-      "it": "Osian",
       "en": "Osian, Rajasthan"
      }
     }
@@ -2344,7 +2323,7 @@
       ]
      ],
      "w": {
-      "en": "Pyaaz kachori"
+      "en": "Kachori"
      },
      "top": true,
      "f": {
@@ -2373,7 +2352,7 @@
       ]
      ],
      "w": {
-      "en": "Mawa kachori"
+      "en": "Kachori"
      }
     },
     {
@@ -2397,7 +2376,7 @@
      ],
      "w": {
       "en": "Lassi",
-      "it": "Lassi"
+      "it": "Lassi (bevanda)"
      },
      "top": true,
      "f": {
@@ -2677,10 +2656,6 @@
       25.1165,
       73.474
      ],
-     "w": {
-      "it": "Ranakpur Parshvanath",
-      "en": "Ranakpur Parshvanath temple"
-     },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Parshvanath_Svetambara_Jainism_Ranakpur_Rajasthan_India.jpg/500px-Parshvanath_Svetambara_Jainism_Ranakpur_Rajasthan_India.jpg",
       "autore": "Mangesh Kalelkar",
@@ -2730,8 +2705,7 @@
       ]
      ],
      "w": {
-      "en": "Thali",
-      "it": "Thali"
+      "en": "Thali"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/The_delicious_Rajasthani_food.png/500px-The_delicious_Rajasthani_food.png",
@@ -3018,8 +2992,7 @@
       ]
      ],
      "w": {
-      "en": "Thali",
-      "it": "Thali"
+      "en": "Thali"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/The_delicious_Rajasthani_food.png/500px-The_delicious_Rajasthani_food.png",
@@ -3310,7 +3283,6 @@
       73.6838
      ],
      "w": {
-      "it": "Tempio di Jagdish",
       "en": "Jagdish Temple"
      }
     },
@@ -3343,7 +3315,6 @@
       73.6822
      ],
      "w": {
-      "it": "Bagore Ki Haveli",
       "en": "Bagore-ki-Haveli"
      }
     },
@@ -3407,7 +3378,6 @@
       73.639
      ],
      "w": {
-      "it": "Palazzo dei Monsoni",
       "en": "Monsoon Palace"
      }
     },
@@ -3436,7 +3406,7 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG"
      },
      "w": {
-      "it": "Udaipur",
+      "it": "Udaipur (Rajasthan)",
       "en": "Sahasra Bahu Temples"
      }
     }
@@ -3458,8 +3428,7 @@
       ]
      ],
      "w": {
-      "en": "Thali",
-      "it": "Thali"
+      "en": "Thali"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/The_delicious_Rajasthani_food.png/500px-The_delicious_Rajasthani_food.png",
@@ -3482,10 +3451,7 @@
        "Da sapere",
        "Era il piatto delle corti rajput: lo si trova nei ristoranti più curati, non per strada."
       ]
-     ],
-     "w": {
-      "en": "Safed maas"
-     }
+     ]
     },
     {
      "t": "Dal baati churma",
@@ -3539,9 +3505,6 @@
        "Natraj Dining Hall, nel thali illimitato insieme a ker sangri e dal baati."
       ]
      ],
-     "w": {
-      "en": "Gatte ki sabzi"
-     },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg/500px-Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg",
       "autore": "Kanikatwl",
@@ -3749,7 +3712,7 @@
     }
    ],
    "w": {
-    "it": "Udaipur",
+    "it": "Udaipur (Rajasthan)",
     "en": "Udaipur"
    }
   },
@@ -3934,7 +3897,7 @@
       ]
      ],
      "w": {
-      "en": "Pyaaz kachori"
+      "en": "Kachori"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Rajasthani_Pyaz_ki_Kachori.JPG/500px-Rajasthani_Pyaz_ki_Kachori.JPG",
@@ -4215,9 +4178,6 @@
        "Sulle terrazze dei guesthouse davanti al palazzo."
       ]
      ],
-     "w": {
-      "en": "Gatte ki sabzi"
-     },
      "top": true,
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg/500px-Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg",
@@ -4450,7 +4410,6 @@
       74.6283
      ],
      "w": {
-      "it": "Dargah di Ajmer",
       "en": "Ajmer Sharif Dargah"
      }
     },
@@ -4477,7 +4436,6 @@
       74.553
      ],
      "w": {
-      "it": "Lago di Pushkar",
       "en": "Pushkar Lake"
      },
      "f": {
@@ -4516,7 +4474,6 @@
       74.5555
      ],
      "w": {
-      "it": "Tempio di Brahma (Pushkar)",
       "en": "Brahma Temple, Pushkar"
      }
     },
@@ -4549,7 +4506,6 @@
       74.545
      ],
      "w": {
-      "it": "Tempio di Savitri Pushkar",
       "en": "Savitri Mata Mandir"
      }
     },
@@ -4662,8 +4618,7 @@
       ]
      ],
      "w": {
-      "en": "Thali",
-      "it": "Thali"
+      "en": "Thali"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/The_delicious_Rajasthani_food.png/500px-The_delicious_Rajasthani_food.png",
@@ -4693,7 +4648,7 @@
      ],
      "w": {
       "en": "Lassi",
-      "it": "Lassi"
+      "it": "Lassi (bevanda)"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Kulhad_lassi.jpg/500px-Kulhad_lassi.jpg",
@@ -5048,7 +5003,7 @@
       75.8246
      ],
      "w": {
-      "it": "Jantar Mantar (Jaipur)",
+      "it": "Jantar Mantar",
       "en": "Jantar Mantar, Jaipur"
      }
     },
@@ -5082,7 +5037,6 @@
       75.8237
      ],
      "w": {
-      "it": "City Palace (Jaipur)",
       "en": "City Palace, Jaipur"
      }
     },
@@ -5115,7 +5069,6 @@
       75.8155
      ],
      "w": {
-      "it": "Forte di Nahargarh",
       "en": "Nahargarh Fort"
      }
     },
@@ -5147,11 +5100,7 @@
      "c": [
       26.9205,
       75.827
-     ],
-     "w": {
-      "it": "Johari Bazaar Jaipur",
-      "en": "Johari Bazaar"
-     }
+     ]
     }
    ],
    "mangiare": [
@@ -5209,7 +5158,7 @@
       ]
      ],
      "w": {
-      "en": "Pyaaz kachori"
+      "en": "Kachori"
      },
      "top": true,
      "f": {
@@ -5272,7 +5221,7 @@
      ],
      "w": {
       "en": "Lassi",
-      "it": "Lassi"
+      "it": "Lassi (bevanda)"
      },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Kulhad_lassi.jpg/500px-Kulhad_lassi.jpg",
@@ -5586,7 +5535,7 @@
       77.6614
      ],
      "w": {
-      "it": "Tomba di Salim Chishti",
+      "it": "Mausoleo di Salim Chishti",
       "en": "Tomb of Salim Chishti"
      }
     },
@@ -5856,7 +5805,6 @@
       78.0424
      ],
      "w": {
-      "it": "Mehtab Bagh",
       "en": "Mehtab Bagh"
      }
     }
@@ -5950,9 +5898,6 @@
        "Deviram Sweets, una istituzione dal 1965."
       ]
      ],
-     "w": {
-      "en": "Bedmi puri"
-     },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Bedai_and_Sabzi.JPG/500px-Bedai_and_Sabzi.JPG",
       "autore": "Ravi Talwar",
@@ -5975,9 +5920,6 @@
        "Nelle botteghe di petha, venduto in scatole."
       ]
      ],
-     "w": {
-      "en": "Dalmoth"
-     },
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Dalmoth_1.jpg/500px-Dalmoth_1.jpg",
       "autore": "Gaurav Dhwaj Khadka",
