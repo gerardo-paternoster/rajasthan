@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.4';
+const VERSIONE = '2026-11-29.5';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -235,30 +235,68 @@ function graficoViaggio() {
 }
 
 /* ---------- Versione e aggiornamento dell'app ---------- */
-let versioneNuova = null;
+let versioneNuova = null, versionePronta = false;
+// GitHub Pages tiene i file in cache fino a 10 minuti: subito dopo una pubblicazione può ancora dare app.js vecchio
+// anche se versione.json è già nuovo. Per questo la versione nuova si scarica con indirizzi "?fresco=VERSIONE"
+// (che saltano quella cache), si controlla che app.js sia davvero quello nuovo e solo allora si mette nella copia locale.
+const FILE_APP = ['index.html', 'app.css', 'app.js', 'data/tappe.json', 'manifest.webmanifest', 'sw.js'];
+async function scaricaVersione(v) {
+  const file = {};
+  for (const f of FILE_APP) {
+    const r = await fetch(f + '?fresco=' + encodeURIComponent(v) + '-' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('sito');
+    file[f] = await r.text();
+  }
+  if (file['app.js'].indexOf("const VERSIONE = '" + v + "'") < 0) throw new Error('nonpronta');
+  if ('caches' in window) {
+    const nomi = (await caches.keys()).filter((n) => /^rajasthan-v/.test(n));
+    const tipi = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json' };
+    for (const n of nomi) {
+      const c = await caches.open(n);
+      for (const f of FILE_APP) {
+        if (f === 'sw.js') continue;
+        const t = tipi[f.split('.').pop()] || 'text/plain';
+        await c.put(new URL(f, location.href).href, new Response(file[f], { headers: { 'Content-Type': t + '; charset=utf-8' } }));
+      }
+    }
+  }
+  try { LS.set('rj.contenuti', JSON.parse(file['data/tappe.json'])); } catch (e) { /* resta la copia di prima */ }
+  if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) { try { await reg.update(); } catch (e) { /* il service worker si aggiorna alla prossima apertura */ } } }
+}
 async function controllaVersione() {
-  if (!navigator.onLine) return;
+  if (!navigator.onLine || versionePronta) return;
   try {
     const r = await fetch('versione.json?fresco=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
     versioneNuova = j && j.v && j.v !== VERSIONE ? j.v : null;
-    const b = $('#bannerVersione'); if (b) b.hidden = !versioneNuova;
+    if (!versioneNuova) return;
+    // Si scarica in silenzio: quando è tutto sul dispositivo compare l'avviso, e "Aggiorna" ricarica e basta.
+    try { await scaricaVersione(versioneNuova); versionePronta = true; } catch (e) { return; }
+    const b = $('#bannerVersione'); if (b) b.hidden = false;
+    if (rotta.nome === 'impostazioni') disegnaSePossibile();
   } catch (e) { /* senza rete non si controlla */ }
 }
 async function aggiornaApp(messaggio) {
   const dire = (t) => { if (messaggio) messaggio.textContent = t; };
+  if (versionePronta) { location.reload(); return; }
   if (!navigator.onLine) { dire('Serve la rete per aggiornare.'); return; }
   try {
-    // Prima si verifica che il sito risponda: solo dopo si butta la copia locale.
     const r = await fetch('versione.json?fresco=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('sito');
+    const v = (await r.json()).v;
+    if (v === VERSIONE) { dire('Hai già l\'ultima versione (' + VERSIONE + ').'); return; }
     dire('Scarico la versione nuova…');
-    const nomi = await caches.keys();
-    await Promise.all(nomi.filter((n) => /^rajasthan-v/.test(n)).map((n) => caches.delete(n)));
-    if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) { try { await reg.update(); } catch (e) { /* si ricarica comunque */ } } }
+    for (let i = 0; ; i++) {
+      try { await scaricaVersione(v); break; }
+      catch (e) {
+        if (e.message !== 'nonpronta' || i >= 5) throw e;
+        dire('Il sito sta ancora pubblicando la versione nuova: riprovo tra 20 secondi…');
+        await new Promise((ok) => setTimeout(ok, 20000));
+      }
+    }
     location.reload();
-  } catch (e) { dire('Il sito non risponde: riprova più tardi. Non è stato cambiato nulla.'); }
+  } catch (e) { dire(e.message === 'nonpronta' ? 'Il sito non ha ancora la versione nuova: riprova tra qualche minuto. Non è stato cambiato nulla.' : 'Il sito non risponde: riprova più tardi. Non è stato cambiato nulla.'); }
 }
 
 /* ---------- Foto delle tappe: scaricate una volta e tenute sul dispositivo ---------- */
@@ -2531,7 +2569,7 @@ function vistaImpostazioni() {
 
   h += htmlImpostazioniGruppo();
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
-  h += '<p>' + (versioneNuova ? '<b>È pronta una versione nuova.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>';
+  h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
     '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';

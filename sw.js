@@ -1,6 +1,8 @@
 // Service worker: tiene app e contenuti sul dispositivo, così l'app si apre senza rete.
-// Strategia: si risponde subito dalla copia locale e, se c'è rete, la si aggiorna in background.
-const CACHE = 'rajasthan-v9';
+// Strategia: prima la copia locale. I file dell'app non si riscaricano da soli in background (GitHub Pages
+// può dare per 10 minuti una copia vecchia e sovrascriverebbe quella nuova): la versione nuova la scarica
+// e controlla l'app (scaricaVersione in app.js), poi la mette in questa cache.
+const CACHE = 'rajasthan-v10';
 const FOTO = 'rajasthan-foto';
 const SHELL = [
   './',
@@ -19,7 +21,10 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => Promise.all(SHELL.map((f) =>
+      // Indirizzo con un numero in più per saltare la cache di GitHub Pages; si salva sotto quello normale.
+      fetch(f + (f.indexOf('?') < 0 ? '?' : '&') + 'sw=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(f); return c.put(f, r); })
+    ))).then(() => self.skipWaiting())
   );
 });
 
@@ -62,17 +67,10 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(CACHE);
     const key = req.mode === 'navigate' ? 'index.html' : req;
     const cached = await cache.match(key, { ignoreSearch: true });
-    const network = fetch(req, { cache: 'no-cache' })
-      .then((res) => {
-        if (res && res.ok) cache.put(key, res.clone());
-        return res;
-      })
+    if (cached) return cached;
+    const res = await fetch(req, { cache: 'no-cache' })
+      .then((r) => { if (r && r.ok) cache.put(key, r.clone()); return r; })
       .catch(() => null);
-    if (cached) {
-      e.waitUntil(network);
-      return cached;
-    }
-    const res = await network;
     return res || new Response('Non disponibile offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   })());
 });
