@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-27.6';
+const VERSIONE = '2026-11-28.1';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -619,6 +619,126 @@ async function azioneAccount(az, el) {
   return true;
 }
 
+/* ---------- Accesso con nome e password (per i partecipanti) ---------- */
+// Ognuno sceglie un nome e una password dal link d'invito. Dietro c'è un account Firebase email/password con un indirizzo
+// finto costruito dal nome (nessuna email viene mai mandata); la password la gestisce Firebase, l'app non la conserva.
+// Nel database: nomi/{slug} = {uid, e, n} (leggibile con il solo codice del gruppo, per ritrovare l'account dal nome).
+const DOMINIO_NOMI = 'gerardo-paternoster.github.io';
+function slugNome(n) { return slug(n).slice(0, 40); }
+function emailNome(s, e) { return s + '.' + e + '@' + DOMINIO_NOMI; }
+async function leggiPubblico(codice, percorso) {
+  const r = await fetch(FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codice) + '/' + percorso + '.json');
+  if (!r.ok) throw new Error('Il gruppo non risponde (' + r.status + ').');
+  return r.json();
+}
+Object.assign(ERR_ACC, {
+  WEAK_PASSWORD: 'La password deve avere almeno 6 caratteri.',
+  EMAIL_EXISTS: 'Questo nome è già usato: scegline un altro.',
+  INVALID_LOGIN_CREDENTIALS: 'Questo nome c\'è già. Se sei tu, la password non è giusta; altrimenti scegli un nome diverso.',
+  INVALID_PASSWORD: 'Questo nome c\'è già. Se sei tu, la password non è giusta; altrimenti scegli un nome diverso.',
+  EMAIL_NOT_FOUND: 'Nome non trovato: controlla come l\'avevi scritto.'
+});
+function htmlEntraConNome(codice, titolo) {
+  return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
+    '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="username"></label>' +
+    '<label>Password<input id="fPw" type="password" minlength="6" maxlength="64" autocomplete="current-password"></label>' +
+    '<p class="tenue">La prima volta scegli tu nome e password (almeno 6 caratteri). Sugli altri telefoni entri con gli stessi.</p>' +
+    '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '">Entra</button></div></div>';
+}
+async function entraConNome(codice, nome, pw) {
+  const s = slugNome(nome);
+  if (!s) throw new Error('Scrivi un nome con almeno una lettera.');
+  if (pw.length < 6) throw new Error(ERR_ACC.WEAK_PASSWORD);
+  const reg = await leggiPubblico(codice, 'nomi/' + s);
+  let j, nuovo = false, e;
+  if (reg && reg.e) {
+    j = await chiamaAuth('accounts:signInWithPassword', { email: emailNome(s, reg.e), password: pw, returnSecureToken: true });
+  } else {
+    if ((await leggiPubblico(codice, 'meta/iscrizioni')) === 'chiuse') throw new Error('Le iscrizioni al gruppo sono chiuse: chiedi all\'organizzatore.');
+    e = Math.random().toString(36).slice(2, 8);
+    j = await chiamaAuth('accounts:signUp', { email: emailNome(s, e), password: pw, returnSecureToken: true });
+    nuovo = true;
+  }
+  salvaAcc(j, 'nome'); ACC.nome = reg && reg.n ? reg.n : nome.trim(); LS.set('rj.acc', ACC);
+  if (codiceGruppo() !== codice) { GR = {}; LS.set('rj.gr', GR); }
+  LS.set('rj.gruppo', codice); GRV = null;
+  if (nuovo) { const x = io(); x.n = nome.trim().slice(0, 40); LS.set('rj.io', x); grScrivi({ ['nomi/' + s]: { uid: ACC.uid, e, n: x.n }, ['persone/' + ACC.uid]: { n: x.n, t: Date.now() } }); }
+  await grSincronizza();
+  const p = (gruppo().persone || {})[ACC.uid];
+  if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
+  location.hash = '#viaggio'; disegna();
+}
+
+/* ---------- Amministrazione del gruppo (solo superadmin) ---------- */
+let ADM = { rinomina: '', unisci: '' };
+function vistaAdmin() {
+  if (!superadmin()) return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><h3>Solo per l\'organizzatore</h3><p class="tenue">Questa sezione la vede solo chi gestisce il gruppo.</p></div>', indietro: '#impostazioni' };
+  const g = gruppo(), pers = g.persone || {}, nomi = g.nomi || {}, voti = g.voti || {}, prop = g.proposte || {}, posti = g.posti || {}, blocc = (g.meta && g.meta.bloccati) || {};
+  const chiuse = g.meta && g.meta.iscrizioni === 'chiuse';
+  let h = '<h2 class="sez">Iscrizioni</h2><section class="pannello pieno">';
+  if (!codiceGruppo()) return { titolo: 'Amministrazione', html: h + '<p>Non c\'è ancora un gruppo su questo dispositivo.</p><label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '"></label><p class="err" id="errGruppo" hidden></p><div class="azioni"><button class="btn piccolo" data-az="creaGruppo">Crea il gruppo</button></div></section>', indietro: '#impostazioni' };
+  h += '<p>' + (chiuse ? '<b>Chiuse:</b> chi non è già nel gruppo non può entrare, neanche col link.' : '<b>Aperte:</b> chi ha il link d\'invito può entrare scegliendo nome e password.') + '</p>';
+  h += '<div class="azioni"><button class="btn piccolo' + (chiuse ? '' : ' chiaro') + '" data-az="admIscrizioni">' + (chiuse ? 'Apri le iscrizioni' : 'Chiudi le iscrizioni') + '</button><button class="btn chiaro piccolo" data-az="invita">Link d\'invito</button></div><p class="tenue" id="msgGruppo"></p></section>';
+  const lista = Object.entries(pers).filter(([, p]) => p).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  h += '<h2 class="sez">Partecipanti (' + lista.length + ')</h2><section class="pannello pieno"><ul class="adm-lista">';
+  lista.forEach(([uid, p]) => {
+    const login = Object.entries(nomi).find(([, x]) => x && x.uid === uid);
+    const nv = Object.values(voti).filter((d) => d && d[uid]).length, np = Object.values(prop).filter((x) => x && x.autore && x.autore.id === uid).length, nq = Object.values(posti).filter((x) => x && !x.cancellato && x.autore && x.autore.id === uid).length;
+    const io_ = uid === io().id, bl = !!blocc[uid];
+    h += '<li><div class="adm-testa"><b>' + esc(p.n || '(senza nome)') + '</b>' + (io_ ? ' <span class="et">tu</span>' : '') + (bl ? ' <span class="et pericolo-t">bloccato</span>' : '') + (PROPRIETARI.indexOf(uid) >= 0 ? ' <span class="et">organizzatore</span>' : '') + '</div>';
+    h += '<p class="tenue">' + (login ? 'Entra col nome "' + esc(login[1].n) + '"' : PROPRIETARI.indexOf(uid) >= 0 ? 'Entra col telefono' : 'Senza nome per entrare') + (p.t ? ' · iscritto il ' + esc(fmtOra.format(new Date(p.t))) : '') + (p.v ? ' · visto il ' + esc(fmtOra.format(new Date(p.v))) : '') + '</p>';
+    h += '<p class="tenue">' + nv + ' voti · ' + np + ' proposte · ' + nq + ' posti aggiunti</p>';
+    if (ADM.rinomina === uid) h += '<div class="riga-adm"><input id="fAdmNome" maxlength="40" value="' + esc(p.n || '') + '" aria-label="Nuovo nome"><button class="btn piccolo" data-az="admRinominaOk" data-uid="' + esc(uid) + '">Salva</button></div>';
+    else if (ADM.unisci === uid) h += '<div class="riga-adm"><select id="fAdmUnisci" aria-label="Unisci a">' + lista.filter(([u]) => u !== uid).map(([u, q]) => '<option value="' + esc(u) + '">' + esc(q.n || u) + '</option>').join('') + '</select><button class="btn piccolo" data-az="admUnisciOk" data-uid="' + esc(uid) + '">Unisci</button></div><p class="tenue">Voti, proposte e posti di ' + esc(p.n) + ' passano alla persona scelta; poi ' + esc(p.n) + ' sparisce dall\'elenco.</p>';
+    h += '<p class="comandi"><button class="link-btn" data-az="admRinomina" data-uid="' + esc(uid) + '">Rinomina</button>' +
+      (io_ ? '' : '<button class="link-btn" data-az="admUnisci" data-uid="' + esc(uid) + '">Unisci a…</button>' +
+        (login ? '<button class="link-btn" data-az="admLibera" data-uid="' + esc(uid) + '">Password dimenticata</button>' : '') +
+        '<button class="link-btn" data-az="admBlocca" data-uid="' + esc(uid) + '">' + (bl ? 'Sblocca' : 'Blocca') + '</button><button class="link-btn pericolo-t" data-az="admRimuovi" data-uid="' + esc(uid) + '">Rimuovi</button>') + '</p></li>';
+  });
+  h += '</ul><p class="tenue nota">Password dimenticata: il nome torna libero; la persona rientra dal link con lo stesso nome e una password nuova, poi qui usi "Unisci a…" per passare voti e proposte dal vecchio al nuovo. Rimuovi: toglie la persona e i suoi voti; proposte e posti restano. Blocca: non può più vedere né scrivere.</p></section>';
+  return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
+}
+async function azioneAdmin(az, el) {
+  if (!az.startsWith('adm')) return false;
+  if (!superadmin()) return true;
+  const g = gruppo(), uid = el.dataset.uid;
+  const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
+  if (az === 'admIscrizioni') { grScrivi({ 'meta/iscrizioni': g.meta && g.meta.iscrizioni === 'chiuse' ? 'aperte' : 'chiuse' }); disegna(); return true; }
+  if (az === 'admRinomina') { ADM = { rinomina: uid, unisci: '' }; disegna(); const i = $('#fAdmNome'); if (i) i.focus(); return true; }
+  if (az === 'admRinominaOk') {
+    const n = $('#fAdmNome').value.trim().slice(0, 40); if (!n) return true;
+    const w = { ['persone/' + uid + '/n']: n };
+    Object.entries(g.proposte || {}).forEach(([k, x]) => { if (x && x.autore && x.autore.id === uid) w['proposte/' + k + '/autore/n'] = n; });
+    Object.entries(g.posti || {}).forEach(([k, x]) => { if (x && x.autore && x.autore.id === uid) w['posti/' + k + '/autore/n'] = n; });
+    if (uid === io().id) { const x = io(); x.n = n; LS.set('rj.io', x); }
+    grScrivi(w); ADM = { rinomina: '', unisci: '' }; disegna(); return true;
+  }
+  if (az === 'admUnisci') { ADM = { rinomina: '', unisci: uid }; disegna(); return true; }
+  if (az === 'admUnisciOk') {
+    const a = $('#fAdmUnisci').value; if (!a || a === uid) return true;
+    const na = ((g.persone || {})[a] || {}).n || '', w = {};
+    Object.entries(g.voti || {}).forEach(([d, v]) => { if (v && v[uid]) { if (!v[a]) w['voti/' + d + '/' + a] = v[uid]; w['voti/' + d + '/' + uid] = null; } });
+    Object.entries(g.proposte || {}).forEach(([k, x]) => { if (x && x.autore && x.autore.id === uid) w['proposte/' + k + '/autore'] = { id: a, n: na }; });
+    Object.entries(g.posti || {}).forEach(([k, x]) => { if (x && x.autore && x.autore.id === uid) w['posti/' + k + '/autore'] = { id: a, n: na }; });
+    w['persone/' + uid] = null;
+    grScrivi(w); ADM = { rinomina: '', unisci: '' }; disegna(); return true;
+  }
+  if (az === 'admLibera') {
+    if (!conferma('Conferma: libera il nome')) return true;
+    const w = {}; Object.entries(g.nomi || {}).forEach(([s, x]) => { if (x && x.uid === uid) w['nomi/' + s] = null; });
+    grScrivi(w); disegna(); return true;
+  }
+  if (az === 'admBlocca') { const bl = !!(g.meta && g.meta.bloccati && g.meta.bloccati[uid]); grScrivi({ ['meta/bloccati/' + uid]: bl ? null : true }); disegna(); return true; }
+  if (az === 'admRimuovi') {
+    if (!conferma('Conferma: rimuovi')) return true;
+    const w = { ['persone/' + uid]: null };
+    Object.entries(g.voti || {}).forEach(([d, v]) => { if (v && v[uid]) w['voti/' + d + '/' + uid] = null; });
+    Object.entries(g.nomi || {}).forEach(([s, x]) => { if (x && x.uid === uid) w['nomi/' + s] = null; });
+    grScrivi(w); disegna(); return true;
+  }
+  return true;
+}
+
 /* ---------- Sezioni personali solo per il proprietario ---------- */
 function proprietario() {
   return !!(LS.get('rj.proprietario', false) || modoSync() || (ACC && PROPRIETARI.indexOf(ACC.uid) >= 0));
@@ -824,15 +944,17 @@ async function grSincronizza() {
       LS.set('rj.grCoda', coda);
     }
     const r2 = await fetch(grUrl(tok));
-    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Il database ha rifiutato la lettura: vanno controllate le regole.' : 'Il database ha risposto con un errore (' + r2.status + ').');
+    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Non hai accesso al gruppo: chiedi all\'organizzatore.' : 'Il database ha risposto con un errore (' + r2.status + ').');
     GR = (await r2.json()) || {}; LS.set('rj.gr', GR); GRV = null;
     statoGr = { fase: 'ok', errore: '', ultima: Date.now() }; LS.set('rj.grUltima', statoGr.ultima);
+    const me = (GR.persone || {})[ACC.uid];
+    if (me && Date.now() - (me.v || 0) > 3600000) { coda['persone/' + ACC.uid + '/v'] = Date.now(); LS.set('rj.grCoda', coda); GRV = null; }
   } catch (e) {
     statoGr.fase = 'errore';
     statoGr.errore = /fetch|Network|Load failed/i.test(e.message) ? 'Rete non raggiungibile: riprovo da solo.' : e.message;
   }
   grInCorso = false;
-  if (['giorno', 'tappa', 'impostazioni', 'gruppo', 'viaggio'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
+  if (['giorno', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
   const x = io(); x.n = String(n || '').trim().slice(0, 40); LS.set('rj.io', x);
@@ -1372,20 +1494,23 @@ async function montaMappa(cand) {
 function htmlImpostazioniGruppo() {
   let h = '<h2 class="sez">Gruppo di viaggio</h2><section class="pannello pieno">';
   h += '<p>I percorsi di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
-  h += '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="given-name"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
   if (!FIREBASE_DB) return h + '<p class="tenue" style="margin-top:14px">Il voto con i compagni non è ancora attivo.</p></section>';
-  if (!ACC) return h + '<div style="margin-top:18px">' + htmlAccesso('Per creare il gruppo o entrarci serve il tuo numero di cellulare: così il voto ti segue anche se cambi telefono.') + '</div></section>';
-  h += '<p style="margin-top:16px">Accesso ' + (ACC.tel ? 'col numero <b>' + esc(ACC.tel) + '</b>' : ACC.metodo === 'google' ? 'con Google' : 'con email') + '.</p>';
-  if (!ACC.tel) h += '<div style="margin-top:10px">' + htmlAccesso('Collega il tuo numero di cellulare: dal prossimo accesso basterà quello.') + '</div>';
-  if (codiceGruppo()) {
-    h += '<p style="margin-top:10px"><b>Sei in un gruppo.</b> ' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + (Object.keys(coda).length ? ' Modifiche in attesa di invio.' : '') + '</p>';
-    h += '<div class="azioni"><button class="btn piccolo" data-az="invita">Invita i compagni</button><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button><button class="btn pericolo piccolo" data-az="esciGruppo">Esci dal gruppo</button></div><p class="tenue" id="msgGruppo"></p>';
-    h += '<p class="tenue" style="margin-top:10px">Chi ha il link d\'invito può entrare nel gruppo: mandalo solo nel gruppo WhatsApp del viaggio. Ognuno può cambiare solo il proprio voto e le proprie proposte.</p>';
-  } else {
-    h += '<p class="tenue" style="margin-top:10px">Uno solo crea il gruppo e manda il link d\'invito nel gruppo WhatsApp del viaggio.</p><div class="azioni"><button class="btn piccolo" data-az="creaGruppo">Crea il gruppo</button></div><p class="err" id="errGruppo" hidden></p>';
+  if (ACC) {
+    h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
+    h += '<p class="tenue" style="margin-top:12px">' + (ACC.metodo === 'nome' ? 'Entri col nome <b>' + esc(ACC.nome || io().n) + '</b> e la tua password.' : 'Entri come organizzatore' + (ACC.tel ? ', col numero ' + esc(ACC.tel) : '') + '.') + '</p>';
+    if (ACC.metodo === 'nome') h += '<details class="piega"><summary>Cambia la password</summary><label>Nuova password<input id="fPwNuova" type="password" minlength="6" maxlength="64" autocomplete="new-password"></label><p class="err" id="errPw" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="cambiaPw">Salva la password</button></div></details>';
+    if (codiceGruppo()) {
+      h += '<p style="margin-top:10px">' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + (Object.keys(coda).length ? ' Modifiche in attesa di invio.' : '') + '</p>';
+      h += '<div class="azioni"><button class="btn piccolo" data-az="invita">Invita i compagni</button><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button></div><p class="tenue" id="msgGruppo"></p>';
+    }
+    if (superadmin()) h += '<div class="azioni"><a class="btn piccolo" href="#admin">Amministrazione del gruppo</a></div>';
+    h += '<div class="azioni" style="margin-top:14px"><button class="btn chiaro piccolo" data-az="esciAccount">Esci</button></div>';
+    if (proprietario() && !superadmin()) h += '<p class="tenue" style="margin-top:10px">Identificativo di questo account: <span class="codice">' + esc(ACC.uid) + '</span></p>';
+    return h + '</section>';
   }
-  h += '<div class="azioni" style="margin-top:14px"><button class="btn chiaro piccolo" data-az="esciAccount">Esci dall\'account</button></div>';
-  if (proprietario()) h += '<p class="tenue" style="margin-top:10px">' + (superadmin() ? '<b>Sei il superadmin:</b> puoi cambiare ed eliminare tutto, anche le voci dell\'app. ' : 'Questo account non è ancora superadmin: manda a Claude l\'identificativo qui sotto. ') + 'Identificativo del tuo account: <span class="codice">' + esc(ACC.uid) + '</span></p>';
+  if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e la tua password.') + '</div>';
+  else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>';
+  h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'organizzatore?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return h + '</section>';
 }
 function vistaGruppo(codice) {
@@ -1393,12 +1518,11 @@ function vistaGruppo(codice) {
   if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link d\'invito non valido</h3><p class="tenue">Chiedi di nuovo il link a chi ha creato il gruppo.</p></div>';
   else if (codice === codiceGruppo() && ACC) h = '<div class="pannello vuoto"><h3>Sei già in questo gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
   else {
-    h = '<div class="pannello pieno"><h3>Ti hanno invitato nel gruppo di viaggio</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci e puoi proporne di tuoi. Gli altri vedranno il tuo nome, i tuoi voti e le tue proposte, non il tuo numero.</p>';
+    h = '<div class="pannello pieno"><h3>Ti hanno invitato nel gruppo di viaggio</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci, ne proponi di tuoi e aggiungi posti alle tappe. Gli altri vedranno il tuo nome, i tuoi voti, le tue proposte e i posti che aggiungi.</p>';
     if (codiceGruppo() && codiceGruppo() !== codice) h += '<p class="err">Sei già in un altro gruppo: entrando lasci quello.</p>';
     if (!FIREBASE_DB) h += '<p class="err">Questa versione dell\'app non ha ancora il gruppo: aggiornala dalle impostazioni e riapri il link.</p>';
-    h += '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="given-name"></label><p class="err" id="errGruppo" hidden></p>';
-    if (ACC) h += '<div class="azioni larghe"><button class="btn" data-az="entra" data-codice="' + esc(codice) + '">Entra nel gruppo</button></div>';
-    else { LS.set('rj.invito', codice); h += '<div style="margin-top:16px">' + htmlAccesso('Per entrare basta il tuo numero di cellulare.') + '</div>'; }
+    if (ACC) h += '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '"></label><p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entra" data-codice="' + esc(codice) + '">Entra nel gruppo</button></div>';
+    else h += htmlEntraConNome(codice, 'Scegli il nome con cui ti vedranno gli altri e una password.');
     h += '<p class="tenue" style="margin-top:12px"><a href="privacy.html">Informativa sulla privacy</a></p></div>';
   }
   return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
@@ -1464,10 +1588,28 @@ async function azioneGruppo(az, el) {
     if (!navigator.onLine) { err.textContent = 'Serve la rete per entrare nel gruppo.'; err.hidden = false; return true; }
     if (!ACC) { err.textContent = 'Prima accedi.'; err.hidden = false; return true; }
     if (az === 'entra') { await entraNelGruppo(el.dataset.codice, n); return true; }
+    if (!superadmin()) { err.textContent = 'Il gruppo lo crea l\'organizzatore.'; err.hidden = false; return true; }
     LS.set('rj.gruppo', nuovoCodice()); GR = {}; GRV = null; salvaNome(n); await grSincronizza(); disegna();
     return true;
   }
   if (az === 'esciAccount') { esciAccount(); disegna(); return true; }
+  if (az === 'entraNome') {
+    const err = $('#errGruppo'), n = $('#fNome').value.trim(), pw = $('#fPw').value;
+    if (!navigator.onLine) { err.textContent = 'Serve la rete per entrare.'; err.hidden = false; return true; }
+    el.disabled = true;
+    try { await entraConNome(el.dataset.codice, n, pw); } catch (e) { err.textContent = e.message; err.hidden = false; el.disabled = false; }
+    return true;
+  }
+  if (az === 'cambiaPw') {
+    const err = $('#errPw'), pw = $('#fPwNuova').value;
+    try {
+      if (pw.length < 6) throw new Error(ERR_ACC.WEAK_PASSWORD);
+      const j = await chiamaAuth('accounts:update', { idToken: await tokenAcc(), password: pw, returnSecureToken: true });
+      const nome = ACC.nome; salvaAcc(Object.assign({ localId: ACC.uid }, j), 'nome'); ACC.nome = nome; LS.set('rj.acc', ACC);
+      err.textContent = 'Password cambiata.'; err.hidden = false; err.className = 'tenue';
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    return true;
+  }
   if (az === 'invita') {
     const link = location.origin + location.pathname + '#gruppo/' + codiceGruppo(), msg = $('#msgGruppo');
     const testo = 'Per votare insieme i percorsi del Rajasthan, apri questo link nell\'app Tutto Rajasthan:';
@@ -1500,7 +1642,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, admin: vistaAdmin, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1508,7 +1650,7 @@ function disegna() {
   v.innerHTML = r.html;
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
-  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio' }[rotta.nome] || rotta.nome;
+  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo();
@@ -2123,6 +2265,7 @@ $('#vista').addEventListener('click', async (e) => {
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
   if (await azioneAccount(az, el)) return;
   if (await azioneGruppo(az, el)) return;
+  if (await azioneAdmin(az, el)) return;
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
   else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }

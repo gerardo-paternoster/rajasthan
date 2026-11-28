@@ -528,3 +528,14 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .ricerca-mappa .scelto { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--foglio); }
 .link-btn svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
 .ris-mappa .sugg.on { border-color: var(--citta); background: color-mix(in srgb, var(--citta) 12%, var(--foglio)); }
+
+/* ---------- Accesso con nome e amministrazione ---------- */
+.piega { margin-top: 10px; }
+.piega summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.adm-lista { list-style: none; padding: 0; margin: 0; }
+.adm-lista li { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.adm-lista li:last-child { border-bottom: 0; }
+.adm-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16.5px; }
+.adm-lista .comandi { flex-wrap: wrap; gap: 6px 16px; }
+.riga-adm { display: flex; gap: 8px; margin: 8px 0; }
+.riga-adm input, .riga-adm select { flex: 1; min-width: 0; }
