@@ -1,6 +1,6 @@
 // Service worker: tiene app e contenuti sul dispositivo, così l'app si apre senza rete.
 // Strategia: si risponde subito dalla copia locale e, se c'è rete, la si aggiorna in background.
-const CACHE = 'rajasthan-v7';
+const CACHE = 'rajasthan-v8';
 const FOTO = 'rajasthan-foto';
 const SHELL = [
   './',

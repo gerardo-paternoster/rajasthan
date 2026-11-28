@@ -368,7 +368,7 @@
     },
     {
      "t": "Forte Rosso",
-     "d": "Dall'esterno, se resta tempo.",
+     "d": "La reggia dei Moghul. Il 4 gennaio è lunedì, giorno di chiusura: si vede da fuori.",
      "x": [
       [
        "Cos'è",
@@ -390,7 +390,10 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg"
      },
      "q": "Red Fort, Delhi",
-     "c": "La reggia dei Moghul. Il 4 gennaio è lunedì, giorno di chiusura: si vede da fuori.",
+     "c": [
+      28.6562,
+      77.241
+     ],
      "w": {
       "it": "Forte Rosso",
       "en": "Red Fort"
@@ -3672,7 +3675,7 @@
    "vedere": [
     {
      "t": "Torre della Vittoria",
-     "d": "Vijay Stambh: nove piani di pietra scolpita, del 1440.",
+     "d": "Vijay Stambh: nove piani di pietra scolpita, della metà del Quattrocento.",
      "x": [
       [
        "Cos'è",
@@ -3684,7 +3687,10 @@
       ]
      ],
      "q": "Vijay Stambh, Chittorgarh",
-     "c": "Vijay Stambh: nove piani di pietra scolpita, della metà del Quattrocento.",
+     "c": [
+      24.8879,
+      74.6452
+     ],
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Tower_of_victory.jpg/500px-Tower_of_victory.jpg",
       "autore": "Schwiki",
@@ -5700,7 +5706,7 @@
     },
     {
      "t": "Forte di Agra",
-     "d": "Se il programma lo prevede.",
+     "d": "La fortezza moghul di arenaria rossa, a circa 2,5 km dal Taj.",
      "x": [
       [
        "Cos'è",
@@ -5722,7 +5728,10 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg"
      },
      "q": "Agra Fort",
-     "c": "La fortezza moghul di arenaria rossa, a circa 2,5 km dal Taj.",
+     "c": [
+      27.1795,
+      78.0211
+     ],
      "w": {
       "it": "Forte di Agra",
       "en": "Agra Fort"
