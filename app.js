@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.5';
+const VERSIONE = '2026-11-29.6';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -87,6 +87,7 @@ function testoAParagrafi(t) { return esc(t).replace(/\n/g, '<br>'); }
 function quantoManca(iso) { const g = giorniTra(oggiIso(), iso); return g === 0 ? 'oggi' : g === 1 ? 'domani' : g > 1 ? 'tra ' + g + ' giorni' : 'scaduta'; }
 
 const ICO = {
+  aereo: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 00-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" transform="rotate(90 12 12)"/></svg>',
   giu: '<svg class="giu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   freccia: '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   penna: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.5z"/></svg>',
@@ -2033,10 +2034,28 @@ function htmlEtichette(x) {
   if (x.veg != null) h += '<span class="et">' + (x.veg ? 'Vegetariano' : 'Con carne') + '</span>';
   return h + '</span>';
 }
+// Voli del primo e dell'ultimo giorno: una scheda per città di partenza (Milano o Roma), da scegliere con i pulsanti.
+// Tratte: [da, a, volo, partenza, arrivo]; "01:35 del 21" = arrivo il giorno dopo.
+function oraVolo(x) { const m = /(\d{1,2}):(\d{2})(.*)$/.exec(String(x)) || []; return { hm: m[1] ? m[1].padStart(2, '0') + ':' + m[2] : String(x), min: m[1] ? +m[1] * 60 + +m[2] : 0, dopo: !!(m[3] && /del/.test(m[3])) }; }
 function htmlVoli(voli) {
-  return '<div class="voli">' + voli.map((v) => '<div class="volo-gr"><b>' + esc(v.da) + '</b>' +
-    '<ul>' + v.tratte.map(([a, b, n, p, r]) => '<li><span>' + esc(a) + ' ' + esc(p) + ' → ' + esc(b) + ' ' + esc(r) + '</span><span class="tenue">' + esc(n) + '</span></li>').join('') + '</ul>' +
-    (v.nota ? '<p class="tenue">' + esc(v.nota) + '</p>' : '') + '</div>').join('') + '</div>';
+  const scelto = Math.min(voli.length - 1, Math.max(0, voli.findIndex((v) => v.da.split(' ').pop() === LS.get('rj.volo', ''))));
+  let h = '<div class="voli">';
+  if (voli.length > 1) h += '<div class="volo-scelta" role="group" aria-label="Città">' + voli.map((v, i) => '<button class="' + (i === scelto ? 'on' : '') + '" data-az="volo" data-v="' + esc(v.da.split(' ').pop()) + '" aria-pressed="' + (i === scelto) + '">' + esc(v.da) + '</button>').join('') + '</div>';
+  const v = voli[scelto];
+  h += '<div class="volo-gr">';
+  if (v.nota) h += '<p class="volo-nota">' + esc(v.nota) + '</p>';
+  v.tratte.forEach(([a, b, n, p, r], i) => {
+    const P = oraVolo(p), R = oraVolo(r);
+    if (i > 0) {
+      const A = oraVolo(v.tratte[i - 1][4]); let att = P.min - A.min; if (att < 0) att += 1440;
+      h += '<p class="volo-scalo">Scalo a ' + esc(a) + ', ' + Math.floor(att / 60) + ' h' + (att % 60 ? ' ' + String(att % 60).padStart(2, '0') : '') + '</p>';
+    }
+    h += '<div class="tratta"><div class="t-ora"><b>' + esc(P.hm) + '</b><span>' + esc(a) + '</span></div>' +
+      '<div class="t-linea" aria-hidden="true"><i></i>' + ICO.aereo + '<i></i></div>' +
+      '<div class="t-ora dx"><b>' + esc(R.hm) + (R.dopo ? '<sup>+1</sup>' : '') + '</b><span>' + esc(b) + '</span></div>' +
+      '<p class="t-volo">' + esc(n) + (R.dopo ? ', arrivo il giorno dopo' : '') + '</p></div>';
+  });
+  return h + '</div></div>';
 }
 function htmlFotoVoce(x) {
   if (!x.f || !x.f.url) return '';
@@ -2682,6 +2701,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneDaFare(az, el)) return;
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
+  if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
   else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }
