@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.2';
+const VERSIONE = '2026-11-29.3';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -667,7 +667,8 @@ async function entraConNome(codice, nome, pw, invito) {
   await grSincronizza();
   const p = (gruppo().persone || {})[ACC.uid];
   if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
-  location.hash = '#viaggio'; disegna();
+  if (invito && piattaforma() !== 'installata') { LS.set('rj.benvenuto', true); location.hash = '#installa'; } else location.hash = '#viaggio';
+  disegna();
 }
 
 
@@ -686,16 +687,78 @@ function vistaInvito(t) {
     h = '<div class="pannello vuoto"><p class="tenue">Controllo il link…</p></div>';
     leggiInvito(t).then((x) => { INVITO = { t, x: x || null }; disegnaSePossibile(); }).catch((e) => { INVITO = { t, x: null, err: e.message }; disegnaSePossibile(); });
   } else if (!INVITO.x) h = '<div class="pannello vuoto"><h3>' + (INVITO.err ? 'Non riesco a controllare il link' : 'Link d\'invito non valido') + '</h3><p class="tenue">' + esc(INVITO.err || 'Chiedi un link nuovo all\'organizzatore.') + '</p></div>';
-  else if (ACC && codiceGruppo() === INVITO.x.g) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
   else {
-    const ok = invitoValido(INVITO.x);
-    h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci, ne proponi di tuoi e aggiungi posti alle tappe. Gli altri vedranno il tuo nome, i tuoi voti, le tue proposte e i posti che aggiungi.</p>';
-    if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e la tua password.</p>';
-    h += htmlEntraConNome(INVITO.x.g, ok ? 'Scegli il nome con cui ti vedranno gli altri e una password.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
+    const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
+    h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
+      '<div class="nastro">' + CONT.tappe.map((x) => arco(x.colore, 40)).join('') + '</div>' +
+      '<p>Un\'app per il gruppo: itinerario giorno per giorno, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. I percorsi di ogni giorno si scelgono insieme: proponi i tuoi e voti quello che preferisci.</p></section>';
+    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e password') + '</h2><div class="pannello pieno">';
+    if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
+    else {
+      if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e la tua password.</p>';
+      h += htmlEntraConNome(INVITO.x.g, ok ? 'Il nome è quello con cui ti vedranno gli altri. Con nome e password entri anche da altri telefoni.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
+      h += '<p class="tenue" style="margin-top:10px">Gli altri vedono il tuo nome, i tuoi voti, le tue proposte, i posti che aggiungi e le cose da fare del gruppo che hai spuntato. Niente email né numero di telefono.</p>';
+    }
     h += '</div>';
+    if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro ? 'Ora installala sul telefono.' : 'Dopo aver scelto nome e password.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
+    if (dentro) h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn" href="#viaggio">Vai al viaggio</a></div>';
   }
-  return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
+  return { titolo: 'Invito', html: h, indietro: '#viaggio' };
 }
+/* ---------- Installazione dell'app e pagina di benvenuto per chi arriva da un invito ---------- */
+function piattaforma() {
+  const u = navigator.userAgent || '';
+  if (window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'installata';
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return /CriOS|FxiOS|EdgiOS/.test(u) ? 'ios-altro' : 'ios';
+  if (/Android/.test(u)) return /FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(u) ? 'android-app' : 'android';
+  return 'computer';
+}
+const ISTR = {
+  android: ['Android (Chrome)', [
+    'Apri il link in Chrome. Se si è aperto in una finestra di WhatsApp, tocca ⋮ in alto a destra e scegli "Apri in Chrome".',
+    'Tocca ⋮ in alto a destra e scegli "Installa app" oppure "Aggiungi a schermata Home", poi "Installa".',
+    'Apri Tutto Rajasthan dall\'icona: sei già dentro con il tuo nome.']],
+  ios: ['iPhone e iPad (Safari)', [
+    'Apri il link in Safari. Se si è aperto in un\'altra app o in un altro browser, copia il link e incollalo nella barra di Safari.',
+    'Tocca il pulsante Condividi (il quadrato con la freccia in su), scorri e scegli "Aggiungi alla schermata Home", poi "Aggiungi".',
+    'Apri Tutto Rajasthan dall\'icona. Su iPhone l\'app installata non vede l\'accesso fatto in Safari: incolla il link d\'invito nel riquadro che trovi e entra con lo stesso nome e la stessa password.']],
+  computer: ['Computer (Chrome o Edge)', [
+    'Apri il link in Chrome o in Edge.',
+    'Clicca l\'icona di installazione a destra nella barra degli indirizzi (uno schermo con la freccia), oppure dal menu ⋮ "Installa Tutto Rajasthan".',
+    'L\'app si apre in una finestra sua ed è nel menu delle applicazioni.']]
+};
+function htmlIstruzioniInstalla() {
+  const p = piattaforma();
+  if (p === 'installata') return '<div class="pannello"><p><b>Stai già usando l\'app installata.</b> Funziona anche senza rete, dopo averla aperta una volta con la rete.</p></div>';
+  const prima = p.indexOf('ios') === 0 ? 'ios' : p.indexOf('android') === 0 ? 'android' : 'computer';
+  let h = '';
+  if (p === 'ios-altro') h += '<p class="err">Su iPhone si installa solo da Safari: copia il link e aprilo in Safari.</p>';
+  if (installa) h += '<div class="azioni larghe"><button class="btn" data-az="installa">Installa l\'app adesso</button></div>';
+  const blocco = (k, aperto) => '<details class="piega istr"' + (aperto ? ' open' : '') + '><summary>' + esc(ISTR[k][0]) + '</summary><ol class="passi">' + ISTR[k][1].map((x) => '<li><div><p>' + esc(x) + '</p></div></li>').join('') + '</ol></details>';
+  h += blocco(prima, true) + Object.keys(ISTR).filter((k) => k !== prima).map((k) => blocco(k, false)).join('');
+  return h + '<p class="tenue" style="margin-top:10px">Installata, l\'app si apre a tutto schermo, funziona senza rete e il telefono non cancella i suoi dati.</p>';
+}
+function htmlIncollaInvito() {
+  return '<label>Hai un link d\'invito? Incollalo qui<input id="fLinkInvito" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…#invito/…"></label><p class="err" id="errLink" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="apriInvito">Apri l\'invito</button></div>';
+}
+function vistaInstalla() {
+  const benv = LS.get('rj.benvenuto', false);
+  let h = '';
+  if (benv) h += '<div class="pannello pieno benvenuto"><h3>Sei nel gruppo, ' + esc(io().n || '') + '</h3><p>Ultimo passo: installa l\'app sul telefono, così la apri con un tocco e funziona anche senza rete.</p></div>';
+  h += '<h2 class="sez">Installa l\'app</h2>' + htmlIstruzioniInstalla();
+  if (!ACC && FIREBASE_DB) h += '<h2 class="sez">Entra nel gruppo</h2><div class="pannello">' + htmlIncollaInvito() + '</div>';
+  h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn' + (benv ? '' : ' chiaro') + '" href="#viaggio">' + (benv ? 'Vai al viaggio' : 'Torna al viaggio') + '</a></div>';
+  return { titolo: 'Installa l\'app', html: h, indietro: '#impostazioni', dopo() { if (benv) LS.del('rj.benvenuto'); } };
+}
+async function azioneInstalla(az, el) {
+  if (az === 'apriInvito') {
+    const v = ($('#fLinkInvito').value || '').trim(), m = /#invito\/([a-z2-9]{12,40})/.exec(v) || /^([a-z2-9]{12,40})$/.exec(v), err = $('#errLink');
+    if (!m) { err.textContent = 'Non sembra un link d\'invito: copialo intero dal messaggio di WhatsApp.'; err.hidden = false; return true; }
+    location.hash = '#invito/' + m[1]; return true;
+  }
+  return false;
+}
+
 function linkInvito(t) { return location.origin + location.pathname + '#invito/' + t; }
 const DURATE = [['1', '24 ore'], ['3', '3 giorni'], ['7', '7 giorni'], ['partenza', 'Fino alla partenza (20 dicembre)'], ['0', 'Senza scadenza']];
 function scadenzaDa(v) { if (v === '0') return 0; if (v === 'partenza') return new Date(2026, 11, 20, 23, 59).getTime(); return Date.now() + (+v) * 86400000; }
@@ -1612,7 +1675,7 @@ function htmlImpostazioniGruppo() {
     return h + '</section>';
   }
   if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e la tua password.', '') + '</div>';
-  else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>';
+  else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>' + htmlIncollaInvito();
   h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'organizzatore?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return h + '</section>';
 }
@@ -1853,7 +1916,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1861,7 +1924,7 @@ function disegna() {
   v.innerHTML = r.html;
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
-  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', invito: 'viaggio', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo();
@@ -1881,7 +1944,8 @@ function prossimaScadenza() {
 }
 function vistaViaggio() {
   const oggi = oggiIso(), p = CONT.partenza, r = CONT.rientro;
-  let h = '<section class="apertura">';
+  let h = !ACC && FIREBASE_DB && piattaforma() === 'installata' && !codiceGruppo() ? '<div class="pannello pieno" style="margin-bottom:16px"><h3>Entra nel gruppo</h3>' + htmlIncollaInvito() + '</div>' : '';
+  h += '<section class="apertura">';
   if (oggi < p) { const n = giorniTra(oggi, p); h += '<h2 class="titolone">' + (n === 1 ? 'Domani si parte' : 'Tra ' + n + ' giorni si parte') + '</h2>'; }
   else if (oggi <= r) { const g = CONT.giorni.find((x) => x.data === oggi); h += '<h2 class="titolone">Giorno ' + (giorniTra(p, oggi) + 1) + ' di ' + (giorniTra(p, r) + 1) + (g ? ': ' + esc(g.titolo) : '') + '</h2>'; }
   else { h += '<h2 class="titolone">Viaggio concluso</h2>'; }
@@ -2485,7 +2549,7 @@ function vistaImpostazioni() {
 
   h += htmlImpostazioniGruppo();
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
-  h += '<p>' + (versioneNuova ? '<b>È pronta una versione nuova.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '</div><p class="tenue" id="msgApp"></p>';
+  h += '<p>' + (versioneNuova ? '<b>È pronta una versione nuova.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
     '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';
@@ -2597,6 +2661,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneAdmin(az, el)) return;
   if (await azioneDaFare(az, el)) return;
   if (await azioneMomento(az, el)) return;
+  if (await azioneInstalla(az, el)) return;
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
   else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }
@@ -2670,7 +2735,7 @@ window.addEventListener('hashchange', () => { leggiRotta(); disegna(); window.sc
 window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); mieSincronizza(); });
 window.addEventListener('offline', aggiornaStato);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installa = e; if (rotta.nome === 'impostazioni') disegna(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installa = e; if (['impostazioni', 'installa', 'invito'].indexOf(rotta.nome) >= 0) disegna(); });
 setInterval(() => sincronizza(false), 5 * 60 * 1000);
 setInterval(() => { if (document.visibilityState === 'visible') grSincronizza(); }, 2 * 60 * 1000);
 

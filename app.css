@@ -584,3 +584,13 @@ details.perche { margin-top: 4px; }
 details.perche summary { font-size: 14.5px; font-weight: 600; color: var(--indaco); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 @media (prefers-color-scheme: dark) { details.perche summary { color: #9cb0ff; } }
 details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
+
+/* ---------- Invito e installazione ---------- */
+.landing { padding: 8px 0 4px; }
+.landing .nastro { margin: 14px 0; }
+.landing > p:last-child { margin-top: 4px; }
+.num-passo { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--calendula); color: #1b1d2e; font: 700 17px/1 var(--testo, inherit); margin-right: 10px; vertical-align: 3px; }
+.istr { background: var(--foglio); border-radius: 18px; padding: 4px 16px; margin-bottom: 10px; }
+.istr summary { font-weight: 700; }
+.istr .passi { margin-bottom: 8px; }
+.benvenuto { border: 2px solid var(--calendula); margin-bottom: 8px; }
