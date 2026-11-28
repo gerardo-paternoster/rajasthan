@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.6';
+const VERSIONE = '2026-11-29.7';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -236,7 +236,17 @@ function graficoViaggio() {
 }
 
 /* ---------- Versione e aggiornamento dell'app ---------- */
-let versioneNuova = null, versionePronta = false;
+/* ---------- Tema: chiaro, scuro o come il sistema ---------- */
+function applicaTema() {
+  const t = LS.get('rj.tema', 'sistema'), r = document.documentElement;
+  if (t === 'chiaro' || t === 'scuro') r.setAttribute('data-tema', t); else r.removeAttribute('data-tema');
+  const scuro = t === 'scuro' || (t !== 'chiaro' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', scuro ? '#161a36' : '#24306b');
+}
+applicaTema();
+if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', applicaTema) : mq.addListener(applicaTema)); }
+
+let versioneNuova = null, versionePronta = false, versioneSito = '';
 // GitHub Pages tiene i file in cache fino a 10 minuti: subito dopo una pubblicazione può ancora dare app.js vecchio
 // anche se versione.json è già nuovo. Per questo la versione nuova si scarica con indirizzi "?fresco=VERSIONE"
 // (che saltano quella cache), si controlla che app.js sia davvero quello nuovo e solo allora si mette nella copia locale.
@@ -270,23 +280,26 @@ async function controllaVersione() {
     const r = await fetch('versione.json?fresco=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
+    versioneSito = (j && j.v) || '';
     versioneNuova = j && j.v && j.v !== VERSIONE ? j.v : null;
-    if (!versioneNuova) return;
+    if (!versioneNuova) { if (rotta.nome === 'impostazioni') disegnaSePossibile(); return; }
     // Si scarica in silenzio: quando è tutto sul dispositivo compare l'avviso, e "Aggiorna" ricarica e basta.
     try { await scaricaVersione(versioneNuova); versionePronta = true; } catch (e) { return; }
     const b = $('#bannerVersione'); if (b) b.hidden = false;
     if (rotta.nome === 'impostazioni') disegnaSePossibile();
   } catch (e) { /* senza rete non si controlla */ }
 }
-async function aggiornaApp(messaggio) {
+async function aggiornaApp(messaggio, forza) {
   const dire = (t) => { if (messaggio) messaggio.textContent = t; };
-  if (versionePronta) { location.reload(); return; }
+  if (versionePronta && !forza) { location.reload(); return; }
   if (!navigator.onLine) { dire('Serve la rete per aggiornare.'); return; }
   try {
     const r = await fetch('versione.json?fresco=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('sito');
-    const v = (await r.json()).v;
-    if (v === VERSIONE) { dire('Hai già l\'ultima versione (' + VERSIONE + ').'); return; }
+    const v = (await r.json()).v; versioneSito = v;
+    if (v === VERSIONE && !forza) { dire('Hai già l\'ultima versione (' + VERSIONE + ').'); return; }
+    // Riparazione: si assicura che il service worker ci sia, poi si riscrive la copia locale da capo.
+    if (forza && 'serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((ok) => setTimeout(ok, 8000))]); } catch (e) { /* si va avanti */ } }
     dire('Scarico la versione nuova…');
     for (let i = 0; ; i++) {
       try { await scaricaVersione(v); break; }
@@ -2587,8 +2600,12 @@ function vistaImpostazioni() {
   }
 
   h += htmlImpostazioniGruppo();
+  const tm = LS.get('rj.tema', 'sistema');
+  h += '<h2 class="sez">Aspetto</h2><section class="pannello pieno"><p>Tema dei colori</p><div class="scelta-tema" role="group" aria-label="Tema">' + [['sistema', 'Come il sistema'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro']].map(([k, n]) => '<button class="pill' + (k === tm ? ' on' : '') + '" data-az="tema" data-v="' + k + '" aria-pressed="' + (k === tm) + '">' + n + '</button>').join('') + '</div></section>';
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
-  h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>';
+  h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>' +
+    '<p class="tenue" style="margin-top:8px">In uso: ' + esc(VERSIONE) + (versioneSito ? '. Sul sito: ' + esc(versioneSito) : '') + '.</p>' +
+    '<details class="piega"><summary>L\'app non si aggiorna?</summary><p class="tenue">Riscarica da capo l\'app sul telefono, saltando ogni copia vecchia. Liste, spunte, accesso e foto restano.</p><div class="azioni"><button class="btn chiaro piccolo" data-az="riparaApp">Ripara l\'app</button></div></details>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
     '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';
@@ -2718,6 +2735,8 @@ $('#vista').addEventListener('click', async (e) => {
   else if (az === 'sync') sincronizza(true);
   else if (az === 'fotoVoci') { el.disabled = true; await scaricaFotoVoci($('#msgFoto')); el.disabled = false; }
   else if (az === 'aggiornaApp') { el.disabled = true; await aggiornaApp($('#msgApp')); el.disabled = false; }
+  else if (az === 'riparaApp') { el.disabled = true; await aggiornaApp($('#msgApp'), true); el.disabled = false; }
+  else if (az === 'tema') { LS.set('rj.tema', el.dataset.v); applicaTema(); disegna(); }
   else if (az === 'meteo') { el.disabled = true; await aggiornaMeteo(true); disegna(); }
   else if (az === 'togliToken') { LS.del('rj.token'); statoSync.fase = 'fermo'; disegna(); }
   else if (az === 'salvaToken') {

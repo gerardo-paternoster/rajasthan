@@ -23,8 +23,17 @@
   --testo: "Mukta", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --barra: 70px;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) {
+    --calce: #0f1226;
+    --foglio: #191d3a;
+    --inchiostro: #eeece4;
+    --tenue: #a4a9c4;
+    --linea: #2c3158;
+    --indaco: #161a36;
+    --robbia: #f08a80;
+    --foglia: #7ccfa9;
+  } }
+:root[data-tema="scuro"] {
     --calce: #0f1226;
     --foglio: #191d3a;
     --inchiostro: #eeece4;
@@ -34,7 +43,9 @@
     --robbia: #f08a80;
     --foglia: #7ccfa9;
   }
-}
+:root { color-scheme: light dark; }
+:root[data-tema="chiaro"] { color-scheme: light; }
+:root[data-tema="scuro"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -146,7 +157,8 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .tappe .gradi b { display: block; font: 400 22px/1 var(--display); color: var(--inchiostro); }
 .generali { display: flex; align-items: center; gap: 14px; background: var(--foglio); border-radius: 18px; padding: 14px 16px; margin-bottom: 8px; }
 .generali svg { flex: none; width: 30px; height: 30px; color: var(--indaco); }
-@media (prefers-color-scheme: dark) { .generali svg { color: var(--calendula); } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .generali svg { color: var(--calendula); } }
+:root[data-tema="scuro"] .generali svg { color: var(--calendula); }
 
 .fascia { margin: -16px -16px 0; padding: 22px 16px 20px; background: var(--citta); color: var(--su-citta); position: relative; overflow: hidden; }
 .fascia .titolone { position: relative; }
@@ -235,7 +247,8 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .spunta::before { content: ""; position: absolute; inset: -8px; }
 .spunta.on { background: var(--foglia); border-color: var(--foglia); }
 .spunta.on::after { content: ""; position: absolute; left: 10px; top: 3px; width: 8px; height: 16px; border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: rotate(45deg); }
-@media (prefers-color-scheme: dark) { .spunta.on::after { border-color: #0f1226; } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .spunta.on::after { border-color: #0f1226; } }
+:root[data-tema="scuro"] .spunta.on::after { border-color: #0f1226; }
 .punti li { padding: 10px 0 10px 22px; border-top: 1px solid var(--linea); position: relative; }
 .punti li:first-child { border-top: 0; }
 .punti li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 9px; height: 9px; border-radius: 2px; background: var(--citta); transform: rotate(45deg); }
@@ -259,13 +272,15 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .lista li.fatto h3 { text-decoration: line-through; color: var(--tenue); font-weight: 400; }
 .meta { margin-top: 6px; font-size: 14.5px; font-weight: 600; }
 .quando-voce { color: var(--indaco); }
-@media (prefers-color-scheme: dark) { .quando-voce { color: #9cb0ff; } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .quando-voce { color: #9cb0ff; } }
+:root[data-tema="scuro"] .quando-voce { color: #9cb0ff; }
 .quando-voce.scaduta { color: var(--robbia); }
 .stato-voce { flex: none; border: 0; border-radius: 16px; padding: 7px 11px; font-size: 13px; font-weight: 700; min-height: 36px; background: var(--linea); }
 .s-posseduto { background: color-mix(in srgb, var(--foglia) 20%, transparent); color: var(--foglia); }
 .s-da-comprare { background: color-mix(in srgb, var(--robbia) 16%, transparent); color: var(--robbia); }
 .s-da-decidere { background: color-mix(in srgb, var(--calendula) 30%, transparent); color: #6d4a00; }
-@media (prefers-color-scheme: dark) { .s-da-decidere { color: var(--calendula); } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .s-da-decidere { color: var(--calendula); } }
+:root[data-tema="scuro"] .s-da-decidere { color: var(--calendula); }
 .piu { width: 100%; min-height: 52px; border: 2px dashed var(--tenue); border-radius: 18px; background: transparent; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .piu svg { width: 22px; height: 22px; }
 
@@ -593,7 +608,8 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .consigli .w { color: var(--tenue); font-size: 15.5px; margin-top: 3px; }
 details.perche { margin-top: 4px; }
 details.perche summary { font-size: 14.5px; font-weight: 600; color: var(--indaco); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
-@media (prefers-color-scheme: dark) { details.perche summary { color: #9cb0ff; } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) details.perche summary { color: #9cb0ff; } }
+:root[data-tema="scuro"] details.perche summary { color: #9cb0ff; }
 details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 
 /* ---------- Invito e installazione ---------- */
@@ -605,3 +621,7 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .istr summary { font-weight: 700; }
 .istr .passi { margin-bottom: 8px; }
 .benvenuto { border: 2px solid var(--calendula); margin-bottom: 8px; }
+
+.scelta-tema { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.scelta-tema .pill { font: inherit; font-weight: 600; background: var(--foglio); }
+.scelta-tema .pill.on { background: var(--inchiostro); color: var(--calce); border-color: var(--inchiostro); }
