@@ -559,3 +559,28 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .df-mod { flex: 1; }
 .spunta:disabled { opacity: .4; }
 .tab a { min-width: 0; font-size: 12.5px; }
+
+/* ---------- Fotografia: consiglio del momento e scatti ---------- */
+.k-mom { font-size: 15px; font-weight: 600; color: var(--tenue); margin: 14px 0 6px; }
+.pill-riga { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.pill-riga::-webkit-scrollbar { display: none; }
+.pill-riga .pill { flex: none; background: var(--foglio); font: inherit; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.mom-vivo { margin: 14px 2px 0; }
+.consiglio { background: var(--foglio); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.consiglio h3 { font-size: 18px; margin-bottom: 4px; }
+.consiglio.primo { border: 2px solid var(--calendula); }
+.consiglio > p { margin-top: 4px; }
+.imp.corta { margin: 8px 0 4px; }
+.consiglio .punti { margin: 6px 0; }
+.scatti li { padding: 12px 0; border-top: 1px solid var(--linea); }
+.scatti li:first-child { border-top: 0; }
+.scatti h3 { font-size: 17px; }
+.scatti p { margin-top: 3px; }
+.consigli li { padding: 12px 0 12px 22px; border-top: 1px solid var(--linea); position: relative; }
+.consigli li:first-child { border-top: 0; }
+.consigli li::before { content: ""; position: absolute; left: 2px; top: 21px; width: 9px; height: 9px; border-radius: 2px; background: var(--calendula); transform: rotate(45deg); }
+.consigli .w { color: var(--tenue); font-size: 15.5px; margin-top: 3px; }
+details.perche { margin-top: 4px; }
+details.perche summary { font-size: 14.5px; font-weight: 600; color: var(--indaco); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+@media (prefers-color-scheme: dark) { details.perche summary { color: #9cb0ff; } }
+details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }

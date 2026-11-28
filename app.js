@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-28.10';
+const VERSIONE = '2026-11-29.1';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -17,7 +17,7 @@ const LISTE = {
   bagagli: { nome: 'Bagagli', spunta: 'nello zaino', stati: ['posseduto', 'da comprare', 'da decidere'] },
   documenti: { nome: 'Documenti e salute', spunta: 'fatto', conData: true }
 };
-const FOTO = { situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
+const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
 
 /* ---------- Memoria locale ---------- */
 let memoriaOk = true;
@@ -2009,7 +2009,13 @@ function vistaTappa(arg) {
   h += htmlDoveDormire(t);
   h += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
-  if (sit.length && proprietario()) h += '<h2 class="sez">' + arco(t.colore, 18) + 'Fotografia qui</h2><div class="pannello rimandi">' + sit.map((v) => '<a href="#foto/s/' + esc(v.id) + '"><div><h3>' + esc(v.titolo) + '</h3><p class="tenue">' + esc(v.sotto || '') + '</p></div>' + ICO.freccia + '</a>').join('') + '</div>';
+  const scT = proprietario() ? scattiPer(t, '') : [];
+  if ((sit.length || scT.length) && proprietario()) {
+    const g0 = giorniDi(t.id)[0], vivo = momentoVivo(t);
+    h += '<h2 class="sez">' + arco(t.colore, 18) + 'Fotografia qui</h2>';
+    h += '<a class="prossima" href="#foto/adesso/' + esc(t.id) + '">' + ICO.bussola + '<div><b>' + (vivo ? 'Cosa fotografare adesso' : 'Consigli per luce e meteo') + '</b><span>' + (vivo ? esc(FASI[vivo.fase]) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') : 'Scegli il momento e il cielo') + '</span></div></a>';
+    if (scT.length) h += '<div class="pannello"><ul class="scatti">' + scT.map((s) => htmlScatto(s, t, g0 && g0.data)).join('') + '</ul></div>';
+  }
   const gg = giorniDi(t.id);
   if (gg.length) h += '<div class="azioni larghe">' + gg.map((g) => '<a class="chip" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + 'Percorsi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   if (gg.length && proprietario()) h += '<div class="azioni larghe">' + gg.map((g) => '<a class="chip" href="#diario/' + esc(g.data) + '">' + ICO.penna + 'Diario del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
@@ -2267,6 +2273,98 @@ function salvaSim(f) {
 }
 
 /* ---------- Fotografia ---------- */
+/* ---------- Consiglio del momento: dalla luce (alba e tramonto della tappa) e dal meteo, la situazione adatta ----------
+   Le situazioni hanno fasi (alba, oro, giorno, mezzogiorno, blu, notte), meteo (sereno, coperto, foschia; vuoto = qualunque),
+   prio (più basso = prima) e solo (tappe in cui ha senso). Gli scatti (tipo "scatto") sono legati a una tappa e a una fase. */
+const FASI = { alba: 'Alba', oro: 'Ora d\'oro', giorno: 'Giorno', mezzogiorno: 'Mezzogiorno', blu: 'Ora blu', notte: 'Notte' };
+const METEI = { sereno: 'Sereno', coperto: 'Coperto', foschia: 'Foschia o nebbia' };
+let MOM = { tappa: '', fase: '', meteo: '' };   // scelte a mano nella vista "Adesso"
+function minuti(hm) { const p = String(hm).split(':'); return +p[0] * 60 + +p[1]; }
+function hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function oraIndia() { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); return minuti(p); }
+function isoIndia() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); }
+// Finestre di luce di un giorno in una tappa, in minuti (ora indiana).
+function finestre(t, iso) {
+  const a = sole(iso, t.lat, t.lon, true), s = sole(iso, t.lat, t.lon, false); if (!a || !s) return null;
+  const A = minuti(a), S = minuti(s);
+  return { alba: [A - 35, A + 15], oro1: [A + 15, A + 75], oro2: [S - 75, S], blu: [S, S + 35], mezzo: [690, 900], A, S };
+}
+function faseDa(t, iso, m) {
+  const f = finestre(t, iso); if (!f) return 'giorno';
+  if (m < f.alba[0] || m >= f.blu[1]) return 'notte';
+  if (m < f.alba[1]) return 'alba';
+  if (m < f.oro1[1] || m >= f.oro2[0] && m < f.S) return 'oro';
+  if (m >= f.S) return 'blu';
+  if (m >= f.mezzo[0] && m < f.mezzo[1]) return 'mezzogiorno';
+  return 'giorno';
+}
+function meteoDa(c, aqi) {
+  if (c === 45 || c === 48 || (aqi != null && aqi >= 150)) return 'foschia';
+  if (c != null && c >= 3) return 'coperto';
+  return 'sereno';
+}
+// Tappa di oggi durante il viaggio (la prima del giorno), altrimenti nessuna.
+function tappaDiOggi() { const g = CONT.giorni.find((x) => x.data === isoIndia()); return g && g.tappe.length ? tappa(g.tappe[0]) : null; }
+// Stato "adesso" per una tappa: dal vivo se oggi siamo lì, altrimenti null.
+function momentoVivo(t) {
+  const oggi = tappaDiOggi(); if (!oggi || oggi.id !== t.id) return null;
+  const m = oraIndia(), fase = faseDa(t, isoIndia(), m), x = METEO && METEO.per[t.id], fresco = METEO && Date.now() - METEO.t < 3 * 3600e3;
+  const meteo = x && x.ora && fresco ? meteoDa(x.ora.c, x.aria && x.aria.aqi) : '';
+  return { fase, meteo, m };
+}
+function situazioniPer(t, fase, meteo) {
+  return fotoDi('situazione').filter((v) => (v.fasi || []).indexOf(fase) >= 0 && (!(v.meteo || []).length || !meteo || v.meteo.indexOf(meteo) >= 0) && (!v.solo || v.solo.indexOf(t.id) >= 0))
+    .sort((a, b) => (((a.dove || []).indexOf(t.id) < 0) - ((b.dove || []).indexOf(t.id) < 0)) || (a.prio || 99) - (b.prio || 99));
+}
+const VICINE = { alba: ['alba', 'oro'], oro: ['oro', 'alba'], giorno: ['giorno', 'mezzogiorno'], mezzogiorno: ['mezzogiorno', 'giorno'], blu: ['blu', 'notte'], notte: ['notte', 'blu'] };
+function scattiPer(t, fase) { const v = VICINE[fase] || [fase]; return fotoDi('scatto').filter((s) => s.tappa === t.id && (!fase || v.indexOf(s.fase) >= 0)).sort((a, b) => v.indexOf(a.fase) - v.indexOf(b.fase) || perOrdine(a, b)); }
+// Testo con gli orari di una fase in un giorno, per esempio "16:41–17:56 (e 7:30–8:30)".
+function orariFase(t, iso, fase) {
+  const f = finestre(t, iso); if (!f) return '';
+  const r = (x) => hm(x[0]) + '–' + hm(x[1]);
+  return { alba: r(f.alba), oro: r(f.oro1) + ' e ' + r(f.oro2), blu: r(f.blu), mezzogiorno: r(f.mezzo), giorno: hm(f.oro1[1]) + '–' + hm(f.oro2[0]), notte: 'dalle ' + hm(f.blu[1]) }[fase] || '';
+}
+function htmlSituazioneBreve(v, prima) {
+  const r = v.ricetta && ricettaPerChiave(v.ricetta);
+  let h = '<article class="consiglio' + (prima ? ' primo' : '') + '"><h3><a href="#foto/s/' + esc(v.id) + '">' + esc(v.titolo) + '</a></h3><p>' + esc(v.perche || '') + '</p>';
+  if (prima) {
+    h += '<ul class="imp corta">' + (v.imp || []).slice(0, 3).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span></li>').join('') + '</ul>';
+    if (r) h += '<p class="tenue">Ricetta: <span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</p>';
+  }
+  return h + '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(v.id) + '">Scheda completa</a></p></article>';
+}
+function htmlScatto(s, t, iso) {
+  const sit = voce('foto', s.sit);
+  return '<li><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(FASI[s.fase] || '') + (iso ? ', ' + esc(orariFase(t, iso, s.fase)) : '') + ' · ' + esc(s.dove || '') + '</p><p>' + esc(s.consiglio || '') + '</p>' +
+    (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : '') + '</li>';
+}
+function vistaAdesso(arg) {
+  const vivo0 = tappaDiOggi();
+  const t = tappa(arg) || tappa(MOM.tappa) || vivo0 || CONT.tappe[0];
+  if (MOM.tappa !== t.id) { MOM = { tappa: t.id, fase: '', meteo: '' }; }
+  const vivo = momentoVivo(t);
+  const fase = MOM.fase || (vivo ? vivo.fase : 'oro'), meteo = MOM.meteo || (vivo && vivo.meteo) || 'sereno';
+  const gg = giorniDi(t.id), iso = vivo ? isoIndia() : (gg[0] && gg[0].data);
+  let h = '<label>Dove<select id="momTappa">' + CONT.tappe.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>').join('') + '</select></label>';
+  h += '<p class="k-mom">Luce</p><div class="pill-riga">' + Object.keys(FASI).map((k) => '<button class="pill' + (k === fase ? ' on' : '') + '" data-az="momFase" data-v="' + k + '" aria-pressed="' + (k === fase) + '">' + FASI[k] + '</button>').join('') + '</div>';
+  h += '<p class="k-mom">Cielo</p><div class="pill-riga">' + Object.keys(METEI).map((k) => '<button class="pill' + (k === meteo ? ' on' : '') + '" data-az="momMeteo" data-v="' + k + '" aria-pressed="' + (k === meteo ? 'true' : 'false') + '">' + METEI[k] + '</button>').join('') + '</div>';
+  if (vivo && !MOM.fase && !MOM.meteo) h += '<p class="tenue mom-vivo">Adesso a ' + esc(t.nome) + ': ' + esc(FASI[vivo.fase].toLowerCase()) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') + ' (ore ' + hm(vivo.m) + ').</p>';
+  else if (iso) h += '<p class="tenue mom-vivo">' + esc(FASI[fase]) + ' a ' + esc(t.nome) + (vivo ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + ': ' + esc(orariFase(t, iso, fase)) + ', ora indiana.</p>';
+  const sit = situazioniPer(t, fase, meteo);
+  h += '<h2 class="sez">Cosa fotografare e come</h2>';
+  h += sit.length ? sit.slice(0, 3).map((v, i) => htmlSituazioneBreve(v, i === 0)).join('') : '<div class="pannello"><p class="tenue">Con questa luce conviene aspettare: guarda gli orari dei momenti buoni qui sotto.</p></div>';
+  const sc = scattiPer(t, fase);
+  if (sc.length) h += '<h2 class="sez">Scatti da fare a ' + esc(t.nome) + '</h2><div class="pannello"><ul class="scatti">' + sc.map((s) => htmlScatto(s, t, iso)).join('') + '</ul></div>';
+  if (iso) { const f = finestre(t, iso); if (f) h += '<h2 class="sez">Momenti buoni' + (vivo ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + '</h2><div class="pannello"><dl class="coppie"><dt>Alba</dt><dd>' + hm(f.A) + ' (luce blu da ' + hm(f.alba[0]) + ')</dd><dt>Ora d\'oro</dt><dd>' + hm(f.oro1[0]) + '–' + hm(f.oro1[1]) + ' e ' + hm(f.oro2[0]) + '–' + hm(f.S) + '</dd><dt>Tramonto</dt><dd>' + hm(f.S) + '</dd><dt>Ora blu</dt><dd>' + hm(f.blu[0]) + '–' + hm(f.blu[1]) + '</dd></dl><p class="tenue">Orari calcolati sul telefono, ora indiana: approssimati di qualche minuto.</p></div>'; }
+  return h;
+}
+async function azioneMomento(az, el) {
+  if (az === 'momFase') { MOM.fase = el.dataset.v; disegna(); return true; }
+  if (az === 'momMeteo') { MOM.meteo = el.dataset.v; disegna(); return true; }
+  return false;
+}
+document.addEventListener('change', (e) => { if (e.target.id === 'momTappa') location.hash = '#foto/adesso/' + e.target.value; });
+
 function fotoDi(tipo) { return voci('foto').filter((v) => v.tipo === tipo).sort(perOrdine); }
 function ricettaPerChiave(k) { return voci('foto').find((v) => v.tipo === 'ricetta' && v.chiave === k); }
 function htmlNote(v) {
@@ -2279,9 +2377,12 @@ function vistaFoto(arg) {
     const v = voce('foto', arg.slice(2)); if (!v || v.tipo !== 'situazione') return vistaFoto('situazioni');
     const r = v.ricetta && ricettaPerChiave(v.ricetta);
     let h = '<h2 class="titolone">' + esc(v.titolo) + '</h2><p class="tenue">' + esc(v.sotto || '') + '</p><p class="intro-foto">' + esc(v.perche || '') + '</p>';
-    h += '<h2 class="sez">Impostazioni</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span></li>').join('') + '</ul></div>';
+    if ((v.fasi || []).length) h += '<p class="tenue">Rende con: ' + esc(v.fasi.map((k) => FASI[k]).filter(Boolean).join(', ').toLowerCase()) + ((v.meteo || []).length ? '; cielo ' + esc(v.meteo.map((k) => METEI[k]).join(' o ').toLowerCase()) : '') + '.</p>';
+    h += '<h2 class="sez">Impostazioni</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<details class="perche"><summary>Perché</summary><p>' + esc(x[3]) + '</p></details>' : '') + '</li>').join('') + '</ul></div>';
     if (r) h += '<div class="pannello rimandi"><a href="#foto/r/' + esc(r.id) + '"><div><span class="k piccolo">Ricetta consigliata</span><h3><span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</h3></div>' + ICO.freccia + '</a></div>';
-    h += '<h2 class="sez">Sul posto</h2><div class="pannello"><ol class="passi">' + (v.passi || []).map((x) => '<li><div><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></div></li>').join('') + '</ol></div>';
+    h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
+    const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
+    if (sc.length) h += '<h2 class="sez">Dove farla</h2><div class="pannello"><ul class="scatti">' + sc.map((x) => { const tt = tappa(x.tappa); const g = tt && giorniDi(tt.id)[0]; return tt ? htmlScatto(Object.assign({}, x, { titolo: tt.nome + ': ' + x.titolo }), tt, g && g.data) : ''; }).join('') + '</ul></div>';
     if ((v.errori || []).length) h += '<h2 class="sez">Errori tipici</h2><div class="pannello"><ul class="errori">' + v.errori.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     const dove = (v.dove || []).map(tappa).filter(Boolean);
     if (dove.length) h += '<h2 class="sez">Dove</h2><div class="azioni">' + dove.map((t) => '<a class="chip citta" href="#tappa/' + esc(t.id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>').join('') + '</div>';
@@ -2299,10 +2400,12 @@ function vistaFoto(arg) {
     if (v.url) h += '<p class="pie">Ricetta di Fuji X Weekly: <a href="' + esc(v.url) + '" target="_blank" rel="noopener">pagina originale</a>.</p>';
     return { titolo: 'Ricetta', html: h, indietro: '#foto/ricette' };
   }
-  const sez = FOTO[arg] ? arg : (FOTO[LS.get('rj.foto', '')] ? LS.get('rj.foto') : 'situazioni');
+  const [sez0, argT] = String(arg).split('/');
+  const sez = FOTO[sez0] ? sez0 : (FOTO[LS.get('rj.foto', '')] ? LS.get('rj.foto') : 'adesso');
   LS.set('rj.foto', sez);
   let h = '<div class="sotto">' + Object.keys(FOTO).map((k) => '<a href="#foto/' + k + '"' + (k === sez ? ' class="qui" aria-current="true"' : '') + '>' + esc(FOTO[k]) + '</a>').join('') + '</div>';
-  if (sez === 'situazioni') {
+  if (sez === 'adesso') h += vistaAdesso(argT);
+  else if (sez === 'situazioni') {
     h += '<div class="pannello"><ul class="schede-foto">' + fotoDi('situazione').map((v) => { const r = v.ricetta && ricettaPerChiave(v.ricetta); return '<li><a href="#foto/s/' + esc(v.id) + '"><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.sotto || '') + (r ? '<br><span class="slot" style="margin-top:6px">' + esc(r.slot) + '</span>' + esc(r.titolo) : '') + '</p>' + ICO.freccia + '</a></li>'; }).join('') + '</ul></div>';
   } else if (sez === 'ricette') {
     h += '<p class="tenue" style="margin-bottom:12px">Le sette ricette salvate in fotocamera, con l\'uso consigliato per questo viaggio.</p><div class="pannello"><ul class="schede-foto">' + fotoDi('ricetta').map((v) => '<li><a href="#foto/r/' + esc(v.id) + '"><h3><span class="slot">' + esc(v.slot) + '</span>' + esc(v.titolo) + '</h3><p>' + esc(v.quando || '') + '</p>' + ICO.freccia + '</a></li>').join('') + '</ul></div>';
@@ -2482,6 +2585,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneGruppo(az, el)) return;
   if (await azioneAdmin(az, el)) return;
   if (await azioneDaFare(az, el)) return;
+  if (await azioneMomento(az, el)) return;
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
   else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }
