@@ -390,10 +390,7 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg"
      },
      "q": "Red Fort, Delhi",
-     "c": [
-      28.6562,
-      77.241
-     ],
+     "c": "La reggia dei Moghul. Il 4 gennaio è lunedì, giorno di chiusura: si vede da fuori.",
      "w": {
       "it": "Forte Rosso",
       "en": "Red Fort"
@@ -1546,7 +1543,7 @@
     },
     {
      "t": "Templi jainisti nel forte",
-     "d": "Per i non jainisti l'orario è ridotto, di solito solo al mattino: conviene organizzare la visita del forte attorno a questo.",
+     "d": "Per i non jainisti si visitano solo la mattina, fino a mezzogiorno: conviene organizzare la visita del forte attorno a questo.",
      "x": [
       [
        "Cos'è",
@@ -1687,7 +1684,7 @@
       ],
       [
        "Cosa aspettarsi",
-       "Giro in cammello o jeep, tramonto sulle dune, cena con musica e danze del deserto (spesso le danzatrici kalbelia). Nei pacchetti c'è spesso la notte in tenda: per noi è da confermare."
+       "Giro in cammello o jeep, tramonto sulle dune, cena con musica e danze del deserto (spesso le danzatrici kalbelia). Nei pacchetti c'è spesso la notte in tenda."
       ],
       [
        "Da sapere",
@@ -3687,10 +3684,7 @@
       ]
      ],
      "q": "Vijay Stambh, Chittorgarh",
-     "c": [
-      24.8879,
-      74.6452
-     ],
+     "c": "Vijay Stambh: nove piani di pietra scolpita, della metà del Quattrocento.",
      "f": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Tower_of_victory.jpg/500px-Tower_of_victory.jpg",
       "autore": "Schwiki",
@@ -3729,7 +3723,7 @@
     },
     {
      "t": "Palazzo di Rana Kumbha",
-     "d": "Le rovine del palazzo reale, il più antico edificio del forte.",
+     "d": "Le rovine del palazzo reale, uno degli edifici più antichi del forte.",
      "x": [
       [
        "Cos'è",
@@ -3826,7 +3820,7 @@
     },
     {
      "t": "Pyaaz kachori",
-     "d": "Kachori sfogliata ripiena di cipolla speziata: la colazione di Jodhpur e Jaipur.",
+     "d": "Kachori sfogliata ripiena di cipolla speziata, a colazione.",
      "piccante": 2,
      "veg": true,
      "x": [
@@ -3884,7 +3878,7 @@
     },
     {
      "t": "Ghevar",
-     "d": "Dolce a nido d'ape imbevuto di sciroppo, tipico di Jaipur.",
+     "d": "Dolce a nido d'ape imbevuto di sciroppo.",
      "piccante": 0,
      "veg": true,
      "x": [
@@ -5511,7 +5505,7 @@
       ],
       [
        "Da sapere",
-       "Orari indicati 7:30–18:30; biglietto per stranieri indicato tra 250 e 300 ₹, da verificare. Non si scende sui gradini."
+       "Orari indicati 7:30–18:30; biglietto per stranieri 300 ₹ in contanti, 250 ₹ online. Non si scende sui gradini."
       ],
       [
        "Quanto tempo",
@@ -5728,10 +5722,7 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg"
      },
      "q": "Agra Fort",
-     "c": [
-      27.1795,
-      78.0211
-     ],
+     "c": "La fortezza moghul di arenaria rossa, a circa 2,5 km dal Taj.",
      "w": {
       "it": "Forte di Agra",
       "en": "Agra Fort"
