@@ -6,12 +6,12 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.3';
+const VERSIONE = '2026-11-29.4';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
 // Ogni sezione è un file a sé: sincronizzazione (GitHub o Drive) e copia di sicurezza la includono da sole.
-const SEZIONI = ['segni', 'diario', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
+const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
   scadenze: { nome: 'Scadenze', spunta: 'fatto', conData: true },
   bagagli: { nome: 'Bagagli', spunta: 'nello zaino', stati: ['posseduto', 'da comprare', 'da decidere'] },
@@ -488,7 +488,7 @@ function mostraAvvisoMemoria() { const a = $('#avvisoMemoria'); if (a) a.hidden 
 /* ---------- Account (Firebase Authentication via REST, accesso col numero di telefono) ---------- */
 // Chiave API web di Firebase: non è un segreto, identifica solo il progetto.
 const FIREBASE_API_KEY = 'AIzaSyBkU8Dr_7L9hc_GlBO5f-2ynrsNEugd4cg';
-// Account di Gerry: su questi le sezioni personali (Liste, Foto, Diario) si attivano anche su un dispositivo nuovo.
+// Account di Gerry: su questi le sezioni personali (Liste, Foto) si attivano anche su un dispositivo nuovo.
 const PROPRIETARI = ['0nVrz5ha5XVtEXAaBAgfNfjrgL23'];
 const URL_AUTH = 'https://identitytoolkit.googleapis.com/v1/';
 let ACC = LS.get('rj.acc', null);
@@ -907,7 +907,7 @@ async function azioneAdmin(az, el) {
 function proprietario() {
   return !!(LS.get('rj.proprietario', false) || modoSync() || (ACC && PROPRIETARI.indexOf(ACC.uid) >= 0));
 }
-const SEZ_PERSONALI = ['liste', 'sim', 'foto', 'diario'];
+const SEZ_PERSONALI = ['liste', 'sim', 'foto'];
 function aggiornaModoOspite() {
   const p = proprietario();
   if (p && !LS.get('rj.proprietario', false)) LS.set('rj.proprietario', true);
@@ -1893,6 +1893,7 @@ async function azioneDaFare(az, el) {
 // Le pagine vecchie in cache non hanno la scheda "Da fare": la crea lo script.
 document.addEventListener('change', (e) => { if (e.target.name === 'dfDove') document.querySelectorAll('input[name="dfDove"]').forEach((x) => x.parentNode.classList.toggle('on', x.checked)); });
 function aggiungiSchedaDaFare() {
+  const vecchia = document.querySelector('.tab [data-tab="diario"]'); if (vecchia) vecchia.remove();
   const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="dafare"]')) return;
   const a = document.createElement('a'); a.href = '#dafare'; a.dataset.tab = 'dafare';
   a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.3 2.3 4.7-5"/></svg>Da fare';
@@ -1916,7 +1917,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1962,17 +1963,16 @@ function vistaViaggio() {
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
     const cl = g.data === oggi ? ' class="oggi"' : (g.data < oggi ? ' class="passato"' : '');
-    const d = voce('diario', 'g-' + g.data), t0 = g.tappe.length ? tappa(g.tappe[0]) : null;
+    const t0 = g.tappe.length ? tappa(g.tappe[0]) : null;
     h += '<li' + cl + stileCitta(t0) + '><span class="perla">' + (i + 1) + '</span><div class="cosa"><span class="quando">' + esc(fmtLungo.format(dataDa(g.data))) + '</span><h3>' + esc(g.titolo) + '</h3>';
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
     if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Percorsi') + '</a>'; }
-    if (proprietario()) h += '<a class="chip' + (d && d.testo ? ' scritto' : '') + '" href="#diario/' + esc(g.data) + '" aria-label="Diario del ' + esc(fmtBreve.format(dataDa(g.data))) + '">' + ICO.penna + (d && d.testo ? 'Scritto' : 'Diario') + '</a>';
     h += '</div></div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste, diario e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
@@ -2082,7 +2082,6 @@ function vistaTappa(arg) {
   }
   const gg = giorniDi(t.id);
   if (gg.length) h += '<div class="azioni larghe">' + gg.map((g) => '<a class="chip" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + 'Percorsi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
-  if (gg.length && proprietario()) h += '<div class="azioni larghe">' + gg.map((g) => '<a class="chip" href="#diario/' + esc(g.data) + '">' + ICO.penna + 'Diario del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   let pie = METEO ? 'Meteo di Open-Meteo, aggiornato il ' + esc(fmtOra.format(new Date(METEO.t))) + '. ' : '';
   if (t.foto && t.foto.url) pie += 'Foto: ' + esc(t.foto.soggetto || '') + ', di ' + esc(t.foto.autore) + ', <a href="' + esc(t.foto.pagina) + '" target="_blank" rel="noopener">' + esc(t.foto.licenza) + ', Wikimedia Commons</a>.';
   if (pie) h += '<p class="pie">' + pie + '</p>';
@@ -2500,23 +2499,6 @@ function vistaFoto(arg) {
   return { titolo: 'Fotografia', html: h };
 }
 
-function vistaDiario(arg) {
-  const oggi = oggiIso();
-  let h = '<p class="tenue" style="margin-bottom:12px">Si salva da solo mentre scrivi.</p>';
-  const note = voce('diario', 'note');
-  h += '<section class="pannello pieno giorno-d"><h2>Note generali</h2><textarea data-campo="diario|note" rows="3" placeholder="Appunti che non appartengono a un giorno preciso">' + esc(note ? note.testo : '') + '</textarea></section>';
-  CONT.giorni.forEach((g, i) => {
-    const v = voce('diario', 'g-' + g.data), t0 = g.tappe.length ? tappa(g.tappe[0]) : null;
-    h += '<section class="pannello pieno giorno-d' + (g.data === oggi ? ' oggi' : '') + '" id="d-' + g.data + '"' + stileCitta(t0) + '><h2><span class="perla">' + (i + 1) + '</span>' + esc(fmtLungo.format(dataDa(g.data))) + '</h2><p class="tenue">' + esc(g.titolo) + '</p><textarea data-campo="diario|g-' + g.data + '" rows="' + (v && v.testo ? 5 : 2) + '" placeholder="Cosa ho visto, mangiato, cosa ricordare">' + esc(v ? v.testo : '') + '</textarea></section>';
-  });
-  return {
-    titolo: 'Diario', html: h, dopo() {
-      const bersaglio = arg || (oggi >= CONT.partenza && oggi <= CONT.rientro ? oggi : '');
-      const el = bersaglio && document.getElementById('d-' + bersaglio);
-      if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); if (arg) { const ta = $('textarea', el); if (ta) ta.focus({ preventScroll: true }); } }
-    }
-  };
-}
 
 let installa = null;
 function vistaImpostazioni() {
@@ -2526,7 +2508,7 @@ function vistaImpostazioni() {
   h += '<h2 class="sez">Dove stanno i tuoi dati</h2><section class="pannello pieno"><div id="statoDett">' + htmlStatoSync() + '</div>';
   if (modo === 'github') h += '<p class="tenue">Repository: ' + esc(repo()) + '</p><div class="azioni larghe"><button class="btn" data-az="sync">Sincronizza ora</button><button class="btn chiaro" data-az="togliToken">Scollega GitHub</button></div>';
   else if (modo === 'drive') h += '<p class="tenue">Cartella "' + esc(CARTELLA_DRIVE) + '" nel tuo Drive.</p><p class="err" id="errDrive" hidden></p><div class="azioni larghe">' + (driveToken() ? '<button class="btn" data-az="sync">Sincronizza ora</button>' : '<button class="btn" data-az="driveAccedi">Rinnova l\'accesso a Google</button>') + '<button class="btn chiaro" data-az="driveEsci">Scollega Google Drive</button></div>';
-  else h += '<p class="tenue">Liste, spunte e diario si salvano da soli qui. Per ritrovarli sugli altri dispositivi collega GitHub qui sotto.</p>';
+  else h += '<p class="tenue">Liste e spunte si salvano da sole qui. Per ritrovarli sugli altri dispositivi collega GitHub qui sotto.</p>';
   h += '</section>';
 
 
