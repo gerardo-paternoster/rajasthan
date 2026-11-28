@@ -3486,6 +3486,91 @@
      "w": {
       "en": "Safed maas"
      }
+    },
+    {
+     "t": "Dal baati churma",
+     "d": "Palline di pane cotte sulla brace, lenticchie e un dolce sbriciolato di grano, ghee e zucchero.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Il piatto simbolo del Rajasthan, nato per il deserto: le baati sono palline dure di pane cotte sulla brace e intinte nel ghee; si spezzano nel dal, la zuppa di lenticchie; il churma è un dolce di grano sbriciolato con ghee e zucchero."
+      ],
+      [
+       "Come si mangia",
+       "Si sbriciolano le baati nel dal con le mani. Il churma si alterna o si mangia alla fine."
+      ],
+      [
+       "Da sapere",
+       "È molto sostanzioso: dopo, niente cena."
+      ],
+      [
+       "Dove",
+       "Natraj Dining Hall lo serve nel thali illimitato; Millets of Mewar lo fa con le baati di miglio."
+      ]
+     ],
+     "w": {
+      "en": "Dal baati"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/DalBati.jpg/500px-DalBati.jpg",
+      "autore": "Niranjan.gohane",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:DalBati.jpg"
+     }
+    },
+    {
+     "t": "Gatte ki sabzi",
+     "d": "Gnocchetti di farina di ceci in salsa di yogurt speziata.",
+     "piccante": 2,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Gnocchetti di farina di ceci bolliti e poi cotti in una salsa di yogurt speziata. Inventato per il deserto, dove le verdure fresche erano rare."
+      ],
+      [
+       "Come si mangia",
+       "Con riso o roti."
+      ],
+      [
+       "Dove",
+       "Natraj Dining Hall, nel thali illimitato insieme a ker sangri e dal baati."
+      ]
+     ],
+     "w": {
+      "en": "Gatte ki sabzi"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg/500px-Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg",
+      "autore": "Kanikatwl",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg"
+     }
+    },
+    {
+     "t": "Kulfi",
+     "d": "Il gelato indiano denso, di latte ridotto, su uno stecco o a fette.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Latte bollito a lungo fino a ridursi, zuccherato e congelato in stampi: più denso e meno arioso del gelato. Gusti classici panna (malai), zafferano e pistacchio (kesar pista), mango."
+      ],
+      [
+       "Quando",
+       "La sera: i banchi di kulfi lavorano soprattutto vicino al tempio di Jagdish e al City Palace."
+      ],
+      [
+       "Attenzione",
+       "Latticino: solo dove c'è molto giro."
+      ]
+     ],
+     "w": {
+      "en": "Kulfi"
+     }
     }
    ],
    "consigli": [
@@ -3562,7 +3647,10 @@
      "cosa": "Piatti a base di miglio, frittelle, cucina vegetariana leggera.",
      "prezzo": 2,
      "veg": true,
-     "q": "Millets of Mewar, Udaipur"
+     "q": "Millets of Mewar, Udaipur",
+     "piatti": [
+      "Dal baati churma"
+     ]
     },
     {
      "id": "shreenath-dosa",
@@ -3617,6 +3705,8 @@
      "nota": "Non è in centro storico: tuk-tuk.",
      "q": "Natraj Dining Hall, Udaipur",
      "piatti": [
+      "Dal baati churma",
+      "Gatte ki sabzi",
       "Thali rajasthano"
      ]
     },
@@ -4257,8 +4347,7 @@
      "q": "Fort on Plate Cafe and Restaurant, Bundi",
      "pid": "ChIJDU5j1hQJbzkRdl63TlMomEo",
      "piatti": [
-      "Gatte ki sabzi",
-      "Dal baati churma"
+      "Gatte ki sabzi"
      ]
     },
     {
