@@ -3823,6 +3823,93 @@
      "perche": [
       "Piatto simbolo del Rajasthan"
      ]
+    },
+    {
+     "t": "Pyaaz kachori",
+     "d": "Kachori sfogliata ripiena di cipolla speziata: la colazione di Jodhpur e Jaipur.",
+     "piccante": 2,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Kachori grande e friabile ripiena di cipolla stufata con spezie, servita con chutney di tamarindo e di menta."
+      ],
+      [
+       "Quando",
+       "La mattina presto, quando esce dalla friggitrice."
+      ],
+      [
+       "Qui",
+       "È lo spuntino più comune in città: nelle botteghe di snack della città bassa, la mattina, prima di salire al forte."
+      ]
+     ],
+     "w": {
+      "en": "Pyaaz kachori"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Rajasthani_Pyaz_ki_Kachori.JPG/500px-Rajasthani_Pyaz_ki_Kachori.JPG",
+      "autore": "Mdsmds0",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Rajasthani_Pyaz_ki_Kachori.JPG"
+     }
+    },
+    {
+     "t": "Kadhi",
+     "d": "Curry di yogurt e farina di ceci, spesso con frittelle (pakora).",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Salsa gialla, acidula e speziata, addensata con farina di ceci; con le pakora diventa kadhi pakora."
+      ],
+      [
+       "Come si mangia",
+       "Col riso (kadhi chawal) o con i roti. Cucina di casa, si trova facilmente nei locali piccoli."
+      ],
+      [
+       "Qui",
+       "Nella cucina di questa zona si usano latte, latticello e ghee al posto dell'acqua: il kadhi è uno dei piatti di casa, spesso nel thali."
+      ]
+     ],
+     "w": {
+      "en": "Kadhi"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Kadhi_Pakora.jpg/500px-Kadhi_Pakora.jpg",
+      "autore": "Ams4wiki",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kadhi_Pakora.jpg"
+     }
+    },
+    {
+     "t": "Ghevar",
+     "d": "Dolce a nido d'ape imbevuto di sciroppo, tipico di Jaipur.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Disco a nido d'ape di pastella fritta, imbevuto di sciroppo e a volte coperto di panna o rabri."
+      ],
+      [
+       "Da sapere",
+       "È un dolce della stagione delle piogge: a dicembre si trova, ma non dappertutto."
+      ],
+      [
+       "Qui",
+       "Insieme ai dolci al latte (mawa) è il dolce che la città vende di più."
+      ]
+     ],
+     "w": {
+      "en": "Ghevar"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Ghevar_with_Malai_Topping.jpg/500px-Ghevar_with_Malai_Topping.jpg",
+      "autore": "Pradeep717",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Ghevar_with_Malai_Topping.jpg"
+     }
     }
    ],
    "consigli": [
@@ -4052,6 +4139,84 @@
       "Il curry senza verdure",
       "Cucina del deserto"
      ]
+    },
+    {
+     "t": "Dal baati churma",
+     "d": "Palline di pane cotte sulla brace, lenticchie e un dolce sbriciolato di grano, ghee e zucchero.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Il piatto simbolo del Rajasthan, nato per il deserto: le baati sono palline dure di pane cotte sulla brace e intinte nel ghee; si spezzano nel dal, la zuppa di lenticchie; il churma è un dolce di grano sbriciolato con ghee e zucchero."
+      ],
+      [
+       "Come si mangia",
+       "Si sbriciolano le baati nel dal con le mani. Il churma si alterna o si mangia alla fine."
+      ],
+      [
+       "Da sapere",
+       "È molto sostanzioso: dopo, niente cena."
+      ],
+      [
+       "Dove",
+       "È il piatto base della zona: sulle terrazze sotto il palazzo, da solo o dentro il thali."
+      ]
+     ],
+     "w": {
+      "en": "Dal baati"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/DalBati.jpg/500px-DalBati.jpg",
+      "autore": "Niranjan.gohane",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:DalBati.jpg"
+     }
+    },
+    {
+     "t": "Laal maas",
+     "d": "Curry di montone rosso fuoco con peperoncini Mathania: il piatto più piccante del viaggio.",
+     "piccante": 3,
+     "veg": false,
+     "x": [
+      [
+       "Com'è",
+       "Curry di montone cotto a lungo con yogurt e moltissimi peperoncini rossi di Mathania, che danno il colore. Era il piatto dei cacciatori rajput."
+      ],
+      [
+       "Come si mangia",
+       "Con pane di miglio o riso, e un lassi salato o del latticello a portata di mano."
+      ],
+      [
+       "Qui",
+       "A Bundi si mangia anche carne: alcune terrazze della città vecchia lo fanno, ma chiedilo prima."
+      ]
+     ],
+     "w": {
+      "en": "Laal maas"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Laal-Maans.jpg/500px-Laal-Maans.jpg",
+      "autore": "Hamzaghanchi",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Laal-Maans.jpg"
+     }
+    },
+    {
+     "t": "Laapsi",
+     "d": "Dolce di grano spezzato cotto nel ghee con zucchero di canna grezzo (gur).",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Grano spezzato tostato nel ghee e poi cotto con acqua e gur, profumato al cardamomo: ricorda un halwa di semola, ma più rustico."
+      ],
+      [
+       "Da sapere",
+       "È il dolce di casa e delle feste dell'Hadoti, la regione di Bundi e Kota: nei ristoranti non sempre c'è, conviene chiederlo."
+      ]
+     ]
     }
    ],
    "consigli": [
@@ -4092,7 +4257,8 @@
      "q": "Fort on Plate Cafe and Restaurant, Bundi",
      "pid": "ChIJDU5j1hQJbzkRdl63TlMomEo",
      "piatti": [
-      "Gatte ki sabzi"
+      "Gatte ki sabzi",
+      "Dal baati churma"
      ]
     },
     {
@@ -5369,7 +5535,61 @@
      }
     }
    ],
-   "mangiare": [],
+   "mangiare": [
+    {
+     "t": "Cucina moghul",
+     "d": "Kebab, curry di carne e pane del tandoor: la cucina delle corti moghul.",
+     "piccante": 2,
+     "veg": false,
+     "x": [
+      [
+       "Com'è",
+       "La cucina della corte moghul: carne marinata e cotta alla brace, curry ricchi di spezie e frutta secca, pane cotto nel forno tandoor."
+      ],
+      [
+       "Cosa ordinare",
+       "Seekh kebab di montone, burra (costolette alla brace), nihari (stufato di carne cotto tutta la notte) e korma."
+      ],
+      [
+       "Qui",
+       "Fatehpur Sikri fu la capitale di Akbar: kebab, curry di carne e pane del tandoor si trovano da Jodha, all'Hotel Goverdhan."
+      ]
+     ],
+     "w": {
+      "en": "Mughlai cuisine"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Murgh_Musallam_Steamed.JPG/500px-Murgh_Musallam_Steamed.JPG",
+      "autore": "Miansari66",
+      "licenza": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Murgh_Musallam_Steamed.JPG",
+      "nota": "Murgh musallam"
+     }
+    },
+    {
+     "t": "Chai e pakora",
+     "d": "Tè al latte speziato con frittelle di verdure in pastella di ceci.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Chai bollito con latte, zenzero e cardamomo, e pakora di cipolla, patata o peperoncino fritte al momento."
+      ],
+      [
+       "Quando",
+       "La sosta tipica nei trasferimenti lunghi, come quello tra Jaipur e Agra."
+      ],
+      [
+       "Da sapere",
+       "Sceglierle calde, appena fritte."
+      ]
+     ],
+     "w": {
+      "en": "Pakora"
+     }
+    }
+   ],
    "consigli": [
     "È il posto con i procacciatori più insistenti di tutto il giro. Si concentrano nella zona gratuita, attorno alla Buland Darwaza e alla tomba: false guide, venditori di teli da offrire, richieste di donazioni.",
     "Usare solo guide autorizzate, che si trovano alla biglietteria.",
@@ -5405,7 +5625,10 @@
      "cosa": "Cucina indiana anche di carne, pane al tandoor.",
      "prezzo": 1,
      "q": "Hotel Goverdhan, Fatehpur Sikri",
-     "pid": "ChIJGwAAAOOTczkRsQ2Fi5BtqSE"
+     "pid": "ChIJGwAAAOOTczkRsQ2Fi5BtqSE",
+     "piatti": [
+      "Cucina moghul"
+     ]
     },
     {
      "id": "chand-baori-rest",
@@ -5423,7 +5646,10 @@
      "prezzo": 1,
      "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
      "q": "Chand Baori Restaurant, Abhaneri",
-     "pid": "ChIJT7hNa8dxcjkRb9eF5xonzOM"
+     "pid": "ChIJT7hNa8dxcjkRb9eF5xonzOM",
+     "piatti": [
+      "Chai e pakora"
+     ]
     }
    ],
    "w": {
