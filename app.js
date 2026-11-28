@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-28.1';
+const VERSIONE = '2026-11-28.2';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -589,7 +589,7 @@ function htmlAccesso(perche) {
 async function dopoAccesso() {
   const inv = LS.get('rj.invito', '');
   if (inv) { LS.del('rj.invito'); await entraNelGruppo(inv, io().n || ''); return; }
-  await grSincronizza(); disegna();
+  await codiceAdmin(); await grSincronizza(); disegna();
 }
 async function azioneAccount(az, el) {
   if (['accSms', 'accCodice', 'accAltro'].indexOf(az) < 0) return false;
@@ -638,14 +638,14 @@ Object.assign(ERR_ACC, {
   INVALID_PASSWORD: 'Questo nome c\'è già. Se sei tu, la password non è giusta; altrimenti scegli un nome diverso.',
   EMAIL_NOT_FOUND: 'Nome non trovato: controlla come l\'avevi scritto.'
 });
-function htmlEntraConNome(codice, titolo) {
+function htmlEntraConNome(codice, titolo, invito) {
   return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
     '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="username"></label>' +
     '<label>Password<input id="fPw" type="password" minlength="6" maxlength="64" autocomplete="current-password"></label>' +
-    '<p class="tenue">La prima volta scegli tu nome e password (almeno 6 caratteri). Sugli altri telefoni entri con gli stessi.</p>' +
-    '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '">Entra</button></div></div>';
+    (invito ? '<p class="tenue">La prima volta scegli tu nome e password (almeno 6 caratteri). Sugli altri telefoni entri con gli stessi.</p>' : '') +
+    '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '" data-invito="' + esc(invito || '') + '">Entra</button></div></div>';
 }
-async function entraConNome(codice, nome, pw) {
+async function entraConNome(codice, nome, pw, invito) {
   const s = slugNome(nome);
   if (!s) throw new Error('Scrivi un nome con almeno una lettera.');
   if (pw.length < 6) throw new Error(ERR_ACC.WEAK_PASSWORD);
@@ -654,7 +654,8 @@ async function entraConNome(codice, nome, pw) {
   if (reg && reg.e) {
     j = await chiamaAuth('accounts:signInWithPassword', { email: emailNome(s, reg.e), password: pw, returnSecureToken: true });
   } else {
-    if ((await leggiPubblico(codice, 'meta/iscrizioni')) === 'chiuse') throw new Error('Le iscrizioni al gruppo sono chiuse: chiedi all\'organizzatore.');
+    if (!invito) throw new Error('Nome non trovato. Per iscriverti ti serve un link d\'invito valido: chiedilo all\'organizzatore.');
+    if (!invitoValido(await leggiInvito(invito))) throw new Error('Il link d\'invito è scaduto o disattivato: chiedine uno nuovo all\'organizzatore.');
     e = Math.random().toString(36).slice(2, 8);
     j = await chiamaAuth('accounts:signUp', { email: emailNome(s, e), password: pw, returnSecureToken: true });
     nuovo = true;
@@ -662,11 +663,77 @@ async function entraConNome(codice, nome, pw) {
   salvaAcc(j, 'nome'); ACC.nome = reg && reg.n ? reg.n : nome.trim(); LS.set('rj.acc', ACC);
   if (codiceGruppo() !== codice) { GR = {}; LS.set('rj.gr', GR); }
   LS.set('rj.gruppo', codice); GRV = null;
-  if (nuovo) { const x = io(); x.n = nome.trim().slice(0, 40); LS.set('rj.io', x); grScrivi({ ['nomi/' + s]: { uid: ACC.uid, e, n: x.n }, ['persone/' + ACC.uid]: { n: x.n, t: Date.now() } }); }
+  if (nuovo) { const x = io(); x.n = nome.trim().slice(0, 40); LS.set('rj.io', x); grScrivi({ ['nomi/' + s]: { uid: ACC.uid, e, n: x.n, invito }, ['persone/' + ACC.uid]: { n: x.n, t: Date.now(), i: invito } }); }
   await grSincronizza();
   const p = (gruppo().persone || {})[ACC.uid];
   if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
   location.hash = '#viaggio'; disegna();
+}
+
+
+/* ---------- Inviti (il gruppo è uno solo; l'organizzatore crea link con una scadenza) ---------- */
+// inviti/{token} = {g: codice del gruppo, scade: ms (0 = senza scadenza), attivo} — leggibile da chi ha il link.
+// Copia per l'elenco dell'organizzatore: g2/{codice}/meta/inviti/{token} = {scade, attivo, creato, nota}.
+// Il link d'invito serve per iscriversi; chi è già iscritto può entrare anche da un link scaduto.
+const FB = () => FIREBASE_DB.replace(/\/$/, '');
+async function leggiInvito(t) { const r = await fetch(FB() + '/inviti/' + encodeURIComponent(t) + '.json'); if (!r.ok) throw new Error('Il gruppo non risponde (' + r.status + ').'); return r.json(); }
+function invitoValido(x) { return !!(x && x.attivo && (!x.scade || x.scade > Date.now())); }
+let INVITO = null; // { t, x } invito aperto
+function vistaInvito(t) {
+  let h;
+  if (!/^[a-z2-9]{12,40}$/.test(t || '')) h = '<div class="pannello vuoto"><h3>Link d\'invito non valido</h3><p class="tenue">Chiedi un link nuovo all\'organizzatore.</p></div>';
+  else if (!INVITO || INVITO.t !== t) {
+    h = '<div class="pannello vuoto"><p class="tenue">Controllo il link…</p></div>';
+    leggiInvito(t).then((x) => { INVITO = { t, x: x || null }; disegnaSePossibile(); }).catch((e) => { INVITO = { t, x: null, err: e.message }; disegnaSePossibile(); });
+  } else if (!INVITO.x) h = '<div class="pannello vuoto"><h3>' + (INVITO.err ? 'Non riesco a controllare il link' : 'Link d\'invito non valido') + '</h3><p class="tenue">' + esc(INVITO.err || 'Chiedi un link nuovo all\'organizzatore.') + '</p></div>';
+  else if (ACC && codiceGruppo() === INVITO.x.g) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
+  else {
+    const ok = invitoValido(INVITO.x);
+    h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci, ne proponi di tuoi e aggiungi posti alle tappe. Gli altri vedranno il tuo nome, i tuoi voti, le tue proposte e i posti che aggiungi.</p>';
+    if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e la tua password.</p>';
+    h += htmlEntraConNome(INVITO.x.g, ok ? 'Scegli il nome con cui ti vedranno gli altri e una password.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
+    h += '<p class="tenue" style="margin-top:12px"><a href="privacy.html">Informativa sulla privacy</a></p></div>';
+  }
+  return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
+}
+function linkInvito(t) { return location.origin + location.pathname + '#invito/' + t; }
+const DURATE = [['1', '24 ore'], ['3', '3 giorni'], ['7', '7 giorni'], ['partenza', 'Fino alla partenza (20 dicembre)'], ['0', 'Senza scadenza']];
+function scadenzaDa(v) { if (v === '0') return 0; if (v === 'partenza') return new Date(2026, 11, 20, 23, 59).getTime(); return Date.now() + (+v) * 86400000; }
+function htmlInviti(g) {
+  const inv = (g.meta && g.meta.inviti) || {}, pers = g.persone || {};
+  let h = '<h2 class="sez">Link d\'invito</h2><section class="pannello pieno"><p>Il gruppo è uno solo. Chi apre un link valido si iscrive con nome e password; dopo la scadenza il link serve solo a chi è già iscritto per entrare da un altro telefono.</p>';
+  h += '<div class="riga-adm"><select id="fDurata" aria-label="Validità del link">' + DURATE.map(([k, n]) => '<option value="' + k + '"' + (k === '7' ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><button class="btn piccolo" data-az="admNuovoInvito">Crea un link</button></div>';
+  h += '<label>Nota (facoltativa)<input id="fNotaInvito" maxlength="60" placeholder="Es. gruppo WhatsApp del viaggio"></label><p class="tenue" id="msgGruppo"></p>';
+  const lista = Object.entries(inv).filter(([, x]) => x).sort((a, b) => (b[1].creato || 0) - (a[1].creato || 0));
+  if (lista.length) h += '<ul class="adm-lista">' + lista.map(([t, x]) => {
+    const ok = invitoValido(x), quanti = Object.values(pers).filter((p) => p && p.i === t).length;
+    const stato = !x.attivo ? 'disattivato' : x.scade && x.scade <= Date.now() ? 'scaduto' : x.scade ? 'valido fino al ' + fmtOra.format(new Date(x.scade)) : 'valido, senza scadenza';
+    return '<li><div class="adm-testa"><b>' + esc(x.nota || 'Link del ' + fmtOra.format(new Date(x.creato || 0))) + '</b> <span class="et' + (ok ? '' : ' pericolo-t') + '">' + esc(stato) + '</span></div><p class="tenue">' + quanti + (quanti === 1 ? ' iscrizione' : ' iscrizioni') + ' con questo link</p>' +
+      '<p class="comandi"><button class="link-btn" data-az="admCondividi" data-t="' + esc(t) + '">Condividi o copia</button><button class="link-btn" data-az="admProlunga" data-t="' + esc(t) + '">+7 giorni</button><button class="link-btn" data-az="admAttiva" data-t="' + esc(t) + '">' + (x.attivo ? 'Disattiva' : 'Riattiva') + '</button><button class="link-btn pericolo-t" data-az="admEliminaInvito" data-t="' + esc(t) + '">Elimina</button></p></li>';
+  }).join('') + '</ul>';
+  else h += '<p class="tenue">Ancora nessun link.</p>';
+  return h + '</section>';
+}
+async function condividiLink(link) {
+  const msg = $('#msgGruppo'), testo = 'Per votare insieme i percorsi del Rajasthan, apri questo link e scegli nome e password:';
+  try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { if (msg) msg.textContent = link; }
+}
+async function scriviInvito(t, x) {
+  // inviti/{t} è fuori dal ramo del gruppo: si scrive a parte, col token dell'organizzatore.
+  const tok = await tokenAcc();
+  const r = await fetch(FB() + '/inviti/' + encodeURIComponent(t) + '.json?auth=' + encodeURIComponent(tok), x ? { method: 'PUT', body: JSON.stringify({ g: codiceGruppo(), scade: x.scade, attivo: x.attivo }) } : { method: 'DELETE' });
+  if (!r.ok) throw new Error('Il database ha rifiutato il link (' + r.status + '): vanno aggiornate le regole.');
+}
+// L'organizzatore ritrova il codice del gruppo su un dispositivo nuovo: admin/gruppo, leggibile solo da lui.
+async function codiceAdmin() {
+  if (!superadmin() || !navigator.onLine) return;
+  try {
+    const tok = await tokenAcc(), u = FB() + '/admin/gruppo.json?auth=' + encodeURIComponent(tok);
+    if (codiceGruppo()) { const r = await fetch(u); if (r.ok && !(await r.json())) await fetch(u, { method: 'PUT', body: JSON.stringify(codiceGruppo()) }); return; }
+    const r = await fetch(u); const c = r.ok ? await r.json() : null;
+    if (c) { LS.set('rj.gruppo', c); GR = {}; GRV = null; await grSincronizza(); disegnaSePossibile(); }
+  } catch (e) { /* riprova al prossimo avvio */ }
 }
 
 /* ---------- Amministrazione del gruppo (solo superadmin) ---------- */
@@ -674,11 +741,8 @@ let ADM = { rinomina: '', unisci: '' };
 function vistaAdmin() {
   if (!superadmin()) return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><h3>Solo per l\'organizzatore</h3><p class="tenue">Questa sezione la vede solo chi gestisce il gruppo.</p></div>', indietro: '#impostazioni' };
   const g = gruppo(), pers = g.persone || {}, nomi = g.nomi || {}, voti = g.voti || {}, prop = g.proposte || {}, posti = g.posti || {}, blocc = (g.meta && g.meta.bloccati) || {};
-  const chiuse = g.meta && g.meta.iscrizioni === 'chiuse';
-  let h = '<h2 class="sez">Iscrizioni</h2><section class="pannello pieno">';
-  if (!codiceGruppo()) return { titolo: 'Amministrazione', html: h + '<p>Non c\'è ancora un gruppo su questo dispositivo.</p><label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '"></label><p class="err" id="errGruppo" hidden></p><div class="azioni"><button class="btn piccolo" data-az="creaGruppo">Crea il gruppo</button></div></section>', indietro: '#impostazioni' };
-  h += '<p>' + (chiuse ? '<b>Chiuse:</b> chi non è già nel gruppo non può entrare, neanche col link.' : '<b>Aperte:</b> chi ha il link d\'invito può entrare scegliendo nome e password.') + '</p>';
-  h += '<div class="azioni"><button class="btn piccolo' + (chiuse ? '' : ' chiaro') + '" data-az="admIscrizioni">' + (chiuse ? 'Apri le iscrizioni' : 'Chiudi le iscrizioni') + '</button><button class="btn chiaro piccolo" data-az="invita">Link d\'invito</button></div><p class="tenue" id="msgGruppo"></p></section>';
+  if (!codiceGruppo()) { codiceAdmin(); return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><p class="tenue">Recupero il gruppo…</p></div>', indietro: '#impostazioni' }; }
+  let h = htmlInviti(g);
   const lista = Object.entries(pers).filter(([, p]) => p).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
   h += '<h2 class="sez">Partecipanti (' + lista.length + ')</h2><section class="pannello pieno"><ul class="adm-lista">';
   lista.forEach(([uid, p]) => {
@@ -703,7 +767,23 @@ async function azioneAdmin(az, el) {
   if (!superadmin()) return true;
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
-  if (az === 'admIscrizioni') { grScrivi({ 'meta/iscrizioni': g.meta && g.meta.iscrizioni === 'chiuse' ? 'aperte' : 'chiuse' }); disegna(); return true; }
+  if (az === 'admNuovoInvito') {
+    const t = nuovoCodice().slice(0, 16), scade = scadenzaDa($('#fDurata').value), nota = $('#fNotaInvito').value.trim().slice(0, 60), msg = $('#msgGruppo');
+    try { await scriviInvito(t, { scade, attivo: true }); } catch (e) { msg.textContent = e.message; return true; }
+    grScrivi({ ['meta/inviti/' + t]: { scade, attivo: true, creato: Date.now(), nota } }); disegna(); condividiLink(linkInvito(t)); return true;
+  }
+  if (az === 'admCondividi') { condividiLink(linkInvito(el.dataset.t)); return true; }
+  if (az === 'admProlunga' || az === 'admAttiva') {
+    const t = el.dataset.t, x = Object.assign({}, (g.meta.inviti || {})[t]);
+    if (az === 'admProlunga') { x.scade = Math.max(x.scade || Date.now(), Date.now()) + 7 * 86400000; x.attivo = true; } else x.attivo = !x.attivo;
+    try { await scriviInvito(t, x); } catch (e) { $('#msgGruppo').textContent = e.message; return true; }
+    grScrivi({ ['meta/inviti/' + t]: x }); disegna(); return true;
+  }
+  if (az === 'admEliminaInvito') {
+    if (!conferma('Conferma: elimina')) return true;
+    try { await scriviInvito(el.dataset.t, null); } catch (e) { $('#msgGruppo').textContent = e.message; return true; }
+    grScrivi({ ['meta/inviti/' + el.dataset.t]: null }); disegna(); return true;
+  }
   if (az === 'admRinomina') { ADM = { rinomina: uid, unisci: '' }; disegna(); const i = $('#fAdmNome'); if (i) i.focus(); return true; }
   if (az === 'admRinominaOk') {
     const n = $('#fAdmNome').value.trim().slice(0, 40); if (!n) return true;
@@ -1501,30 +1581,23 @@ function htmlImpostazioniGruppo() {
     if (ACC.metodo === 'nome') h += '<details class="piega"><summary>Cambia la password</summary><label>Nuova password<input id="fPwNuova" type="password" minlength="6" maxlength="64" autocomplete="new-password"></label><p class="err" id="errPw" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="cambiaPw">Salva la password</button></div></details>';
     if (codiceGruppo()) {
       h += '<p style="margin-top:10px">' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + (Object.keys(coda).length ? ' Modifiche in attesa di invio.' : '') + '</p>';
-      h += '<div class="azioni"><button class="btn piccolo" data-az="invita">Invita i compagni</button><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button></div><p class="tenue" id="msgGruppo"></p>';
+      h += '<div class="azioni"><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button></div>';
     }
     if (superadmin()) h += '<div class="azioni"><a class="btn piccolo" href="#admin">Amministrazione del gruppo</a></div>';
     h += '<div class="azioni" style="margin-top:14px"><button class="btn chiaro piccolo" data-az="esciAccount">Esci</button></div>';
     if (proprietario() && !superadmin()) h += '<p class="tenue" style="margin-top:10px">Identificativo di questo account: <span class="codice">' + esc(ACC.uid) + '</span></p>';
     return h + '</section>';
   }
-  if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e la tua password.') + '</div>';
+  if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e la tua password.', '') + '</div>';
   else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>';
   h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'organizzatore?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return h + '</section>';
 }
 function vistaGruppo(codice) {
-  let h = '';
-  if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link d\'invito non valido</h3><p class="tenue">Chiedi di nuovo il link a chi ha creato il gruppo.</p></div>';
-  else if (codice === codiceGruppo() && ACC) h = '<div class="pannello vuoto"><h3>Sei già in questo gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
-  else {
-    h = '<div class="pannello pieno"><h3>Ti hanno invitato nel gruppo di viaggio</h3><p>Entrando vedi i percorsi di ogni giorno, voti quello che preferisci, ne proponi di tuoi e aggiungi posti alle tappe. Gli altri vedranno il tuo nome, i tuoi voti, le tue proposte e i posti che aggiungi.</p>';
-    if (codiceGruppo() && codiceGruppo() !== codice) h += '<p class="err">Sei già in un altro gruppo: entrando lasci quello.</p>';
-    if (!FIREBASE_DB) h += '<p class="err">Questa versione dell\'app non ha ancora il gruppo: aggiornala dalle impostazioni e riapri il link.</p>';
-    if (ACC) h += '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '"></label><p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entra" data-codice="' + esc(codice) + '">Entra nel gruppo</button></div>';
-    else h += htmlEntraConNome(codice, 'Scegli il nome con cui ti vedranno gli altri e una password.');
-    h += '<p class="tenue" style="margin-top:12px"><a href="privacy.html">Informativa sulla privacy</a></p></div>';
-  }
+  let h;
+  if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link non valido</h3><p class="tenue">Chiedi un link d\'invito all\'organizzatore.</p></div>';
+  else if (codice === codiceGruppo() && ACC) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
+  else h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p class="tenue">Questo link serve solo a chi è già iscritto. Per iscriverti chiedi un link d\'invito all\'organizzatore.</p>' + htmlEntraConNome(codice, 'Entra con il tuo nome e la tua password.', '') + '</div>';
   return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
 }
 async function entraNelGruppo(codice, nome) {
@@ -1588,7 +1661,7 @@ async function azioneGruppo(az, el) {
     if (!navigator.onLine) { err.textContent = 'Serve la rete per entrare nel gruppo.'; err.hidden = false; return true; }
     if (!ACC) { err.textContent = 'Prima accedi.'; err.hidden = false; return true; }
     if (az === 'entra') { await entraNelGruppo(el.dataset.codice, n); return true; }
-    if (!superadmin()) { err.textContent = 'Il gruppo lo crea l\'organizzatore.'; err.hidden = false; return true; }
+    return true;
     LS.set('rj.gruppo', nuovoCodice()); GR = {}; GRV = null; salvaNome(n); await grSincronizza(); disegna();
     return true;
   }
@@ -1597,7 +1670,7 @@ async function azioneGruppo(az, el) {
     const err = $('#errGruppo'), n = $('#fNome').value.trim(), pw = $('#fPw').value;
     if (!navigator.onLine) { err.textContent = 'Serve la rete per entrare.'; err.hidden = false; return true; }
     el.disabled = true;
-    try { await entraConNome(el.dataset.codice, n, pw); } catch (e) { err.textContent = e.message; err.hidden = false; el.disabled = false; }
+    try { await entraConNome(el.dataset.codice, n, pw, el.dataset.invito || ''); } catch (e) { err.textContent = e.message; err.hidden = false; el.disabled = false; }
     return true;
   }
   if (az === 'cambiaPw') {
@@ -1642,7 +1715,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, admin: vistaAdmin, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, admin: vistaAdmin, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, diario: vistaDiario, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1650,7 +1723,7 @@ function disegna() {
   v.innerHTML = r.html;
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
-  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', invito: 'viaggio', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo();
@@ -2131,13 +2204,11 @@ function vistaImpostazioni() {
   h += '<h2 class="sez">Dove stanno i tuoi dati</h2><section class="pannello pieno"><div id="statoDett">' + htmlStatoSync() + '</div>';
   if (modo === 'github') h += '<p class="tenue">Repository: ' + esc(repo()) + '</p><div class="azioni larghe"><button class="btn" data-az="sync">Sincronizza ora</button><button class="btn chiaro" data-az="togliToken">Scollega GitHub</button></div>';
   else if (modo === 'drive') h += '<p class="tenue">Cartella "' + esc(CARTELLA_DRIVE) + '" nel tuo Drive.</p><p class="err" id="errDrive" hidden></p><div class="azioni larghe">' + (driveToken() ? '<button class="btn" data-az="sync">Sincronizza ora</button>' : '<button class="btn" data-az="driveAccedi">Rinnova l\'accesso a Google</button>') + '<button class="btn chiaro" data-az="driveEsci">Scollega Google Drive</button></div>';
-  else h += '<p class="tenue">Liste, spunte e diario si salvano da soli qui. Per non perderli se cambi o perdi il telefono, scegli uno dei modi qui sotto.</p>';
+  else h += '<p class="tenue">Liste, spunte e diario si salvano da soli qui. Per ritrovarli sugli altri dispositivi collega GitHub qui sotto.</p>';
   h += '</section>';
 
-  h += '<h2 class="sez">Copia di sicurezza</h2><section class="pannello pieno"><p>Il modo più semplice: salvi una copia di tutti i tuoi dati dove vuoi (Google Drive, email, WhatsApp a te stesso) e la ripristini quando serve. Non è automatica: falla ogni tanto.</p><div class="azioni larghe"><button class="btn" data-az="copia">Salva una copia</button><label class="btn chiaro file">Ripristina da una copia<input type="file" id="fImporta" accept="application/json,text/plain,.json,.txt" hidden></label></div><p class="tenue" id="msgCopia"></p></section>';
 
   if (!modo) {
-    if (GOOGLE_CLIENT_ID) h += '<h2 class="sez">Google Drive</h2><section class="pannello pieno"><p>Sincronizzazione automatica con il tuo Drive: accedi con Google e ritrovi i dati sugli altri tuoi dispositivi. L\'app vede solo i file che crea lei, nella cartella "' + esc(CARTELLA_DRIVE) + '".</p><p class="tenue" style="margin-top:8px">L\'accesso dura circa un\'ora: quando scade, il pallino in alto diventa giallo e basta un tocco per rinnovarlo.</p><p class="err" id="errDrive" hidden></p><div class="azioni larghe"><button class="btn" data-az="driveAccedi">Accedi con Google</button></div></section>';
     h += '<h2 class="sez">GitHub</h2><section class="pannello pieno"><p>Sincronizzazione automatica con un tuo repository privato, per chi lo preferisce. L\'accesso non scade finché il token è valido.</p>' +
       '<details class="guida"><summary>Come si fa, passo per passo</summary><ol>' +
       '<li>Crea un account gratuito su <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a>, se non lo hai.</li>' +
@@ -2163,7 +2234,7 @@ function vistaImpostazioni() {
   return {
     titolo: 'Impostazioni', html: h, indietro: '#viaggio', dopo() {
       // Lo script di Google va caricato prima del tocco: una finestra di accesso aperta in ritardo verrebbe bloccata.
-      if (GOOGLE_CLIENT_ID && modo !== 'github' && navigator.onLine) caricaGoogle().catch(() => {});
+      if (GOOGLE_CLIENT_ID && modo === 'drive' && navigator.onLine) caricaGoogle().catch(() => {});
       const el = $('#infoMemoria');
       if (!memoriaOk) { el.textContent = 'La memoria del dispositivo non è disponibile.'; return; }
       if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then((p) => { el.textContent = p ? 'Memoria protetta: il sistema non cancellerà i dati per fare spazio.' : 'Memoria non protetta: installa l\'app sulla schermata Home per proteggerla.'; });
@@ -2356,5 +2427,5 @@ setInterval(() => { if (document.visibilityState === 'visible') grSincronizza();
   controllaVersione();
   // All'avvio si scaricano le foto mancanti (testate, luoghi e piatti), una alla volta, senza bloccare l'app.
   scaricaFoto().then(() => { const c = navigator.connection; if (!(c && c.saveData)) setTimeout(() => scaricaFotoVoci(), 4000); });
-  grSincronizza();
+  grSincronizza(); codiceAdmin();
 })();
