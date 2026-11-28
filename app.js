@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.1';
+const VERSIONE = '2026-11-29.2';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -177,7 +177,7 @@ async function aggiornaMeteo(forza) {
       if (ra.ok) { let a = await ra.json(); if (!Array.isArray(a)) a = [a]; CONT.tappe.forEach((t, i) => { if (per[t.id] && a[i] && a[i].current) per[t.id].aria = { aqi: a[i].current.us_aqi, pm: a[i].current.pm2_5 }; }); }
     } catch (e) { /* la qualità dell'aria è un di più */ }
     METEO = { t: Date.now(), per }; LS.set('rj.meteo', METEO);
-    if (rotta.nome === 'tappa' || rotta.nome === 'viaggio') disegnaSePossibile();
+    if (rotta.nome === 'tappa' || rotta.nome === 'viaggio' || rotta.nome === 'foto') disegnaSePossibile();
   } catch (e) { /* senza meteo restano le medie del periodo */ }
   meteoInCorso = false;
 }
@@ -2338,24 +2338,33 @@ function htmlScatto(s, t, iso) {
   return '<li><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(FASI[s.fase] || '') + (iso ? ', ' + esc(orariFase(t, iso, s.fase)) : '') + ' · ' + esc(s.dove || '') + '</p><p>' + esc(s.consiglio || '') + '</p>' +
     (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : '') + '</li>';
 }
+// Automatico: ora indiana di adesso e meteo attuale della tappa scelta (anche prima del viaggio).
+function momentoAuto(t) {
+  const m = oraIndia(), x = METEO && METEO.per[t.id], fresco = METEO && Date.now() - METEO.t < 3 * 3600e3;
+  return { fase: faseDa(t, isoIndia(), m), meteo: x && x.ora && fresco ? meteoDa(x.ora.c, x.aria && x.aria.aqi) : '', m };
+}
 function vistaAdesso(arg) {
-  const vivo0 = tappaDiOggi();
-  const t = tappa(arg) || tappa(MOM.tappa) || vivo0 || CONT.tappe[0];
-  if (MOM.tappa !== t.id) { MOM = { tappa: t.id, fase: '', meteo: '' }; }
-  const vivo = momentoVivo(t);
-  const fase = MOM.fase || (vivo ? vivo.fase : 'oro'), meteo = MOM.meteo || (vivo && vivo.meteo) || 'sereno';
-  const gg = giorniDi(t.id), iso = vivo ? isoIndia() : (gg[0] && gg[0].data);
+  const t = tappa(arg) || tappa(MOM.tappa) || tappaDiOggi() || CONT.tappe[0];
+  MOM.tappa = t.id;
+  const au = momentoAuto(t), autoF = !MOM.fase, autoM = !MOM.meteo;
+  const fase = autoF ? au.fase : MOM.fase, meteo = autoM ? (au.meteo || 'sereno') : MOM.meteo;
+  const oggiLi = !!(tappaDiOggi() && tappaDiOggi().id === t.id), gg = giorniDi(t.id), iso = oggiLi || !gg.length ? isoIndia() : gg[0].data;
+  const pill = (az, k, n, on) => '<button class="pill' + (on ? ' on' : '') + '" data-az="' + az + '" data-v="' + k + '" aria-pressed="' + on + '">' + n + '</button>';
   let h = '<label>Dove<select id="momTappa">' + CONT.tappe.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>').join('') + '</select></label>';
-  h += '<p class="k-mom">Luce</p><div class="pill-riga">' + Object.keys(FASI).map((k) => '<button class="pill' + (k === fase ? ' on' : '') + '" data-az="momFase" data-v="' + k + '" aria-pressed="' + (k === fase) + '">' + FASI[k] + '</button>').join('') + '</div>';
-  h += '<p class="k-mom">Cielo</p><div class="pill-riga">' + Object.keys(METEI).map((k) => '<button class="pill' + (k === meteo ? ' on' : '') + '" data-az="momMeteo" data-v="' + k + '" aria-pressed="' + (k === meteo ? 'true' : 'false') + '">' + METEI[k] + '</button>').join('') + '</div>';
-  if (vivo && !MOM.fase && !MOM.meteo) h += '<p class="tenue mom-vivo">Adesso a ' + esc(t.nome) + ': ' + esc(FASI[vivo.fase].toLowerCase()) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') + ' (ore ' + hm(vivo.m) + ').</p>';
-  else if (iso) h += '<p class="tenue mom-vivo">' + esc(FASI[fase]) + ' a ' + esc(t.nome) + (vivo ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + ': ' + esc(orariFase(t, iso, fase)) + ', ora indiana.</p>';
+  h += '<p class="k-mom">Luce</p><div class="pill-riga">' + pill('momFase', '', 'Automatica', autoF) + Object.keys(FASI).map((k) => pill('momFase', k, FASI[k], !autoF && k === fase)).join('') + '</div>';
+  h += '<p class="k-mom">Cielo</p><div class="pill-riga">' + pill('momMeteo', '', 'Automatico', autoM) + Object.keys(METEI).map((k) => pill('momMeteo', k, METEI[k], !autoM && k === meteo)).join('') + '</div>';
+  const righe = [];
+  if (autoF) righe.push('A ' + esc(t.nome) + ' sono le ' + hm(au.m) + ': ' + esc(FASI[au.fase].toLowerCase()));
+  if (autoM) righe.push(au.meteo ? 'cielo ' + esc(METEI[au.meteo].toLowerCase()) + ' secondo il meteo di adesso' : 'meteo attuale non disponibile, considero sereno');
+  if (righe.length) h += '<p class="tenue mom-vivo">' + righe.join('; ') + '.</p>';
+  if (!autoF) h += '<p class="tenue mom-vivo">' + esc(FASI[fase]) + ' a ' + esc(t.nome) + (iso === isoIndia() ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + ': ' + esc(orariFase(t, iso, fase)) + ', ora indiana.</p>';
   const sit = situazioniPer(t, fase, meteo);
   h += '<h2 class="sez">Cosa fotografare e come</h2>';
   h += sit.length ? sit.slice(0, 3).map((v, i) => htmlSituazioneBreve(v, i === 0)).join('') : '<div class="pannello"><p class="tenue">Con questa luce conviene aspettare: guarda gli orari dei momenti buoni qui sotto.</p></div>';
   const sc = scattiPer(t, fase);
   if (sc.length) h += '<h2 class="sez">Scatti da fare a ' + esc(t.nome) + '</h2><div class="pannello"><ul class="scatti">' + sc.map((s) => htmlScatto(s, t, iso)).join('') + '</ul></div>';
-  if (iso) { const f = finestre(t, iso); if (f) h += '<h2 class="sez">Momenti buoni' + (vivo ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + '</h2><div class="pannello"><dl class="coppie"><dt>Alba</dt><dd>' + hm(f.A) + ' (luce blu da ' + hm(f.alba[0]) + ')</dd><dt>Ora d\'oro</dt><dd>' + hm(f.oro1[0]) + '–' + hm(f.oro1[1]) + ' e ' + hm(f.oro2[0]) + '–' + hm(f.S) + '</dd><dt>Tramonto</dt><dd>' + hm(f.S) + '</dd><dt>Ora blu</dt><dd>' + hm(f.blu[0]) + '–' + hm(f.blu[1]) + '</dd></dl><p class="tenue">Orari calcolati sul telefono, ora indiana: approssimati di qualche minuto.</p></div>'; }
+  const f = finestre(t, iso);
+  if (f) h += '<h2 class="sez">Momenti buoni' + (iso === isoIndia() ? ' oggi' : ' il ' + esc(fmtBreve.format(dataDa(iso)))) + '</h2><div class="pannello"><dl class="coppie"><dt>Alba</dt><dd>' + hm(f.A) + ' (luce blu da ' + hm(f.alba[0]) + ')</dd><dt>Ora d\'oro</dt><dd>' + hm(f.oro1[0]) + '–' + hm(f.oro1[1]) + ' e ' + hm(f.oro2[0]) + '–' + hm(f.S) + '</dd><dt>Tramonto</dt><dd>' + hm(f.S) + '</dd><dt>Ora blu</dt><dd>' + hm(f.blu[0]) + '–' + hm(f.blu[1]) + '</dd></dl><p class="tenue">Orari calcolati sul telefono, ora indiana: approssimati di qualche minuto.</p></div>';
   return h;
 }
 async function azioneMomento(az, el) {
@@ -2364,6 +2373,8 @@ async function azioneMomento(az, el) {
   return false;
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'momTappa') location.hash = '#foto/adesso/' + e.target.value; });
+// In automatico la vista si aggiorna da sola ogni minuto (cambio di luce) e chiede il meteo se è vecchio.
+setInterval(() => { if (rotta.nome === 'foto' && /^adesso/.test(rotta.arg || LS.get('rj.foto', '')) && (!MOM.fase || !MOM.meteo) && document.visibilityState === 'visible') { aggiornaMeteo(false); disegnaSePossibile(); } }, 60000);
 
 function fotoDi(tipo) { return voci('foto').filter((v) => v.tipo === tipo).sort(perOrdine); }
 function ricettaPerChiave(k) { return voci('foto').find((v) => v.tipo === 'ricetta' && v.chiave === k); }
