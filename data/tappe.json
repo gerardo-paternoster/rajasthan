@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-11-27",
+ "aggiornato": "2026-11-28",
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
@@ -7,9 +7,49 @@
  "giorni": [
   {
    "data": "2026-12-20",
-   "titolo": "Partenza da Milano",
+   "titolo": "Partenza",
    "tappe": [],
-   "nota": "Arrivo a Delhi all'01:35 del 21, prima notte a Delhi"
+   "voli": [
+    {
+     "da": "Da Milano",
+     "nota": "Appuntamento alle 03:55 a Malpensa T1, area gruppi al piano partenze, banco Viaggi nel Mondo",
+     "tratte": [
+      [
+       "Malpensa",
+       "Francoforte",
+       "Air Dolomiti 257",
+       "06:55",
+       "08:15"
+      ],
+      [
+       "Francoforte",
+       "Delhi",
+       "Lufthansa 760",
+       "13:20",
+       "01:35 del 21"
+      ]
+     ]
+    },
+    {
+     "da": "Da Roma",
+     "tratte": [
+      [
+       "Fiumicino",
+       "Istanbul",
+       "Turkish Airlines 1362",
+       "06:45",
+       "11:30"
+      ],
+      [
+       "Istanbul",
+       "Delhi",
+       "Turkish Airlines 716",
+       "20:50",
+       "05:20 del 21"
+      ]
+     ]
+    }
+   ]
   },
   {
    "data": "2026-12-21",
@@ -25,7 +65,7 @@
     "mandawa",
     "bikaner"
    ],
-   "nota": "La sera, cena a casa della guida se il gruppo la sceglie"
+   "nota": "La sera, possibile cena a casa della guida"
   },
   {
    "data": "2026-12-23",
@@ -34,7 +74,7 @@
     "bikaner",
     "jaisalmer"
    ],
-   "nota": "Lungo trasferimento: le soste le decide il coordinatore, qui si sceglie soprattutto dove mangiare"
+   "nota": "Lungo trasferimento"
   },
   {
    "data": "2026-12-24",
@@ -42,7 +82,7 @@
    "tappe": [
     "jaisalmer"
    ],
-   "nota": "Vigilia di Natale. La notte in tenda non risulta nel programma: da chiedere al coordinatore"
+   "nota": "Vigilia di Natale"
   },
   {
    "data": "2026-12-25",
@@ -135,7 +175,46 @@
    "data": "2027-01-05",
    "titolo": "Rientro",
    "tappe": [],
-   "nota": "Volo alle 03:35"
+   "voli": [
+    {
+     "da": "Per Milano",
+     "tratte": [
+      [
+       "Delhi",
+       "Francoforte",
+       "Lufthansa 761",
+       "03:35",
+       "07:55"
+      ],
+      [
+       "Francoforte",
+       "Malpensa",
+       "Lufthansa 248",
+       "09:25",
+       "10:40"
+      ]
+     ]
+    },
+    {
+     "da": "Per Roma",
+     "tratte": [
+      [
+       "Delhi",
+       "Istanbul",
+       "Turkish Airlines 717",
+       "07:00",
+       "11:35"
+      ],
+      [
+       "Istanbul",
+       "Fiumicino",
+       "Turkish Airlines 1863",
+       "17:55",
+       "18:20"
+      ]
+     ]
+    }
+   ]
   }
  ],
  "generali": [
@@ -1247,7 +1326,7 @@
     "A Karni Mata si entra scalzi: portare un paio di calze vecchie da buttare dopo. I topi camminano liberamente sul pavimento e sui piedi.",
     "Chi ha paura dei roditori può restare nel cortile esterno: l'interno è stretto e affollato.",
     "A Karni Mata fotografare è consentito.",
-    "La sera del 22 il coordinatore propone la cena a casa della guida di Bikaner: si decide nel gruppo WhatsApp."
+    "La sera del 22 è possibile cenare a casa della guida di Bikaner."
    ],
    "colore": "#c7772e",
    "lat": 28.0229,
@@ -1600,7 +1679,7 @@
     },
     {
      "t": "Dune del Thar",
-     "d": "Sam (circa 40 km a ovest): dune più alte, molti campi, affollato e rumoroso in stagione. Khuri (circa 50 km a sud-ovest): più piccolo e tranquillo. Da sapere dal coordinatore quale sarà.",
+     "d": "Sam (circa 40 km a ovest): dune più alte, molti campi, affollato e rumoroso in stagione. Khuri (circa 50 km a sud-ovest): più piccolo e tranquillo.",
      "x": [
       [
        "Cos'è",
@@ -1794,7 +1873,7 @@
    ],
    "consigli": [
     "A Natale il forte, gli haveli e i campi sono molto affollati.",
-    "Sequenza tipica del deserto: partenza da Jaisalmer verso le 15–16, cammello o jeep, tramonto sulle dune, cena al campo. Il programma indica la notte a Jaisalmer: se c'è la notte in tenda lo dirà il coordinatore.",
+    "Sequenza tipica del deserto: partenza da Jaisalmer verso le 15–16, cammello o jeep, tramonto sulle dune, cena al campo.",
     "Dopo il tramonto la temperatura crolla: piumino, berretto e calze spesse anche solo per la cena al campo.",
     "Sulle dune servono scarpe chiuse, occhiali e una sciarpa per la sabbia.",
     "Dentro il forte usare poca acqua: gli scarichi stanno danneggiando le fondamenta."
@@ -1938,7 +2017,7 @@
      "tipo": "completo",
      "cosa": "Buffet rajasthano con musica e danze attorno al fuoco.",
      "prezzo": 2,
-     "nota": "Di solito compreso nell'escursione: da chiedere al coordinatore.",
+     "nota": "Di solito compreso nell'escursione.",
      "piatti": [
       "Dal baati churma"
      ]
@@ -2660,6 +2739,92 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:The_delicious_Rajasthani_food.png"
      }
+    },
+    {
+     "t": "Tikkad con dahi",
+     "d": "Grande roti spesso cotto sulla piastra e unto di ghee, con yogurt saltato alle spezie.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Pane di campagna del Marwar, più spesso e largo di un roti normale, cotto sulla piastra e condito con abbondante ghee."
+      ],
+      [
+       "Come si mangia",
+       "Si spezza con le mani e si intinge nel dahi tadka, lo yogurt ripassato con semi e spezie, o in una verdura al paneer."
+      ],
+      [
+       "Dove",
+       "Nei dhaba semplici lungo la strada del tempio."
+      ]
+     ]
+    },
+    {
+     "t": "Dal baati churma",
+     "d": "Palline di pane cotte sulla brace, lenticchie e un dolce sbriciolato di grano, ghee e zucchero.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Il piatto simbolo del Rajasthan, nato per il deserto: le baati sono palline dure di pane cotte sulla brace e intinte nel ghee; si spezzano nel dal, la zuppa di lenticchie; il churma è un dolce di grano sbriciolato con ghee e zucchero."
+      ],
+      [
+       "Come si mangia",
+       "Si sbriciolano le baati nel dal con le mani. Il churma si alterna o si mangia alla fine."
+      ],
+      [
+       "Da sapere",
+       "È molto sostanzioso: dopo, niente cena."
+      ],
+      [
+       "Dove",
+       "Nei ristoranti degli hotel lungo la Ranakpur Road."
+      ]
+     ],
+     "w": {
+      "en": "Dal baati"
+     },
+     "top": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/DalBati.jpg/500px-DalBati.jpg",
+      "autore": "Niranjan.gohane",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:DalBati.jpg"
+     },
+     "perche": [
+      "Piatto simbolo del Rajasthan"
+     ]
+    },
+    {
+     "t": "Kadhi",
+     "d": "Curry di yogurt e farina di ceci, spesso con frittelle (pakora).",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Salsa gialla, acidula e speziata, addensata con farina di ceci; con le pakora diventa kadhi pakora."
+      ],
+      [
+       "Come si mangia",
+       "Col riso (kadhi chawal) o con i roti. Cucina di casa, si trova facilmente nei locali piccoli."
+      ],
+      [
+       "Qui",
+       "Al bhojanshala del tempio è nella versione jainista, senza cipolla né aglio."
+      ]
+     ],
+     "w": {
+      "en": "Kadhi"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Kadhi_Pakora.jpg/500px-Kadhi_Pakora.jpg",
+      "autore": "Ams4wiki",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kadhi_Pakora.jpg"
+     }
     }
    ],
    "consigli": [
@@ -2862,6 +3027,95 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:The_delicious_Rajasthani_food.png"
      }
+    },
+    {
+     "t": "Laal maas",
+     "d": "Curry di montone rosso fuoco con peperoncini Mathania: il piatto più piccante del viaggio.",
+     "piccante": 3,
+     "veg": false,
+     "x": [
+      [
+       "Com'è",
+       "Curry di montone cotto a lungo con yogurt e moltissimi peperoncini rossi di Mathania, che danno il colore. Era il piatto dei cacciatori rajput."
+      ],
+      [
+       "Come si mangia",
+       "Con pane di miglio o riso, e un lassi salato o del latticello a portata di mano."
+      ],
+      [
+       "Qui",
+       "Viene dalle cucine dei Rajput del Mewar: lo propongono i ristoranti degli hotel sulla strada del forte."
+      ]
+     ],
+     "w": {
+      "en": "Laal maas"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Laal-Maans.jpg/500px-Laal-Maans.jpg",
+      "autore": "Hamzaghanchi",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Laal-Maans.jpg"
+     }
+    },
+    {
+     "t": "Makki ki roti",
+     "d": "Pane di mais cotto sulla piastra, con ghee e zucchero di canna grezzo (gur).",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Pane piatto di farina di mais, più friabile di quello di grano. Nel Mewar d'inverno si fa anche col mais bianco della zona."
+      ],
+      [
+       "Come si mangia",
+       "Con ghee e gur, oppure con una verdura a foglia come la senape (sarson) o il fieno greco (methi)."
+      ],
+      [
+       "Da sapere",
+       "È un piatto d'inverno, di casa: non sempre è nel menù, conviene chiederlo."
+      ]
+     ],
+     "w": {
+      "en": "Makki di roti"
+     }
+    },
+    {
+     "t": "Dal baati churma",
+     "d": "Palline di pane cotte sulla brace, lenticchie e un dolce sbriciolato di grano, ghee e zucchero.",
+     "piccante": 1,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Il piatto simbolo del Rajasthan, nato per il deserto: le baati sono palline dure di pane cotte sulla brace e intinte nel ghee; si spezzano nel dal, la zuppa di lenticchie; il churma è un dolce di grano sbriciolato con ghee e zucchero."
+      ],
+      [
+       "Come si mangia",
+       "Si sbriciolano le baati nel dal con le mani. Il churma si alterna o si mangia alla fine."
+      ],
+      [
+       "Da sapere",
+       "È molto sostanzioso: dopo, niente cena."
+      ],
+      [
+       "Qui",
+       "Nei ristoranti sulla strada del forte, da solo o dentro il thali."
+      ]
+     ],
+     "w": {
+      "en": "Dal baati"
+     },
+     "top": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/DalBati.jpg/500px-DalBati.jpg",
+      "autore": "Niranjan.gohane",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:DalBati.jpg"
+     },
+     "perche": [
+      "Piatto simbolo del Rajasthan"
+     ]
     }
    ],
    "consigli": [
@@ -4084,7 +4338,7 @@
       ],
       [
        "Cosa vedere",
-       "Il forte e il lago Gundolao. Fuori città la discarica degli scarti di marmo, una distesa bianca diventata set fotografico: da chiedere al coordinatore se e quando si può entrare."
+       "Il forte e il lago Gundolao. Fuori città la discarica degli scarti di marmo, una distesa bianca diventata set fotografico."
       ]
      ],
      "q": "Kishangarh Fort, Kishangarh",

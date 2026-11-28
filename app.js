@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-28.3';
+const VERSIONE = '2026-11-28.4';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -1264,7 +1264,7 @@ function htmlDoveMangiare(t) {
 function htmlDoveDormire(t) {
   const L = postiDi(t.id, 'd');
   let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Dove dormire</h2><div class="pannello">';
-  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: gli hotel li sceglie il coordinatore, aggiungili quando li conosci.</p>';
+  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: aggiungili quando li conosci.</p>';
   return h + htmlAggiungi(t, 'd') + '</div>';
 }
 
@@ -1282,7 +1282,7 @@ function htmlAggiungi(t, tipo) {
     h += '<label>Nome<input data-a="n" maxlength="80" value="' + esc(a.n) + '"></label>';
     h += '<label>Categoria<select data-a="tipo">' + Object.keys(TIPI_POSTO).map((k) => '<option value="' + k + '"' + (k === a.tipo ? ' selected' : '') + '>' + TIPI_POSTO[k] + '</option>').join('') + '</select></label>';
     if (a.base) h += '<label>Descrizione breve<textarea data-a="d" rows="2" maxlength="300">' + esc(a.d || '') + '</textarea></label>';
-    h += '<label>Nota (facoltativa)<textarea data-a="nota" rows="2" maxlength="300" placeholder="Es. prenotare, chiede il coordinatore, aperto solo la sera">' + esc(a.nota || '') + '</textarea></label>';
+    h += '<label>Nota (facoltativa)<textarea data-a="nota" rows="2" maxlength="300" placeholder="Es. prenotare, aperto solo la sera">' + esc(a.nota || '') + '</textarea></label>';
     if (!a.base) {
       if (a.cerco) h += '<p class="tenue">Cerco su Wikipedia descrizione e foto…</p>';
       else if (a.info && (a.info.w || a.info.f)) {
@@ -1423,7 +1423,7 @@ function vistaGiorno(data) {
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
   h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo percorso della giornata: gli altri lo potranno votare.</p></div>';
   h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un percorso</a></div>';
-  h += '<p class="pie">Orari indicativi: si adattano ai trasferimenti e a quello che il gruppo decide col coordinatore. Dove mangiare è indicato sotto ogni sosta.</p>';
+  h += '<p class="pie">Orari indicativi: si adattano ai trasferimenti. Dove mangiare è indicato sotto ogni sosta.</p>';
   return { titolo: fmtGiorno.format(dataDa(data)), html: h, indietro: '#viaggio' };
 }
 
@@ -1782,6 +1782,7 @@ function vistaViaggio() {
     const d = voce('diario', 'g-' + g.data), t0 = g.tappe.length ? tappa(g.tappe[0]) : null;
     h += '<li' + cl + stileCitta(t0) + '><span class="perla">' + (i + 1) + '</span><div class="cosa"><span class="quando">' + esc(fmtLungo.format(dataDa(g.data))) + '</span><h3>' + esc(g.titolo) + '</h3>';
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
+    if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
     if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Percorsi') + '</a>'; }
     if (proprietario()) h += '<a class="chip' + (d && d.testo ? ' scritto' : '') + '" href="#diario/' + esc(g.data) + '" aria-label="Diario del ' + esc(fmtBreve.format(dataDa(g.data))) + '">' + ICO.penna + (d && d.testo ? 'Scritto' : 'Diario') + '</a>';
@@ -1810,6 +1811,11 @@ function htmlEtichette(x) {
   if (x.piccante != null) h += '<span class="et pic p' + x.piccante + '"><i></i><i></i><i></i>' + PICCANTE[x.piccante] + '</span>';
   if (x.veg != null) h += '<span class="et">' + (x.veg ? 'Vegetariano' : 'Con carne') + '</span>';
   return h + '</span>';
+}
+function htmlVoli(voli) {
+  return '<div class="voli">' + voli.map((v) => '<div class="volo-gr"><b>' + esc(v.da) + '</b>' +
+    '<ul>' + v.tratte.map(([a, b, n, p, r]) => '<li><span>' + esc(a) + ' ' + esc(p) + ' → ' + esc(b) + ' ' + esc(r) + '</span><span class="tenue">' + esc(n) + '</span></li>').join('') + '</ul>' +
+    (v.nota ? '<p class="tenue">' + esc(v.nota) + '</p>' : '') + '</div>').join('') + '</div>';
 }
 function htmlFotoVoce(x) {
   if (!x.f || !x.f.url) return '';
