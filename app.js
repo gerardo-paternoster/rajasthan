@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.15';
+const VERSIONE = '2026-11-29.16';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2238,7 +2238,7 @@ function vistaTappa(arg) {
   const [id, ancora] = String(arg).split('/'); const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const sch = SCHEDE_TAPPA.some(([k]) => k === LS.get('rj.schedaTappa', '')) ? LS.get('rj.schedaTappa') : 'info';
+  const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = SCHEDE_TAPPA.some(([k]) => k === sv) ? sv : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + SCHEDE_TAPPA.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
@@ -2285,7 +2285,7 @@ function vistaTappa(arg) {
   };
 }
 function attivaSchedaTappa(k) {
-  LS.set('rj.schedaTappa', k);
+  if (T_CORRENTE) { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[T_CORRENTE.id] = k; LS.set('rj.schedeTappa', m); }
   document.querySelectorAll('.pan-tappa').forEach((p) => { p.hidden = p.dataset.scheda !== k; });
   document.querySelectorAll('.schede-tappa button').forEach((b) => { const on = b.dataset.v === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
 }
