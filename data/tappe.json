@@ -306,7 +306,8 @@
      "w": {
       "it": "India Gate",
       "en": "India Gate"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Chandni Chowk",
@@ -344,7 +345,8 @@
      "w": {
       "it": "Chandni Chowk",
       "en": "Chandni Chowk"
-     }
+     },
+     "dur": 150
     },
     {
      "t": "Jama Masjid",
@@ -377,7 +379,8 @@
       "autore": "Bikashrd",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jama_Masjid_-_In_the_Noon.jpg"
-     }
+     },
+     "dur": 45
     },
     {
      "t": "Forte Rosso",
@@ -410,7 +413,8 @@
      "w": {
       "it": "Forte Rosso",
       "en": "Red Fort"
-     }
+     },
+     "dur": 90
     }
    ],
    "mangiare": [
@@ -797,7 +801,8 @@
      "w": {
       "it": "Jhunjhunu",
       "en": "Rani Sati Temple"
-     }
+     },
+     "dur": 45
     },
     {
      "t": "Khetri Mahal a Jhunjhunu",
@@ -826,7 +831,8 @@
      "w": {
       "it": "Jhunjhunu",
       "en": "Khetri Mahal"
-     }
+     },
+     "dur": 40
     }
    ],
    "mangiare": [],
@@ -935,7 +941,8 @@
      "w": {
       "it": "Mandawa (India)",
       "en": "Mandawa"
-     }
+     },
+     "dur": 120
     },
     {
      "t": "Castello di Mandawa",
@@ -964,7 +971,8 @@
       "autore": "Raj.baishya",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Castle_Mandawa_-Jhunjhunu_District%2C_Mandawa%2C_Rajasthan_-IMG_2018.jpg"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [
@@ -1218,7 +1226,8 @@
      "w": {
       "it": "Fatehpur (Rajasthan)",
       "en": "Fatehpur, Rajasthan"
-     }
+     },
+     "dur": 60
     }
    ],
    "mangiare": [],
@@ -1327,7 +1336,8 @@
      "w": {
       "it": "Tempio di Karni Mata",
       "en": "Karni Mata Temple"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -1438,7 +1448,8 @@
       "autore": "Flicka",
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:India_Bikaner_Junagarh_Fort.jpg"
-     }
+     },
+     "dur": 120
     },
     {
      "t": "Haveli Rampuria",
@@ -1467,7 +1478,8 @@
      "c": [
       28.0145,
       73.3119
-     ]
+     ],
+     "dur": 60
     },
     {
      "t": "Centro di ricerca sul cammello",
@@ -1499,7 +1511,8 @@
      ],
      "w": {
       "en": "National Research Centre on Camels, Bikaner"
-     }
+     },
+     "dur": 60
     }
    ],
    "mangiare": [
@@ -1824,7 +1837,8 @@
       "autore": "Vijay_Bkn",
       "licenza": "CC BY 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg"
-     }
+     },
+     "dur": 40
     }
    ],
    "mangiare": [],
@@ -1878,7 +1892,7 @@
    "clima": {
     "min": 3,
     "max": 24,
-    "nota": "Come Jaisalmer e deserto del Thar."
+    "nota": "Come Jaisalmer."
    },
    "vedere": [
     {
@@ -1912,7 +1926,8 @@
      "w": {
       "it": "Anthropoides virgo",
       "en": "Khichan"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -1983,7 +1998,7 @@
    "clima": {
     "min": 3,
     "max": 24,
-    "nota": "Come Jaisalmer e deserto del Thar."
+    "nota": "Come Jaisalmer."
    },
    "vedere": [
     {
@@ -2016,7 +2031,9 @@
      ],
      "w": {
       "en": "Bada Bagh"
-     }
+     },
+     "dur": 45,
+     "quando": "tramonto"
     }
    ],
    "mangiare": [],
@@ -2043,7 +2060,7 @@
   },
   {
    "id": "jaisalmer",
-   "nome": "Jaisalmer e deserto del Thar",
+   "nome": "Jaisalmer",
    "quando": "23–25 dicembre",
    "clima": {
     "min": 3,
@@ -2086,7 +2103,8 @@
       "autore": "Gérard Janot",
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jaisalmer_forteresse.jpg"
-     }
+     },
+     "dur": 180
     },
     {
      "t": "Templi jainisti nel forte",
@@ -2118,7 +2136,8 @@
      ],
      "w": {
       "en": "Jaisalmer Fort Jain temples"
-     }
+     },
+     "dur": 60
     },
     {
      "t": "Patwon Ki Haveli",
@@ -2150,7 +2169,8 @@
      ],
      "w": {
       "en": "Patwon Ki Haveli"
-     }
+     },
+     "dur": 75
     },
     {
      "t": "Lago Gadisar",
@@ -2183,7 +2203,8 @@
      ],
      "w": {
       "en": "Gadisar Lake"
-     }
+     },
+     "dur": 45
     },
     {
      "t": "Dune del Thar",
@@ -2216,7 +2237,9 @@
      ],
      "w": {
       "it": "Deserto del Thar"
-     }
+     },
+     "dur": 240,
+     "quando": "tramonto"
     }
    ],
    "mangiare": [
@@ -2574,7 +2597,8 @@
      "w": {
       "it": "Pokaran",
       "en": "Pokhran"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -2696,7 +2720,8 @@
      },
      "w": {
       "en": "Osian, Rajasthan"
-     }
+     },
+     "dur": 60
     }
    ],
    "mangiare": [],
@@ -2808,7 +2833,8 @@
       "autore": "Sanhitasinha",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mehrangarh_Fort_sanhita.jpg"
-     }
+     },
+     "dur": 210
     },
     {
      "t": "Jaswant Thada",
@@ -2840,7 +2866,8 @@
      ],
      "w": {
       "en": "Jaswant Thada"
-     }
+     },
+     "dur": 45
     },
     {
      "t": "Città blu",
@@ -2872,7 +2899,8 @@
      ],
      "w": {
       "en": "Jodhpur"
-     }
+     },
+     "dur": 90
     },
     {
      "t": "Toorji Ka Jhalra",
@@ -2904,7 +2932,8 @@
      ],
      "w": {
       "en": "Toorji Ka Jhalra"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Torre dell'orologio e mercato Sardar",
@@ -2936,7 +2965,8 @@
       "autore": "Vyacheslav Argenberg",
       "licenza": "CC BY 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jodhpur%2C_India%2C_Jodhpur_Clock_Tower_%28Ghanta_Ghar%29.jpg"
-     }
+     },
+     "dur": 60
     }
    ],
    "mangiare": [
@@ -3314,7 +3344,8 @@
      "w": {
       "it": "Ranakpur",
       "en": "Ghanerao"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -3397,7 +3428,12 @@
       "autore": "Ingo Mehling",
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jain_Temple_Ranakpur.jpg"
-     }
+     },
+     "dur": 90,
+     "orari": [
+      "12:00",
+      "17:00"
+     ]
     },
     {
      "t": "Templi di Neminath e Parshvanath",
@@ -3427,7 +3463,12 @@
       "licenza": "CC BY-SA 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Parshvanath_Svetambara_Jainism_Ranakpur_Rajasthan_India.jpg",
       "nota": "Una scultura di Parshvanath a Ranakpur"
-     }
+     },
+     "dur": 30,
+     "orari": [
+      "12:00",
+      "17:00"
+     ]
     }
    ],
    "mangiare": [
@@ -3674,7 +3715,12 @@
      "w": {
       "it": "Forte Kumbhalgarh",
       "en": "Kumbhalgarh"
-     }
+     },
+     "dur": 150,
+     "orari": [
+      "09:00",
+      "18:00"
+     ]
     },
     {
      "t": "Mura e templi del forte",
@@ -3704,7 +3750,8 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kumbhalgarh_055.jpg",
       "nota": "La stessa foto della testata"
-     }
+     },
+     "dur": 60
     },
     {
      "t": "Spettacolo di luci e suoni",
@@ -3734,7 +3781,9 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Night_View_of_Kumbhalgarh_Fort.jpg",
       "nota": "Il forte illuminato di sera"
-     }
+     },
+     "dur": 60,
+     "quando": "sera"
     }
    ],
    "mangiare": [
@@ -3998,7 +4047,8 @@
      "w": {
       "it": "Udaipur (Rajasthan)",
       "en": "Sahasra Bahu Temples"
-     }
+     },
+     "dur": 40
     }
    ],
    "mangiare": [],
@@ -4103,7 +4153,8 @@
       "autore": "Henrik Bennetsen",
       "licenza": "CC BY-SA 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Udaipur_City_Palace.jpg"
-     }
+     },
+     "dur": 150
     },
     {
      "t": "Giro in barca sul lago Pichola",
@@ -4136,7 +4187,9 @@
      "w": {
       "it": "Lago Pichola",
       "en": "Lake Pichola"
-     }
+     },
+     "dur": 60,
+     "quando": "tramonto"
     },
     {
      "t": "Tempio di Jagdish",
@@ -4168,7 +4221,8 @@
      ],
      "w": {
       "en": "Jagdish Temple"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Bagore Ki Haveli",
@@ -4200,7 +4254,8 @@
      ],
      "w": {
       "en": "Bagore-ki-Haveli"
-     }
+     },
+     "dur": 75
     },
     {
      "t": "Ambrai Ghat",
@@ -4234,7 +4289,9 @@
      "w": {
       "it": "Lago Pichola",
       "en": "Lake Pichola"
-     }
+     },
+     "dur": 45,
+     "quando": "tramonto"
     },
     {
      "t": "Tramonto dall'alto",
@@ -4263,7 +4320,9 @@
      ],
      "w": {
       "en": "Monsoon Palace"
-     }
+     },
+     "dur": 90,
+     "quando": "tramonto"
     }
    ],
    "mangiare": [
@@ -4660,7 +4719,8 @@
      "w": {
       "it": "Forte Chittor",
       "en": "Vijaya Stambha"
-     }
+     },
+     "dur": 40
     },
     {
      "t": "Torre della Fama",
@@ -4685,7 +4745,8 @@
      "w": {
       "it": "Forte Chittor",
       "en": "Kirti Stambha"
-     }
+     },
+     "dur": 20
     },
     {
      "t": "Palazzo di Rana Kumbha",
@@ -4714,7 +4775,8 @@
       "autore": "Daniel VILLAFRUELA",
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Chittorgarh-Rana_Kumbha_Palace-01-20131014.jpg"
-     }
+     },
+     "dur": 40
     },
     {
      "t": "Palazzo di Padmini e Gaumukh",
@@ -4743,7 +4805,8 @@
       "autore": "Vabinik",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Padmini_palace%2C_Chittorgarh_fort.jpg"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [
@@ -4991,7 +5054,8 @@
      "w": {
       "it": "Bundi",
       "en": "Taragarh Fort, Bundi"
-     }
+     },
+     "dur": 90
     },
     {
      "t": "Forte di Taragarh",
@@ -5021,7 +5085,8 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Garh_Palace_and_Taragarh_Fort%2C_Bundi_2011-12-26_EK_II.jpg",
       "nota": "La stessa foto della testata"
-     }
+     },
+     "dur": 75
     },
     {
      "t": "Raniji ki Baori",
@@ -5050,7 +5115,8 @@
      "w": {
       "it": "Bundi",
       "en": "Raniji ki Baori"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Lago Nawal Sagar e città vecchia",
@@ -5080,7 +5146,8 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Bundi-Cenotaph_on_Naval_Sagar_Lake-20131016.jpg",
       "nota": "Un cenotafio sul lago"
-     }
+     },
+     "dur": 60
     }
    ],
    "mangiare": [
@@ -5356,7 +5423,8 @@
      ],
      "w": {
       "en": "Ajmer Sharif Dargah"
-     }
+     },
+     "dur": 75
     }
    ],
    "mangiare": [
@@ -5511,7 +5579,8 @@
       "autore": "Felipe Skroski",
       "licenza": "CC BY 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Evening_lights_by_the_Pushkar_Lake%2C_Pushkar.jpg"
-     }
+     },
+     "dur": 60
     },
     {
      "t": "Tempio di Brahma",
@@ -5543,7 +5612,8 @@
      ],
      "w": {
       "en": "Brahma Temple, Pushkar"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Tempio di Savitri",
@@ -5575,7 +5645,9 @@
      ],
      "w": {
       "en": "Savitri Mata Mandir"
-     }
+     },
+     "dur": 75,
+     "quando": "tramonto"
     },
     {
      "t": "Aarti serale sui ghat",
@@ -5605,7 +5677,9 @@
      "w": {
       "it": "Aarti",
       "en": "Aarti"
-     }
+     },
+     "dur": 45,
+     "quando": "tramonto"
     }
    ],
    "mangiare": [
@@ -5945,7 +6019,8 @@
      "w": {
       "it": "Kishangarh",
       "en": "Kishangarh"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -6037,7 +6112,8 @@
      "w": {
       "it": "Forte Amber",
       "en": "Amber Fort"
-     }
+     },
+     "dur": 150
     },
     {
      "t": "Hawa Mahal",
@@ -6070,7 +6146,8 @@
       "autore": "Chainwit.",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg"
-     }
+     },
+     "dur": 30
     },
     {
      "t": "Jantar Mantar",
@@ -6103,7 +6180,8 @@
      "w": {
       "it": "Jantar Mantar",
       "en": "Jantar Mantar, Jaipur"
-     }
+     },
+     "dur": 60
     },
     {
      "t": "City Palace",
@@ -6136,7 +6214,8 @@
      ],
      "w": {
       "en": "City Palace, Jaipur"
-     }
+     },
+     "dur": 150
     },
     {
      "t": "Nahargarh",
@@ -6168,7 +6247,9 @@
      ],
      "w": {
       "en": "Nahargarh Fort"
-     }
+     },
+     "dur": 90,
+     "quando": "tramonto"
     },
     {
      "t": "Bazar della città rosa",
@@ -6198,7 +6279,8 @@
      "c": [
       26.9205,
       75.827
-     ]
+     ],
+     "dur": 90
     }
    ],
    "mangiare": [
@@ -6650,7 +6732,8 @@
      "w": {
       "it": "Chand Baori",
       "en": "Chand Baori"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [],
@@ -6740,7 +6823,8 @@
      "w": {
       "it": "Fatehpur Sikri",
       "en": "Fatehpur Sikri"
-     }
+     },
+     "dur": 90
     },
     {
      "t": "Buland Darwaza",
@@ -6769,7 +6853,8 @@
       "autore": "Marcin Białek",
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg"
-     }
+     },
+     "dur": 20
     },
     {
      "t": "Jama Masjid e tomba di Salim Chishti",
@@ -6802,7 +6887,8 @@
      "w": {
       "it": "Mausoleo di Salim Chishti",
       "en": "Tomb of Salim Chishti"
-     }
+     },
+     "dur": 45
     }
    ],
    "mangiare": [
@@ -6966,7 +7052,8 @@
       "autore": "Yann, modificata da Jim Carter",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg"
-     }
+     },
+     "dur": 150
     },
     {
      "t": "Forte di Agra",
@@ -6999,7 +7086,8 @@
      "w": {
       "it": "Forte di Agra",
       "en": "Agra Fort"
-     }
+     },
+     "dur": 90
     },
     {
      "t": "Mehtab Bagh",
@@ -7032,7 +7120,9 @@
      ],
      "w": {
       "en": "Mehtab Bagh"
-     }
+     },
+     "dur": 45,
+     "quando": "tramonto"
     }
    ],
    "mangiare": [

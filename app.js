@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.20';
+const VERSIONE = '2026-11-30.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -97,6 +97,8 @@ const ICO = {
   campana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 23H20"/></svg>',
   mappa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  sole: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 14H2M22 14h-2.5M6.3 8.3 4.8 6.8M17.7 8.3l1.5-1.5M3 19h18"/></svg>',
+  posate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-2.5 4-2.5 7H16v11"/></svg>',
   bussola: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>'
 };
 function arco(colore, largo, classe) {
@@ -695,7 +697,7 @@ function vistaInvito(t) {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. I programmi di ogni giorno si scelgono insieme: proponi i tuoi e vota quello che preferisci.</p></section>';
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. Il programma di ogni giorno si sceglie insieme: per ogni parte della giornata tocchi "Ci sto" sull\'opzione che preferisci o ne proponi un\'altra.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e PIN') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
@@ -1534,7 +1536,8 @@ function tratto(a, b) {
   if (!a || !b) return null;
   const d = distanzaKm(a, b);
   if (d <= 1) { const km = d * 1.25; return { tipo: 'piedi', km, min: Math.max(2, Math.round(km / 4.5 * 60)) }; }
-  const km = d * 1.35; return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : 45) * 60 / 5) * 5) };
+  // Fuori città sulle statali si va più spediti: oltre 60 km strada +25% e 55 km/h di media, soste tecniche comprese.
+  const km = d * (d > 60 ? 1.25 : 1.35); return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : km > 75 ? 55 : 45) * 60 / 5) * 5) };
 }
 function htmlTratto(t) {
   if (!t) return '<li class="tratto ignoto" aria-label="Spostamento"><span class="tr-ico"></span><span>Spostamento</span></li>';
@@ -1578,8 +1581,8 @@ function htmlPercorso(p, data) {
   return h;
 }
 function htmlAvvisoGruppo() {
-  if (!FIREBASE_DB) return '<p class="avviso-gr">Per ora il voto resta su questo dispositivo.</p>';
-  if (!codiceGruppo()) return '<p class="avviso-gr">Il tuo voto resta su questo dispositivo. Per votare coi compagni <a href="#impostazioni">entra nel gruppo</a> o apri il link d\'invito.</p>';
+  if (!FIREBASE_DB) return '<p class="avviso-gr">Per ora le scelte restano su questo dispositivo.</p>';
+  if (!codiceGruppo()) return '<p class="avviso-gr">Le tue scelte restano su questo dispositivo. Per sceglierle coi compagni <a href="#impostazioni">entra nel gruppo</a> o apri il link d\'invito.</p>';
   if (statoGr.fase === 'errore') return '<p class="avviso-gr err">' + esc(statoGr.errore) + '</p>';
   return '';
 }
@@ -1602,29 +1605,260 @@ function giornoItinerari(arg) {
 }
 const fmtGg = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric' });
 const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'short' });
+/* ---------- Programma del giorno a fasce (30/11) ----------
+   Ogni giorno è una sequenza di fasce. Le parti fisse vengono dal programma del coordinatore (tappe del giorno, in ordine);
+   in ogni fascia ci sono opzioni (quelle dell'app, id "b-…", e quelle proposte dal gruppo) e ognuno tocca "Ci sto".
+   Nessuno decide: vale l'opzione con più persone (a parità, quella che viene prima); senza scelte vale quella dell'app.
+   Database: giornate/{data}/{fascia}/{id} = {t, soste [{tappa, id}], ora, nota, autore {id, n}, ts};
+             scelte/{data}/{fascia}/{uid} = id dell'opzione. */
+const ORE_PARTENZA = [['07:30', 'Presto, per non perdere luce'], ['08:00', ''], ['08:30', ''], ['09:00', 'Con calma, dopo colazione'], ['09:30', 'Molto con calma']];
+function giornoPrima(g) { const i = CONT.giorni.indexOf(g); for (let j = i - 1; j >= 0; j--) { const t = tappaDelGiorno(CONT.giorni[j]); if (t) return t; } return CONT.tappe[0] && CONT.tappe[0].notte !== false && g.tappe[0] !== CONT.tappe[0].id ? CONT.tappe[0] : null; }
+function fasceDi(g) {
+  const ts = g.tappe.map(tappa).filter(Boolean); if (!ts.length) return [];
+  const arrivo = ts[ts.length - 1], prima = giornoPrima(g), trasf = ts.length > 1 || (prima && prima.id !== arrivo.id);
+  const out = [{ k: 'partenza', tipo: 'ora', t: trasf ? 'Partenza' : 'Si esce' }];
+  if (trasf) {
+    ts.slice(0, -1).forEach((t, i) => out.push({ k: 's-' + t.id, tipo: 'luoghi', tappe: [t.id], t: i === 0 && t.notte !== false && (!prima || prima.id === t.id) ? 'Prima di partire, a ' + t.nome : 'Sosta a ' + t.nome, sosta: t.notte === false, primaDi: t.notte !== false }));
+    out.push({ k: 'pranzo', tipo: 'pasto', pasto: 'pranzo', t: 'Pranzo', tappe: ts.map((t) => t.id) });
+    out.push({ k: 'arrivo', tipo: 'luoghi', t: 'Arrivati a ' + arrivo.nome, tappe: [arrivo.id] });
+  } else {
+    out.push({ k: 'mattina', tipo: 'luoghi', t: 'Mattina', tappe: [arrivo.id] });
+    out.push({ k: 'pranzo', tipo: 'pasto', pasto: 'pranzo', t: 'Pranzo', tappe: [arrivo.id] });
+    out.push({ k: 'pomeriggio', tipo: 'luoghi', t: 'Pomeriggio', tappe: [arrivo.id] });
+  }
+  out.push({ k: 'tramonto', tipo: 'luoghi', t: 'Tramonto', tappe: [arrivo.id], tramonto: true });
+  out.push({ k: 'cena', tipo: 'pasto', pasto: 'cena', t: 'Cena', tappe: [arrivo.id] });
+  return out;
+}
+function vedereDi(tid) { const t = tappa(tid); return t ? postiDi(tid, 'v').map((p) => Object.assign({}, p, { dur: p.dur || 60 })) : []; }
+function sostaDi(p) { return { tappa: p.tappa, id: p.id }; }
+// Opzioni dell'app per una fascia.
+function opzioniBase(g, f) {
+  if (f.tipo === 'ora') return ORE_PARTENZA.map(([o, n]) => ({ id: 'b-' + o.replace(':', ''), ora: o, t: o, nota: n, base: true }));
+  if (f.tipo === 'pasto') {
+    const l = [];
+    f.tappe.forEach((tid) => postiDi(tid, 'm').forEach((p) => { if (!p.pasti || p.pasti.indexOf(f.pasto) >= 0 || p.pasti.indexOf('spuntino') >= 0 && f.pasto === 'pranzo') l.push(p); }));
+    const prime = f.pasto === 'cena' ? [{ id: 'b-libera', t: 'Ognuno per conto suo', nota: 'Chi vuole si organizza in piccoli gruppi.', base: true }] : [{ id: 'b-veloce', t: f.tappe.length > 1 ? 'Veloce, lungo la strada' : 'Libero', nota: f.tappe.length > 1 ? 'Un dhaba o qualcosa al volo dove capita, circa mezz\'ora.' : 'Ognuno dove vuole, circa un\'ora.', base: true }];
+    return prime.concat(l.slice(0, 12).map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], nota: p.cosa || '', base: true })));
+  }
+  const v = [];
+  f.tappe.forEach((tid) => vedereDi(tid).forEach((p) => v.push(p)));
+  if (f.tramonto) {
+    const luoghi = v.filter((p) => p.quando === 'tramonto').map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], base: true }));
+    return giorniTrasf(g) ? [{ id: 'b-niente', t: 'In viaggio o in albergo', base: true }].concat(luoghi) : luoghi.concat([{ id: 'b-niente', t: 'Libero', base: true }]);
+  }
+  if (f.sosta) {
+    const tutti = v.filter((p) => p.quando !== 'tramonto' || f.k.indexOf('bada') >= 0);
+    const o = [];
+    if (tutti.length) o.push({ id: 'b-tutto', t: tutti.length > 1 ? 'Tutto: ' + tutti.map((p) => p.n).join(', ') : tutti[0].n, soste: tutti.map(sostaDi), base: true });
+    if (tutti.length > 1) o.push({ id: 'b-breve', t: 'Solo ' + tutti[0].n, soste: [sostaDi(tutti[0])], base: true });
+    o.push({ id: 'b-salta', t: 'Non ci fermiamo', base: true });
+    return o;
+  }
+  if (f.primaDi) return [{ id: 'b-niente', t: 'Niente, si parte subito', base: true }];
+  return [{ id: 'b-libero', t: 'Libero', nota: 'Ognuno per conto suo, o da proporre.', base: true }];
+}
+function giorniTrasf(g) { return fasceDi(g).some((f) => f.k === 'arrivo'); }
+function opzioniDi(g, f) {
+  const db = ((gruppo().giornate || {})[g.data] || {})[f.k] || {};
+  const prop = Object.entries(db).filter(([, o]) => o).map(([id, o]) => Object.assign({}, o, { id })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  return opzioniBase(g, f).concat(prop);
+}
+function sceltaDi(data, k, chi) { return (((gruppo().scelte || {})[data] || {})[k] || {})[chi || io().id] || ''; }
+function chiSta(data, k, oid) { const s = ((gruppo().scelte || {})[data] || {})[k] || {}; return Object.keys(s).filter((u) => s[u] === oid); }
+// Opzione che vale: la più scelta; a parità la prima; senza scelte quella dell'app (per la partenza nessuna: si usa 8:30).
+function vincente(g, f) {
+  const l = opzioniDi(g, f).map((o, i) => ({ o, i, n: chiSta(g.data, f.k, o.id).length }));
+  const c = l.filter((x) => x.n).sort((a, b) => b.n - a.n || a.i - b.i);
+  if (c.length) return { o: c[0].o, n: c[0].n, pari: c.length > 1 && c[1].n === c[0].n, scelta: true };
+  if (f.tipo === 'ora') return { o: { id: '', ora: '08:30', t: '08:30' }, n: 0, scelta: false, dafare: true };
+  return l.length ? { o: l[0].o, n: 0, scelta: false } : null;
+}
+const aMin = (s) => { const m = /(\d{1,2}):(\d{2})/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.round(m) % 60).padStart(2, '0');
+const arrot = (m) => Math.round(m / 5) * 5;
+// Calcolo degli orari: partenza, spostamenti (stima: strada = linea d'aria +35%, pulmino 45 km/h fuori città), visite, pasti, tramonto.
+function calcolaGiornata(g) {
+  const F = fasceDi(g); if (!F.length) return null;
+  const arrivo = tappa(g.tappe[g.tappe.length - 1]), prima = giornoPrima(g) || tappa(g.tappe[0]);
+  const tram = aMin(sole(g.data, arrivo.lat, arrivo.lon, false));
+  let t = aMin(vincente(g, F[0]).o.ora) || 510, pos = prima ? [prima.lat, prima.lon] : null;
+  const righe = [], avvisi = [], blocchi = [];
+  let guida = 0, pranzoFatto = false;
+  const vai = (c, nome) => { if (!pos || !c) { pos = c || pos; return; } const tr = tratto(pos, c); if (tr) { righe.push({ tipo: 'tratto', tr, ora: t }); t += tr.min; if (tr.tipo === 'pulmino') guida += tr.min; } pos = c; };
+  const visita = (s, f) => {
+    const p = postoSosta(s); if (!p) return;
+    const c = coordPosto(p); vai(c, p.n);
+    if (f && f.tramonto && tram) { const ini = tram - Math.min(p.dur || 45, 60) + 10; if (t < ini - 20) { righe.push({ tipo: 'attesa', ora: t, min: ini - t }); t = ini; } }
+    const dur = p.tipo === 'v' ? p.dur || 60 : (f && f.pasto === 'cena' ? 75 : 60);
+    righe.push({ tipo: 'posto', p, s, ora: t, dur, k: f ? f.k : '' });
+    if (p.orari) { const a = aMin(p.orari[0]), b = aMin(p.orari[1]); if (a && t < a) avvisi.push(p.n + ' apre alle ' + p.orari[0] + ': si arriva prima.'); if (b && t + dur > b) avvisi.push(p.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.'); }
+    if (p.quando === 'tramonto' && tram && !(f && f.tramonto) && Math.abs(t + dur / 2 - tram) > 60) avvisi.push(p.n + ' rende meglio al tramonto (' + hhmm(tram) + '): qui ci si passa alle ' + hhmm(t) + '.');
+    t += dur;
+  };
+  const pranzo = (f) => {
+    if (pranzoFatto) return; pranzoFatto = true;
+    const w = vincente(g, f), ini = righe.length;
+    if (w.o.soste && w.o.soste.length) visita(w.o.soste[0], f);
+    else { righe.push({ tipo: 'pasto', t: w.o.t, ora: t, dur: w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60, k: f.k }); t += w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60; }
+    blocchi.push({ f, w, da: ini, a: righe.length });
+  };
+  const fP = F.find((f) => f.k === 'pranzo');
+  const tappaPranzo = (() => { const w = vincente(g, fP); return w && w.o.soste && w.o.soste[0] ? normSosta(w.o.soste[0]).tappa : ''; })();
+  F.slice(1).forEach((f) => {
+    if (f.k === 'pranzo') { if (!pranzoFatto && !giorniTrasf(g)) pranzo(f); return; }
+    if (f.k === 'arrivo' && !pranzoFatto && (!tappaPranzo || tappaPranzo === arrivo.id)) pranzo(fP);
+    if (f.k === 'tramonto' && !pranzoFatto) pranzo(fP);
+    if (f.k === 'cena') { t = Math.max(t, 19 * 60 + 30); }
+    const w = vincente(g, f), ini = righe.length;
+    if (f.k === 'arrivo') { vai([arrivo.lat, arrivo.lon]); righe.push({ tipo: 'arrivo', t: arrivo.nome, ora: t }); }
+    (w && w.o.soste || []).forEach((s) => visita(s, f));
+    if (w && f.tipo === 'pasto' && !(w.o.soste || []).length && f.k === 'cena') righe.push({ tipo: 'pasto', t: w.o.t, ora: t, dur: 0, k: f.k });
+    blocchi.push({ f, w, da: ini, a: righe.length });
+    // Pranzo lungo la strada: dopo la sosta della tappa scelta, oppure dopo la prima sosta che finisce dopo le 12:30.
+    if (giorniTrasf(g) && !pranzoFatto && f.k.startsWith('s-') && ((tappaPranzo && f.tappe[0] === tappaPranzo) || (!tappaPranzo && t >= 12 * 60 + 30))) pranzo(fP);
+  });
+  if (giorniTrasf(g)) {
+    const ia = righe.findIndex((r) => r.tipo === 'arrivo');
+    if (ia >= 0) { const r = righe[ia]; if (tram && r.ora > tram + 30) avvisi.push('Si arriva a ' + arrivo.nome + ' col buio, verso le ' + hhmm(arrot(r.ora)) + '.'); }
+    if (guida > 7 * 60) avvisi.push('Circa ' + fmtMin(arrot(guida)) + ' di pulmino: giornata pesante.');
+  }
+  return { righe, avvisi, blocchi, tram, guida, F, fine: t, partenza: vincente(g, F[0]) };
+}
+function riassuntoGiornata(g) {
+  const c = calcolaGiornata(g); if (!c) return '';
+  const a = c.righe.find((r) => r.tipo === 'arrivo');
+  return (c.partenza.dafare ? 'Partenza da decidere' : (giorniTrasf(g) ? 'Partenza ' : 'Si esce alle ') + c.partenza.o.ora) + (a ? ', arrivo a ' + a.t + ' verso le ' + hhmm(arrot(a.ora)) : '') + (c.guida > 30 ? ', circa ' + fmtMin(arrot(c.guida)) + ' di pulmino' : '');
+}
+function htmlRiga(r) {
+  if (r.tipo === 'tratto') return htmlTratto(r.tr);
+  if (r.tipo === 'attesa') return '<li class="tratto attesa"><span class="tr-ico">' + ICO.sole + '</span><span>Tempo libero fino al tramonto, circa ' + fmtMin(arrot(r.min)) + '</span></li>';
+  const ora = '<span class="ora">' + hhmm(arrot(r.ora)) + '</span>';
+  if (r.tipo === 'arrivo') return '<li class="sosta arrivo">' + ora + '<div><b>Arrivo a ' + esc(r.t) + '</b></div></li>';
+  if (r.tipo === 'pasto') return '<li class="sosta">' + ora + '<div><b><span class="num t-m">' + ICO.posate + '</span>' + esc(r.t) + '</b></div></li>';
+  const p = r.p, vic = p.tipo === 'v' ? vicinoA_(p.tappa, p.id, 'm').slice(0, 3) : [];
+  return '<li class="sosta">' + ora + '<div><b><span class="num t-' + p.tipo + '">' + (p.tipo === 'v' ? '' : ICO.posate) + '</span><a href="' + esc(hrefPosto(p.tappa, p.id)) + '">' + esc(p.n) + '</a></b> <span class="tenue">' + (p.tipo === 'v' ? fmtMin(r.dur) : '') + '</span>' +
+    ' <a class="mappa piccola" href="' + esc(urlMappa(p.q || p.n + ', India', p.pid)) + '" target="_blank" rel="noopener" aria-label="' + esc(p.n) + ' su Google Maps">' + ICO.mappa + '</a>' +
+    (vic.length && r.k !== 'pranzo' && r.k !== 'cena' ? '<p class="mangia-qui"><span>Per mangiare qui:</span> ' + vic.map((l) => '<a href="' + esc(hrefPosto(l.tappa, l.id)) + '">' + esc(l.n) + '</a>').join(', ') + '</p>' : '') + '</div></li>';
+}
+function htmlOpzione(g, f, o, w) {
+  const chi = chiSta(g.data, f.k, o.id), mia = sceltaDi(g.data, f.k) === o.id, vale = w && w.o.id === o.id;
+  const mio = !o.base && o.autore && (o.autore.id === io().id || superadmin());
+  let durata = '';
+  if (o.soste && o.soste.length && f.tipo === 'luoghi') { const d = o.soste.map(postoSosta).filter(Boolean).reduce((s, p) => s + (p.dur || 60), 0); if (d) durata = ' <span class="tenue">' + fmtMin(d) + ' di visite</span>'; }
+  return '<li class="opz' + (vale ? ' vale' : '') + '"><div class="opz-t"><b>' + esc(o.t || '') + '</b>' + durata + (o.nota ? '<p class="tenue">' + esc(o.nota) + '</p>' : '') +
+    (!o.base ? '<p class="tenue piccola">Proposta da ' + esc(o.autore && o.autore.id === io().id ? 'te' : (o.autore && o.autore.n) || 'qualcuno') + (mio ? ' · <a class="link" href="#proponi/' + esc(g.data) + '/' + esc(f.k) + '/' + esc(o.id) + '">Modifica</a>' : '') + '</p>' : '') +
+    (chi.length ? '<p class="chi">' + esc(chi.map(nomeDi).join(', ')) + '</p>' : '') + '</div>' +
+    '<button class="btn piccolo' + (mia ? '' : ' chiaro') + '" data-az="ciSto" data-d="' + esc(g.data) + '" data-k="' + esc(f.k) + '" data-o="' + esc(o.id) + '" aria-pressed="' + mia + '">' + (mia ? 'Ci sto ✓' : 'Ci sto') + (chi.length ? ' <span class="n">' + chi.length + '</span>' : '') + '</button></li>';
+}
+function htmlFascia(g, f, c, aperta) {
+  const b = c.blocchi.find((x) => x.f.k === f.k) || { da: 0, a: 0 }, w = b.w || vincente(g, f), ops = opzioniDi(g, f);
+  const righe = c.righe.slice(b.da, b.a), oraIni = righe.length ? righe.find((r) => r.ora != null) : null;
+  const stato = f.tipo === 'ora' ? (w.dafare ? '<span class="et">Da decidere</span>' : '') : (w && w.scelta ? (w.pari ? '<span class="et">In parità</span>' : '') : '<span class="et tenue-et">Proposta dell\'app</span>');
+  let h = '<section class="fascia-g' + (f.k === 'tramonto' ? ' tram' : '') + '" id="f-' + esc(f.k) + '"><header><h3>' + esc(f.t) + '</h3>' + (f.k === 'tramonto' && c.tram ? '<span class="tenue">tramonto ' + hhmm(c.tram) + '</span>' : (oraIni && f.tipo !== 'ora' ? '<span class="tenue">' + hhmm(arrot(oraIni.ora)) + '</span>' : '')) + stato + '</header>';
+  if (f.tipo === 'ora') h += '<p class="ora-grande">' + esc(w.o.ora) + (w.dafare ? ' <span class="tenue">(per ora)</span>' : '') + '</p>';
+  else if (righe.length) h += '<ol class="soste">' + righe.map(htmlRiga).join('') + '</ol>';
+  else h += '<p class="vale-t">' + esc(w ? w.o.t : '') + '</p>';
+  const mia = sceltaDi(g.data, f.k);
+  h += '<details class="scegli"' + (aperta ? ' open' : '') + '><summary>' + (mia ? 'Hai scelto' : 'Scegli') + ' · ' + ops.length + (ops.length === 1 ? ' opzione' : ' opzioni') + ICO.giu + '</summary><ul class="opzioni">' + ops.map((o) => htmlOpzione(g, f, o, w)).join('') + '</ul>' +
+    '<div class="azioni"><a class="chip" href="#proponi/' + esc(g.data) + '/' + esc(f.k) + '">' + ICO.piu + (f.tipo === 'ora' ? 'Proponi un altro orario' : f.tipo === 'pasto' ? 'Proponi un altro posto' : 'Proponi cosa fare') + '</a></div></details></section>';
+  return h;
+}
 function vistaItinerari(arg) {
-  const data = giornoItinerari(arg), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
+  const [d0, fa] = String(arg || '').split('/');
+  const data = giornoItinerari(d0), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
   LS.set('rj.itiGiorno', data);
-  let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x, i) => {
-    const n = percorsiDelGiorno(x.data).length, v = !!votoDi(x.data), t = x.tappe.length ? tappa(x.tappe[0]) : null;
+  let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
+    const t = tappaDelGiorno(x), mie = fasceDi(x).filter((f) => sceltaDi(x.data, f.k)).length;
     return '<a href="#itinerari/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
       '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span>' +
-      '<span class="segno">' + (v ? '✓' : (x.tappe.length && n ? n : '')) + '</span><span class="vh">' + (v ? 'votato' : n + ' programmi') + '</span></a>';
+      '<span class="segno">' + (mie ? '✓' : '') + '</span><span class="vh">' + (mie ? 'hai scelto' : '') + '</span></a>';
   }).join('') + '</nav>';
   const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
   h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
-  if (!g.tappe.length) return { titolo: 'Programmi', html: h + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente programmi da scegliere in questo giorno.</p></div>', dopo: centraStriscia };
+  if (!g.tappe.length) return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da scegliere in questo giorno.</p></div>', dopo: centraStriscia };
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Un voto a testa per giorno: tocca "Voto questo" sul programma che preferisci. Chiunque può proporne uno nuovo.</p>';
+  const c = calcolaGiornata(g);
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma si compone da solo con le scelte di tutti: in ogni parte della giornata tocca "Ci sto" sull\'opzione che preferisci. Vale quella con più persone; chi vuole fa altro.</p>';
   h += htmlAvvisoGruppo() + htmlNome();
-  const lista = percorsiDelGiorno(data).map((p, i) => ({ p, i, n: votanti(data, p.id).length })).sort((a, b) => b.n - a.n || a.i - b.i);
-  h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo programma della giornata: gli altri lo potranno votare.</p></div>';
-  h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un programma</a></div>';
-  h += '<p class="pie">Orari e tempi indicativi: si adattano ai trasferimenti. Dove mangiare è indicato sotto ogni sosta.</p>';
-  return { titolo: 'Programmi', html: h, dopo: centraStriscia };
+  if (c.avvisi.length) h += '<div class="avvisi-g">' + c.avvisi.map((a) => '<p>' + esc(a) + '</p>').join('') + '</div>';
+  const tGiorno = tappaDelGiorno(g);
+  // Le fasce in ordine di orario (il pranzo lungo la strada cade tra una sosta e l'altra).
+  const ord = c.F.map((f, i) => { const b = c.blocchi.find((x) => x.f.k === f.k), r = b ? c.righe.slice(b.da, b.a).find((x) => x.ora != null) : null; return { f, i, o: i === 0 ? -1 : r ? r.ora : null }; });
+  ord.forEach((x, i) => { if (x.o == null) x.o = i ? ord[i - 1].o : -1; });
+  ord.sort((a, b) => a.o - b.o || a.i - b.i);
+  h += '<div class="giornata"' + (tGiorno ? stileCitta(tGiorno) : '') + '>' + ord.map((x) => htmlFascia(g, x.f, c, fa === x.f.k)).join('') + '</div>';
+  const tutte = c.righe.filter((r) => r.p).map((r) => r.s);
+  const up = urlPercorso(tutte);
+  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a></p>';
+  h += '<p class="pie">Orari stimati: spostamenti calcolati in linea d\'aria (strada +35%, pulmino 45 km/h fuori città), visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
+  return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); if (fa) { const el = document.getElementById('f-' + fa); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } } } };
 }
+// Proposta per una fascia: #proponi/data/fascia[/id da modificare]
+let PF = null;
+function vistaProponiFascia(arg) {
+  const [data, k, oid] = String(arg).split('/'); const g = CONT.giorni.find((x) => x.data === data);
+  const f = g && fasceDi(g).find((x) => x.k === k); if (!f) return vistaItinerari(data);
+  const chiave = arg;
+  if (!PF || PF.chiave !== chiave) {
+    const o = oid ? (((gruppo().giornate || {})[data] || {})[k] || {})[oid] : null;
+    PF = { chiave, data, k, oid: o ? oid : '', t: o ? o.t || '' : '', nota: o ? o.nota || '' : '', ora: o ? o.ora || '' : '', sel: o && o.soste ? o.soste.map(normSosta).map((s) => s.tappa + '|' + s.id) : [] };
+  }
+  const b = PF, tipo = f.tipo === 'pasto' ? 'm' : 'v';
+  let h = '<p class="tenue intro-giorno">' + esc(fmtLungo.format(dataDa(data))) + ' · ' + esc(f.t) + '. La proposta la vedono tutti: chi è d\'accordo tocca "Ci sto".</p>' + htmlNome() + '<div class="pannello pieno editor">';
+  if (f.tipo === 'ora') h += '<label>Orario<input type="time" data-pf="ora" value="' + esc(b.ora) + '"></label>';
+  else {
+    h += '<p class="ed-tappa">' + (tipo === 'm' ? 'Scegli il posto' : 'Tocca i luoghi nell\'ordine in cui andarci') + '</p>';
+    f.tappe.forEach((tid) => {
+      const t = tappa(tid), l = postiDi(tid, tipo); if (!l.length) return;
+      if (f.tappe.length > 1) h += '<p class="ed-tappa">' + esc(t.nome) + '</p>';
+      h += '<ul class="scegli-luoghi">' + l.map((p) => { const kk = tid + '|' + p.id, n = b.sel.indexOf(kk) + 1; return '<li><button class="luogo t-' + tipo + (n ? ' on' : '') + '" data-az="pfSel" data-k="' + esc(kk) + '" aria-pressed="' + !!n + '"><span class="num">' + (tipo === 'v' && n ? n : '') + '</span>' + esc(p.n) + (p.dur ? ' <span class="tenue">' + fmtMin(p.dur) + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
+    });
+    if (tipo === 'v' && b.sel.length) {
+      const ps = b.sel.map((x) => { const [a, c] = x.split('|'); return postoDa(a, c); });
+      const tot = ps.reduce((s, p, i) => s + (p ? p.dur || 60 : 0) + (i && p && ps[i - 1] ? ((tratto(coordPosto(ps[i - 1]), coordPosto(p)) || {}).min || 0) : 0), 0);
+      h += '<ol class="ordine-ed">' + ps.map((p, i) => '<li><span class="num">' + (i + 1) + '</span><span class="nome">' + esc(p ? p.n : '?') + '</span><button class="icona" data-az="pfSu" data-i="' + i + '" aria-label="Sposta prima"' + (i ? '' : ' disabled') + '>↑</button><button class="icona" data-az="pfSel" data-k="' + esc(b.sel[i]) + '" aria-label="Togli">✕</button></li>').join('') + '</ol><p class="tenue">Circa ' + fmtMin(arrot(tot)) + ' con gli spostamenti.</p>';
+    }
+    h += '<label>Titolo (facoltativo)<input data-pf="t" maxlength="60" value="' + esc(b.t) + '" placeholder="' + (tipo === 'm' ? 'Es. Thali sulla terrazza' : 'Es. Forte e città blu') + '"></label>';
+  }
+  h += '<label>Nota (facoltativa)<textarea data-pf="nota" rows="2" maxlength="200">' + esc(b.nota) + '</textarea></label>';
+  h += '<p class="err" id="errPf" hidden></p><div class="azioni larghe"><button class="btn" data-az="pfSalva">' + (b.oid ? 'Salva' : 'Proponi') + '</button><a class="btn chiaro" href="#itinerari/' + esc(data) + '/' + esc(k) + '">Annulla</a>' + (b.oid ? '<button class="btn pericolo" data-az="pfRitira">Ritira</button>' : '') + '</div></div>';
+  return { titolo: b.oid ? 'Modifica la proposta' : 'Proponi', html: h, indietro: '#itinerari/' + data + '/' + k };
+}
+function azioneFascia(az, el) {
+  if (az === 'ciSto') {
+    const d = el.dataset.d, k = el.dataset.k, o = el.dataset.o, me = io().id;
+    grScrivi({ ['scelte/' + d + '/' + k + '/' + me]: sceltaDi(d, k) === o ? null : o }); disegna(); return true;
+  }
+  if (!PF) return false;
+  if (az === 'pfSel') {
+    const g = CONT.giorni.find((x) => x.data === PF.data), f = fasceDi(g).find((x) => x.k === PF.k), i = PF.sel.indexOf(el.dataset.k);
+    if (i >= 0) PF.sel.splice(i, 1); else if (f.tipo === 'pasto') PF.sel = [el.dataset.k]; else PF.sel.push(el.dataset.k);
+    disegna(); return true;
+  }
+  if (az === 'pfSu') { const i = +el.dataset.i; if (i > 0) { const x = PF.sel[i]; PF.sel[i] = PF.sel[i - 1]; PF.sel[i - 1] = x; } disegna(); return true; }
+  if (az === 'pfRitira') { if (!confirm('Ritirare la proposta?')) return true; grScrivi({ ['giornate/' + PF.data + '/' + PF.k + '/' + PF.oid]: null }); const d = PF.data, k = PF.k; PF = null; location.hash = '#itinerari/' + d + '/' + k; return true; }
+  if (az === 'pfSalva') {
+    const g = CONT.giorni.find((x) => x.data === PF.data), f = fasceDi(g).find((x) => x.k === PF.k), err = $('#errPf');
+    const no = (m) => { err.textContent = m; err.hidden = false; return true; };
+    if (!io().n) return no('Scrivi il tuo nome qui sopra: serve agli altri per sapere chi propone.');
+    const me = io(), x = { autore: { id: me.id, n: me.n }, ts: Date.now() };
+    if (PF.nota.trim()) x.nota = PF.nota.trim();
+    if (f.tipo === 'ora') { if (!/^\d{2}:\d{2}$/.test(PF.ora)) return no('Scegli un orario.'); x.ora = PF.ora; x.t = PF.ora; }
+    else {
+      if (!PF.sel.length) return no(f.tipo === 'pasto' ? 'Scegli un posto.' : 'Scegli almeno un luogo.');
+      x.soste = PF.sel.map((s) => { const [a, c] = s.split('|'); return { tappa: a, id: c }; });
+      x.t = PF.t.trim() || x.soste.map((s) => nomeSosta(s)).join(', ').slice(0, 60);
+    }
+    const id = PF.oid || 'u' + nuovoId();
+    grScrivi({ ['giornate/' + PF.data + '/' + PF.k + '/' + id]: x, ['scelte/' + PF.data + '/' + PF.k + '/' + me.id]: id });
+    const d = PF.data, k = PF.k; PF = null; location.hash = '#itinerari/' + d + '/' + k; return true;
+  }
+  return false;
+}
+function pfDaCampo(el) { if (!PF || !el.dataset || !el.dataset.pf) return false; PF[el.dataset.pf] = el.value; return true; }
 function centraStriscia() { const q = $('.striscia .qui'); if (q) q.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 // Pagine vecchie in cache: la scheda "Itinerari" la crea lo script.
 // Icone in alto: tema (automatico, chiaro, scuro) e consigli per il viaggio. Le pagine vecchie in cache non le hanno: le crea lo script.
@@ -2101,7 +2335,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => (String(a).split('/')[1] ? vistaProponiFascia(a) : vistaItinerari(String(a).split('/')[0])), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -2152,9 +2386,9 @@ function vistaViaggio() {
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
-    if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Programmi') + '</a>'; }
+    if (g.tappe.length) { const n = fasceDi(g).some((f) => sceltaDi(g.data, f.k)); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma' + (n ? ' ✓' : '') + '</a>'; }
     h += '</div>';
-    if (g.tappe.length) { const c = inTesta(g.data); if (c) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '"><span>' + (c.pari ? 'In parità' : 'In testa') + '</span>' + esc(c.p.titolo) + ' <em>' + c.n + (c.n === 1 ? ' voto' : ' voti') + '</em></a>'; }
+    if (g.tappe.length) { const r = riassuntoGiornata(g); if (r) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '">' + esc(r) + '</a>'; }
     h += '</div>';
     h += '</li>';
   });
@@ -2297,7 +2531,7 @@ function vistaTappa(arg) {
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
-  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programmi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
+  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   if (t.consigli && t.consigli.length) info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
   const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
@@ -2828,6 +3062,7 @@ const timerCampo = {};
 function campoDi(el) { const k = el.dataset && el.dataset.campo; if (!k) return null; const i = k.indexOf('|'); return { k, sez: k.slice(0, i), id: k.slice(i + 1) }; }
 $('#vista').addEventListener('input', (e) => {
   if (e.target.id === 'fCerca') { clearTimeout(timerCerca); const v = e.target.value.trim(); timerCerca = setTimeout(() => cercaPosti(v), 350); return; }
+  if (pfDaCampo(e.target)) return;
   bozzaDaCampo(e.target); aggDaCampo(e.target);
   const c = campoDi(e.target); if (!c) return;
   const ta = e.target;
@@ -2866,6 +3101,7 @@ $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
   if (await azioneAccount(az, el)) return;
+  if (azioneFascia(az, el)) return;
   if (await azioneGruppo(az, el)) return;
   if (await azioneAdmin(az, el)) return;
   if (await azioneDaFare(az, el)) return;
