@@ -1826,7 +1826,10 @@
      "perche": [
       "Il curry senza verdure",
       "Cucina del deserto"
-     ]
+     ],
+     "w": {
+      "en": "Rajasthani cuisine"
+     }
     },
     {
      "t": "Ghotua ladoo",
@@ -2732,7 +2735,10 @@
        "Dove",
        "Nei dhaba semplici lungo la strada del tempio."
       ]
-     ]
+     ],
+     "w": {
+      "en": "Rajasthani cuisine"
+     }
     },
     {
      "t": "Dal baati churma",
@@ -3051,6 +3057,13 @@
      ],
      "w": {
       "en": "Makki di roti"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Makki_di_Roti_Te_Sarson_Da_Saag.jpg/500px-Makki_di_Roti_Te_Sarson_Da_Saag.jpg",
+      "autore": "Yash Kapoor",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Makki_di_Roti_Te_Sarson_Da_Saag.jpg",
+      "nota": "Con sarson ka saag, l'abbinamento classico."
      }
     },
     {
@@ -3451,7 +3464,10 @@
        "Da sapere",
        "Era il piatto delle corti rajput: lo si trova nei ristoranti più curati, non per strada."
       ]
-     ]
+     ],
+     "w": {
+      "en": "Rajasthani cuisine"
+     }
     },
     {
      "t": "Dal baati churma",
@@ -3510,6 +3526,9 @@
       "autore": "Kanikatwl",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Gatte_ki_sabzi_served_with_aamras_and_garlic_chutney.jpg"
+     },
+     "w": {
+      "en": "Rajasthani cuisine"
      }
     },
     {
@@ -3533,6 +3552,13 @@
      ],
      "w": {
       "en": "Kulfi"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Matka_kulfi.jpg/500px-Matka_kulfi.jpg",
+      "autore": "Commoner247",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Matka_kulfi.jpg",
+      "nota": "Kulfi servito nel vasetto di terracotta (matka)."
      }
     }
    ],
@@ -4188,7 +4214,10 @@
      "perche": [
       "Il curry senza verdure",
       "Cucina del deserto"
-     ]
+     ],
+     "w": {
+      "en": "Rajasthani cuisine"
+     }
     },
     {
      "t": "Dal baati churma",
@@ -4266,7 +4295,10 @@
        "Da sapere",
        "È il dolce di casa e delle feste dell'Hadoti, la regione di Bundi e Kota: nei ristoranti non sempre c'è, conviene chiederlo."
       ]
-     ]
+     ],
+     "w": {
+      "en": "Rajasthani cuisine"
+     }
     }
    ],
    "consigli": [
@@ -5625,6 +5657,12 @@
      ],
      "w": {
       "en": "Pakora"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Pakora_in_India_February_2013.jpg/500px-Pakora_in_India_February_2013.jpg",
+      "autore": "Seba Della y Sole Bossio",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pakora_in_India_February_2013.jpg"
      }
     }
    ],
@@ -5903,6 +5941,9 @@
       "autore": "Ravi Talwar",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Bedai_and_Sabzi.JPG"
+     },
+     "w": {
+      "en": "Jalebi"
      }
     },
     {
