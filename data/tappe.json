@@ -6220,7 +6220,7 @@
     ],
     [
      "Senza rete",
-     "Questa app funziona anche offline: aprila con la rete una volta al giorno per aggiornare meteo e itinerari."
+     "Questa app funziona anche offline: aprila con la rete una volta al giorno per aggiornare meteo e programmi."
     ]
    ]
   },
@@ -6230,7 +6230,7 @@
    "punti": [
     [
      "Cibo di strada",
-     "Scegliere banchi affollati dove si frigge o si cuoce al momento; evitare crudo, ghiaccio e salse rimaste all'aperto; acqua solo in bottiglia sigillata. Latticini (lassi, rabri) solo in locali noti e frequentati."
+     "Scegli banchi affollati dove si frigge o si cuoce al momento; evita crudo e salse rimaste all'aperto. Latticini (lassi, rabri) solo in locali noti e frequentati."
     ],
     [
      "Acqua",
@@ -6245,12 +6245,8 @@
      "Di giorno 20-25 °C, di notte pochi gradi e vicino a 0 nel deserto: vestiti a strati e porta un berretto."
     ],
     [
-     "Mattino presto",
-     "Luce migliore e meno folla ovunque. A Delhi e Agra però tra le 6 e le 9 nebbia e smog possono nascondere i monumenti."
-    ],
-    [
      "Polvere e sabbia",
-     "Proteggere fotocamera e telefono in un sacchetto nel deserto; non aprire sportelli o vani sulle dune."
+     "Nel deserto proteggi fotocamera e telefono in un sacchetto e non aprire sportelli o vani sulle dune."
     ]
    ]
   },
@@ -6276,7 +6272,7 @@
     ],
     [
      "Fotografare le persone",
-     "Chiedere prima. Mai chi fa il bagno rituale nei ghat. Chi si mette in posa in costume vicino ai monumenti si aspetta una mancia."
+     "Chiedi prima. Mai chi fa il bagno rituale nei ghat. Chi si mette in posa in costume vicino ai monumenti si aspetta una mancia."
     ]
    ]
   },
@@ -6287,6 +6283,10 @@
     [
      "Pulmino con autista",
      "I trasferimenti tra le città sono lunghi e le strade lente: tieni a portata di mano acqua, snack e qualcosa di caldo."
+    ],
+    [
+     "Mattino presto",
+     "Luce migliore e meno folla ovunque. A Delhi e Agra però tra le 6 e le 9 nebbia e smog possono nascondere i monumenti."
     ],
     [
      "Risciò e tuk-tuk",

@@ -6,11 +6,8 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.9';
-// Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
-const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
-const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
-// Ogni sezione è un file a sé: sincronizzazione (GitHub o Drive) e copia di sicurezza la includono da sole.
+const VERSIONE = '2026-11-29.10';
+// Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
   scadenze: { nome: 'Scadenze', spunta: 'fatto', conData: true },
@@ -334,7 +331,7 @@ async function scaricaFoto() {
 /* ---------- Sincronizzazione con GitHub ---------- */
 function token() { return LS.get('rj.token', ''); }
 function repo() { return LS.get('rj.repo', ''); }
-function modoSync() { return token() ? 'github' : (LS.get('rj.drive', null) ? 'drive' : ''); }
+function modoSync() { return token() ? 'github' : ''; }
 let statoSync = { fase: 'fermo', errore: '', ultima: LS.get('rj.ultimaSync', 0) };
 let inCorso = false, daRifare = false, timerSync = null;
 
@@ -379,81 +376,7 @@ const SU_GITHUB = {
   }
 };
 
-/* Google Drive: gli stessi file, in una cartella del Drive di chi accede.
-   L'app vede solo i file che ha creato lei (permesso "drive.file"). */
-function driveToken() { const t = LS.get('rj.driveTok', null); return t && t.scade > Date.now() ? t.t : ''; }
-function caricaGoogle() {
-  return new Promise((ok, ko) => {
-    if (window.google && google.accounts && google.accounts.oauth2) return ok();
-    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client';
-    s.onload = () => ok(); s.onerror = () => ko(new Error('Rete non raggiungibile.'));
-    document.head.appendChild(s);
-  });
-}
-function driveAccedi() {
-  return new Promise((ok, ko) => {
-    if (!(window.google && google.accounts && google.accounts.oauth2)) return ko(new Error('Accesso a Google non ancora pronto: riprova tra un momento.'));
-    const c = google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file',
-      callback: (r) => {
-        if (r && r.access_token) { LS.set('rj.driveTok', { t: r.access_token, scade: Date.now() + ((Number(r.expires_in) || 3600) - 120) * 1000 }); ok(); }
-        else ko(new Error('Accesso non completato.'));
-      },
-      error_callback: (e) => ko(new Error(e && e.type === 'popup_closed' ? 'Finestra di accesso chiusa.' : 'Accesso non riuscito: controlla che le finestre a comparsa non siano bloccate.'))
-    });
-    c.requestAccessToken();
-  });
-}
-async function gd(url, opzioni) {
-  const o = Object.assign({ cache: 'no-store' }, opzioni || {});
-  o.headers = Object.assign({ Authorization: 'Bearer ' + driveToken() }, o.headers || {});
-  const r = await fetch(url, o);
-  if (r.status === 401) { LS.del('rj.driveTok'); throw new Error('ACCESSO'); }
-  return r;
-}
-async function driveCerca(q) {
-  const r = await gd('https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id)&q=' + encodeURIComponent(q));
-  if (!r.ok) throw new Error('Google Drive ha risposto ' + r.status + '.');
-  const j = await r.json(); return j.files && j.files[0] ? j.files[0].id : null;
-}
-async function driveCartella() {
-  const st = LS.get('rj.drive', {}); if (st.cartella) return st.cartella;
-  let id = await driveCerca("name='" + CARTELLA_DRIVE + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-  if (!id) {
-    const r = await gd('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: CARTELLA_DRIVE, mimeType: 'application/vnd.google-apps.folder' }) });
-    if (!r.ok) throw new Error('Non riesco a creare la cartella su Drive (' + r.status + ').');
-    id = (await r.json()).id;
-  }
-  st.cartella = id; st.file = st.file || {}; LS.set('rj.drive', st); return id;
-}
-function driveRicorda(s, id) { const st = LS.get('rj.drive', {}); st.file = st.file || {}; if (id) st.file[s] = id; else delete st.file[s]; LS.set('rj.drive', st); }
-const SU_DRIVE = {
-  async leggi(s) {
-    let id = (LS.get('rj.drive', {}).file || {})[s];
-    if (!id) { const c = await driveCartella(); id = await driveCerca("name='" + s + ".json' and '" + c + "' in parents and trashed=false"); if (id) driveRicorda(s, id); }
-    if (!id) return { items: {}, rif: null };
-    const r = await gd('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media');
-    if (r.status === 404) { driveRicorda(s, null); return { items: {}, rif: null }; }
-    if (!r.ok) throw new Error('Google Drive ha risposto ' + r.status + '.');
-    try { const j = await r.json(); return { items: (j && j.items) || {}, rif: id }; }
-    catch (e) { throw new Error('Il file ' + s + '.json su Drive non è leggibile.'); }
-  },
-  async scrivi(s, items, rif) {
-    const testo = JSON.stringify({ v: 1, items }, null, 1);
-    let r;
-    if (rif) {
-      r = await gd('https://www.googleapis.com/upload/drive/v3/files/' + rif + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: testo });
-    } else {
-      const c = await driveCartella(), lim = 'rj' + Date.now();
-      const corpo = '--' + lim + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: s + '.json', parents: [c], mimeType: 'application/json' }) + '\r\n--' + lim + '\r\nContent-Type: application/json\r\n\r\n' + testo + '\r\n--' + lim + '--';
-      r = await gd('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + lim }, body: corpo });
-      if (r.ok) driveRicorda(s, (await r.clone().json()).id);
-    }
-    if (!r.ok) throw new Error('Salvataggio su Drive non riuscito (' + r.status + ').');
-    return 'ok';
-  }
-};
-function archivio() { return modoSync() === 'drive' ? SU_DRIVE : SU_GITHUB; }
+function archivio() { return SU_GITHUB; }
 
 function unisci(locale, remoto) {
   const uniti = Object.assign({}, remoto); let daInviare = false, daLocale = false;
@@ -491,7 +414,6 @@ async function sincronizza(tutte) {
   const modo = modoSync();
   if (!modo) { aggiornaStato(); return; }
   if (!navigator.onLine) { statoSync.fase = 'offline'; aggiornaStato(); return; }
-  if (modo === 'drive' && !driveToken()) { statoSync.fase = 'accesso'; aggiornaStato(); return; }
   if (inCorso) { daRifare = true; return; }
   inCorso = true; statoSync.fase = 'sync'; statoSync.errore = ''; aggiornaStato();
   let cambiato = false;
@@ -501,7 +423,7 @@ async function sincronizza(tutte) {
     }
     statoSync.fase = 'ok'; statoSync.ultima = Date.now(); LS.set('rj.ultimaSync', statoSync.ultima);
   } catch (e) {
-    statoSync.errore = e && e.message ? e.message : 'Errore di rete.';
+    statoSync.errore = e && e.message ? e.message : 'Rete non raggiungibile.';
     if (statoSync.errore === 'ACCESSO') { statoSync.fase = 'accesso'; statoSync.errore = ''; }
     else {
       statoSync.fase = navigator.onLine ? 'errore' : 'offline';
@@ -521,7 +443,6 @@ function aggiornaStato() {
   if (modo) {
     if (statoSync.fase === 'sync') { c = 'blu'; t = 'Sincronizzazione in corso'; }
     else if (statoSync.fase === 'errore') { c = 'rosso'; t = 'Errore di sincronizzazione'; }
-    else if (statoSync.fase === 'accesso' || (modo === 'drive' && !driveToken())) { c = 'ambra'; t = 'Accesso a Google da rinnovare'; }
     else if (attesa) { c = 'ambra'; t = 'Modifiche in attesa di sincronizzazione'; }
     else { c = 'verde'; t = 'Sincronizzato'; }
   }
@@ -531,10 +452,9 @@ function aggiornaStato() {
 function htmlStatoSync() {
   const attesa = Object.keys(inAttesa), modo = modoSync();
   if (!modo) return '<p>Per ora i dati stanno solo su questo dispositivo.</p>';
-  let h = '<p><b>' + (modo === 'drive' ? 'Sincronizzazione con Google Drive attiva.' : 'Sincronizzazione con GitHub attiva.') + '</b></p>';
+  let h = '<p><b>' + 'Sincronizzazione con GitHub attiva.' + '</b></p>';
   if (statoSync.fase === 'sync') h += '<p>Sincronizzazione in corso…</p>';
   else if (statoSync.fase === 'errore') h += '<p class="err">' + esc(statoSync.errore) + '</p>';
-  else if (modo === 'drive' && !driveToken()) h += '<p class="err">L\'accesso a Google è scaduto: rinnovalo per riprendere la sincronizzazione. Intanto i dati restano al sicuro su questo dispositivo.</p>';
   else if (!navigator.onLine) h += '<p>Senza rete: la sincronizzazione riprende da sola.</p>';
   h += '<p>' + (attesa.length ? 'In attesa: ' + esc(attesa.join(', ')) + '.' : 'Nessuna modifica in attesa.') + '</p>';
   h += '<p class="tenue">Ultima sincronizzazione: ' + (statoSync.ultima ? esc(fmtOra.format(new Date(statoSync.ultima))) : 'mai') + '</p>';
@@ -693,7 +613,7 @@ Object.assign(ERR_ACC, {
   EMAIL_EXISTS: 'Questo nome è già usato: scegline un altro.',
   INVALID_LOGIN_CREDENTIALS: 'Questo nome c\'è già. Se sei tu, la password non è giusta; altrimenti scegli un nome diverso.',
   INVALID_PASSWORD: 'Questo nome c\'è già. Se sei tu, la password non è giusta; altrimenti scegli un nome diverso.',
-  EMAIL_NOT_FOUND: 'Nome non trovato: controlla come l\'avevi scritto.'
+  EMAIL_NOT_FOUND: 'Nome non trovato: controlla come l\'avevi scritto. Per iscriverti serve un link d\'invito valido.'
 });
 function htmlEntraConNome(codice, titolo, invito) {
   return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
@@ -711,7 +631,7 @@ async function entraConNome(codice, nome, pw, invito) {
   if (reg && reg.e) {
     j = await chiamaAuth('accounts:signInWithPassword', { email: emailNome(s, reg.e), password: pw, returnSecureToken: true });
   } else {
-    if (!invito) throw new Error('Nome non trovato. Per iscriverti ti serve un link d\'invito valido: chiedilo all\'organizzatore.');
+    if (!invito) throw new Error('Nome non trovato: controlla come l\'avevi scritto. Per iscriverti serve un link d\'invito valido.');
     if (!invitoValido(await leggiInvito(invito))) throw new Error('Il link d\'invito è scaduto o disattivato: chiedine uno nuovo all\'organizzatore.');
     e = Math.random().toString(36).slice(2, 8);
     j = await chiamaAuth('accounts:signUp', { email: emailNome(s, e), password: pw, returnSecureToken: true });
@@ -748,12 +668,12 @@ function vistaInvito(t) {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + CONT.tappe.map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: itinerario giorno per giorno, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. Gli itinerari di ogni giorno si scelgono insieme: proponi i tuoi e voti quello che preferisci.</p></section>';
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. I programmi di ogni giorno si scelgono insieme: proponi i tuoi e vota quello che preferisci.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e password') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
       if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e la tua password.</p>';
-      h += htmlEntraConNome(INVITO.x.g, ok ? 'Il nome è quello con cui ti vedranno gli altri. Con nome e password entri anche da altri telefoni.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
+      h += htmlEntraConNome(INVITO.x.g, ok ? 'Il nome è quello con cui ti vedranno gli altri.' : 'Entra con il tuo nome e la tua password.', ok ? t : '');
       h += '<p class="tenue" style="margin-top:10px">Gli altri vedono il tuo nome, i tuoi voti, le tue proposte, i posti che aggiungi e le cose da fare del gruppo che hai spuntato. Niente email né numero di telefono.</p>';
     }
     h += '</div>';
@@ -778,7 +698,7 @@ const ISTR = {
   ios: ['iPhone e iPad (Safari)', [
     'Apri il link in Safari. Se si è aperto in un\'altra app o in un altro browser, copia il link e incollalo nella barra di Safari.',
     'Tocca il pulsante Condividi (il quadrato con la freccia in su), scorri e scegli "Aggiungi alla schermata Home", poi "Aggiungi".',
-    'Apri Tutto Rajasthan dall\'icona. Su iPhone l\'app installata non vede l\'accesso fatto in Safari: incolla il link d\'invito nel riquadro che trovi e entra con lo stesso nome e la stessa password.']],
+    'Apri Tutto Rajasthan dall\'icona. Su iPhone l\'app installata non vede l\'accesso fatto in Safari: incolla il link d\'invito nel riquadro che trovi ed entra con lo stesso nome e la stessa password.']],
   computer: ['Computer (Chrome o Edge)', [
     'Apri il link in Chrome o in Edge.',
     'Clicca l\'icona di installazione a destra nella barra degli indirizzi (uno schermo con la freccia), oppure dal menu ⋮ "Installa Tutto Rajasthan".',
@@ -835,7 +755,7 @@ function htmlInviti(g) {
   return h + '</section>';
 }
 async function condividiLink(link) {
-  const msg = $('#msgGruppo'), testo = 'Per votare insieme gli itinerari del Rajasthan, apri questo link e scegli nome e password:';
+  const msg = $('#msgGruppo'), testo = 'L\'app del nostro viaggio in Rajasthan: apri il link, scegli nome e password e installala.';
   try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { if (msg) msg.textContent = link; }
 }
@@ -899,7 +819,7 @@ function vistaAdmin() {
         (login ? '<button class="link-btn" data-az="admLibera" data-uid="' + esc(uid) + '">Password dimenticata</button>' : '') +
         '<button class="link-btn" data-az="admBlocca" data-uid="' + esc(uid) + '">' + (bl ? 'Sblocca' : 'Blocca') + '</button><button class="link-btn pericolo-t" data-az="admRimuovi" data-uid="' + esc(uid) + '">Rimuovi</button>') + '</p></li>';
   });
-  h += '</ul><p class="tenue nota">Password dimenticata: il nome torna libero; la persona rientra dal link con lo stesso nome e una password nuova, poi qui usi "Unisci a…" per passare voti e proposte dal vecchio al nuovo. Rimuovi: toglie la persona e i suoi voti; proposte e posti restano. Blocca: non può più vedere né scrivere.</p></section>';
+  h += '</ul><ul class="punti tenue nota"><li><b>Password dimenticata</b>: il nome torna libero; la persona rientra dal link con lo stesso nome e una password nuova, poi qui "Unisci a…" passa voti e proposte dal vecchio al nuovo.</li><li><b>Rimuovi</b>: toglie la persona e i suoi voti; proposte e posti restano.</li><li><b>Blocca</b>: non può più vedere né scrivere.</li></ul></section>';
   return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
 }
 async function azioneAdmin(az, el) {
@@ -1163,7 +1083,7 @@ async function grSincronizza() {
     const invio = Object.assign({}, coda);
     if (Object.keys(invio).length) {
       const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(invio) });
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Il database ha rifiutato la scrittura: vanno controllate le regole, oppure stai cambiando qualcosa di un altro.' : 'Il database ha risposto con un errore (' + r.status + ').');
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
       Object.keys(invio).forEach((k) => { if (JSON.stringify(coda[k]) === JSON.stringify(invio[k])) delete coda[k]; });
       LS.set('rj.grCoda', coda);
     }
@@ -1259,7 +1179,7 @@ function htmlSchema(soste) {
   const passi = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
   const scala = passi.filter((v) => v <= lato / 3).pop() || passi[0];
   const ls = scala / kmPerUnit * sc;
-  let g = '<svg class="schema" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Schema dell\'itinerario: ' + esc(pt.map((p) => p.n + ' ' + p.t).join(', ')) + '">';
+  let g = '<svg class="schema" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Schema del programma: ' + esc(pt.map((p) => p.n + ' ' + p.t).join(', ')) + '">';
   g += '<polyline points="' + pt.map((p) => p.X.toFixed(1) + ',' + p.Y.toFixed(1)).join(' ') + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 5"/>';
   pt.forEach((p) => {
     const dx = p.X > W - 110 ? -14 : 14, anc = dx < 0 ? 'end' : 'start';
@@ -1414,12 +1334,12 @@ function htmlDoveMangiare(t) {
     h += '<p class="tenue nota" style="padding-top:12px">Valutazioni di Google Maps; i posti senza valutazione sono in fondo.</p><ul class="locali">' + l.map((x) => htmlPostoScheda(x)).join('') + '</ul>';
   }
   h += htmlAggiungi(t, 'm');
-  return h + '<p class="tenue nota" style="padding-bottom:14px">₹ economico, ₹₹ medio, ₹₹₹ caro: indicativo. Nomi e orari vengono da guide, recensioni e Google Maps: verificarli sul posto.' + (PLACES_KEY ? ' Valutazioni da Google Maps.' : '') + '</p></div>';
+  return h + '<p class="tenue nota" style="padding-bottom:14px">Prezzi indicativi: ₹ economico, ₹₹ medio, ₹₹₹ caro. Orari da verificare sul posto.' + (PLACES_KEY ? ' Valutazioni di Google Maps.' : '') + '</p></div>';
 }
 function htmlDoveDormire(t) {
   const L = postiDi(t.id, 'd');
   let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Dove dormire</h2><div class="pannello">';
-  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: aggiungili quando li conosci.</p>';
+  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: aggiungi quelli che conosci.</p>';
   return h + htmlAggiungi(t, 'd') + '</div>';
 }
 
@@ -1581,7 +1501,7 @@ function htmlPercorso(p, data) {
       (vic.length ? '<p class="mangia-qui"><span>Per mangiare qui:</span> ' + vic.map((l) => '<a href="' + esc(hrefPosto(s.tappa, l.id)) + '">' + esc(l.n) + '</a>').join(', ') + '</p>' : '') + '</div></li>';
   }).join('') + '</ol>';
   const up = urlPercorso(p.soste);
-  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + ((p.soste || []).length > 1 ? 'L\'itinerario su Google Maps' : 'Apri in Google Maps') + '</a></p>';
+  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + ((p.soste || []).length > 1 ? 'Il programma su Google Maps' : 'Apri in Google Maps') + '</a></p>';
   h += '<footer><button class="btn' + (mio ? '' : ' chiaro') + ' piccolo" data-az="vota" data-data="' + esc(data) + '" data-id="' + esc(p.id) + '" aria-pressed="' + mio + '">' + (mio ? 'Votato ✓' : 'Voto questo') + '</button>';
   h += '<span class="chi">' + (vv.length ? vv.length + (vv.length === 1 ? ' voto: ' : ' voti: ') + esc(vv.map(nomeDi).join(', ')) : 'Nessun voto') + '</span>';
   h += '<a class="link" href="#proponi/' + esc(data) + '/' + esc(p.id) + '">' + (mia ? 'Modifica' : 'Copia e cambia') + '</a></footer></article>';
@@ -1619,21 +1539,21 @@ function vistaItinerari(arg) {
     const n = percorsiDelGiorno(x.data).length, v = !!votoDi(x.data), t = x.tappe.length ? tappa(x.tappe[0]) : null;
     return '<a href="#itinerari/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
       '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span>' +
-      '<span class="segno">' + (v ? '✓' : (x.tappe.length && n ? n : '')) + '</span><span class="vh">' + (v ? 'votato' : n + ' itinerari') + '</span></a>';
+      '<span class="segno">' + (v ? '✓' : (x.tappe.length && n ? n : '')) + '</span><span class="vh">' + (v ? 'votato' : n + ' programmi') + '</span></a>';
   }).join('') + '</nav>';
   const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
   h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
-  if (!g.tappe.length) return { titolo: 'Itinerari', html: h + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente itinerari da scegliere oggi.</p></div>', dopo: centraStriscia };
+  if (!g.tappe.length) return { titolo: 'Programmi', html: h + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente programmi da scegliere in questo giorno.</p></div>', dopo: centraStriscia };
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Un voto a testa per giorno: tocca "Voto questo" sull\'itinerario che preferisci. Chiunque può proporne uno nuovo.</p>';
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Un voto a testa per giorno: tocca "Voto questo" sul programma che preferisci. Chiunque può proporne uno nuovo.</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   const lista = percorsiDelGiorno(data).map((p, i) => ({ p, i, n: votanti(data, p.id).length })).sort((a, b) => b.n - a.n || a.i - b.i);
-  h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo itinerario della giornata: gli altri lo potranno votare.</p></div>';
-  h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un itinerario</a></div>';
+  h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo programma della giornata: gli altri lo potranno votare.</p></div>';
+  h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un programma</a></div>';
   h += '<p class="pie">Orari e tempi indicativi: si adattano ai trasferimenti. Dove mangiare è indicato sotto ogni sosta.</p>';
-  return { titolo: 'Itinerari', html: h, dopo: centraStriscia };
+  return { titolo: 'Programmi', html: h, dopo: centraStriscia };
 }
 function centraStriscia() { const q = $('.striscia .qui'); if (q) q.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 // Pagine vecchie in cache: la scheda "Itinerari" la crea lo script.
@@ -1663,7 +1583,7 @@ function aggiungiIconeTesta() {
 function aggiungiSchedaItinerari() {
   const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="itinerari"]')) return;
   const a = document.createElement('a'); a.href = '#itinerari'; a.dataset.tab = 'itinerari';
-  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Itinerari';
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Programmi';
   const dopo = nav.querySelector('[data-tab="tappe"]'); nav.insertBefore(a, dopo ? dopo.nextSibling : null);
 }
 
@@ -1705,7 +1625,7 @@ function vistaProponi(arg) {
   if (!g || !g.tappe.length) return vistaViaggio();
   if (!BOZZA || BOZZA.chiave !== arg) BOZZA = nuovaBozza(arg, data, srcId);
   const b = BOZZA, t0 = tappa(g.tappe[0]), cand = candidatiBozza(b);
-  let h = '<div' + stileCitta(t0) + '><p class="tenue intro-giorno">' + esc(fmtLungo.format(dataDa(data))) + ': ' + esc(g.titolo) + '. La proposta la vedono e la votano tutti i compagni del gruppo.</p>' + htmlNome();
+  let h = '<div' + stileCitta(t0) + '><p class="tenue intro-giorno">' + esc(fmtLungo.format(dataDa(data))) + ': ' + esc(g.titolo) + '. Il programma lo vedono e lo votano tutti i compagni del gruppo.</p>' + htmlNome();
   h += '<div class="pannello pieno editor"><label>Titolo<input data-b="titolo" maxlength="60" value="' + esc(b.titolo) + '" placeholder="Es. Mattina al forte, sera sul lago"></label>';
   h += '<label>In due parole<textarea data-b="sotto" rows="2" maxlength="200">' + esc(b.sotto) + '</textarea></label>';
   h += '<h3 class="ed-sez">Soste</h3><p class="tenue">' + (usaMappa() ? 'Tocca i posti sulla mappa o nell\'elenco, nell\'ordine in cui vuoi andarci.' : 'Tocca i posti nell\'ordine in cui vuoi andarci.') + '</p>';
@@ -1740,10 +1660,10 @@ function vistaProponi(arg) {
     h += riassuntoTratti(csel) + '<ol class="ordine-ed">' + b.sel.map((k, i) => (i ? htmlTratto(tratto(csel[i - 1], csel[i])) : '') + '<li><span class="num">' + (i + 1) + '</span><span class="nome">' + esc(sostaDaChiave(k).t) + '</span><button class="icona" data-az="su" data-i="' + i + '" aria-label="Sposta prima"' + (i ? '' : ' disabled') + '>↑</button><button class="icona" data-az="giu" data-i="' + i + '" aria-label="Sposta dopo"' + (i < b.sel.length - 1 ? '' : ' disabled') + '>↓</button><button class="icona" data-az="selLuogo" data-k="' + esc(k) + '" aria-label="Togli">✕</button></li>').join('') + '</ol>';
     if (!usaMappa()) h += htmlSchema(b.sel.map(sostaDaChiave));
     const up = urlPercorso(b.sel.map(sostaDaChiave));
-    if (up) h += '<p class="riga-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Prova l\'itinerario su Google Maps</a></p>';
+    if (up) h += '<p class="riga-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Prova il programma su Google Maps</a></p>';
   } else h += '<p class="tenue">Ancora nessuna sosta scelta.</p>';
   h += '<p class="err" id="errProp" hidden></p><div class="azioni larghe"><button class="btn" data-az="salvaProposta">' + (b.editId ? 'Salva le modifiche' : 'Proponi') + '</button><a class="btn chiaro" href="#giorno/' + esc(data) + '">Annulla</a>' + (b.editId ? '<button class="btn pericolo" data-az="ritira">Ritira</button>' : '') + '</div></div></div>';
-  return { titolo: b.editId ? 'Modifica la proposta' : 'Nuova proposta', html: h, indietro: '#itinerari/' + data, dopo: () => { montaMappa(cand); montaRicercaMappa(); } };
+  return { titolo: b.editId ? 'Modifica il programma' : 'Nuovo programma', html: h, indietro: '#itinerari/' + data, dopo: () => { montaMappa(cand); montaRicercaMappa(); } };
 }
 function bozzaDaCampo(el) {
   if (!BOZZA || !el.dataset || !el.dataset.b) return false;
@@ -1759,7 +1679,7 @@ function selezionaLuogo(k) {
 function salvaProposta() {
   const b = BOZZA, err = $('#errProp');
   const mostra = (m) => { err.textContent = m; err.hidden = false; };
-  if (!b.titolo.trim()) return mostra('Dai un titolo alla proposta.');
+  if (!b.titolo.trim()) return mostra('Dai un titolo al programma.');
   if (!b.sel.length) return mostra('Scegli almeno una sosta.');
   if (!io().n) return mostra('Scrivi il tuo nome qui sopra: serve agli altri per sapere chi propone.');
   const id = b.editId || 'u' + nuovoId(), me = io();
@@ -1852,7 +1772,7 @@ async function montaMappa(cand) {
 
 function htmlImpostazioniGruppo() {
   let h = '<h2 class="sez">Gruppo di viaggio</h2><section class="pannello pieno">';
-  h += '<p>Gli itinerari di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
+  h += '<p>I programmi di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
   if (!FIREBASE_DB) return h + '<p class="tenue" style="margin-top:14px">Il voto con i compagni non è ancora attivo.</p></section>';
   if (ACC) {
     h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
@@ -1962,7 +1882,7 @@ async function azioneGruppo(az, el) {
   }
   if (az === 'invita') {
     const link = location.origin + location.pathname + '#gruppo/' + codiceGruppo(), msg = $('#msgGruppo');
-    const testo = 'Per votare insieme gli itinerari del Rajasthan, apri questo link nell\'app Tutto Rajasthan:';
+    const testo = 'L\'app del nostro viaggio in Rajasthan: apri il link, scegli nome e password e installala.';
     try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return true; } } catch (x) { if (x && x.name === 'AbortError') return true; }
     try { await navigator.clipboard.writeText(testo + ' ' + link); msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { msg.textContent = link; }
     return true;
@@ -1993,12 +1913,12 @@ async function mieSincronizza() {
     const invio = Object.assign({}, codaMie);
     if (Object.keys(invio).length) {
       const r = await fetch(u, { method: 'PATCH', body: JSON.stringify(invio) });
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Il database non lascia salvare le tue voci: nelle regole di Firebase va aggiunto il ramo "privati".' : 'Il database ha risposto con un errore (' + r.status + ').');
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Le tue voci non si possono salvare adesso: avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
       Object.keys(invio).forEach((k) => { if (JSON.stringify(codaMie[k]) === JSON.stringify(invio[k])) delete codaMie[k]; });
       LS.set('rj.mieCoda', codaMie);
     }
     const r2 = await fetch(u);
-    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Il database non lascia leggere le tue voci: nelle regole di Firebase va aggiunto il ramo "privati".' : 'Il database ha risposto con un errore (' + r2.status + ').');
+    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Le tue voci non si possono caricare adesso: avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r2.status + ').');
     MIE = (await r2.json()) || {}; LS.set('rj.mie', MIE); statoMie.errore = '';
   } catch (e) { statoMie.errore = /fetch|Network|Load failed/i.test(e.message) ? '' : e.message; }
   mieInCorso = false;
@@ -2161,13 +2081,13 @@ function vistaViaggio() {
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
-    if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Itinerari') + '</a>'; }
+    if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Programmi') + '</a>'; }
     h += '</div>';
     if (g.tappe.length) { const c = inTesta(g.data); if (c) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '"><span>' + (c.pari ? 'In parità' : 'In testa') + '</span>' + esc(c.p.titolo) + ' <em>' + c.n + (c.n === 1 ? ' voto' : ' voti') + '</em></a>'; }
     h += '</div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e itinerari giornalieri, anche senza rete.<br>Liste e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: calendario, tappe, meteo e programmi del giorno da votare, anche senza rete.<br>Gli altri vedono il tuo nome, i voti, le proposte, i posti che aggiungi e le cose da fare del gruppo che spunti. Il resto lo vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
@@ -2292,7 +2212,7 @@ function vistaTappa(arg) {
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
-  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Itinerari del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
+  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programmi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
   const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
@@ -2745,13 +2665,12 @@ function vistaImpostazioni() {
   if (prop) {
   h += '<h2 class="sez">Dove stanno i tuoi dati</h2><section class="pannello pieno"><div id="statoDett">' + htmlStatoSync() + '</div>';
   if (modo === 'github') h += '<p class="tenue">Repository: ' + esc(repo()) + '</p><div class="azioni larghe"><button class="btn" data-az="sync">Sincronizza ora</button><button class="btn chiaro" data-az="togliToken">Scollega GitHub</button></div>';
-  else if (modo === 'drive') h += '<p class="tenue">Cartella "' + esc(CARTELLA_DRIVE) + '" nel tuo Drive.</p><p class="err" id="errDrive" hidden></p><div class="azioni larghe">' + (driveToken() ? '<button class="btn" data-az="sync">Sincronizza ora</button>' : '<button class="btn" data-az="driveAccedi">Rinnova l\'accesso a Google</button>') + '<button class="btn chiaro" data-az="driveEsci">Scollega Google Drive</button></div>';
-  else h += '<p class="tenue">Liste e spunte si salvano da sole qui. Per ritrovarli sugli altri dispositivi collega GitHub qui sotto.</p>';
+  else h += '<p class="tenue">Liste e spunte si salvano da sole qui. Per ritrovarle sugli altri dispositivi collega GitHub qui sotto.</p>';
   h += '</section>';
 
 
   if (!modo) {
-    h += '<h2 class="sez">GitHub</h2><section class="pannello pieno"><p>Sincronizzazione automatica con un tuo repository privato, per chi lo preferisce. L\'accesso non scade finché il token è valido.</p>' +
+    h += '<h2 class="sez">GitHub</h2><section class="pannello pieno"><p>Sincronizzazione automatica con un tuo repository privato. L\'accesso dura finché il token è valido.</p>' +
       '<details class="guida"><summary>Come si fa, passo per passo</summary><ol>' +
       '<li>Crea un account gratuito su <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a>, se non lo hai.</li>' +
       '<li>Crea un repository nuovo: dagli un nome (per esempio <b>rajasthan-dati</b>), scegli <b>Private</b> e spunta <b>Add a README file</b>.</li>' +
@@ -2778,7 +2697,6 @@ function vistaImpostazioni() {
   return {
     titolo: 'Impostazioni', html: h, indietro: '#viaggio', dopo() {
       // Lo script di Google va caricato prima del tocco: una finestra di accesso aperta in ritardo verrebbe bloccata.
-      if (GOOGLE_CLIENT_ID && modo === 'drive' && navigator.onLine) caricaGoogle().catch(() => {});
       const el = $('#infoMemoria');
       if (!memoriaOk) { el.textContent = 'La memoria del dispositivo non è disponibile.'; return; }
       if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then((p) => { el.textContent = p ? 'Memoria protetta: il sistema non cancellerà i dati per fare spazio.' : 'Memoria non protetta: installa l\'app sulla schermata Home per proteggerla.'; });
@@ -2858,22 +2776,6 @@ $('#vista').addEventListener('change', (e) => {
     disegna();
     return;
   }
-  if (e.target.id !== 'fImporta' || !e.target.files[0]) return;
-  const lettore = new FileReader();
-  lettore.onload = () => {
-    const msg = $('#msgCopia');
-    try {
-      const j = JSON.parse(lettore.result); if (!j || !j.dati) throw new Error('formato');
-      let n = 0;
-      for (const s of SEZIONI) {
-        const it = j.dati[s] && j.dati[s].items; if (!it) continue;
-        if (unisci(DB[s].items, it).daLocale) { DB[s].items = unisci(it, DB[s].items).uniti; modifiche[s]++; salvaSezione(s); segnaAttesa(s, true); n++; }
-      }
-      if (msg) msg.textContent = n ? 'Dati ripristinati.' : 'Nella copia non c\'è niente di più recente di quello che hai già.';
-      programmaSync();
-    } catch (err) { if (msg) msg.textContent = 'Questo file non è una copia dei dati dell\'app.'; }
-  };
-  lettore.readAsText(e.target.files[0]);
 });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
@@ -2921,28 +2823,7 @@ $('#vista').addEventListener('click', async (e) => {
       disegna(); sincronizza(true);
     } catch (x) { LS.del('rj.token'); el.disabled = false; mostra(/fetch|Network|Load failed/i.test(x.message) ? 'Rete non raggiungibile.' : x.message); aggiornaStato(); }
   }
-  else if (az === 'driveAccedi') {
-    const err = $('#errDrive'); el.disabled = true;
-    try { await driveAccedi(); if (!LS.get('rj.drive', null)) LS.set('rj.drive', { file: {} }); statoSync.fase = 'fermo'; disegna(); sincronizza(true); }
-    catch (x) { el.disabled = false; if (err) { err.textContent = x.message; err.hidden = false; } }
-  }
-  else if (az === 'driveEsci') { LS.del('rj.drive'); LS.del('rj.driveTok'); statoSync.fase = 'fermo'; disegna(); }
-  else if (az === 'copia') {
-    const dati = {}; for (const s of SEZIONI) dati[s] = DB[s];
-    const testo = JSON.stringify({ app: 'rajasthan', v: 1, esportato: new Date().toISOString(), dati }, null, 1);
-    const nome = 'rajasthan-copia-' + oggiIso() + '.txt', msg = $('#msgCopia');
-    let fatto = false;
-    try {
-      const file = new File([testo], nome, { type: 'text/plain' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Copia dei dati di Tutto Rajasthan' }); fatto = true; if (msg) msg.textContent = 'Copia consegnata all\'app che hai scelto.'; }
-    } catch (x) { if (x && x.name === 'AbortError') { fatto = true; if (msg) msg.textContent = 'Nessuna copia salvata.'; } }
-    if (!fatto) {
-      const url = URL.createObjectURL(new Blob([testo], { type: 'text/plain' }));
-      const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      if (msg) msg.textContent = 'File salvato tra i download: spostalo dove preferisci.';
-    }
-  }
+
   else if (az === 'installa' && installa) { installa.prompt(); installa = null; }
 });
 $('#back').addEventListener('click', () => { location.hash = $('#back').dataset.dove || '#viaggio'; });
