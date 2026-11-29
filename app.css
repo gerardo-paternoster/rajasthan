@@ -697,3 +697,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .top .switch-tema svg { width: 18px; height: 18px; }
 .top .switch-tema button.on { background: #fff; color: var(--indaco); }
 :root[data-tema="scuro"] .top .switch-tema button.on { color: #161a36; }
+/* PIN di 4 cifre */
+input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .35em; font-variant-numeric: tabular-nums; max-width: 9em; }
+.pin-vedi { letter-spacing: .15em; }
