@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.7';
+const VERSIONE = '2026-11-29.8';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -87,6 +87,11 @@ function testoAParagrafi(t) { return esc(t).replace(/\n/g, '<br>'); }
 function quantoManca(iso) { const g = giorniTra(oggiIso(), iso); return g === 0 ? 'oggi' : g === 1 ? 'domani' : g > 1 ? 'tra ' + g + ' giorni' : 'scaduta'; }
 
 const ICO = {
+  telefono: '<svg class="tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.5v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 011.1 3.7 2 2 0 013.1 1.5h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L7 9.4a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.8 2z"/></svg>',
+  sx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  dx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  piedi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M11 21l2-6-2.5-2.5 1-5L15 9l2.5 3"/><path d="M11.5 7.5L8 9.5 7 13"/><path d="M13 15l2 6"/></svg>',
+  pulmino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V7.5A2 2 0 015 5.5h10.5l4.5 5v6h-1.5"/><path d="M3 16.5h1.5M9.5 16.5h5"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 10.5h17M8.5 5.5v5M13.5 5.5v5"/></svg>',
   aereo: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 00-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" transform="rotate(90 12 12)"/></svg>',
   giu: '<svg class="giu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   freccia: '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
@@ -743,7 +748,7 @@ function vistaInvito(t) {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + CONT.tappe.map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: itinerario giorno per giorno, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. I percorsi di ogni giorno si scelgono insieme: proponi i tuoi e voti quello che preferisci.</p></section>';
+      '<p>Un\'app per il gruppo: itinerario giorno per giorno, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. Gli itinerari di ogni giorno si scelgono insieme: proponi i tuoi e voti quello che preferisci.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e password') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
@@ -830,7 +835,7 @@ function htmlInviti(g) {
   return h + '</section>';
 }
 async function condividiLink(link) {
-  const msg = $('#msgGruppo'), testo = 'Per votare insieme i percorsi del Rajasthan, apri questo link e scegli nome e password:';
+  const msg = $('#msgGruppo'), testo = 'Per votare insieme gli itinerari del Rajasthan, apri questo link e scegli nome e password:';
   try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { if (msg) msg.textContent = link; }
 }
@@ -1007,19 +1012,19 @@ let gpInCorso = false;
 async function caricaDatiGoogle() {
   if (!PLACES_KEY || !navigator.onLine || gpInCorso) return;
   gpInCorso = true;
-  let ridisegna = false;
+  let ridisegna = false, nuoviVoti = false;
   try {
     for (const el of document.querySelectorAll('[data-voto]')) {
       const [tid, lid] = el.dataset.voto.split('|'), t = tappa(tid), l = t && (t.locali || []).find((x) => x.id === lid);
       if (!l) continue;
       const k = 'l:' + tid + ':' + lid;
-      const x = gp(k) || await gpLocale(t, l).catch(() => null);
+      let x = gp(k); if (!x) { nuoviVoti = true; x = await gpLocale(t, l).catch(() => null); }
       document.querySelectorAll('[data-voto="' + CSS.escape(el.dataset.voto) + '"]').forEach((e) => { e.innerHTML = testoVoto(x); });
     }
     for (const el of document.querySelectorAll('[data-gi]')) {
       const pid = el.dataset.gi, k = 'i:' + pid;
       let x = gp(k);
-      if (!x) { try { const p = await chiamaPlaces('places/' + pid + '?languageCode=it', 'id,rating,userRatingCount,editorialSummary'); x = gpSalva(k, { r: p.rating || 0, n: p.userRatingCount || 0, s: p.editorialSummary && p.editorialSummary.text ? p.editorialSummary.text : '' }); } catch (e) { x = null; } }
+      if (!x) { nuoviVoti = true; try { const p = await chiamaPlaces('places/' + pid + '?languageCode=it', 'id,rating,userRatingCount,editorialSummary'); x = gpSalva(k, { r: p.rating || 0, n: p.userRatingCount || 0, s: p.editorialSummary && p.editorialSummary.text ? p.editorialSummary.text : '' }); } catch (e) { x = null; } }
       document.querySelectorAll('[data-gi="' + CSS.escape(pid) + '"]').forEach((e) => { e.innerHTML = e.closest('.vicini') ? testoVoto(x) : testoGoogle(x); });
     }
     for (const el of document.querySelectorAll('[data-posto]')) {
@@ -1029,6 +1034,7 @@ async function caricaDatiGoogle() {
       if (x && x.c) ridisegna = true;
     }
   } finally { gpInCorso = false; }
+  if (nuoviVoti && rotta.nome === 'tappa' && LS.get('rj.ordMangia', 'luogo') !== 'luogo') ridisegna = true;
   if (ridisegna) disegnaSePossibile();
 }
 // Ricerca dei posti nell'editor (Autocomplete New).
@@ -1172,7 +1178,7 @@ async function grSincronizza() {
     statoGr.errore = /fetch|Network|Load failed/i.test(e.message) ? 'Rete non raggiungibile: riprovo da solo.' : e.message;
   }
   grInCorso = false;
-  if (['giorno', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
+  if (['giorno', 'itinerari', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
   const x = io(); x.n = String(n || '').trim().slice(0, 40); LS.set('rj.io', x);
@@ -1253,7 +1259,7 @@ function htmlSchema(soste) {
   const passi = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
   const scala = passi.filter((v) => v <= lato / 3).pop() || passi[0];
   const ls = scala / kmPerUnit * sc;
-  let g = '<svg class="schema" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Schema del percorso: ' + esc(pt.map((p) => p.n + ' ' + p.t).join(', ')) + '">';
+  let g = '<svg class="schema" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Schema dell\'itinerario: ' + esc(pt.map((p) => p.n + ' ' + p.t).join(', ')) + '">';
   g += '<polyline points="' + pt.map((p) => p.X.toFixed(1) + ',' + p.Y.toFixed(1)).join(' ') + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 5"/>';
   pt.forEach((p) => {
     const dx = p.X > W - 110 ? -14 : 14, anc = dx < 0 ? 'end' : 'start';
@@ -1345,9 +1351,9 @@ function htmlVotoPosto(p) {
   if (p.lid && p.q) return '<span class="voto" data-voto="' + esc(p.tappa + '|' + p.lid) + '">' + testoVoto(gp('l:' + p.tappa + ':' + p.lid)) + '</span>';
   return '';
 }
-function htmlPostoScheda(p) {
+function htmlPostoScheda(p, dist) {
   const t = tappa(p.tappa);
-  let h = '<li class="locale" id="p-' + esc(p.id) + '"' + (p.pid && !coordPosto(p) ? ' data-posto="' + esc(p.pid) + '"' : '') + '><div class="loc-testa"><b>' + esc(p.n) + '</b>' + (p.prezzo ? '<span class="prezzo" title="Prezzo indicativo">' + '₹'.repeat(p.prezzo) + '</span>' : '') + '</div>';
+  let h = '<li class="locale" id="p-' + esc(p.id) + '"' + (p.pid && !coordPosto(p) ? ' data-posto="' + esc(p.pid) + '"' : '') + '><div class="loc-testa"><b>' + esc(p.n) + '</b>' + (p.prezzo ? '<span class="prezzo" title="Prezzo indicativo">' + '₹'.repeat(p.prezzo) + '</span>' : '') + (typeof dist === 'string' && dist ? '<span class="dist-loc">' + esc(dist) + '</span>' : '') + '</div>';
   const voto = htmlVotoPosto(p);
   if (voto) h += '<p class="riga-voto">' + (p.pid ? htmlGoogleInfo(p) : voto) + '</p>';
   if (p.zona) h += '<p class="tenue">' + esc(p.zona) + '</p>';
@@ -1368,15 +1374,47 @@ function htmlDoveProvarlo(t, x) {
   if (!v.length) return '';
   return '<div class="vicini"><h4>Dove provarlo</h4><ul>' + v.map((l) => '<li><a class="nome-loc" href="' + esc(hrefPosto(t.id, l.id)) + '">' + esc(l.n) + '</a> <span class="tenue">' + esc(l.zona || '') + '</span> ' + htmlVotoPosto(l) + '</li>').join('') + '</ul></div>';
 }
+// Posizione del telefono per "Più vicini": chiesta solo quando si sceglie quell'ordine, tenuta 10 minuti.
+let POS = null, posInCorso = false;
+function chiediPosizione() {
+  if (posInCorso || !navigator.geolocation) return;
+  posInCorso = true;
+  navigator.geolocation.getCurrentPosition((p) => { POS = { c: [p.coords.latitude, p.coords.longitude], t: Date.now() }; posInCorso = false; disegnaSePossibile(); },
+    () => { POS = { negata: true, t: Date.now() }; posInCorso = false; disegnaSePossibile(); }, { maximumAge: 300000, timeout: 15000 });
+}
+function votoDi_(p) { const x = p.pid ? gp('i:' + p.pid) : (p.lid ? gp('l:' + p.tappa + ':' + p.lid) : null); return x && x.r ? x.r : 0; }
+const ORD_MANGIA = [['luogo', 'Per luogo vicino'], ['vicini', 'Più vicini'], ['voto', 'Meglio valutati']];
 function htmlDoveMangiare(t) {
   T_CORRENTE = t;
-  const L = postiDi(t.id, 'm'), compl = L.filter((l) => l.tl && l.tl !== 'leggero'), legg = L.filter((l) => l.tl === 'leggero'), altri = L.filter((l) => !l.tl);
-  let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Dove mangiare</h2><div class="pannello">';
-  if (compl.length) h += '<h2>Per il pasto completo</h2><ul class="locali">' + compl.map(htmlPostoScheda).join('') + '</ul>';
-  if (legg.length) h += '<h2>Colazioni, pasti leggeri e spuntini</h2><ul class="locali">' + legg.map(htmlPostoScheda).join('') + '</ul>';
-  if (altri.length) h += '<h2>Aggiunti dal gruppo</h2><ul class="locali">' + altri.map(htmlPostoScheda).join('') + '</ul>';
+  const L = postiDi(t.id, 'm'), ord = LS.get('rj.ordMangia', 'luogo');
+  let h = '<div class="pill-riga ord-mangia" role="group" aria-label="Come mostrare i posti">' + ORD_MANGIA.map(([k, n]) => '<button class="pill' + (k === ord ? ' on' : '') + '" data-az="ordMangia" data-v="' + k + '" aria-pressed="' + (k === ord) + '">' + n + '</button>').join('') + '</div>';
+  h += '<div class="pannello">';
+  if (!L.length) h += '<p class="tenue" style="padding-top:12px">Ancora nessun posto per mangiare.</p>';
+  else if (ord === 'luogo') {
+    // Ogni locale sotto il primo luogo da visitare a cui è vicino; gli altri in fondo.
+    const messi = {};
+    postiDi(t.id, 'v').forEach((v) => {
+      const l = vicinoA_(t.id, v.id, 'm').filter((x) => !messi[x.id]); if (!l.length) return;
+      l.forEach((x) => { messi[x.id] = 1; });
+      h += '<h2>Vicino a <a href="' + esc(hrefPosto(t.id, v.id)) + '">' + esc(v.n) + '</a></h2><ul class="locali">' + l.map(htmlPostoScheda).join('') + '</ul>';
+    });
+    const altri = L.filter((x) => !messi[x.id]);
+    if (altri.length) h += '<h2>' + (Object.keys(messi).length ? 'Altri posti' : 'Tutti i posti') + '</h2><ul class="locali">' + altri.map(htmlPostoScheda).join('') + '</ul>';
+  } else if (ord === 'vicini') {
+    const fresca = POS && Date.now() - POS.t < 600000;
+    if (!fresca) chiediPosizione();
+    const mia = fresca && POS.c, da = mia || [t.lat, t.lon];
+    h += '<p class="tenue nota" style="padding-top:12px">' + (mia ? 'Distanze dalla tua posizione, in linea d\'aria.' : (POS && POS.negata ? 'Posizione non disponibile: distanze dal centro di ' + esc(t.nome) + '.' : 'Cerco la tua posizione… intanto distanze dal centro di ' + esc(t.nome) + '.')) + '</p>';
+    // Senza posizione propria del locale si usa quella del luogo a cui è vicino (distanza con "circa").
+    const cv = (x) => { const c = coordPosto(x); if (c) return { c, circa: false }; const v = vicinoDi(x).map((id) => postoDa(t.id, id)).find((y) => y && coordPosto(y)); return v ? { c: coordPosto(v), circa: true } : null; };
+    const l = L.map((x) => { const q = cv(x); return { x, d: q ? distanzaKm(da, q.c) : Infinity, circa: q && q.circa }; }).sort((a, b) => a.d - b.d);
+    h += '<ul class="locali">' + l.map((o) => htmlPostoScheda(o.x, o.d < Infinity ? (o.circa ? 'circa ' : '') + fmtDist(o.d) : '')).join('') + '</ul>';
+  } else {
+    const l = L.slice().sort((a, b) => votoDi_(b) - votoDi_(a));
+    h += '<p class="tenue nota" style="padding-top:12px">Valutazioni di Google Maps; i posti senza valutazione sono in fondo.</p><ul class="locali">' + l.map((x) => htmlPostoScheda(x)).join('') + '</ul>';
+  }
   h += htmlAggiungi(t, 'm');
-  return h + '<p class="tenue nota" style="padding-bottom:14px">₹ economico, ₹₹ medio, ₹₹₹ caro: indicativo. Nomi e orari vengono da guide, recensioni e Google Maps: verificarli sul posto.' + (PLACES_KEY ? ' Valutazioni (★ e numero di recensioni) e descrizioni brevi da Google Maps.' : '') + '</p></div>';
+  return h + '<p class="tenue nota" style="padding-bottom:14px">₹ economico, ₹₹ medio, ₹₹₹ caro: indicativo. Nomi e orari vengono da guide, recensioni e Google Maps: verificarli sul posto.' + (PLACES_KEY ? ' Valutazioni da Google Maps.' : '') + '</p></div>';
 }
 function htmlDoveDormire(t) {
   const L = postiDi(t.id, 'd');
@@ -1498,23 +1536,52 @@ function aggiungiPostoGruppo(tid, tipo, pid, n) {
   return id;
 }
 
+// Tratto tra due soste: a piedi se in linea d'aria sono entro 1 km, altrimenti in pulmino.
+// Tempi stimati: a piedi 4,5 km/h su un percorso del 25% più lungo della linea d'aria; in pulmino strada del 35% più lunga,
+// 22 km/h in città e 45 km/h fuori. Sono stime: lo dicono i testi ("circa").
+function fmtMin(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
+function tratto(a, b) {
+  if (!a || !b) return null;
+  const d = distanzaKm(a, b);
+  if (d <= 1) { const km = d * 1.25; return { tipo: 'piedi', km, min: Math.max(2, Math.round(km / 4.5 * 60)) }; }
+  const km = d * 1.35; return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : 45) * 60 / 5) * 5) };
+}
+function htmlTratto(t) {
+  if (!t) return '<li class="tratto ignoto" aria-label="Spostamento"><span class="tr-ico"></span><span>Spostamento</span></li>';
+  return '<li class="tratto ' + t.tipo + '"><span class="tr-ico">' + ICO[t.tipo] + '</span><span>' + (t.tipo === 'piedi' ? 'A piedi' : 'In pulmino') + ', circa ' + fmtMin(t.min) + ' <span class="tenue">(' + fmtDist(t.km) + ')</span></span></li>';
+}
+// Riassunto: zone da girare a piedi (soste unite da tratti a piedi) e tratti in pulmino.
+function riassuntoTratti(coords) {
+  let zone = 0, pulmino = 0, minP = 0, aperta = false;
+  for (let i = 1; i < coords.length; i++) {
+    const t = tratto(coords[i - 1], coords[i]); if (!t) { aperta = false; continue; }
+    if (t.tipo === 'piedi') { if (!aperta) { zone++; aperta = true; } } else { pulmino++; minP += t.min; aperta = false; }
+  }
+  if (!zone && !pulmino) return '';
+  const p = [];
+  if (zone) p.push(zone === 1 ? '1 zona da girare a piedi' : zone + ' zone da girare a piedi');
+  if (pulmino) p.push((pulmino === 1 ? '1 tratto' : pulmino + ' tratti') + ' in pulmino, circa ' + fmtMin(minP));
+  return '<p class="riassunto-tratti">' + ICO.piedi + ICO.pulmino + '<span>' + p.join(', ') + '</span></p>';
+}
+
 function htmlPercorso(p, data) {
   const me = io().id, vv = votanti(data, p.id), mio = votoDi(data) === p.id, mia = p.proposta && ((p.autore && p.autore.id === me) || superadmin());
   const t0 = tappa((p.soste || []).map((s) => s.tappa).find(Boolean) || '') || tappa((CONT.giorni.find((g) => g.data === data) || { tappe: [] }).tappe[0]);
   let h = '<article class="percorso' + (mio ? ' mio' : '') + '"' + (t0 ? stileCitta(t0) : '') + '><header><h3>' + esc(p.titolo) + '</h3>' + (p.sotto ? '<p>' + esc(p.sotto) + '</p>' : '');
   if (p.proposta) h += '<p class="autore">Proposto da ' + esc(p.autore && p.autore.id === me ? 'te' : (p.autore && p.autore.n) || 'qualcuno') + '</p>';
-  h += '</header>' + htmlSchema(p.soste) + '<ol class="soste">' + (p.soste || []).map((s, i) => {
-    const a = i ? coordSosta(p.soste[i - 1]) : null, b = coordSosta(s), dist = a && b ? fmtDist(distanzaKm(a, b)) : '';
+  const cs = (p.soste || []).map(coordSosta);
+  h += riassuntoTratti(cs) + '</header>' + htmlSchema(p.soste) + '<ol class="soste">' + (p.soste || []).map((s, i) => {
+    const pre = i ? htmlTratto(tratto(cs[i - 1], cs[i])) : '';
     const ps = postoSosta(s), tipo = tipoSosta(s), pid = pidSosta(s), nm = nomeSosta(s);
     const vic = ps && tipo === 'v' ? vicinoA_(s.tappa, ps.id, 'm') : [];
     const nome = ps ? '<a href="' + esc(hrefPosto(s.tappa, ps.id)) + '">' + esc(nm) + '</a>' : esc(nm);
-    return '<li' + (pid && !coordSosta(s) ? ' data-posto="' + esc(pid) + '"' : '') + '><span class="ora">' + esc(s.ora || '') + '</span><div><b><span class="num t-' + tipo + '">' + (i + 1) + '</span>' + nome + '</b>' + (tipo !== 'v' ? ' <span class="et piccola-et">' + TIPI_POSTO[tipo] + '</span>' : '') +
+    return pre + '<li class="sosta"' + (pid && !coordSosta(s) ? ' data-posto="' + esc(pid) + '"' : '') + '><span class="ora">' + esc(s.ora || '') + '</span><div><b><span class="num t-' + tipo + '">' + (i + 1) + '</span>' + nome + '</b>' + (tipo !== 'v' ? ' <span class="et piccola-et">' + TIPI_POSTO[tipo] + '</span>' : '') +
       ' <a class="mappa piccola" href="' + esc(urlMappa(qSosta(s), pid)) + '" target="_blank" rel="noopener" aria-label="' + esc(nm) + ' su Google Maps">' + ICO.mappa + '</a>' +
-      (s.dur ? ' <span class="tenue">' + esc(s.dur) + '</span>' : '') + (dist ? '<p class="tenue dist">A ' + dist + ' dalla sosta prima</p>' : '') + (s.nota ? '<p class="tenue">' + esc(s.nota) + '</p>' : '') +
+      (s.dur ? ' <span class="tenue">' + esc(s.dur) + '</span>' : '') + (s.nota ? '<p class="tenue">' + esc(s.nota) + '</p>' : '') +
       (vic.length ? '<p class="mangia-qui"><span>Per mangiare qui:</span> ' + vic.map((l) => '<a href="' + esc(hrefPosto(s.tappa, l.id)) + '">' + esc(l.n) + '</a>').join(', ') + '</p>' : '') + '</div></li>';
   }).join('') + '</ol>';
   const up = urlPercorso(p.soste);
-  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + ((p.soste || []).length > 1 ? 'Il percorso su Google Maps' : 'Apri in Google Maps') + '</a></p>';
+  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + ((p.soste || []).length > 1 ? 'L\'itinerario su Google Maps' : 'Apri in Google Maps') + '</a></p>';
   h += '<footer><button class="btn' + (mio ? '' : ' chiaro') + ' piccolo" data-az="vota" data-data="' + esc(data) + '" data-id="' + esc(p.id) + '" aria-pressed="' + mio + '">' + (mio ? 'Votato ✓' : 'Voto questo') + '</button>';
   h += '<span class="chi">' + (vv.length ? vv.length + (vv.length === 1 ? ' voto: ' : ' voti: ') + esc(vv.map(nomeDi).join(', ')) : 'Nessun voto') + '</span>';
   h += '<a class="link" href="#proponi/' + esc(data) + '/' + esc(p.id) + '">' + (mia ? 'Modifica' : 'Copia e cambia') + '</a></footer></article>';
@@ -1531,17 +1598,73 @@ function htmlNome() {
   return '<div class="pannello pieno nome-box"><label>Il tuo nome, come lo vedranno gli altri<input id="fNome" maxlength="40" autocomplete="given-name"></label><div class="azioni"><button class="btn piccolo" data-az="salvaNome">Salva</button></div></div>';
 }
 
-function vistaGiorno(data) {
-  const g = CONT.giorni.find((x) => x.data === data); if (!g) return vistaViaggio();
-  let h = '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Un voto a testa per giorno: tocca "Voto questo" sul percorso che preferisci. Chiunque può proporne uno nuovo.</p>';
-  h += htmlAvvisoGruppo() + htmlNome();
-  if (!g.tappe.length) return { titolo: fmtGiorno.format(dataDa(data)), html: h + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">Niente percorsi per oggi.</p></div>', indietro: '#viaggio' };
-  const lista = percorsiDelGiorno(data).map((p, i) => ({ p, i, n: votanti(data, p.id).length })).sort((a, b) => b.n - a.n || a.i - b.i);
+// Itinerario in testa ai voti in un giorno (null se nessuno ha votato).
+function inTesta(data) {
+  const l = percorsiDelGiorno(data).map((p, i) => ({ p, i, n: votanti(data, p.id).length })).filter((x) => x.n).sort((a, b) => b.n - a.n || a.i - b.i);
+  return l.length ? Object.assign(l[0], { pari: l.length > 1 && l[1].n === l[0].n }) : null;
+}
+function giornoItinerari(arg) {
+  const ok = (d) => CONT.giorni.some((g) => g.data === d);
+  if (ok(arg)) return arg;
+  const oggi = oggiIso(); if (ok(oggi)) return oggi;
+  const ult = LS.get('rj.itiGiorno', ''); if (ok(ult)) return ult;
+  return (CONT.giorni.find((g) => g.tappe.length) || CONT.giorni[0]).data;
+}
+const fmtGg = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric' });
+const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'short' });
+function vistaItinerari(arg) {
+  const data = giornoItinerari(arg), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
+  LS.set('rj.itiGiorno', data);
+  let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x, i) => {
+    const n = percorsiDelGiorno(x.data).length, v = !!votoDi(x.data), t = x.tappe.length ? tappa(x.tappe[0]) : null;
+    return '<a href="#itinerari/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
+      '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span>' +
+      '<span class="segno">' + (v ? '✓' : (x.tappe.length && n ? n : '')) + '</span><span class="vh">' + (v ? 'votato' : n + ' itinerari') + '</span></a>';
+  }).join('') + '</nav>';
+  const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
+  h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
+    '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
+    (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
+  if (!g.tappe.length) return { titolo: 'Itinerari', html: h + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente itinerari da scegliere oggi.</p></div>', dopo: centraStriscia };
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
-  h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo percorso della giornata: gli altri lo potranno votare.</p></div>';
-  h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un percorso</a></div>';
-  h += '<p class="pie">Orari indicativi: si adattano ai trasferimenti. Dove mangiare è indicato sotto ogni sosta.</p>';
-  return { titolo: fmtGiorno.format(dataDa(data)), html: h, indietro: '#viaggio' };
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Un voto a testa per giorno: tocca "Voto questo" sull\'itinerario che preferisci. Chiunque può proporne uno nuovo.</p>';
+  h += htmlAvvisoGruppo() + htmlNome();
+  const lista = percorsiDelGiorno(data).map((p, i) => ({ p, i, n: votanti(data, p.id).length })).sort((a, b) => b.n - a.n || a.i - b.i);
+  h += lista.length ? lista.map((x) => htmlPercorso(x.p, data)).join('') : '<div class="pannello vuoto"><h3>Ancora nessuna proposta</h3><p class="tenue">Scegli i luoghi da visitare e proponi il primo itinerario della giornata: gli altri lo potranno votare.</p></div>';
+  h += '<div class="azioni larghe"><a class="chip" href="#proponi/' + esc(data) + '">' + ICO.piu + 'Proponi un itinerario</a></div>';
+  h += '<p class="pie">Orari e tempi indicativi: si adattano ai trasferimenti. Dove mangiare è indicato sotto ogni sosta.</p>';
+  return { titolo: 'Itinerari', html: h, dopo: centraStriscia };
+}
+function centraStriscia() { const q = $('.striscia .qui'); if (q) q.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+// Pagine vecchie in cache: la scheda "Itinerari" la crea lo script.
+// Icone in alto: tema (automatico, chiaro, scuro) e consigli per il viaggio. Le pagine vecchie in cache non le hanno: le crea lo script.
+const ICO_TEMA = {
+  sistema: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>',
+  chiaro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  scuro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>'
+};
+const NOME_TEMA = { sistema: 'come il sistema', chiaro: 'chiaro', scuro: 'scuro' };
+function aggiornaIconaTema() {
+  const b = $('#btnTema'); if (!b) return;
+  const t = LS.get('rj.tema', 'sistema'); b.innerHTML = ICO_TEMA[t] || ICO_TEMA.sistema;
+  b.setAttribute('aria-label', 'Tema ' + (NOME_TEMA[t] || NOME_TEMA.sistema) + '. Tocca per cambiare');
+}
+function aggiungiIconeTesta() {
+  const top = document.querySelector('header.top'), ing = top && top.querySelector('a.ing[href="#impostazioni"]'); if (!top || !ing) return;
+  let b = $('#btnTema');
+  if (!b) { b = document.createElement('button'); b.id = 'btnTema'; b.className = 'tema'; top.insertBefore(b, ing); }
+  b.addEventListener('click', () => {
+    const ord = ['sistema', 'chiaro', 'scuro'], t = LS.get('rj.tema', 'sistema'), n = ord[(ord.indexOf(t) + 1) % 3];
+    LS.set('rj.tema', n); applicaTema(); aggiornaIconaTema();
+  });
+  if (!top.querySelector('a[href="#consigli"]')) { const a = document.createElement('a'); a.className = 'ing'; a.href = '#consigli'; a.setAttribute('aria-label', 'Consigli e numeri utili'); a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>'; top.insertBefore(a, ing); }
+  aggiornaIconaTema();
+}
+function aggiungiSchedaItinerari() {
+  const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="itinerari"]')) return;
+  const a = document.createElement('a'); a.href = '#itinerari'; a.dataset.tab = 'itinerari';
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Itinerari';
+  const dopo = nav.querySelector('[data-tab="tappe"]'); nav.insertBefore(a, dopo ? dopo.nextSibling : null);
 }
 
 /* ---------- Editor della proposta: luoghi su mappa, ordine a mano o calcolato ---------- */
@@ -1564,6 +1687,19 @@ function candidatiBozza(b) {
   b.sel.filter((k) => k[0] === 'g').forEach((k) => { const s = sostaDaChiave(k), x = gp('p:' + s.pid); out.push({ k, t: s.t, pid: s.pid, c: x && x.c ? x.c : null, gruppo: '', tipo: 'v' }); });
   return out;
 }
+// Raggruppa posti con coordinate in zone: due posti entro 1 km in linea d'aria stanno nella stessa zona (a catena).
+// Prima le zone con più posti; i posti senza coordinate restano da soli in fondo.
+function zone(l) {
+  const conC = l.filter((x) => x.c), senza = l.filter((x) => !x.c), gruppi = [];
+  conC.forEach((x) => {
+    const vicini = gruppi.filter((g) => g.some((y) => distanzaKm(x.c, y.c) <= 1));
+    if (!vicini.length) { gruppi.push([x]); return; }
+    const unito = [x]; vicini.forEach((g) => { unito.push(...g); gruppi.splice(gruppi.indexOf(g), 1); }); gruppi.push(unito);
+  });
+  gruppi.sort((a, b) => b.length - a.length);
+  const soli = gruppi.filter((g) => g.length === 1).map((g) => g[0]).concat(senza);
+  return gruppi.filter((g) => g.length > 1).concat(soli.length ? [soli] : []).map((g) => g.length > 1 && soli.indexOf(g[0]) >= 0 ? Object.assign(g, { soli: true }) : g);
+}
 function vistaProponi(arg) {
   const [data, srcId] = arg.split('/'); const g = CONT.giorni.find((x) => x.data === data);
   if (!g || !g.tappe.length) return vistaViaggio();
@@ -1579,7 +1715,11 @@ function vistaProponi(arg) {
     const t = tappa(tid); if (!t) return;
     ['v', 'm', 'd'].forEach((tipo) => {
       const l = cand.filter((x) => x.gruppo === tid && x.tipo === tipo);
-      if (l.length) h += '<p class="ed-tappa">' + (g.tappe.length > 1 ? esc(t.nome) + ': ' + TIPI_POSTO[tipo].toLowerCase() : TIPI_POSTO[tipo]) + '</p><ul class="scegli-luoghi">' + l.map(bottone).join('') + '</ul>';
+      if (!l.length) return;
+      h += '<p class="ed-tappa">' + (g.tappe.length > 1 ? esc(t.nome) + ': ' + TIPI_POSTO[tipo].toLowerCase() : TIPI_POSTO[tipo]) + '</p>';
+      if (tipo !== 'v') { h += '<ul class="scegli-luoghi">' + l.map(bottone).join('') + '</ul>'; return; }
+      // Luoghi da visitare raggruppati in zone: entro 1 km l'uno dall'altro si gira a piedi.
+      zone(l).forEach((z) => { const zn = z.length > 1 && !z.soli; h += (zn ? '<p class="zona-ed">' + ICO.piedi + 'Vicini tra loro, a piedi</p>' : (z.soli && h.indexOf('zona-ed') >= 0 ? '<p class="zona-ed altri">Altri luoghi</p>' : '')) + '<ul class="scegli-luoghi' + (zn ? ' in-zona' : '') + '">' + z.map(bottone).join('') + '</ul>'; });
     });
   });
   const ex = cand.filter((x) => !x.gruppo);
@@ -1596,13 +1736,14 @@ function vistaProponi(arg) {
   }
   if (b.msgOrdine) h += '<p class="tenue">' + esc(b.msgOrdine) + '</p>';
   if (b.sel.length) {
-    h += '<ol class="ordine-ed">' + b.sel.map((k, i) => '<li><span class="num">' + (i + 1) + '</span><span class="nome">' + esc(sostaDaChiave(k).t) + '</span><button class="icona" data-az="su" data-i="' + i + '" aria-label="Sposta prima"' + (i ? '' : ' disabled') + '>↑</button><button class="icona" data-az="giu" data-i="' + i + '" aria-label="Sposta dopo"' + (i < b.sel.length - 1 ? '' : ' disabled') + '>↓</button><button class="icona" data-az="selLuogo" data-k="' + esc(k) + '" aria-label="Togli">✕</button></li>').join('') + '</ol>';
+    const csel = b.sel.map((k) => { const x = cand.find((c) => c.k === k); return x && x.c ? x.c : null; });
+    h += riassuntoTratti(csel) + '<ol class="ordine-ed">' + b.sel.map((k, i) => (i ? htmlTratto(tratto(csel[i - 1], csel[i])) : '') + '<li><span class="num">' + (i + 1) + '</span><span class="nome">' + esc(sostaDaChiave(k).t) + '</span><button class="icona" data-az="su" data-i="' + i + '" aria-label="Sposta prima"' + (i ? '' : ' disabled') + '>↑</button><button class="icona" data-az="giu" data-i="' + i + '" aria-label="Sposta dopo"' + (i < b.sel.length - 1 ? '' : ' disabled') + '>↓</button><button class="icona" data-az="selLuogo" data-k="' + esc(k) + '" aria-label="Togli">✕</button></li>').join('') + '</ol>';
     if (!usaMappa()) h += htmlSchema(b.sel.map(sostaDaChiave));
     const up = urlPercorso(b.sel.map(sostaDaChiave));
-    if (up) h += '<p class="riga-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Prova il percorso su Google Maps</a></p>';
+    if (up) h += '<p class="riga-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Prova l\'itinerario su Google Maps</a></p>';
   } else h += '<p class="tenue">Ancora nessuna sosta scelta.</p>';
   h += '<p class="err" id="errProp" hidden></p><div class="azioni larghe"><button class="btn" data-az="salvaProposta">' + (b.editId ? 'Salva le modifiche' : 'Proponi') + '</button><a class="btn chiaro" href="#giorno/' + esc(data) + '">Annulla</a>' + (b.editId ? '<button class="btn pericolo" data-az="ritira">Ritira</button>' : '') + '</div></div></div>';
-  return { titolo: b.editId ? 'Modifica la proposta' : 'Nuova proposta', html: h, indietro: '#giorno/' + data, dopo: () => { montaMappa(cand); montaRicercaMappa(); } };
+  return { titolo: b.editId ? 'Modifica la proposta' : 'Nuova proposta', html: h, indietro: '#itinerari/' + data, dopo: () => { montaMappa(cand); montaRicercaMappa(); } };
 }
 function bozzaDaCampo(el) {
   if (!BOZZA || !el.dataset || !el.dataset.b) return false;
@@ -1625,7 +1766,7 @@ function salvaProposta() {
   const w = { ['proposte/' + id]: { data: b.data, titolo: b.titolo.trim(), sotto: b.sotto.trim(), soste: b.sel.map(sostaDaChiave), modo: b.modo, autore: b.autore || { id: me.id, n: me.n }, t: Date.now() } };
   if (!b.editId) w['voti/' + b.data + '/' + me.id] = id;
   grScrivi(w);
-  const data = b.data; BOZZA = null; location.hash = '#giorno/' + data;
+  const data = b.data; BOZZA = null; location.hash = '#itinerari/' + data;
 }
 
 // Ordine calcolato: Google Routes API sulle strade (giro che torna alla partenza), altrimenti in linea d'aria sul telefono.
@@ -1711,7 +1852,7 @@ async function montaMappa(cand) {
 
 function htmlImpostazioniGruppo() {
   let h = '<h2 class="sez">Gruppo di viaggio</h2><section class="pannello pieno">';
-  h += '<p>I percorsi di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
+  h += '<p>Gli itinerari di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
   if (!FIREBASE_DB) return h + '<p class="tenue" style="margin-top:14px">Il voto con i compagni non è ancora attivo.</p></section>';
   if (ACC) {
     h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
@@ -1791,7 +1932,7 @@ async function azioneGruppo(az, el) {
     if (!el.dataset.conferma) { el.dataset.conferma = '1'; el.textContent = 'Conferma: ritira'; return true; }
     const data = BOZZA.data, id = BOZZA.editId, w = { ['proposte/' + id]: null };
     Object.entries((gruppo().voti || {})[data] || {}).forEach(([chi, v]) => { if (v === id && chi === io().id) w['voti/' + data + '/' + chi] = null; });
-    grScrivi(w); BOZZA = null; location.hash = '#giorno/' + data; return true;
+    grScrivi(w); BOZZA = null; location.hash = '#itinerari/' + data; return true;
   }
   if (az === 'creaGruppo' || az === 'entra') {
     const n = $('#fNome').value.trim(), err = $('#errGruppo');
@@ -1821,7 +1962,7 @@ async function azioneGruppo(az, el) {
   }
   if (az === 'invita') {
     const link = location.origin + location.pathname + '#gruppo/' + codiceGruppo(), msg = $('#msgGruppo');
-    const testo = 'Per votare insieme i percorsi del Rajasthan, apri questo link nell\'app Tutto Rajasthan:';
+    const testo = 'Per votare insieme gli itinerari del Rajasthan, apri questo link nell\'app Tutto Rajasthan:';
     try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return true; } } catch (x) { if (x && x.name === 'AbortError') return true; }
     try { await navigator.clipboard.writeText(testo + ' ' + link); msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { msg.textContent = link; }
     return true;
@@ -1969,7 +2110,7 @@ function disegna() {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaGiorno, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaGenerali, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: vistaProponi, gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -1977,7 +2118,7 @@ function disegna() {
   v.innerHTML = r.html;
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
-  const tab = { tappa: 'tappe', generali: 'tappe', sim: 'liste', giorno: 'viaggio', proponi: 'viaggio', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo();
@@ -2020,16 +2161,18 @@ function vistaViaggio() {
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
-    if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Percorsi') + '</a>'; }
-    h += '</div></div>';
+    if (g.tappe.length) { const n = votoDi(g.data); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + (n ? 'Votato' : 'Itinerari') + '</a>'; }
+    h += '</div>';
+    if (g.tappe.length) { const c = inTesta(g.data); if (c) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '"><span>' + (c.pari ? 'In parità' : 'In testa') + '</span>' + esc(c.p.titolo) + ' <em>' + c.n + (c.n === 1 ? ' voto' : ' voti') + '</em></a>'; }
+    h += '</div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e percorsi, anche senza rete.<br>Liste e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: itinerario, tappe, meteo e itinerari giornalieri, anche senza rete.<br>Liste e note restano sul tuo telefono; nel gruppo gli altri vedono solo nome, voti, proposte, posti aggiunti e voci da fare del gruppo con chi le ha fatte. Le tue voci da fare personali le vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
 function vistaTappe() {
-  let h = '<a class="generali" href="#generali">' + ICO.bussola + '<div style="flex:1"><h3>Consigli per tutto il viaggio</h3><p class="tenue">Scarpe, templi, cibo di strada, guide non ufficiali</p></div>' + ICO.freccia + '</a><ul class="tappe">';
+  let h = '<ul class="tappe">';
   CONT.tappe.forEach((t) => {
     const tutti = t.vedere.map((x) => 'v/' + slug(x.t)).concat(t.mangiare.map((x) => 'm/' + slug(x.t)));
     const fatti = tutti.filter((k) => { const s = voce('segni', t.id + '/' + k); return s && s.fatto; }).length;
@@ -2042,7 +2185,7 @@ function vistaTappe() {
 const PICCANTE = ['Non piccante', 'Poco piccante', 'Piccante', 'Molto piccante'];
 function htmlEtichette(x) {
   if (x.piccante == null && x.veg == null) return '';
-  let h = '<span class="etichette">' + (x.top ? (x.perche && x.perche.length ? x.perche.map((m) => '<span class="et top">' + esc(m) + '</span>').join('') : '<span class="et top">Da non perdere</span>') : '');
+  let h = '<span class="etichette">' + (x.top ? (x.perche && x.perche.length ? x.perche.map((m) => '<span class="et et-top">' + esc(m) + '</span>').join('') : '<span class="et et-top">Da non perdere</span>') : '');
   if (x.piccante != null) h += '<span class="et pic p' + x.piccante + '"><i></i><i></i><i></i>' + PICCANTE[x.piccante] + '</span>';
   if (x.veg != null) h += '<span class="et">' + (x.veg ? 'Vegetariano' : 'Con carne') + '</span>';
   return h + '</span>';
@@ -2131,36 +2274,46 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
+const SCHEDE_TAPPA = [['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire'], ['info', 'Info']];
+const senzaTitolo = (x) => x.replace(/^<h2 class="sez">[\s\S]*?<\/h2>/, '');
 function vistaTappa(arg) {
   const [id, ancora] = String(arg).split('/'); const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>' + htmlMeteo(t);
-  if (t.w) h += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
-  h += htmlLuoghi(t);
-  h += htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato');
-  h += htmlDoveMangiare(t);
-  h += htmlDoveDormire(t);
-  h += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
+  const sch = SCHEDE_TAPPA.some(([k]) => k === LS.get('rj.schedaTappa', '')) ? LS.get('rj.schedaTappa') : 'vedere';
+  let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
+  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
+  h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + SCHEDE_TAPPA.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
+  const pannello = (k, html) => '<section class="pan-tappa" role="tabpanel" data-scheda="' + k + '"' + (k === sch ? '' : ' hidden') + '>' + html + '</section>';
+  h += pannello('vedere', senzaTitolo(htmlLuoghi(t)));
+  h += pannello('piatti', senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')));
+  h += pannello('mangiare', htmlDoveMangiare(t));
+  h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
+  let info = htmlMeteo(t);
+  if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
+  const gg = giorniDi(t.id);
+  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Itinerari del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
+  info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
+  info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
   const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
   const scT = proprietario() ? scattiPer(t, '') : [];
   if ((sit.length || scT.length) && proprietario()) {
     const g0 = giorniDi(t.id)[0], vivo = momentoVivo(t);
-    h += '<h2 class="sez">' + arco(t.colore, 18) + 'Fotografia qui</h2>';
-    h += '<a class="prossima" href="#foto/adesso/' + esc(t.id) + '">' + ICO.bussola + '<div><b>' + (vivo ? 'Cosa fotografare adesso' : 'Consigli per luce e meteo') + '</b><span>' + (vivo ? esc(FASI[vivo.fase]) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') : 'Scegli il momento e il cielo') + '</span></div></a>';
-    if (scT.length) h += '<div class="pannello"><ul class="scatti">' + scT.map((s) => htmlScatto(s, t, g0 && g0.data)).join('') + '</ul></div>';
+    info += '<h2 class="sez">' + arco(t.colore, 18) + 'Fotografia qui</h2>';
+    info += '<a class="prossima" href="#foto/adesso/' + esc(t.id) + '">' + ICO.bussola + '<div><b>' + (vivo ? 'Cosa fotografare adesso' : 'Consigli per luce e meteo') + '</b><span>' + (vivo ? esc(FASI[vivo.fase]) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') : 'Scegli il momento e il cielo') + '</span></div></a>';
+    if (scT.length) info += '<div class="pannello"><ul class="scatti">' + scT.map((x) => htmlScatto(x, t, g0 && g0.data)).join('') + '</ul></div>';
   }
-  const gg = giorniDi(t.id);
-  if (gg.length) h += '<div class="azioni larghe">' + gg.map((g) => '<a class="chip" href="#giorno/' + esc(g.data) + '">' + ICO.bussola + 'Percorsi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   let pie = METEO ? 'Meteo di Open-Meteo, aggiornato il ' + esc(fmtOra.format(new Date(METEO.t))) + '. ' : '';
   if (t.foto && t.foto.url) pie += 'Foto: ' + esc(t.foto.soggetto || '') + ', di ' + esc(t.foto.autore) + ', <a href="' + esc(t.foto.pagina) + '" target="_blank" rel="noopener">' + esc(t.foto.licenza) + ', Wikimedia Commons</a>.';
-  if (pie) h += '<p class="pie">' + pie + '</p>';
+  if (pie) info += '<p class="pie">' + pie + '</p>';
+  h += pannello('info', info);
   h += '</div>';
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo() {
       montaRicercaMappa();
       if (ancora) setTimeout(() => {
         const el = document.getElementById(ancora); if (!el) return;
+        const pan = el.closest('[data-scheda]'); if (pan) attivaSchedaTappa(pan.dataset.scheda);
         const d = el.querySelector('details'); if (d) d.open = true;
         el.classList.add('evidenza'); el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70);
         setTimeout(() => el.classList.remove('evidenza'), 2200);
@@ -2173,9 +2326,24 @@ function vistaTappa(arg) {
     }
   };
 }
-function vistaGenerali() {
-  const h = '<div class="pannello"><ul class="voci-testo">' + CONT.generali.map((g) => '<li><h3>' + esc(g.t) + '</h3><p>' + esc(g.d) + '</p></li>').join('') + '</ul></div>';
-  return { titolo: 'Consigli generali', html: h, indietro: '#tappe' };
+function attivaSchedaTappa(k) {
+  LS.set('rj.schedaTappa', k);
+  document.querySelectorAll('.pan-tappa').forEach((p) => { p.hidden = p.dataset.scheda !== k; });
+  document.querySelectorAll('.schede-tappa button').forEach((b) => { const on = b.dataset.v === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+function vistaConsigli() {
+  const C = CONT.consigliViaggio || [];
+  let h = '<p class="tenue intro-giorno">Valgono per tutte le tappe. I consigli di ogni città sono nella sua pagina, sotto Info.</p>';
+  h += '<nav class="indice-cons">' + C.map((c) => '<a href="#consigli/' + esc(c.id) + '">' + esc(c.t) + '</a>').join('') + '</nav>';
+  C.forEach((c) => {
+    h += '<section class="cons" id="c-' + esc(c.id) + '"><h2 class="sez">' + esc(c.t) + '</h2><div class="pannello' + (c.id === 'emergenze' ? ' emergenze' : '') + '">';
+    if (c.intro) h += '<p class="tenue" style="padding-top:12px">' + esc(c.intro) + '</p>';
+    if (c.numeri) h += '<ul class="numeri">' + c.numeri.map(([n, d, tel]) => '<li><a href="tel:' + esc(tel) + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span>' + ICO.telefono + '</a></li>').join('') + '</ul>';
+    if (c.punti) h += '<ul class="voci-testo">' + c.punti.map(([t, d]) => '<li><h3>' + esc(t) + '</h3><p>' + esc(d) + '</p></li>').join('') + '</ul>';
+    h += '</div></section>';
+  });
+  h += '<p class="pie">Numeri controllati il 29 novembre 2026 sui siti del governo indiano e della Farnesina. Per la sicurezza aggiornata: viaggiaresicuri.it.</p>';
+  return { titolo: 'Consigli', html: h, dopo() { if (rotta.arg) { const el = document.getElementById('c-' + rotta.arg); if (el) { el.scrollIntoView(); window.scrollBy(0, -66); } } } };
 }
 
 function vistaListe(arg) {
@@ -2600,8 +2768,6 @@ function vistaImpostazioni() {
   }
 
   h += htmlImpostazioniGruppo();
-  const tm = LS.get('rj.tema', 'sistema');
-  h += '<h2 class="sez">Aspetto</h2><section class="pannello pieno"><p>Tema dei colori</p><div class="scelta-tema" role="group" aria-label="Tema">' + [['sistema', 'Come il sistema'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro']].map(([k, n]) => '<button class="pill' + (k === tm ? ' on' : '') + '" data-az="tema" data-v="' + k + '" aria-pressed="' + (k === tm) + '">' + n + '</button>').join('') + '</div></section>';
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
   h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>' +
     '<p class="tenue" style="margin-top:8px">In uso: ' + esc(VERSIONE) + (versioneSito ? '. Sul sito: ' + esc(versioneSito) : '') + '.</p>' +
@@ -2718,6 +2884,8 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneDaFare(az, el)) return;
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
+  if (az === 'schedaT') { attivaSchedaTappa(el.dataset.v); const f = $('.fascia'); if (f) { const y = f.offsetTop + f.offsetHeight - 60; if (window.scrollY > y) window.scrollTo(0, y); } return; }
+  if (az === 'ordMangia') { LS.set('rj.ordMangia', el.dataset.v); disegna(); return; }
   if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
@@ -2802,6 +2970,8 @@ setInterval(() => { if (document.visibilityState === 'visible') grSincronizza();
 (async function avvio() {
   if (!memoriaOk) mostraAvvisoMemoria();
   leggiRotta();
+  aggiungiIconeTesta();
+  aggiungiSchedaItinerari();
   aggiungiSchedaDaFare();
   await caricaContenuti();
   disegna();
