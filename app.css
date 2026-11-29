@@ -700,3 +700,4 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 /* PIN di 4 cifre */
 input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .35em; font-variant-numeric: tabular-nums; max-width: 9em; }
 .pin-vedi { letter-spacing: .15em; }
+.link-piatto { color: inherit; text-decoration: underline dotted var(--citta); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }

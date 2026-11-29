@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.11';
+const VERSIONE = '2026-11-29.12';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1282,20 +1282,45 @@ function htmlVotoPosto(p) {
   if (p.lid && p.q) return '<span class="voto" data-voto="' + esc(p.tappa + '|' + p.lid) + '">' + testoVoto(gp('l:' + p.tappa + ':' + p.lid)) + '</span>';
   return '';
 }
+// Nomi dei piatti della tappa citati in un testo diventano link alla loro scheda (titolo intero o le prime due parole,
+// per esempio "lassi" per "Lassi nel kulhad"). Restituisce l'HTML e i piatti trovati.
+function chiaviPiatti(t) {
+  const out = [];
+  (t.mangiare || []).forEach((m) => {
+    const w = m.t.split(/\s+/), k = [m.t];
+    if (w.length > 2) k.push(w.slice(0, 2).join(' '));
+    const prima = m.t.split(/\s+(?:nel|nella|e|con|di)\s+/i)[0]; if (prima !== m.t && prima.length >= 4) k.push(prima);
+    k.forEach((x) => out.push({ k: x, t: m.t }));
+  });
+  return out.sort((a, b) => b.k.length - a.k.length);
+}
+function conLinkPiatti(testo, t) {
+  let h = esc(testo); const trovati = [];
+  if (!t) return { h, trovati };
+  chiaviPiatti(t).forEach(({ k, t: tit }) => {
+    const re = new RegExp('(^|[^\\p{L}>])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}<])', 'iu');
+    if (re.test(h)) { h = h.replace(re, (x, a, b) => a + '<a class="link-piatto" href="' + esc(hrefPiatto(t.id, tit)) + '">' + b + '</a>'); if (trovati.indexOf(tit) < 0) trovati.push(tit); }
+  });
+  return { h, trovati };
+}
 function htmlPostoScheda(p, dist) {
   const t = tappa(p.tappa);
   let h = '<li class="locale" id="p-' + esc(p.id) + '"' + (p.pid && !coordPosto(p) ? ' data-posto="' + esc(p.pid) + '"' : '') + '><div class="loc-testa"><b>' + esc(p.n) + '</b>' + (p.prezzo ? '<span class="prezzo" title="Prezzo indicativo">' + '₹'.repeat(p.prezzo) + '</span>' : '') + (typeof dist === 'string' && dist ? '<span class="dist-loc">' + esc(dist) + '</span>' : '') + '</div>';
   const voto = htmlVotoPosto(p);
   if (voto) h += '<p class="riga-voto">' + (p.pid ? htmlGoogleInfo(p) : voto) + '</p>';
   if (p.zona) h += '<p class="tenue">' + esc(p.zona) + '</p>';
-  if (p.cosa) h += '<p>' + esc(p.cosa) + '</p>';
-  if (p.d && !p.cosa) h += '<p>' + esc(p.d) + '</p>';
+  const citati = [];
+  const conL = (x) => { const r = conLinkPiatti(x, p.tipo === 'm' || !p.tipo ? t : null); r.trovati.forEach((y) => { if (citati.indexOf(y) < 0) citati.push(y); }); return r.h; };
+  if (p.cosa) h += '<p>' + conL(p.cosa) + '</p>';
+  if (p.d && !p.cosa) h += '<p>' + conL(p.d) + '</p>';
   h += htmlTestoWiki(p) + htmlFotoVoce(Object.assign({ t: p.n }, p));
   if (p.tl || (p.pasti && p.pasti.length) || p.veg) h += '<span class="etichette">' + (p.tl ? '<span class="et">' + esc(TIPO_LOC[p.tl] || '') + '</span>' : '') + (p.pasti || []).map((x) => '<span class="et">' + esc(NOME_PASTO[x]) + '</span>').join('') + (p.veg ? '<span class="et">Vegetariano</span>' : '') + '</span>';
   const vic = vicinoDi(p).map((id) => postoDa(p.tappa, id)).filter(Boolean);
   if (vic.length) h += '<p class="tenue nota">Vicino a: ' + vic.map((v) => '<a href="' + esc(hrefPosto(p.tappa, v.id)) + '">' + esc(v.n) + '</a>').join(', ') + '</p>';
-  if (p.nota) h += '<p class="tenue nota">' + esc(p.nota) + '</p>';
-  if (p.piatti && p.piatti.length && t) h += '<p class="piatti-qui"><span>Piatti tipici qui:</span> ' + p.piatti.map((x) => '<a class="et piatto" href="' + esc(hrefPiatto(t.id, x)) + '">' + esc(x) + '</a>').join('') + '</p>';
+  if (p.nota) h += '<p class="tenue nota">' + conL(p.nota) + '</p>';
+  // I piatti indicati più quelli citati nei testi (utile per i posti aggiunti dal gruppo).
+  const piatti = (p.piatti || []).concat(citati.filter((x) => (p.piatti || []).indexOf(x) < 0));
+  if (piatti.length && t && p.tipo !== 'd' && p.tipo !== 'v') h += '<p class="piatti-qui"><span>Piatti tipici qui:</span> ' + piatti.map((x) => '<a class="et piatto" href="' + esc(hrefPiatto(t.id, x)) + '">' + esc(x) + '</a>').join('') + '</p>';
   if (p.q || p.pid) h += '<p>' + linkMappa(p.q || p.n, '', p.pid) + (p.w ? ' ' + linkWiki(p.w) : '') + '</p>';
   return h + autoreDi(p) + htmlComandi(p) + '</li>';
 }
@@ -2206,13 +2231,13 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
-const SCHEDE_TAPPA = [['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire'], ['info', 'Info']];
+const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire']];
 const senzaTitolo = (x) => x.replace(/^<h2 class="sez">[\s\S]*?<\/h2>/, '');
 function vistaTappa(arg) {
   const [id, ancora] = String(arg).split('/'); const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const sch = SCHEDE_TAPPA.some(([k]) => k === LS.get('rj.schedaTappa', '')) ? LS.get('rj.schedaTappa') : 'vedere';
+  const sch = SCHEDE_TAPPA.some(([k]) => k === LS.get('rj.schedaTappa', '')) ? LS.get('rj.schedaTappa') : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + SCHEDE_TAPPA.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
