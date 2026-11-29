@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.18';
+const VERSIONE = '2026-11-29.19';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1360,6 +1360,20 @@ function chiediPosizione() {
 }
 function votoDi_(p) { const x = p.pid ? gp('i:' + p.pid) : (p.lid ? gp('l:' + p.tappa + ':' + p.lid) : null); return x && x.r ? x.r : 0; }
 const ORD_MANGIA = [['luogo', 'Per luogo vicino'], ['vicini', 'Più vicini'], ['voto', 'Meglio valutati']];
+// Tappa di passaggio: la città vicina da cui viene (campo da) o la città dove si dorme quel giorno.
+function cittaVicina(t) {
+  if (t.notte !== false) return null;
+  const d = (t.da || []).map((x) => tappa(x) || tappa(migra().tappe[x])).find(Boolean);
+  if (d && d.id !== t.id) return d;
+  const g = giorniDi(t.id)[0], n = tappaDelGiorno(g);
+  return n && n.id !== t.id ? n : null;
+}
+// Piatti di una tappa di passaggio senza piatti suoi: quelli della zona, con link alle schede della città vicina.
+function htmlPiattiZona(t, z) {
+  if (!z || !(z.mangiare || []).length) return '<div class="pannello"><p class="tenue" style="padding-top:12px">Nessun piatto particolare per questa sosta.</p></div>';
+  return '<div class="pannello"><p class="tenue" style="padding-top:12px">Qui la cucina è quella della zona di ' + esc(z.nome) + ': nei posti lungo la strada si trovano soprattutto i piatti più semplici.</p><ul class="punti">' +
+    z.mangiare.map((m) => '<li><a class="link-piatto" href="' + esc(hrefPiatto(z.id, m.t)) + '">' + esc(m.t) + '</a>' + (m.d ? ': ' + esc(m.d) : '') + '</li>').join('') + '</ul></div>';
+}
 function htmlDoveMangiare(t) {
   T_CORRENTE = t;
   const L = postiDi(t.id, 'm'), ord = LS.get('rj.ordMangia', 'luogo');
@@ -2270,14 +2284,15 @@ function vistaTappa(arg) {
   T_CORRENTE = t;
   const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
-  const schede = SCHEDE_TAPPA.filter(([k]) => t.notte !== false || k === 'info' || k === 'vedere' || n[k] || (AGG && AGG.tappa === t.id && { mangiare: 'm', dormire: 'd' }[k] === AGG.tipo0));
+  const schede = SCHEDE_TAPPA.filter(([k]) => t.notte !== false || k !== 'dormire' || n[k] || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd'));
   const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
   const pannello = (k, html) => '<section class="pan-tappa" role="tabpanel" data-scheda="' + k + '"' + (k === sch ? '' : ' hidden') + '>' + html + '</section>';
-  h += pannello('vedere', senzaTitolo(htmlLuoghi(t)) + (t.notte === false && PLACES_KEY ? '<div class="azioni">' + (n.mangiare ? '' : '<button class="chip" data-az="apriAgg" data-tappa="' + esc(t.id) + '" data-tipo="m">' + ICO.piu + 'Aggiungi un posto per mangiare</button>') + '</div>' : ''));
-  h += pannello('piatti', senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')));
-  h += pannello('mangiare', htmlDoveMangiare(t));
+  h += pannello('vedere', senzaTitolo(htmlLuoghi(t)));
+  const zona = cittaVicina(t);
+  h += pannello('piatti', (t.mangiare || []).length ? senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')) : htmlPiattiZona(t, zona));
+  h += pannello('mangiare', htmlDoveMangiare(t) + (t.notte === false && zona ? '<p class="tenue" style="margin-top:10px">Altri posti per mangiare nella zona: <a class="link-piatto" href="#tappa/' + esc(zona.id) + '">' + esc(zona.nome) + '</a>.</p>' : ''));
   h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
