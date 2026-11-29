@@ -486,6 +486,10 @@
        "La cucina della corte moghul: carne marinata e cotta alla brace, curry ricchi di spezie e frutta secca, pane cotto nel forno tandoor."
       ],
       [
+       "Sapore",
+       "Ricca, profumata di spezie (cardamomo, cannella, zafferano) più che piccante; le salse sono dense, con yogurt, panna e frutta secca."
+      ],
+      [
        "Cosa ordinare",
        "Seekh kebab di montone, burra (costolette alla brace), nihari (stufato di carne cotto tutta la notte) e korma."
       ],
@@ -518,11 +522,19 @@
      "x": [
       [
        "Com'è",
-       "Curry di ceci speziato e acidulo con un pane fritto che si gonfia come un pallone. Colazione pesante, da camionisti."
+       "Curry di ceci speziato e acidulo, scuro, con cipolla cruda, sottaceti e peperoncino verde a parte, e il bhatura: pane di farina e yogurt fritto che si gonfia come un pallone. Viene dal Punjab ed è un classico di Delhi."
+      ],
+      [
+       "Sapore",
+       "Saporito, piccante il giusto, unto in modo onesto."
       ],
       [
        "Quando",
        "La mattina: molti banchi finiscono prima di pranzo."
+      ],
+      [
+       "Come si mangia",
+       "Si strappa il bhatura e si raccolgono i ceci. Colazione pesante, da camionisti: dopo, fino al pomeriggio non serve altro."
       ],
       [
        "Dove",
@@ -903,7 +915,11 @@
      "x": [
       [
        "Com'è",
-       "Salsa gialla, acidula e speziata, addensata con farina di ceci; con le pakora diventa kadhi pakora."
+       "Salsa gialla di yogurt e farina di ceci cotta a lungo, con curcuma, fieno greco e un soffritto finale di semi e peperoncino nel ghee; con le pakora diventa kadhi pakora. Quella rajasthana è più liquida e piccante di quella del Gujarat, che è dolce."
+      ],
+      [
+       "Sapore",
+       "Acidula, morbida, piccante quanto basta."
       ],
       [
        "Come si mangia",
@@ -932,11 +948,19 @@
      "x": [
       [
        "Com'è",
-       "Il pane d'inverno del Rajasthan rurale: miglio perla, più spesso e rustico del chapati, servito con burro o ghee."
+       "Il pane d'inverno del Rajasthan rurale: farina di miglio perla (bajra) impastata con acqua calda e battuta a mano, più spesso e rustico del chapati, cotto sulla piastra e servito con burro o ghee. Senza glutine."
+      ],
+      [
+       "Sapore",
+       "Granuloso, di cereale tostato. La lehsun ki chutney, pasta di aglio e peperoncino rosso, è fortissima."
       ],
       [
        "Da sapere",
-       "La lehsun ki chutney è fortissima: assaggiarla prima con la punta del pane."
+       "Assaggiare la chutney prima con la punta del pane."
+      ],
+      [
+       "Come si mangia",
+       "Con ghee e gur (zucchero di canna grezzo), oppure con kadhi o verdure. Si dice che scaldi: per questo si mangia d'inverno."
       ]
      ],
      "w": {
@@ -1234,6 +1258,10 @@
        "Spaghettini croccanti di farina di legumi con pepe, chiodi di garofano e altre spezie. Si mangia come snack, come si mangerebbero le patatine."
       ],
       [
+       "Sapore",
+       "Salato, speziato e un po' piccante, molto croccante. Esiste anche più leggera o più forte: chiedere di assaggiare."
+      ],
+      [
        "Da sapere",
        "Haldiram, oggi un'industria nazionale, cominciò proprio da una bottega di Bikaner negli anni Trenta."
       ],
@@ -1266,7 +1294,15 @@
      "x": [
       [
        "Com'è",
-       "Palline spugnose di formaggio fresco cotte nello sciroppo di zucchero: si strizzano in bocca. A Bikaner c'è chi dice che il segreto sia l'acqua della città."
+       "Palline di formaggio fresco (chhena) lavorate a mano e cotte nello sciroppo di zucchero leggero: spugnose, si strizzano in bocca. A Bikaner c'è chi dice che il segreto sia l'acqua della città."
+      ],
+      [
+       "Sapore",
+       "Dolci ma leggeri, profumati; la rasgulla si serve fredda o tiepida."
+      ],
+      [
+       "Gli altri dolci al latte",
+       "Nelle stesse botteghe: peda e barfi (latte ridotto, compatti, al cardamomo o al pistacchio) e rabri, latte cotto a lungo fino a diventare una crema con la pellicina."
       ],
       [
        "Dove",
@@ -1292,11 +1328,19 @@
      "x": [
       [
        "Com'è",
-       "Fagottino rotondo di pasta friabile fritto, ripieno di lenticchie speziate o cipolla, servito con chutney."
+       "Fagottino rotondo di pasta friabile fritto piano nell'olio, finché il guscio diventa croccante e a sfoglie. A Bikaner il ripieno classico è di lenticchie (moong dal) macinate con spezie, finocchio e peperoncino."
+      ],
+      [
+       "Sapore",
+       "Speziato e piccante il giusto; le chutney di tamarindo (dolce) e di menta (piccante) lo bilanciano."
       ],
       [
        "Quando",
        "Colazione o merenda, appena fritte."
+      ],
+      [
+       "Come si mangia",
+       "Spezzato con le mani, a volte con un curry di patate o kadhi sopra."
       ],
       [
        "Dove",
@@ -1809,11 +1853,15 @@
      "x": [
       [
        "Com'è",
-       "Gnocchetti di farina di ceci bolliti e poi cotti in una salsa di yogurt speziata. Inventato per il deserto, dove le verdure fresche erano rare."
+       "Un impasto di farina di ceci con spezie (ajwain, peperoncino, curcuma) si arrotola a cilindri, si lessa, si taglia a rondelle e si cuoce in una salsa di yogurt speziata con peperoncino rosso e coriandolo. Inventato per il deserto, dove le verdure fresche erano rare."
+      ],
+      [
+       "Sapore",
+       "Gnocchetti sodi e un po' gommosi in una salsa acidula e piccantina; senza carne."
       ],
       [
        "Come si mangia",
-       "Con riso o roti."
+       "Con riso o roti. Quasi sempre c'è anche nel thali."
       ]
      ],
      "top": true,
@@ -1833,13 +1881,21 @@
     },
     {
      "t": "Ghotua ladoo",
-     "d": "Il dolce tipico di Jaisalmer.",
+     "d": "Palline dolci di farina di ceci tostata nel ghee: il dolce di Jaisalmer.",
      "piccante": 0,
      "veg": true,
      "x": [
       [
        "Com'è",
-       "Palline dolci di farina di ceci, ghee e zucchero, specialità di Jaisalmer."
+       "Piccole palline compatte di farina di ceci tostata a lungo nel ghee, impastata con zucchero e profumata al cardamomo, a volte con zafferano e pistacchio. Più piccole e dense dei ladoo che si trovano nel resto dell'India, si sciolgono in bocca."
+      ],
+      [
+       "Sapore",
+       "Dolce pieno, di burro tostato e nocciola. Non piccante."
+      ],
+      [
+       "Da sapere",
+       "Si vendono a peso nelle botteghe di dolci della città vecchia e si conservano qualche giorno: buoni da tenere nello zaino per il deserto."
       ],
       [
        "Dove",
@@ -2283,6 +2339,10 @@
        "Un peperoncino verde grande e lungo, ripieno di patate speziate, passato nella pastella di ceci e fritto. Il piccante dipende dal peperoncino: a volte è dolce, a volte brucia."
       ],
       [
+       "Sapore",
+       "Croccante fuori, morbido e speziato dentro; il piccante va da niente a molto, a seconda del peperoncino."
+      ],
+      [
        "Come si mangia",
        "Caldo, con chutney e un tè con il latte (chai) che spegne il fuoco."
       ],
@@ -2314,11 +2374,19 @@
      "x": [
       [
        "Com'è",
-       "Kachori grande e friabile ripiena di cipolla stufata con spezie, servita con chutney di tamarindo e di menta."
+       "Kachori grande e friabile ripiena di cipolla stufata a lungo con spezie (finocchio, coriandolo, peperoncino, mango secco), servita con chutney di tamarindo e di menta."
+      ],
+      [
+       "Sapore",
+       "Dolce di cipolla, speziata e piccante; il guscio si sbriciola a ogni morso."
       ],
       [
        "Quando",
        "La mattina presto, quando esce dalla friggitrice."
+      ],
+      [
+       "Come si mangia",
+       "Si apre con le dita e ci si versano dentro le chutney. Una è una colazione."
       ],
       [
        "Dove",
@@ -2341,17 +2409,25 @@
     },
     {
      "t": "Mawa kachori",
-     "d": "Dolce, ripieno di latte condensato.",
+     "d": "Kachori dolce ripiena di latte ridotto e frutta secca, fritta e passata nello sciroppo.",
      "piccante": 0,
      "veg": true,
      "x": [
       [
        "Com'è",
-       "La versione dolce: ripiena di latte condensato (mawa) e frutta secca, fritta e passata nello sciroppo. Molto dolce e molto ricca."
+       "La versione dolce della kachori: un guscio di pasta friabile fritto nel ghee, ripieno di mawa (latte ridotto fino a diventare una pasta), mandorle, pistacchi e cardamomo, poi immerso nello sciroppo di zucchero. È una specialità di Jodhpur."
+      ],
+      [
+       "Sapore",
+       "Molto dolce e molto ricca, croccante fuori e morbida dentro. Non piccante."
+      ],
+      [
+       "Come si mangia",
+       "Tiepida, con un chai. Una basta per due: dopo un mirchi vada piccante è il modo giusto per chiudere."
       ],
       [
        "Dove",
-       "Janta Sweet Home. Una basta per due."
+       "Janta Sweet Home, vicino alla torre dell'orologio."
       ]
      ],
      "w": {
@@ -2366,7 +2442,11 @@
      "x": [
       [
        "Com'è",
-       "Lassi densissimo, quasi da mangiare col cucchiaio, con zafferano e cardamomo e uno strato di panna sopra."
+       "Lassi densissimo, quasi da mangiare col cucchiaio, con zafferano e cardamomo e uno strato di panna e burro (makhan) sopra. È la specialità di Jodhpur."
+      ],
+      [
+       "Sapore",
+       "Dolce, ricco, freddo: spegne il piccante del mirchi vada."
       ],
       [
        "Attenzione",
@@ -2703,6 +2783,14 @@
        "Un vassoio con dal, due o tre verdure (spesso gatte e ker sangri), kadhi, yogurt, roti o baati, riso, sottaceti e un dolce come il churma. Si riempie di nuovo finché non dici basta."
       ],
       [
+       "Come si mangia",
+       "Con la mano destra, spezzando il pane e raccogliendo un po' da ogni ciotola; il dolce si può mangiare quando si vuole, non per forza alla fine. Per fermare i camerieri si mette la mano sopra il piatto."
+      ],
+      [
+       "Perché sceglierlo",
+       "Il modo più semplice per assaggiare in un pasto solo quasi tutta la cucina di casa del Rajasthan, di solito a prezzo fisso."
+      ],
+      [
        "Qui",
        "Al bhojanshala del tempio e vicino ai templi jainisti la cucina è senza cipolla, aglio e tuberi, per non uccidere le piccole creature del terreno."
       ]
@@ -2726,6 +2814,10 @@
       [
        "Com'è",
        "Pane di campagna del Marwar, più spesso e largo di un roti normale, cotto sulla piastra e condito con abbondante ghee."
+      ],
+      [
+       "Sapore",
+       "Rustico e burroso; lo yogurt fresco e speziato lo alleggerisce. Non piccante, salvo il peperoncino del tadka."
       ],
       [
        "Come si mangia",
@@ -2785,7 +2877,11 @@
      "x": [
       [
        "Com'è",
-       "Salsa gialla, acidula e speziata, addensata con farina di ceci; con le pakora diventa kadhi pakora."
+       "Salsa gialla di yogurt e farina di ceci cotta a lungo, con curcuma, fieno greco e un soffritto finale di semi e peperoncino nel ghee; con le pakora diventa kadhi pakora. Quella rajasthana è più liquida e piccante di quella del Gujarat, che è dolce."
+      ],
+      [
+       "Sapore",
+       "Acidula, morbida, piccante quanto basta."
       ],
       [
        "Come si mangia",
@@ -2993,6 +3089,14 @@
        "Un vassoio con dal, due o tre verdure (spesso gatte e ker sangri), kadhi, yogurt, roti o baati, riso, sottaceti e un dolce come il churma. Si riempie di nuovo finché non dici basta."
       ],
       [
+       "Come si mangia",
+       "Con la mano destra, spezzando il pane e raccogliendo un po' da ogni ciotola; il dolce si può mangiare quando si vuole, non per forza alla fine. Per fermare i camerieri si mette la mano sopra il piatto."
+      ],
+      [
+       "Perché sceglierlo",
+       "Il modo più semplice per assaggiare in un pasto solo quasi tutta la cucina di casa del Rajasthan, di solito a prezzo fisso."
+      ],
+      [
        "Qui",
        "È il thali del Mewar: d'inverno a volte compare il roti di mais (makki). Si mangia negli hotel e nei ristoranti sulla strada del forte."
       ]
@@ -3016,6 +3120,10 @@
       [
        "Com'è",
        "Curry di montone cotto a lungo con yogurt e moltissimi peperoncini rossi di Mathania, che danno il colore. Era il piatto dei cacciatori rajput."
+      ],
+      [
+       "Sapore",
+       "Il più piccante del viaggio: il calore sale piano e resta, con un fondo affumicato di aglio e peperoncino secco. Chi ama il piccante non deve perderlo; chiederlo \"come lo fate qui\" e non nella versione per turisti."
       ],
       [
        "Come si mangia",
@@ -3436,6 +3544,14 @@
        "Un vassoio con dal, due o tre verdure (spesso gatte e ker sangri), kadhi, yogurt, roti o baati, riso, sottaceti e un dolce come il churma. Si riempie di nuovo finché non dici basta."
       ],
       [
+       "Come si mangia",
+       "Con la mano destra, spezzando il pane e raccogliendo un po' da ogni ciotola; il dolce si può mangiare quando si vuole, non per forza alla fine. Per fermare i camerieri si mette la mano sopra il piatto."
+      ],
+      [
+       "Perché sceglierlo",
+       "Il modo più semplice per assaggiare in un pasto solo quasi tutta la cucina di casa del Rajasthan, di solito a prezzo fisso."
+      ],
+      [
        "Dove",
        "Sulle terrazze vicino al lago, o al ristorante del museo del City Palace. Se non hai ancora assaggiato dal baati e gatte, qui sono nel thali."
       ]
@@ -3458,11 +3574,19 @@
      "x": [
       [
        "Com'è",
-       "Curry bianco di montone con yogurt, panna, mandorle e anacardi: il contrario del laal maas, delicato e cremoso."
+       "Curry bianco di montone cotto a lungo con yogurt, panna, mandorle, anacardi e spezie chiare (cardamomo, chiodi di garofano, pepe bianco): il contrario del laal maas, delicato e cremoso."
+      ],
+      [
+       "Sapore",
+       "Ricco e profumato, poco o per niente piccante."
       ],
       [
        "Da sapere",
        "Era il piatto delle corti rajput: lo si trova nei ristoranti più curati, non per strada."
+      ],
+      [
+       "Come si mangia",
+       "Con naan, roti o riso. Buono per una sera senza fuoco, dopo i giorni del laal maas."
       ]
      ],
      "w": {
@@ -3510,11 +3634,15 @@
      "x": [
       [
        "Com'è",
-       "Gnocchetti di farina di ceci bolliti e poi cotti in una salsa di yogurt speziata. Inventato per il deserto, dove le verdure fresche erano rare."
+       "Un impasto di farina di ceci con spezie (ajwain, peperoncino, curcuma) si arrotola a cilindri, si lessa, si taglia a rondelle e si cuoce in una salsa di yogurt speziata con peperoncino rosso e coriandolo. Inventato per il deserto, dove le verdure fresche erano rare."
+      ],
+      [
+       "Sapore",
+       "Gnocchetti sodi e un po' gommosi in una salsa acidula e piccantina; senza carne."
       ],
       [
        "Come si mangia",
-       "Con riso o roti."
+       "Con riso o roti. Quasi sempre c'è anche nel thali."
       ],
       [
        "Dove",
@@ -3911,11 +4039,19 @@
      "x": [
       [
        "Com'è",
-       "Kachori grande e friabile ripiena di cipolla stufata con spezie, servita con chutney di tamarindo e di menta."
+       "Kachori grande e friabile ripiena di cipolla stufata a lungo con spezie (finocchio, coriandolo, peperoncino, mango secco), servita con chutney di tamarindo e di menta."
+      ],
+      [
+       "Sapore",
+       "Dolce di cipolla, speziata e piccante; il guscio si sbriciola a ogni morso."
       ],
       [
        "Quando",
        "La mattina presto, quando esce dalla friggitrice."
+      ],
+      [
+       "Come si mangia",
+       "Si apre con le dita e ci si versano dentro le chutney. Una è una colazione."
       ],
       [
        "Qui",
@@ -3940,7 +4076,11 @@
      "x": [
       [
        "Com'è",
-       "Salsa gialla, acidula e speziata, addensata con farina di ceci; con le pakora diventa kadhi pakora."
+       "Salsa gialla di yogurt e farina di ceci cotta a lungo, con curcuma, fieno greco e un soffritto finale di semi e peperoncino nel ghee; con le pakora diventa kadhi pakora. Quella rajasthana è più liquida e piccante di quella del Gujarat, che è dolce."
+      ],
+      [
+       "Sapore",
+       "Acidula, morbida, piccante quanto basta."
       ],
       [
        "Come si mangia",
@@ -3969,11 +4109,15 @@
      "x": [
       [
        "Com'è",
-       "Disco a nido d'ape di pastella fritta, imbevuto di sciroppo e a volte coperto di panna o rabri."
+       "Una pastella di farina e ghee versata a filo nel ghee bollente dentro uno stampo rotondo: frigge formando un disco a nido d'ape, poi si imbeve di sciroppo e a volte si copre di panna, rabri o frutta secca."
+      ],
+      [
+       "Sapore",
+       "Croccante e friabile, molto dolce; con il rabri diventa morbido e cremoso."
       ],
       [
        "Da sapere",
-       "È un dolce della stagione delle piogge: a dicembre si trova, ma non dappertutto."
+       "È il dolce della festa di Teej, nella stagione delle piogge: a dicembre si trova, ma non dappertutto."
       ],
       [
        "Qui",
@@ -4193,11 +4337,15 @@
      "x": [
       [
        "Com'è",
-       "Gnocchetti di farina di ceci bolliti e poi cotti in una salsa di yogurt speziata. Inventato per il deserto, dove le verdure fresche erano rare."
+       "Un impasto di farina di ceci con spezie (ajwain, peperoncino, curcuma) si arrotola a cilindri, si lessa, si taglia a rondelle e si cuoce in una salsa di yogurt speziata con peperoncino rosso e coriandolo. Inventato per il deserto, dove le verdure fresche erano rare."
+      ],
+      [
+       "Sapore",
+       "Gnocchetti sodi e un po' gommosi in una salsa acidula e piccantina; senza carne."
       ],
       [
        "Come si mangia",
-       "Con riso o roti."
+       "Con riso o roti. Quasi sempre c'è anche nel thali."
       ],
       [
        "Dove",
@@ -4263,6 +4411,10 @@
        "Curry di montone cotto a lungo con yogurt e moltissimi peperoncini rossi di Mathania, che danno il colore. Era il piatto dei cacciatori rajput."
       ],
       [
+       "Sapore",
+       "Il più piccante del viaggio: il calore sale piano e resta, con un fondo affumicato di aglio e peperoncino secco. Chi ama il piccante non deve perderlo; chiederlo \"come lo fate qui\" e non nella versione per turisti."
+      ],
+      [
        "Come si mangia",
        "Con pane di miglio o riso, e un lassi salato o del latticello a portata di mano."
       ],
@@ -4290,6 +4442,10 @@
       [
        "Com'è",
        "Grano spezzato tostato nel ghee e poi cotto con acqua e gur, profumato al cardamomo: ricorda un halwa di semola, ma più rustico."
+      ],
+      [
+       "Sapore",
+       "Dolce, caldo, di grano tostato e caramello di gur; consistenza granulosa e morbida."
       ],
       [
        "Da sapere",
@@ -4614,8 +4770,16 @@
        "Frittelle di farina e latte fritte nel ghee e immerse nello sciroppo, spesso servite con il rabri, latte ridotto e cremoso."
       ],
       [
+       "Sapore",
+       "Morbide dentro e con i bordi croccanti, dolcissime, profumate al finocchio e al cardamomo; il rabri le rende cremose."
+      ],
+      [
        "Da sapere",
        "A Pushkar se ne vendono migliaia al giorno: le botteghe le friggono di continuo sulla strada principale."
+      ],
+      [
+       "Come si mangia",
+       "Calde, appena tolte dal ghee: una porzione sono due o tre."
       ]
      ],
      "w": {
@@ -4645,6 +4809,14 @@
        "Un vassoio con dal, due o tre verdure (spesso gatte e ker sangri), kadhi, yogurt, roti o baati, riso, sottaceti e un dolce come il churma. Si riempie di nuovo finché non dici basta."
       ],
       [
+       "Come si mangia",
+       "Con la mano destra, spezzando il pane e raccogliendo un po' da ogni ciotola; il dolce si può mangiare quando si vuole, non per forza alla fine. Per fermare i camerieri si mette la mano sopra il piatto."
+      ],
+      [
+       "Perché sceglierlo",
+       "Il modo più semplice per assaggiare in un pasto solo quasi tutta la cucina di casa del Rajasthan, di solito a prezzo fisso."
+      ],
+      [
        "Qui",
        "Pushkar è città sacra: tutto vegetariano, senza uova e senza alcol. Molti ristoranti sui tetti con vista sul lago."
       ]
@@ -4667,7 +4839,11 @@
      "x": [
       [
        "Com'è",
-       "Lassi denso, a volte con zafferano o banana, nel kulhad di coccio: dà un leggero sapore di terra."
+       "Yogurt frullato con acqua e zucchero fino a diventare una bevanda densa e fresca, a volte con zafferano, cardamomo, banana o uno strato di panna (malai) sopra. Si serve nel kulhad, il bicchiere di terracotta non smaltata che si usa una volta e poi si butta."
+      ],
+      [
+       "Sapore",
+       "Dolce e acidulo; il coccio dà un leggero sapore di terra. Esiste anche salato, con cumino, ottimo con i piatti piccanti."
       ],
       [
        "Attenzione",
@@ -4697,7 +4873,11 @@
      "x": [
       [
        "Com'è",
-       "Dolce compatto e caramellato di farina, ghee, zucchero e frutta secca, specialità di Ajmer."
+       "Dolce compatto e caramellato di farina di grano, latte, ghee e zucchero, cotto e mescolato a lungo finché diventa duro, e coperto di mandorle e pistacchi. Si taglia a quadretti."
+      ],
+      [
+       "Sapore",
+       "Di caramello e burro tostato, molto dolce; consistenza dura e masticabile, un po' come un torrone morbido."
       ],
       [
        "Da sapere",
@@ -5147,6 +5327,10 @@
        "Curry di montone cotto a lungo con yogurt e moltissimi peperoncini rossi di Mathania, che danno il colore. Era il piatto dei cacciatori rajput."
       ],
       [
+       "Sapore",
+       "Il più piccante del viaggio: il calore sale piano e resta, con un fondo affumicato di aglio e peperoncino secco. Chi ama il piccante non deve perderlo; chiederlo \"come lo fate qui\" e non nella versione per turisti."
+      ],
+      [
        "Come si mangia",
        "Con pane di miglio o riso, e un lassi salato o del latticello a portata di mano."
       ],
@@ -5178,11 +5362,19 @@
      "x": [
       [
        "Com'è",
-       "Kachori grande e friabile ripiena di cipolla stufata con spezie, servita con chutney di tamarindo e di menta."
+       "Kachori grande e friabile ripiena di cipolla stufata a lungo con spezie (finocchio, coriandolo, peperoncino, mango secco), servita con chutney di tamarindo e di menta."
+      ],
+      [
+       "Sapore",
+       "Dolce di cipolla, speziata e piccante; il guscio si sbriciola a ogni morso."
       ],
       [
        "Quando",
        "La mattina presto, quando esce dalla friggitrice."
+      ],
+      [
+       "Come si mangia",
+       "Si apre con le dita e ci si versano dentro le chutney. Una è una colazione."
       ],
       [
        "Dove",
@@ -5211,11 +5403,15 @@
      "x": [
       [
        "Com'è",
-       "Disco a nido d'ape di pastella fritta, imbevuto di sciroppo e a volte coperto di panna o rabri."
+       "Una pastella di farina e ghee versata a filo nel ghee bollente dentro uno stampo rotondo: frigge formando un disco a nido d'ape, poi si imbeve di sciroppo e a volte si copre di panna, rabri o frutta secca."
+      ],
+      [
+       "Sapore",
+       "Croccante e friabile, molto dolce; con il rabri diventa morbido e cremoso."
       ],
       [
        "Da sapere",
-       "È un dolce della stagione delle piogge: a dicembre si trova, ma non dappertutto."
+       "È il dolce della festa di Teej, nella stagione delle piogge: a dicembre si trova, ma non dappertutto."
       ],
       [
        "Dove",
@@ -5240,7 +5436,11 @@
      "x": [
       [
        "Com'è",
-       "Lassi denso, a volte con zafferano o banana, nel kulhad di coccio: dà un leggero sapore di terra."
+       "Yogurt frullato con acqua e zucchero fino a diventare una bevanda densa e fresca, a volte con zafferano, cardamomo, banana o uno strato di panna (malai) sopra. Si serve nel kulhad, il bicchiere di terracotta non smaltata che si usa una volta e poi si butta."
+      ],
+      [
+       "Sapore",
+       "Dolce e acidulo; il coccio dà un leggero sapore di terra. Esiste anche salato, con cumino, ottimo con i piatti piccanti."
       ],
       [
        "Attenzione",
@@ -5617,6 +5817,10 @@
        "La cucina della corte moghul: carne marinata e cotta alla brace, curry ricchi di spezie e frutta secca, pane cotto nel forno tandoor."
       ],
       [
+       "Sapore",
+       "Ricca, profumata di spezie (cardamomo, cannella, zafferano) più che piccante; le salse sono dense, con yogurt, panna e frutta secca."
+      ],
+      [
        "Cosa ordinare",
        "Seekh kebab di montone, burra (costolette alla brace), nihari (stufato di carne cotto tutta la notte) e korma."
       ],
@@ -5644,7 +5848,11 @@
      "x": [
       [
        "Com'è",
-       "Chai bollito con latte, zenzero e cardamomo, e pakora di cipolla, patata o peperoncino fritte al momento."
+       "Chai bollito con latte, zucchero, zenzero e cardamomo, servito in bicchierini o nel kulhad, e pakora: fette di cipolla, patata, cavolfiore o peperoncino passate nella pastella di farina di ceci e fritte al momento."
+      ],
+      [
+       "Sapore",
+       "Il chai dolce e speziato, le pakora croccanti e salate; con la chutney verde di menta diventano piccanti."
       ],
       [
        "Quando",
@@ -5856,11 +6064,15 @@
      "x": [
       [
        "Com'è",
-       "Cubetti di zucca bianca candita, traslucidi e dolcissimi, in tante versioni: allo zafferano, al cocco, alla rosa, al paan."
+       "Cubetti di zucca bianca (zucca della cera) prima induriti nell'acqua di calce, poi cotti nello sciroppo: traslucidi, croccanti fuori e succosi dentro. Esistono in tante versioni: secca, allo zafferano, al cocco, alla rosa, al paan, e l'angoori petha, pezzetti piccoli nello sciroppo."
+      ],
+      [
+       "Sapore",
+       "Dolcissimo, delicato, con una consistenza tra la frutta candita e la gelatina."
       ],
       [
        "Da sapere",
-       "Si conserva qualche giorno, buono da portare a casa."
+       "La versione secca si conserva qualche giorno: buona da portare a casa."
       ],
       [
        "Dove",
@@ -5891,6 +6103,10 @@
       [
        "Com'è",
        "La cucina della corte moghul: carne marinata e cotta alla brace, curry ricchi di spezie e frutta secca, pane cotto nel forno tandoor."
+      ],
+      [
+       "Sapore",
+       "Ricca, profumata di spezie (cardamomo, cannella, zafferano) più che piccante; le salse sono dense, con yogurt, panna e frutta secca."
       ],
       [
        "Cosa ordinare",
@@ -5925,7 +6141,11 @@
      "x": [
       [
        "Com'è",
-       "Bedai: pane fritto e gonfio, ripieno di lenticchie, servito con un curry di patate piccante. Poi jalebi per chiudere sul dolce."
+       "Bedai: pane fritto e gonfio di farina integrale, con un ripieno sottile di lenticchie (urad dal) e spezie, servito con un curry di patate piccante. Poi jalebi, spirali di pastella fritte e immerse nello sciroppo, calde, per chiudere sul dolce."
+      ],
+      [
+       "Sapore",
+       "Salato e piccante, poi dolcissimo: l'abbinamento è il punto."
       ],
       [
        "Quando",
@@ -5948,13 +6168,21 @@
     },
     {
      "t": "Dalmoth",
-     "d": "Lo snack croccante di Agra.",
+     "d": "Miscela croccante di lenticchie fritte, arachidi e spezie: lo snack salato di Agra.",
      "piccante": 2,
      "veg": true,
      "x": [
       [
        "Com'è",
-       "Miscela croccante di lenticchie fritte, frutta secca e spezie: lo snack di Agra."
+       "Lenticchie fritte croccanti mescolate con arachidi, anacardi, uvetta, spaghettini di farina di ceci (sev) e una polvere di spezie con peperoncino, mango secco e sale nero."
+      ],
+      [
+       "Sapore",
+       "Salato, piccantino e un po' acidulo, con qualche nota dolce dell'uvetta."
+      ],
+      [
+       "Come si mangia",
+       "A manciate con il chai, come aperitivo o in viaggio. Si vende in scatole chiuse: si conserva per settimane, buono da portare a casa insieme al petha."
       ],
       [
        "Dove",
