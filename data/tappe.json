@@ -4799,6 +4799,43 @@
      ]
     },
     {
+     "t": "Rabri",
+     "d": "Latte cotto a lungo fino a diventare una crema dolce e densa, con la pellicina.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Latte intero fatto sobbollire per ore in una padella larga: la panna che si forma in superficie si raccoglie a strati sui bordi e poi si rimescola nel latte ridotto. Si addolcisce con zucchero o gur e si profuma con cardamomo, zafferano e pistacchi o mandorle."
+      ],
+      [
+       "Sapore",
+       "Dolce, di latte cotto e caramellato, con una consistenza a grumi morbidi, non liscia come una crema. Non piccante."
+      ],
+      [
+       "Come si mangia",
+       "Freddo, da solo in una ciotolina di coccio, oppure sopra altri dolci: malpua, jalebi, ghevar, kulfi."
+      ],
+      [
+       "Attenzione",
+       "Latticino: solo in botteghe molto frequentate, dove lo rifanno ogni giorno."
+      ],
+      [
+       "Qui",
+       "A Pushkar si mangia soprattutto sopra le malpua calde: chiedere \"malpua rabri\"."
+      ]
+     ],
+     "w": {
+      "en": "Rabri"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Homemade_Rabri.jpg/500px-Homemade_Rabri.jpg",
+      "autore": "Ravi Talwar",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Homemade_Rabri.jpg"
+     }
+    },
+    {
      "t": "Thali rajasthano",
      "d": "Il pasto completo su un vassoio: tante ciotoline, rabboccate finché non dici basta.",
      "piccante": 1,
@@ -5426,6 +5463,43 @@
       "autore": "Pradeep717",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Ghevar_with_Malai_Topping.jpg"
+     }
+    },
+    {
+     "t": "Rabri",
+     "d": "Latte cotto a lungo fino a diventare una crema dolce e densa, con la pellicina.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Latte intero fatto sobbollire per ore in una padella larga: la panna che si forma in superficie si raccoglie a strati sui bordi e poi si rimescola nel latte ridotto. Si addolcisce con zucchero o gur e si profuma con cardamomo, zafferano e pistacchi o mandorle."
+      ],
+      [
+       "Sapore",
+       "Dolce, di latte cotto e caramellato, con una consistenza a grumi morbidi, non liscia come una crema. Non piccante."
+      ],
+      [
+       "Come si mangia",
+       "Freddo, da solo in una ciotolina di coccio, oppure sopra altri dolci: malpua, jalebi, ghevar, kulfi."
+      ],
+      [
+       "Attenzione",
+       "Latticino: solo in botteghe molto frequentate, dove lo rifanno ogni giorno."
+      ],
+      [
+       "Qui",
+       "A Jaipur copre il ghevar (\"rabri ghevar\") nelle botteghe di dolci."
+      ]
+     ],
+     "w": {
+      "en": "Rabri"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Homemade_Rabri.jpg/500px-Homemade_Rabri.jpg",
+      "autore": "Ravi Talwar",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Homemade_Rabri.jpg"
      }
     },
     {

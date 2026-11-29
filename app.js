@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.14';
+const VERSIONE = '2026-11-29.15';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1294,10 +1294,11 @@ function chiaviPiatti(t) {
   });
   return out.sort((a, b) => b.k.length - a.k.length);
 }
-function conLinkPiatti(testo, t) {
+function conLinkPiatti(testo, t, salta) {
   let h = esc(testo); const trovati = [];
   if (!t) return { h, trovati };
   chiaviPiatti(t).forEach(({ k, t: tit }) => {
+    if (tit === salta) return;
     const re = new RegExp('(^|[^\\p{L}>])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}<])', 'iu');
     if (re.test(h)) { h = h.replace(re, (x, a, b) => a + '<a class="link-piatto" href="' + esc(hrefPiatto(t.id, tit)) + '">' + b + '</a>'); if (trovati.indexOf(tit) < 0) trovati.push(tit); }
   });
@@ -2202,7 +2203,7 @@ function htmlSegni(t, lista, k, titolo, etichetta) {
     h += '<li id="' + k + '-' + esc(slug(x.t)) + '"><button class="spunta' + (on ? ' on' : '') + '" data-az="segno" data-id="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + esc(etichetta + ': ' + x.t) + '"></button>';
     const testa = '<h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + htmlEtichette(x);
     if (x.x && x.x.length) {
-      h += '<details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + x.x.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' + (k === 'v' && x.q ? '<p class="riga-mappa">' + linkMappa(x.q) + '</p>' : '') + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') + htmlDoveProvarlo(t, x) + '</details>';
+      h += '<details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + x.x.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + (k === 'm' ? conLinkPiatti(r[1], t, x.t).h : esc(r[1])) + '</dd>').join('') + '</dl>' + (k === 'v' && x.q ? '<p class="riga-mappa">' + linkMappa(x.q) + '</p>' : '') + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') + htmlDoveProvarlo(t, x) + '</details>';
     } else h += '<div>' + testa + '</div>';
     h += '</li>';
   });
