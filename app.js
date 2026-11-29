@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-30.1';
+const VERSIONE = '2026-11-30.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1638,14 +1638,14 @@ function opzioniBase(g, f) {
   if (f.tipo === 'pasto') {
     const l = [];
     f.tappe.forEach((tid) => postiDi(tid, 'm').forEach((p) => { if (!p.pasti || p.pasti.indexOf(f.pasto) >= 0 || p.pasti.indexOf('spuntino') >= 0 && f.pasto === 'pranzo') l.push(p); }));
-    const prime = f.pasto === 'cena' ? [{ id: 'b-libera', t: 'Ognuno per conto suo', nota: 'Chi vuole si organizza in piccoli gruppi.', base: true }] : [{ id: 'b-veloce', t: f.tappe.length > 1 ? 'Veloce, lungo la strada' : 'Libero', nota: f.tappe.length > 1 ? 'Un dhaba o qualcosa al volo dove capita, circa mezz\'ora.' : 'Ognuno dove vuole, circa un\'ora.', base: true }];
+    const prime = f.pasto === 'pranzo' && f.tappe.length > 1 ? [{ id: 'b-veloce', t: 'Veloce, lungo la strada', nota: 'Un dhaba o qualcosa al volo dove capita, circa mezz\'ora.', base: true }] : [];
     return prime.concat(l.slice(0, 12).map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], nota: p.cosa || '', base: true })));
   }
   const v = [];
   f.tappe.forEach((tid) => vedereDi(tid).forEach((p) => v.push(p)));
   if (f.tramonto) {
     const luoghi = v.filter((p) => p.quando === 'tramonto').map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], base: true }));
-    return giorniTrasf(g) ? [{ id: 'b-niente', t: 'In viaggio o in albergo', base: true }].concat(luoghi) : luoghi.concat([{ id: 'b-niente', t: 'Libero', base: true }]);
+    return giorniTrasf(g) ? [{ id: 'b-niente', t: 'In viaggio o in albergo', base: true }].concat(luoghi) : luoghi;
   }
   if (f.sosta) {
     const tutti = v.filter((p) => p.quando !== 'tramonto' || f.k.indexOf('bada') >= 0);
@@ -1656,7 +1656,7 @@ function opzioniBase(g, f) {
     return o;
   }
   if (f.primaDi) return [{ id: 'b-niente', t: 'Niente, si parte subito', base: true }];
-  return [{ id: 'b-libero', t: 'Libero', nota: 'Ognuno per conto suo, o da proporre.', base: true }];
+  return [];
 }
 function giorniTrasf(g) { return fasceDi(g).some((f) => f.k === 'arrivo'); }
 function opzioniDi(g, f) {
@@ -1699,12 +1699,13 @@ function calcolaGiornata(g) {
   const pranzo = (f) => {
     if (pranzoFatto) return; pranzoFatto = true;
     const w = vincente(g, f), ini = righe.length;
+    if (!w) { blocchi.push({ f, w, da: ini, a: ini }); return; }
     if (w.o.soste && w.o.soste.length) visita(w.o.soste[0], f);
     else { righe.push({ tipo: 'pasto', t: w.o.t, ora: t, dur: w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60, k: f.k }); t += w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60; }
     blocchi.push({ f, w, da: ini, a: righe.length });
   };
   const fP = F.find((f) => f.k === 'pranzo');
-  const tappaPranzo = (() => { const w = vincente(g, fP); return w && w.o.soste && w.o.soste[0] ? normSosta(w.o.soste[0]).tappa : ''; })();
+  const tappaPranzo = (() => { const w = fP && vincente(g, fP); return w && w.o.soste && w.o.soste[0] ? normSosta(w.o.soste[0]).tappa : ''; })();
   F.slice(1).forEach((f) => {
     if (f.k === 'pranzo') { if (!pranzoFatto && !giorniTrasf(g)) pranzo(f); return; }
     if (f.k === 'arrivo' && !pranzoFatto && (!tappaPranzo || tappaPranzo === arrivo.id)) pranzo(fP);
@@ -1754,13 +1755,13 @@ function htmlOpzione(g, f, o, w) {
 function htmlFascia(g, f, c, aperta) {
   const b = c.blocchi.find((x) => x.f.k === f.k) || { da: 0, a: 0 }, w = b.w || vincente(g, f), ops = opzioniDi(g, f);
   const righe = c.righe.slice(b.da, b.a), oraIni = righe.length ? righe.find((r) => r.ora != null) : null;
-  const stato = f.tipo === 'ora' ? (w.dafare ? '<span class="et">Da decidere</span>' : '') : (w && w.scelta ? (w.pari ? '<span class="et">In parità</span>' : '') : '<span class="et tenue-et">Proposta dell\'app</span>');
+  const stato = f.tipo === 'ora' ? (w.dafare ? '<span class="et">Da decidere</span>' : '') : (!w ? '' : w.scelta ? (w.pari ? '<span class="et">In parità</span>' : '') : '<span class="et tenue-et">Proposta dell\'app</span>');
   let h = '<section class="fascia-g' + (f.k === 'tramonto' ? ' tram' : '') + '" id="f-' + esc(f.k) + '"><header><h3>' + esc(f.t) + '</h3>' + (f.k === 'tramonto' && c.tram ? '<span class="tenue">tramonto ' + hhmm(c.tram) + '</span>' : (oraIni && f.tipo !== 'ora' ? '<span class="tenue">' + hhmm(arrot(oraIni.ora)) + '</span>' : '')) + stato + '</header>';
   if (f.tipo === 'ora') h += '<p class="ora-grande">' + esc(w.o.ora) + (w.dafare ? ' <span class="tenue">(per ora)</span>' : '') + '</p>';
   else if (righe.length) h += '<ol class="soste">' + righe.map(htmlRiga).join('') + '</ol>';
-  else h += '<p class="vale-t">' + esc(w ? w.o.t : '') + '</p>';
+  else h += '<p class="vale-t">' + (w ? esc(w.o.t) : '<span class="tenue">Ancora niente: proponi tu qualcosa.</span>') + '</p>';
   const mia = sceltaDi(g.data, f.k);
-  h += '<details class="scegli"' + (aperta ? ' open' : '') + '><summary>' + (mia ? 'Hai scelto' : 'Scegli') + ' · ' + ops.length + (ops.length === 1 ? ' opzione' : ' opzioni') + ICO.giu + '</summary><ul class="opzioni">' + ops.map((o) => htmlOpzione(g, f, o, w)).join('') + '</ul>' +
+  h += '<details class="scegli"' + (aperta ? ' open' : '') + '><summary>' + (!ops.length ? 'Proponi' : (mia ? 'Hai scelto' : 'Scegli') + ' · ' + ops.length + (ops.length === 1 ? ' opzione' : ' opzioni')) + ICO.giu + '</summary><ul class="opzioni">' + ops.map((o) => htmlOpzione(g, f, o, w)).join('') + '</ul>' +
     '<div class="azioni"><a class="chip" href="#proponi/' + esc(g.data) + '/' + esc(f.k) + '">' + ICO.piu + (f.tipo === 'ora' ? 'Proponi un altro orario' : f.tipo === 'pasto' ? 'Proponi un altro posto' : 'Proponi cosa fare') + '</a></div></details></section>';
   return h;
 }
@@ -2329,9 +2330,11 @@ function staScrivendo() {
   const a = document.activeElement;
   return a && $('#vista').contains(a) && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
 }
-function disegnaSePossibile() { if (staScrivendo() || $('#dlg').open) { disegnoRimandato = true; return; } disegna(); }
+// Ridisegno in sottofondo (sincronizzazione, meteo): se non è cambiato niente non si tocca la pagina; altrimenti si tengono posizione e sezioni aperte.
+function disegnaSePossibile() { if (staScrivendo() || $('#dlg').open) { disegnoRimandato = true; return; } disegna(true); }
+let ULTIMO_HTML = '', ULTIMA_ROTTA = '';
 
-function disegna() {
+function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
@@ -2339,14 +2342,20 @@ function disegna() {
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
-  const r = f(rotta.arg);
+  const r = f(rotta.arg), qui = rotta.nome + '/' + (rotta.arg || '');
+  sfondo = sfondo && qui === ULTIMA_ROTTA;
+  if (sfondo && r.html === ULTIMO_HTML) return;
+  const y = window.scrollY, aperti = sfondo ? [...v.querySelectorAll('details')].map((d) => d.open) : null;
+  ULTIMO_HTML = r.html; ULTIMA_ROTTA = qui;
   v.innerHTML = r.html;
+  if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
   const tab = { tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo();
+  if (sfondo) window.scrollTo(0, y);
   caricaDatiGoogle();
 }
 
