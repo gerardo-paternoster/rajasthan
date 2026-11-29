@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.8';
+const VERSIONE = '2026-11-29.9';
 // Identificativo dell'app presso Google (non è un segreto). Se è vuoto, l'opzione Google Drive resta nascosta.
 const GOOGLE_CLIENT_ID = '777574645730-brthmdcpkc3i0196vqqfbkqk3dicc8dt.apps.googleusercontent.com';
 const CARTELLA_DRIVE = 'Tutto Rajasthan - dati';
@@ -1643,20 +1643,20 @@ const ICO_TEMA = {
   chiaro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
   scuro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>'
 };
-const NOME_TEMA = { sistema: 'come il sistema', chiaro: 'chiaro', scuro: 'scuro' };
+const NOME_TEMA = { sistema: 'automatico, come il sistema', chiaro: 'chiaro', scuro: 'scuro' };
 function aggiornaIconaTema() {
-  const b = $('#btnTema'); if (!b) return;
-  const t = LS.get('rj.tema', 'sistema'); b.innerHTML = ICO_TEMA[t] || ICO_TEMA.sistema;
-  b.setAttribute('aria-label', 'Tema ' + (NOME_TEMA[t] || NOME_TEMA.sistema) + '. Tocca per cambiare');
+  const t = LS.get('rj.tema', 'sistema');
+  document.querySelectorAll('#switchTema button').forEach((b) => { const on = b.dataset.v === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
 }
 function aggiungiIconeTesta() {
   const top = document.querySelector('header.top'), ing = top && top.querySelector('a.ing[href="#impostazioni"]'); if (!top || !ing) return;
-  let b = $('#btnTema');
-  if (!b) { b = document.createElement('button'); b.id = 'btnTema'; b.className = 'tema'; top.insertBefore(b, ing); }
-  b.addEventListener('click', () => {
-    const ord = ['sistema', 'chiaro', 'scuro'], t = LS.get('rj.tema', 'sistema'), n = ord[(ord.indexOf(t) + 1) % 3];
-    LS.set('rj.tema', n); applicaTema(); aggiornaIconaTema();
-  });
+  // Interruttore a tre posizioni: automatico, chiaro, scuro (le pagine vecchie avevano un pulsante solo: si sostituisce).
+  const vecchio = $('#btnTema'); if (vecchio) vecchio.remove();
+  let sw = $('#switchTema');
+  if (!sw) { sw = document.createElement('div'); sw.id = 'switchTema'; sw.className = 'switch-tema'; top.insertBefore(sw, top.querySelector('a.ing[href="#consigli"]') || ing); }
+  sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Tema');
+  sw.innerHTML = ['sistema', 'chiaro', 'scuro'].map((k) => '<button role="radio" data-v="' + k + '" aria-label="Tema ' + NOME_TEMA[k] + '">' + ICO_TEMA[k] + '</button>').join('');
+  sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; LS.set('rj.tema', b.dataset.v); applicaTema(); aggiornaIconaTema(); });
   if (!top.querySelector('a[href="#consigli"]')) { const a = document.createElement('a'); a.className = 'ing'; a.href = '#consigli'; a.setAttribute('aria-label', 'Consigli e numeri utili'); a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>'; top.insertBefore(a, ing); }
   aggiornaIconaTema();
 }
