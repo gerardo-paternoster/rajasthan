@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-29.17';
+const VERSIONE = '2026-11-29.18';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -121,6 +121,22 @@ async function caricaContenuti() {
   }
 }
 function tappa(id) { return CONT.tappe.find((t) => t.id === id); }
+// Tappe: località del programma in ordine di viaggio; notte = ci si dorme, le altre sono di passaggio.
+function notti() { return CONT.tappe.filter((t) => t.notte !== false); }
+// La tappa che rappresenta un giorno (meteo, colore, foto): l'ultima città in cui si dorme quel giorno, altrimenti la prima tappa.
+function tappaDelGiorno(g) { if (!g || !g.tappe.length) return null; const n = g.tappe.map(tappa).filter((t) => t && t.notte !== false); return n.length ? n[n.length - 1] : tappa(g.tappe[0]); }
+// Dal 29/11 le soste lungo la strada sono tappe a sé e Ajmer-Pushkar è diviso: id vecchi → nuovi.
+function migra() { return (CONT && CONT.migra) || { tappe: {}, posti: {} }; }
+let VECCHI_ID = null;
+function idVecchio(id) { if (!VECCHI_ID || VECCHI_ID.cont !== CONT) { const m = {}; Object.entries(migra().posti).forEach(([a, b]) => { m[b] = a; }); VECCHI_ID = { cont: CONT, m }; } return VECCHI_ID.m[id] || ''; }
+// Tappa attuale di un posto aggiunto dal gruppo quando la sua tappa non c'è più (ajmer-pushkar): la più vicina tra quelle nate da lì.
+function tappaAttuale(p) {
+  if (!p || !p.tappa || tappa(p.tappa)) return p ? p.tappa : '';
+  const nuove = CONT.tappe.filter((t) => (t.da || []).indexOf(p.tappa) >= 0 || t.id === migra().tappe[p.tappa]);
+  const c = p.c || (p.pid && gp('p:' + p.pid) && gp('p:' + p.pid).c);
+  if (c && nuove.length) return nuove.slice().sort((a, b) => distanzaKm(c, [a.lat, a.lon]) - distanzaKm(c, [b.lat, b.lon]))[0].id;
+  return migra().tappe[p.tappa] || p.tappa;
+}
 function giorniDi(id) { return CONT.giorni.filter((g) => g.tappe.indexOf(id) >= 0); }
 
 /* ---------- Sole: alba e tramonto calcolati sul dispositivo (ora indiana) ---------- */
@@ -221,7 +237,7 @@ function graficoViaggio() {
   CONT.giorni.forEach((g, i) => {
     const cx = x0 + i * passo + passo / 2;
     s += '<text class="asse' + (g.data === oggi ? ' oggi' : '') + '" x="' + cx + '" y="' + (y0 + ph + 16) + '" text-anchor="middle">' + (i + 1) + '</text>';
-    const t = g.tappe.length ? tappa(g.tappe[0]) : null;
+    const t = tappaDelGiorno(g);
     if (!t) { prec = null; return; }
     const m = METEO && METEO.per[t.id], p = m && m.giorni[g.data] && m.giorni[g.data].max != null ? m.giorni[g.data] : null;
     const mn = p ? p.min : t.clima.min, mx = p ? p.max : t.clima.max; if (p) previsioni++;
@@ -678,7 +694,7 @@ function vistaInvito(t) {
   else {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
-      '<div class="nastro">' + CONT.tappe.map((x) => arco(x.colore, 40)).join('') + '</div>' +
+      '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
       '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. I programmi di ogni giorno si scelgono insieme: proponi i tuoi e vota quello che preferisci.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e PIN') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
@@ -1145,9 +1161,12 @@ function linkMappa(q, testo, pid) { return q ? '<a class="mappa" href="' + esc(u
 // Una sosta è {tappa, id, t} (un posto della tappa) oppure {t, pid} (un posto di Google Maps non aggiunto alla tappa).
 // Le forme vecchie {tappa, t} e {tappa, l, t} indicano le voci dell'app.
 function normSosta(s) {
-  if (!s || s.id || !s.tappa) return s;
-  if (s.l) return Object.assign({}, s, { id: idBase(s.tappa, 'm', s.l) });
-  return Object.assign({}, s, { id: idBase(s.tappa, 'v', s.t) });
+  if (!s || !s.tappa) return s;
+  if (!s.id) s = Object.assign({}, s, { id: s.l ? idBase(s.tappa, 'm', s.l) : idBase(s.tappa, 'v', s.t) });
+  const n = migra().posti[s.id];
+  if (n) return Object.assign({}, s, { id: n, tappa: CONT.tappe.map((t) => t.id).filter((x) => n.startsWith('b-' + x + '-')).sort((a, b) => b.length - a.length)[0] || s.tappa });
+  if (!tappa(s.tappa)) { const p = (gruppo().posti || {})[s.id]; return Object.assign({}, s, { tappa: p ? tappaAttuale(p) : migra().tappe[s.tappa] || s.tappa }); }
+  return s;
 }
 function postoSosta(s) { s = normSosta(s); return s && s.id ? postoDa(s.tappa, s.id) : null; }
 function pidSosta(s) { const p = postoSosta(s); return p ? p.pid || '' : s.pid || ''; }
@@ -1221,8 +1240,8 @@ function baseDi(tid) {
 }
 function postiDi(tid, tipo) {
   const db = gruppo().posti || {}, out = [];
-  baseDi(tid).forEach((b) => { const o = db[b.id]; if (o && o.cancellato) return; out.push(o ? Object.assign({}, b, o, { id: b.id, base: true, corretto: true }) : b); });
-  Object.keys(db).sort((a, b) => ((db[a] && db[a].t) || 0) - ((db[b] && db[b].t) || 0)).forEach((k) => { const p = db[k]; if (!p || p.cancellato || k.startsWith('b-') || p.tappa !== tid) return; out.push(Object.assign({}, p, { id: k })); });
+  baseDi(tid).forEach((b) => { const v = idVecchio(b.id), o = db[b.id] || (v && db[v] ? Object.assign({}, db[v], { tappa: tid }) : null); if (o && o.cancellato) return; out.push(o ? Object.assign({}, b, o, { id: b.id, base: true, corretto: true }) : b); });
+  Object.keys(db).sort((a, b) => ((db[a] && db[a].t) || 0) - ((db[b] && db[b].t) || 0)).forEach((k) => { const p = db[k]; if (!p || p.cancellato || k.startsWith('b-') || tappaAttuale(p) !== tid) return; out.push(Object.assign({}, p, { id: k, tappa: tid })); });
   return tipo ? out.filter((p) => p.tipo === tipo) : out;
 }
 function postoDa(tid, id) { return tid ? postiDi(tid).find((p) => p.id === id) || null : null; }
@@ -1853,7 +1872,7 @@ async function azioneGruppo(az, el) {
   if (az === 'selLuogo') { selezionaLuogo(el.dataset.k); disegna(); return true; }
   if (az === 'su' || az === 'giu') { const s = BOZZA.sel, i = +el.dataset.i, j = az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < s.length) { [s[i], s[j]] = [s[j], s[i]]; BOZZA.modo = 'mano'; BOZZA.msgOrdine = ''; } disegna(); return true; }
   if (az === 'calcolaOrdine') { el.disabled = true; el.textContent = 'Calcolo…'; await calcolaOrdine(); disegna(); return true; }
-  if (az === 'apriAgg') { AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
+  if (az === 'apriAgg') { AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[el.dataset.tappa] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[el.dataset.tipo]; LS.set('rj.schedeTappa', m); } disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
   if (az === 'chiudiAgg') { AGG = null; RM = null; sessioneCerca = ''; disegna(); return true; }
   if (az === 'apriRM') { const i = $('#fCerca'); cercaSuMappa(i ? i.value.trim() : ''); return true; }
   if (az === 'chiudiRM') { RM = null; disegna(); return true; }
@@ -2102,9 +2121,9 @@ function vistaViaggio() {
   else if (oggi <= r) { const g = CONT.giorni.find((x) => x.data === oggi); h += '<h2 class="titolone">Giorno ' + (giorniTra(p, oggi) + 1) + ' di ' + (giorniTra(p, r) + 1) + (g ? ': ' + esc(g.titolo) : '') + '</h2>'; }
   else { h += '<h2 class="titolone">Viaggio concluso</h2>'; }
   h += '<p class="tenue date">Da ' + esc(fmtLungo.format(dataDa(p))) + ' a ' + esc(fmtLungo.format(dataDa(r))) + ' ' + dataDa(r).getFullYear() + '</p>';
-  h += '<div class="nastro">' + CONT.tappe.map((t) => '<a href="#tappa/' + esc(t.id) + '" aria-label="' + esc(t.nome) + '">' + arco(t.colore, 40) + '</a>').join('') + '</div>';
-  h += '<div class="nastro-leg"><span>' + esc(CONT.tappe[0].nome) + '</span><span>' + esc(CONT.tappe[CONT.tappe.length - 1].nome) + '</span></div>';
-  const gOggi = CONT.giorni.find((x) => x.data === oggi), tOggi = gOggi && gOggi.tappe.length ? tappa(gOggi.tappe[0]) : null;
+  h += '<div class="nastro">' + notti().map((t) => '<a href="#tappa/' + esc(t.id) + '" aria-label="' + esc(t.nome) + '">' + arco(t.colore, 40) + '</a>').join('') + '</div>';
+  { const nn = notti(); h += '<div class="nastro-leg"><span>' + esc(nn[0].nome) + '</span><span>' + esc(nn[nn.length - 1].nome) + '</span></div>'; }
+  const gOggi = CONT.giorni.find((x) => x.data === oggi), tOggi = tappaDelGiorno(gOggi);
   const m = tOggi && METEO && METEO.per[tOggi.id];
   if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
   const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
@@ -2114,7 +2133,7 @@ function vistaViaggio() {
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
     const cl = g.data === oggi ? ' class="oggi"' : (g.data < oggi ? ' class="passato"' : '');
-    const t0 = g.tappe.length ? tappa(g.tappe[0]) : null;
+    const t0 = tappaDelGiorno(g);
     h += '<li' + cl + stileCitta(t0) + '><span class="perla">' + (i + 1) + '</span><div class="cosa"><span class="quando">' + esc(fmtLungo.format(dataDa(g.data))) + '</span><h3>' + esc(g.titolo) + '</h3>';
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
@@ -2134,7 +2153,9 @@ function vistaTappe() {
   CONT.tappe.forEach((t) => {
     const tutti = t.vedere.map((x) => 'v/' + slug(x.t)).concat(t.mangiare.map((x) => 'm/' + slug(x.t)));
     const fatti = tutti.filter((k) => { const s = voce('segni', t.id + '/' + k); return s && s.fatto; }).length;
-    h += '<li' + stileCitta(t) + '><a href="#tappa/' + esc(t.id) + '">' + arco(t.colore, 46) + '<div><h3>' + esc(t.nome) + '</h3><p class="tenue">' + esc(t.quando) + (fatti ? ', ' + fatti + ' di ' + tutti.length + ' spuntati' : '') + '</p>' + barraT(t.clima.min, t.clima.max) + '</div>' + ICO.freccia + '</a></li>';
+    const sp = fatti ? ', ' + fatti + ' di ' + tutti.length + ' spuntati' : '';
+    if (t.notte === false) { h += '<li class="sosta"' + stileCitta(t) + '><a href="#tappa/' + esc(t.id) + '">' + arco(t.colore, 22) + '<div><h3>' + esc(t.nome) + '</h3><p class="tenue">' + esc(t.quando.split(',')[0]) + ', di passaggio' + sp + '</p></div>' + ICO.freccia + '</a></li>'; return; }
+    h += '<li' + stileCitta(t) + '><a href="#tappa/' + esc(t.id) + '">' + arco(t.colore, 46) + '<div><h3>' + esc(t.nome) + '</h3><p class="tenue">' + esc(t.quando) + sp + '</p>' + barraT(t.clima.min, t.clima.max) + '</div>' + ICO.freccia + '</a></li>';
   });
   h += '</ul><p class="pie">' + esc(CONT.avviso) + ' Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '.</p>';
   return { titolo: 'Tappe', html: h };
@@ -2235,15 +2256,26 @@ function htmlMeteo(t) {
 const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire']];
 const senzaTitolo = (x) => x.replace(/^<h2 class="sez">[\s\S]*?<\/h2>/, '');
 function vistaTappa(arg) {
-  const [id, ancora] = String(arg).split('/'); const t = tappa(id); if (!t) return vistaTappe();
+  let [id, ancora] = String(arg).split('/');
+  if (ancora && ancora.startsWith('p-') && migra().posti[ancora.slice(2)]) { const n = normSosta({ tappa: id, id: ancora.slice(2) }); location.replace('#tappa/' + n.tappa + '/p-' + n.id); return { titolo: (tappa(n.tappa) || {}).nome || '', html: '' }; }
+  if (!tappa(id)) {
+    const cand = CONT.tappe.filter((x) => (x.da || []).indexOf(id) >= 0 || x.id === migra().tappe[id]);
+    const k = ancora ? ancora.slice(2) : '';
+    const ok = cand.find((x) => ancora && ((ancora[0] === 'm' && (x.mangiare || []).some((m) => slug(m.t) === k)) || (ancora[0] === 'v' && x.vedere.some((v) => slug(v.t) === k)) || (ancora[0] === 'p' && postoDa(x.id, k))));
+    const nuovo = ok || tappa(migra().tappe[id]);
+    if (nuovo) { location.replace('#tappa/' + nuovo.id + (ancora ? '/' + ancora : '')); return { titolo: nuovo.nome, html: '' }; }
+  }
+  const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = SCHEDE_TAPPA.some(([k]) => k === sv) ? sv : 'info';
-  let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
-  h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + SCHEDE_TAPPA.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
+  // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
+  const schede = SCHEDE_TAPPA.filter(([k]) => t.notte !== false || k === 'info' || k === 'vedere' || n[k] || (AGG && AGG.tappa === t.id && { mangiare: 'm', dormire: 'd' }[k] === AGG.tipo0));
+  const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
+  let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
+  h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
   const pannello = (k, html) => '<section class="pan-tappa" role="tabpanel" data-scheda="' + k + '"' + (k === sch ? '' : ' hidden') + '>' + html + '</section>';
-  h += pannello('vedere', senzaTitolo(htmlLuoghi(t)));
+  h += pannello('vedere', senzaTitolo(htmlLuoghi(t)) + (t.notte === false && PLACES_KEY ? '<div class="azioni">' + (n.mangiare ? '' : '<button class="chip" data-az="apriAgg" data-tappa="' + esc(t.id) + '" data-tipo="m">' + ICO.piu + 'Aggiungi un posto per mangiare</button>') + '</div>' : ''));
   h += pannello('piatti', senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')));
   h += pannello('mangiare', htmlDoveMangiare(t));
   h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
@@ -2251,7 +2283,7 @@ function vistaTappa(arg) {
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
   if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programmi del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
-  info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
+  if (t.consigli && t.consigli.length) info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
   const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
   const scT = proprietario() ? scattiPer(t, '') : [];
@@ -2278,9 +2310,9 @@ function vistaTappa(arg) {
       }, 30);
       const img = $('.fascia .foto'); if (!img) return;
       const ok = () => img.closest('.fascia').classList.add('con-foto');
-      const ko = () => img.remove();
+      const ko = () => { if (t.foto.url2 && img.src !== t.foto.url2) img.src = t.foto.url2; else img.remove(); };
+      img.addEventListener('load', ok); img.addEventListener('error', ko);
       if (img.complete) { if (img.naturalWidth) ok(); else ko(); }
-      else { img.addEventListener('load', ok); img.addEventListener('error', ko); }
     }
   };
 }
@@ -2563,7 +2595,7 @@ function meteoDa(c, aqi) {
   return 'sereno';
 }
 // Tappa di oggi durante il viaggio (la prima del giorno), altrimenti nessuna.
-function tappaDiOggi() { const g = CONT.giorni.find((x) => x.data === isoIndia()); return g && g.tappe.length ? tappa(g.tappe[0]) : null; }
+function tappaDiOggi() { return tappaDelGiorno(CONT.giorni.find((x) => x.data === isoIndia())); }
 // Stato "adesso" per una tappa: dal vivo se oggi siamo lì, altrimenti null.
 function momentoVivo(t) {
   const oggi = tappaDiOggi(); if (!oggi || oggi.id !== t.id) return null;

@@ -55,6 +55,7 @@
    "data": "2026-12-21",
    "titolo": "Delhi – Jhunjhunu – Mandawa",
    "tappe": [
+    "jhunjhunu",
     "mandawa"
    ]
   },
@@ -63,6 +64,8 @@
    "titolo": "Mandawa – Fatehpur – Deshnok – Bikaner",
    "tappe": [
     "mandawa",
+    "fatehpur",
+    "deshnok",
     "bikaner"
    ],
    "nota": "La sera, possibile cena a casa della guida"
@@ -72,6 +75,9 @@
    "titolo": "Bikaner – Kolayat – Khichan – Bada Bagh – Jaisalmer",
    "tappe": [
     "bikaner",
+    "kolayat",
+    "khichan",
+    "bada-bagh",
     "jaisalmer"
    ],
    "nota": "Lungo trasferimento"
@@ -88,6 +94,8 @@
    "data": "2026-12-25",
    "titolo": "Jaisalmer – Pokhran – Osian – Jodhpur",
    "tappe": [
+    "pokhran",
+    "osian",
     "jodhpur"
    ],
    "nota": "Natale"
@@ -103,6 +111,7 @@
    "data": "2026-12-27",
    "titolo": "Jodhpur – Ghanerao – Ranakpur – Kumbhalgarh",
    "tappe": [
+    "ghanerao",
     "ranakpur",
     "kumbhalgarh"
    ]
@@ -112,6 +121,7 @@
    "titolo": "Kumbhalgarh – Nagda – Udaipur",
    "tappe": [
     "kumbhalgarh",
+    "nagda",
     "udaipur"
    ]
   },
@@ -135,7 +145,8 @@
    "titolo": "Bundi – Ajmer – Pushkar",
    "tappe": [
     "bundi",
-    "ajmer-pushkar"
+    "ajmer",
+    "pushkar"
    ],
    "nota": "Capodanno a Pushkar. Giovedì: grande affluenza al Dargah"
   },
@@ -143,7 +154,8 @@
    "data": "2027-01-01",
    "titolo": "Pushkar – Kishangarh – Jaipur",
    "tappe": [
-    "ajmer-pushkar",
+    "pushkar",
+    "kishangarh",
     "jaipur"
    ]
   },
@@ -158,6 +170,7 @@
    "data": "2027-01-03",
    "titolo": "Jaipur – Abhaneri – Fatehpur Sikri – Agra",
    "tappe": [
+    "abhaneri",
     "fatehpur-sikri",
     "agra"
    ]
@@ -705,11 +718,104 @@
    "w": {
     "it": "Delhi",
     "en": "Delhi"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "jhunjhunu",
+   "nome": "Jhunjhunu",
+   "quando": "21 dicembre, lungo la strada",
+   "clima": {
+    "min": 6,
+    "max": 23,
+    "nota": "Come Mandawa."
+   },
+   "vedere": [
+    {
+     "t": "Tempio di Rani Sati a Jhunjhunu",
+     "d": "Grande tempio di marmo, meta di pellegrinaggio dei marwari.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio dedicato a Rani Sati, venerata dalle comunità di mercanti marwari di tutta l'India: per questo è ricco, con marmi, specchi e argento."
+      ],
+      [
+       "Da sapere",
+       "Orari indicati 5–13 e 15–22, ingresso libero. Scarpe all'ingresso."
+      ]
+     ],
+     "q": "Rani Sati Temple, Jhunjhunu",
+     "c": [
+      28.128,
+      75.4
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg/500px-%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg",
+      "autore": "Ankit Sihag",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg"
+     },
+     "w": {
+      "it": "Jhunjhunu",
+      "en": "Rani Sati Temple"
+     }
+    },
+    {
+     "t": "Khetri Mahal a Jhunjhunu",
+     "d": "Il \"palazzo del vento\" del 1770, tutto archi e vuoti per far passare l'aria.",
+     "x": [
+      [
+       "Cos'è",
+       "Palazzo costruito senza quasi muri pieni: colonne e archi lasciano correre il vento, l'aria condizionata del Settecento. Al posto delle scale ci sono rampe, per salire a cavallo."
+      ],
+      [
+       "Cosa fare",
+       "Salire sul tetto: vista sulla città e sul forte di Badalgarh. È poco visitato e spesso tranquillo."
+      ]
+     ],
+     "q": "Khetri Mahal, Jhunjhunu",
+     "c": [
+      28.135,
+      75.392
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Khetri-Mahal-Jhunjhunu-Back.jpg/500px-Khetri-Mahal-Jhunjhunu-Back.jpg",
+      "autore": "AKS2000",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Khetri-Mahal-Jhunjhunu-Back.jpg"
+     },
+     "w": {
+      "it": "Jhunjhunu",
+      "en": "Khetri Mahal"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#8b5fb0",
+   "sigla": "Jhu",
+   "w": {
+    "it": "Jhunjhunu",
+    "en": "Jhunjhunu"
+   },
+   "da": [
+    "mandawa"
+   ],
+   "lat": 28.128,
+   "lon": 75.4,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg/1280px-%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg/500px-%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg",
+    "autore": "Ankit Sihag",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "Tempio di Rani Sati",
+    "pagina": "https://commons.wikimedia.org/wiki/File:%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg"
+   },
+   "notte": false
   },
   {
    "id": "mandawa",
-   "nome": "Mandawa e Shekhawati",
+   "nome": "Mandawa",
    "quando": "21–22 dicembre",
    "clima": {
     "min": 6,
@@ -777,94 +883,6 @@
       "autore": "Raj.baishya",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Castle_Mandawa_-Jhunjhunu_District%2C_Mandawa%2C_Rajasthan_-IMG_2018.jpg"
-     }
-    },
-    {
-     "t": "Haveli di Nadine Le Prince a Fatehpur",
-     "d": "Haveli del 1802 restaurata da un'artista francese, oggi centro culturale.",
-     "x": [
-      [
-       "Cos'è",
-       "La haveli della famiglia Devra, comprata e restaurata dal 1999 dalla pittrice francese Nadine Le Prince. È una delle meglio conservate dello Shekhawati: affreschi originali, cortili, una piccola galleria."
-      ],
-      [
-       "Da sapere",
-       "Biglietto indicato intorno ai 200 ₹: da verificare. A Fatehpur ci sono anche le haveli Singhania e Devra, più trascurate."
-      ]
-     ],
-     "q": "Nadine Le Prince Haveli, Fatehpur, Rajasthan",
-     "c": [
-      27.99,
-      74.955
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Le_Prince_Haveli_courtyard.JPG/500px-Le_Prince_Haveli_courtyard.JPG",
-      "autore": "Behenjara",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Le_Prince_Haveli_courtyard.JPG",
-      "nota": "Il cortile della haveli"
-     },
-     "w": {
-      "it": "Fatehpur (Rajasthan)",
-      "en": "Fatehpur, Rajasthan"
-     }
-    },
-    {
-     "t": "Tempio di Rani Sati a Jhunjhunu",
-     "d": "Grande tempio di marmo, meta di pellegrinaggio dei marwari.",
-     "x": [
-      [
-       "Cos'è",
-       "Tempio dedicato a Rani Sati, venerata dalle comunità di mercanti marwari di tutta l'India: per questo è ricco, con marmi, specchi e argento."
-      ],
-      [
-       "Da sapere",
-       "Orari indicati 5–13 e 15–22, ingresso libero. Scarpe all'ingresso."
-      ]
-     ],
-     "q": "Rani Sati Temple, Jhunjhunu",
-     "c": [
-      28.128,
-      75.4
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg/500px-%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg",
-      "autore": "Ankit Sihag",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg"
-     },
-     "w": {
-      "it": "Jhunjhunu",
-      "en": "Rani Sati Temple"
-     }
-    },
-    {
-     "t": "Khetri Mahal a Jhunjhunu",
-     "d": "Il \"palazzo del vento\" del 1770, tutto archi e vuoti per far passare l'aria.",
-     "x": [
-      [
-       "Cos'è",
-       "Palazzo costruito senza quasi muri pieni: colonne e archi lasciano correre il vento, l'aria condizionata del Settecento. Al posto delle scale ci sono rampe, per salire a cavallo."
-      ],
-      [
-       "Cosa fare",
-       "Salire sul tetto: vista sulla città e sul forte di Badalgarh. È poco visitato e spesso tranquillo."
-      ]
-     ],
-     "q": "Khetri Mahal, Jhunjhunu",
-     "c": [
-      28.135,
-      75.392
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Khetri-Mahal-Jhunjhunu-Back.jpg/500px-Khetri-Mahal-Jhunjhunu-Back.jpg",
-      "autore": "AKS2000",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Khetri-Mahal-Jhunjhunu-Back.jpg"
-     },
-     "w": {
-      "it": "Jhunjhunu",
-      "en": "Khetri Mahal"
      }
     }
    ],
@@ -1078,11 +1096,146 @@
    "w": {
     "it": "Mandawa (India)",
     "en": "Mandawa"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "fatehpur",
+   "nome": "Fatehpur",
+   "quando": "22 dicembre, lungo la strada",
+   "clima": {
+    "min": 6,
+    "max": 23,
+    "nota": "Come Mandawa."
+   },
+   "vedere": [
+    {
+     "t": "Haveli di Nadine Le Prince a Fatehpur",
+     "d": "Haveli del 1802 restaurata da un'artista francese, oggi centro culturale.",
+     "x": [
+      [
+       "Cos'è",
+       "La haveli della famiglia Devra, comprata e restaurata dal 1999 dalla pittrice francese Nadine Le Prince. È una delle meglio conservate dello Shekhawati: affreschi originali, cortili, una piccola galleria."
+      ],
+      [
+       "Da sapere",
+       "Biglietto indicato intorno ai 200 ₹: da verificare. A Fatehpur ci sono anche le haveli Singhania e Devra, più trascurate."
+      ]
+     ],
+     "q": "Nadine Le Prince Haveli, Fatehpur, Rajasthan",
+     "c": [
+      27.99,
+      74.955
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Le_Prince_Haveli_courtyard.JPG/500px-Le_Prince_Haveli_courtyard.JPG",
+      "autore": "Behenjara",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Le_Prince_Haveli_courtyard.JPG",
+      "nota": "Il cortile della haveli"
+     },
+     "w": {
+      "it": "Fatehpur (Rajasthan)",
+      "en": "Fatehpur, Rajasthan"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#8b5fb0",
+   "sigla": "Fat",
+   "w": {
+    "it": "Fatehpur (Rajasthan)",
+    "en": "Fatehpur, Rajasthan"
+   },
+   "da": [
+    "mandawa"
+   ],
+   "lat": 27.99,
+   "lon": 74.955,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Le_Prince_Haveli_courtyard.JPG/1280px-Le_Prince_Haveli_courtyard.JPG",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Le_Prince_Haveli_courtyard.JPG/500px-Le_Prince_Haveli_courtyard.JPG",
+    "autore": "Behenjara",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "Cortile della haveli di Nadine Le Prince",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Le_Prince_Haveli_courtyard.JPG"
+   },
+   "notte": false
+  },
+  {
+   "id": "deshnok",
+   "nome": "Deshnok",
+   "quando": "22 dicembre, lungo la strada",
+   "clima": {
+    "min": 6,
+    "max": 23,
+    "nota": "Come Bikaner."
+   },
+   "vedere": [
+    {
+     "t": "Tempio di Karni Mata a Deshnok",
+     "d": "Il \"tempio dei topi\", 30 km a sud: migliaia di ratti venerati e nutriti con latte e dolci. Ingresso gratuito.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio dedicato a Karni Mata, mistica del Quattrocento venerata come incarnazione della dea Durga. Secondo la tradizione, i topi che vivono nel tempio sono i suoi discendenti reincarnati."
+      ],
+      [
+       "Cosa guardare",
+       "Le porte d'argento scolpite all'ingresso e i topi che bevono da grandi ciotole di latte. Vedere un topo bianco, rarissimo, porta fortuna; anche un topo che ti passa sul piede."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora, un'ora con il viaggio da Bikaner."
+      ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg/500px-20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg"
+     },
+     "q": "Karni Mata Temple, Deshnok",
+     "c": [
+      27.7907,
+      73.341
+     ],
+     "w": {
+      "it": "Tempio di Karni Mata",
+      "en": "Karni Mata Temple"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [
+    "A Karni Mata si entra scalzi: portare un paio di calze vecchie da buttare dopo. I topi camminano liberamente sul pavimento e sui piedi.",
+    "Chi ha paura dei roditori può restare nel cortile esterno: l'interno è stretto e affollato.",
+    "A Karni Mata fotografare è consentito."
+   ],
+   "colore": "#c7772e",
+   "sigla": "Des",
+   "w": {
+    "en": "Deshnoke"
+   },
+   "da": [
+    "bikaner"
+   ],
+   "lat": 27.7907,
+   "lon": 73.341,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg/1280px-20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg/500px-20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg",
+    "autore": "Jakub Hałun",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "Tempio di Karni Mata",
+    "pagina": "https://commons.wikimedia.org/wiki/File:20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg"
+   },
+   "notte": false
   },
   {
    "id": "bikaner",
-   "nome": "Bikaner e Deshnok",
+   "nome": "Bikaner",
    "quando": "22–23 dicembre",
    "clima": {
     "min": 6,
@@ -1153,39 +1306,6 @@
      ]
     },
     {
-     "t": "Tempio di Karni Mata a Deshnok",
-     "d": "Il \"tempio dei topi\", 30 km a sud: migliaia di ratti venerati e nutriti con latte e dolci. Ingresso gratuito.",
-     "x": [
-      [
-       "Cos'è",
-       "Tempio dedicato a Karni Mata, mistica del Quattrocento venerata come incarnazione della dea Durga. Secondo la tradizione, i topi che vivono nel tempio sono i suoi discendenti reincarnati."
-      ],
-      [
-       "Cosa guardare",
-       "Le porte d'argento scolpite all'ingresso e i topi che bevono da grandi ciotole di latte. Vedere un topo bianco, rarissimo, porta fortuna; anche un topo che ti passa sul piede."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora, un'ora con il viaggio da Bikaner."
-      ]
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg/500px-20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg",
-      "autore": "Jakub Hałun",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg"
-     },
-     "q": "Karni Mata Temple, Deshnok",
-     "c": [
-      27.7907,
-      73.341
-     ],
-     "w": {
-      "it": "Tempio di Karni Mata",
-      "en": "Karni Mata Temple"
-     }
-    },
-    {
      "t": "Centro di ricerca sul cammello",
      "d": "Spesso abbinato a Deshnok.",
      "x": [
@@ -1215,34 +1335,6 @@
      ],
      "w": {
       "en": "National Research Centre on Camels, Bikaner"
-     }
-    },
-    {
-     "t": "Kolayat",
-     "d": "Villaggio sacro sul lago, con i ghat e il tempio di Kapil Muni.",
-     "x": [
-      [
-       "Cos'è",
-       "Luogo di pellegrinaggio legato al saggio Kapil Muni, a circa 50 km da Bikaner: un lago circondato da ghat e templi, molto più tranquillo di Pushkar."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora, sulla strada per Jaisalmer."
-      ]
-     ],
-     "q": "Kapil Muni Temple, Kolayat",
-     "c": [
-      27.8333,
-      72.95
-     ],
-     "w": {
-      "en": "Kolayat"
-     },
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg/500px-Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg",
-      "autore": "Vijay_Bkn",
-      "licenza": "CC BY 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg"
      }
     }
    ],
@@ -1360,9 +1452,6 @@
     }
    ],
    "consigli": [
-    "A Karni Mata si entra scalzi: portare un paio di calze vecchie da buttare dopo. I topi camminano liberamente sul pavimento e sui piedi.",
-    "Chi ha paura dei roditori può restare nel cortile esterno: l'interno è stretto e affollato.",
-    "A Karni Mata fotografare è consentito.",
     "La sera del 22 è possibile cenare a casa della guida di Bikaner."
    ],
    "colore": "#c7772e",
@@ -1532,7 +1621,200 @@
    "w": {
     "it": "Bikaner",
     "en": "Bikaner"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "kolayat",
+   "nome": "Kolayat",
+   "quando": "23 dicembre, lungo la strada",
+   "clima": {
+    "min": 6,
+    "max": 23,
+    "nota": "Come Bikaner."
+   },
+   "vedere": [
+    {
+     "t": "Kolayat",
+     "d": "Villaggio sacro sul lago, con i ghat e il tempio di Kapil Muni.",
+     "x": [
+      [
+       "Cos'è",
+       "Luogo di pellegrinaggio legato al saggio Kapil Muni, a circa 50 km da Bikaner: un lago circondato da ghat e templi, molto più tranquillo di Pushkar."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora, sulla strada per Jaisalmer."
+      ]
+     ],
+     "q": "Kapil Muni Temple, Kolayat",
+     "c": [
+      27.8333,
+      72.95
+     ],
+     "w": {
+      "en": "Kolayat"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg/500px-Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg",
+      "autore": "Vijay_Bkn",
+      "licenza": "CC BY 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#c7772e",
+   "sigla": "Kol",
+   "w": {
+    "en": "Kolayat"
+   },
+   "da": [
+    "bikaner"
+   ],
+   "lat": 27.8333,
+   "lon": 72.95,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg/1280px-Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg/500px-Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg",
+    "autore": "Vijay_Bkn",
+    "licenza": "CC BY 3.0",
+    "soggetto": "Il lago di Kolayat",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg"
+   },
+   "notte": false
+  },
+  {
+   "id": "khichan",
+   "nome": "Khichan",
+   "quando": "23 dicembre, lungo la strada",
+   "clima": {
+    "min": 3,
+    "max": 24,
+    "nota": "Come Jaisalmer e deserto del Thar."
+   },
+   "vedere": [
+    {
+     "t": "Khichan e le gru",
+     "d": "Il villaggio dove migliaia di gru damigella svernano e vengono nutrite.",
+     "x": [
+      [
+       "Cos'è",
+       "Villaggio vicino a Phalodi dove da fine estate a marzo arrivano migliaia di gru damigella (kurja) dall'Asia centrale; il picco è dicembre–gennaio. Gli abitanti le nutrono con il grano in un recinto, il chugga ghar."
+      ],
+      [
+       "Quando",
+       "Le gru arrivano all'alba e si nutrono fino a metà giornata: nel pomeriggio se ne vedono meno, a riposo vicino agli stagni."
+      ],
+      [
+       "Foto",
+       "Si guarda dai tetti attorno al recinto: serve uno zoom, con l'X100VI conviene la scena d'insieme dello stormo."
+      ]
+     ],
+     "q": "Khichan bird sanctuary, Phalodi",
+     "c": [
+      27.135,
+      72.415
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/RJ_SH_19-Khichan-1-20131009.jpg/500px-RJ_SH_19-Khichan-1-20131009.jpg",
+      "autore": "Daniel Villafruela",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:RJ_SH_19-Khichan-1-20131009.jpg"
+     },
+     "w": {
+      "it": "Anthropoides virgo",
+      "en": "Khichan"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#d9a41c",
+   "sigla": "Khi",
+   "w": {
+    "en": "Khichan"
+   },
+   "da": [
+    "jaisalmer"
+   ],
+   "lat": 27.135,
+   "lon": 72.415,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/RJ_SH_19-Khichan-1-20131009.jpg/1280px-RJ_SH_19-Khichan-1-20131009.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/RJ_SH_19-Khichan-1-20131009.jpg/500px-RJ_SH_19-Khichan-1-20131009.jpg",
+    "autore": "Daniel Villafruela",
+    "licenza": "CC BY-SA 3.0",
+    "soggetto": "Gru damigella a Khichan",
+    "pagina": "https://commons.wikimedia.org/wiki/File:RJ_SH_19-Khichan-1-20131009.jpg"
+   },
+   "notte": false
+  },
+  {
+   "id": "bada-bagh",
+   "nome": "Bada Bagh",
+   "quando": "23 dicembre, arrivando a Jaisalmer",
+   "clima": {
+    "min": 3,
+    "max": 24,
+    "nota": "Come Jaisalmer e deserto del Thar."
+   },
+   "vedere": [
+    {
+     "t": "Bada Bagh",
+     "d": "Cenotafi reali fuori città, ottimi al tramonto.",
+     "x": [
+      [
+       "Cos'è",
+       "Il \"grande giardino\", circa 6 km a nord della città: decine di chhatri, padiglioni a cupola eretti in memoria dei sovrani di Jaisalmer."
+      ],
+      [
+       "Cosa guardare",
+       "La fila di cupole contro il deserto, con le pale eoliche moderne sullo sfondo."
+      ],
+      [
+       "Quando",
+       "Nel programma il 23/12, arrivando da Khichan, prima di entrare in città: se l'arrivo cade verso il tramonto è il momento migliore. A mezzogiorno la luce è piatta."
+      ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Resting_places.jpg/500px-Resting_places.jpg",
+      "autore": "Worldthrumaeyes",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Resting_places.jpg"
+     },
+     "q": "Bada Bagh, Jaisalmer",
+     "c": [
+      26.961,
+      70.876
+     ],
+     "w": {
+      "en": "Bada Bagh"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#d9a41c",
+   "sigla": "Bad",
+   "w": {
+    "en": "Bada Bagh"
+   },
+   "da": [
+    "jaisalmer"
+   ],
+   "lat": 26.961,
+   "lon": 70.876,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Resting_places.jpg/1280px-Resting_places.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Resting_places.jpg/500px-Resting_places.jpg",
+    "autore": "Worldthrumaeyes",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "I cenotafi di Bada Bagh",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Resting_places.jpg"
+   },
+   "notte": false
   },
   {
    "id": "jaisalmer",
@@ -1679,38 +1961,6 @@
      }
     },
     {
-     "t": "Bada Bagh",
-     "d": "Cenotafi reali fuori città, ottimi al tramonto.",
-     "x": [
-      [
-       "Cos'è",
-       "Il \"grande giardino\", circa 6 km a nord della città: decine di chhatri, padiglioni a cupola eretti in memoria dei sovrani di Jaisalmer."
-      ],
-      [
-       "Cosa guardare",
-       "La fila di cupole contro il deserto, con le pale eoliche moderne sullo sfondo."
-      ],
-      [
-       "Quando",
-       "Nel programma il 23/12, arrivando da Khichan, prima di entrare in città: se l'arrivo cade verso il tramonto è il momento migliore. A mezzogiorno la luce è piatta."
-      ]
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Resting_places.jpg/500px-Resting_places.jpg",
-      "autore": "Worldthrumaeyes",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Resting_places.jpg"
-     },
-     "q": "Bada Bagh, Jaisalmer",
-     "c": [
-      26.961,
-      70.876
-     ],
-     "w": {
-      "en": "Bada Bagh"
-     }
-    },
-    {
      "t": "Dune del Thar",
      "d": "Sam (circa 40 km a ovest): dune più alte, molti campi, affollato e rumoroso in stagione. Khuri (circa 50 km a sud-ovest): più piccolo e tranquillo.",
      "x": [
@@ -1741,39 +1991,6 @@
      ],
      "w": {
       "it": "Deserto del Thar"
-     }
-    },
-    {
-     "t": "Khichan e le gru",
-     "d": "Il villaggio dove migliaia di gru damigella svernano e vengono nutrite.",
-     "x": [
-      [
-       "Cos'è",
-       "Villaggio vicino a Phalodi dove da fine estate a marzo arrivano migliaia di gru damigella (kurja) dall'Asia centrale; il picco è dicembre–gennaio. Gli abitanti le nutrono con il grano in un recinto, il chugga ghar."
-      ],
-      [
-       "Quando",
-       "Le gru arrivano all'alba e si nutrono fino a metà giornata: nel pomeriggio se ne vedono meno, a riposo vicino agli stagni."
-      ],
-      [
-       "Foto",
-       "Si guarda dai tetti attorno al recinto: serve uno zoom, con l'X100VI conviene la scena d'insieme dello stormo."
-      ]
-     ],
-     "q": "Khichan bird sanctuary, Phalodi",
-     "c": [
-      27.135,
-      72.415
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/RJ_SH_19-Khichan-1-20131009.jpg/500px-RJ_SH_19-Khichan-1-20131009.jpg",
-      "autore": "Daniel Villafruela",
-      "licenza": "CC BY-SA 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:RJ_SH_19-Khichan-1-20131009.jpg"
-     },
-     "w": {
-      "it": "Anthropoides virgo",
-      "en": "Khichan"
      }
     }
    ],
@@ -2092,7 +2309,132 @@
    "w": {
     "it": "Jaisalmer",
     "en": "Jaisalmer"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "pokhran",
+   "nome": "Pokhran",
+   "quando": "25 dicembre, lungo la strada",
+   "clima": {
+    "min": 9,
+    "max": 25,
+    "nota": "Come Jodhpur."
+   },
+   "vedere": [
+    {
+     "t": "Forte di Pokhran",
+     "d": "Il forte di arenaria rossa dei Champawat, nella città dei test nucleari.",
+     "x": [
+      [
+       "Cos'è",
+       "Fortezza del Cinquecento a circa 110 km da Jaisalmer, oggi in parte hotel e museo. Pokhran è nota in India per i test nucleari del 1974 e del 1998, fatti nel deserto vicino."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora o un'ora, come sosta sulla strada per Jodhpur."
+      ]
+     ],
+     "q": "Pokaran Fort, Pokhran",
+     "c": [
+      26.92,
+      71.92
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
+      "autore": "Archan Dave",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
+     },
+     "w": {
+      "it": "Pokaran",
+      "en": "Pokhran"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#2f6fca",
+   "sigla": "Pok",
+   "w": {
+    "it": "Pokaran",
+    "en": "Pokhran"
+   },
+   "da": [
+    "jodhpur"
+   ],
+   "lat": 26.92,
+   "lon": 71.92,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/1280px-Pokhran_Fort.JPG",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
+    "autore": "Archan Dave",
+    "licenza": "CC BY-SA 3.0",
+    "soggetto": "Forte di Pokhran",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
+   },
+   "notte": false
+  },
+  {
+   "id": "osian",
+   "nome": "Osian",
+   "quando": "25 dicembre, lungo la strada",
+   "clima": {
+    "min": 9,
+    "max": 25,
+    "nota": "Come Jodhpur."
+   },
+   "vedere": [
+    {
+     "t": "Templi di Osian",
+     "d": "Templi dell'VIII–XII secolo in un'antica città carovaniera.",
+     "x": [
+      [
+       "Cos'è",
+       "A circa 65 km da Jodhpur, Osian fu un grande centro di commerci tra l'VIII e il XII secolo. Restano templi hindu e jainisti scolpiti: il tempio del Sole, quelli di Harihara, il tempio di Sachiya Mata sulla collina e quello jainista di Mahavira."
+      ],
+      [
+       "Da sapere",
+       "Nei templi jainisti niente cuoio. Intorno ci sono dune basse: si vede il deserto anche qui."
+      ]
+     ],
+     "q": "Osian temples, Osian, Rajasthan",
+     "c": [
+      26.7167,
+      72.9167
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Osiyan1_photo_wiki.jpg/500px-Osiyan1_photo_wiki.jpg",
+      "autore": "Lakhindr",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Osiyan1_photo_wiki.jpg"
+     },
+     "w": {
+      "en": "Osian, Rajasthan"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#2f6fca",
+   "sigla": "Osi",
+   "w": {
+    "en": "Osian, Rajasthan"
+   },
+   "da": [
+    "jodhpur"
+   ],
+   "lat": 26.7167,
+   "lon": 72.9167,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Osiyan1_photo_wiki.jpg/1280px-Osiyan1_photo_wiki.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Osiyan1_photo_wiki.jpg/500px-Osiyan1_photo_wiki.jpg",
+    "autore": "Lakhindr",
+    "licenza": "CC BY-SA 3.0",
+    "soggetto": "Templi di Osian",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Osiyan1_photo_wiki.jpg"
+   },
+   "notte": false
   },
   {
    "id": "jodhpur",
@@ -2267,63 +2609,6 @@
       "autore": "Vyacheslav Argenberg",
       "licenza": "CC BY 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jodhpur%2C_India%2C_Jodhpur_Clock_Tower_%28Ghanta_Ghar%29.jpg"
-     }
-    },
-    {
-     "t": "Forte di Pokhran",
-     "d": "Il forte di arenaria rossa dei Champawat, nella città dei test nucleari.",
-     "x": [
-      [
-       "Cos'è",
-       "Fortezza del Cinquecento a circa 110 km da Jaisalmer, oggi in parte hotel e museo. Pokhran è nota in India per i test nucleari del 1974 e del 1998, fatti nel deserto vicino."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora o un'ora, come sosta sulla strada per Jodhpur."
-      ]
-     ],
-     "q": "Pokaran Fort, Pokhran",
-     "c": [
-      26.92,
-      71.92
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
-      "autore": "Archan Dave",
-      "licenza": "CC BY-SA 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
-     },
-     "w": {
-      "it": "Pokaran",
-      "en": "Pokhran"
-     }
-    },
-    {
-     "t": "Templi di Osian",
-     "d": "Templi dell'VIII–XII secolo in un'antica città carovaniera.",
-     "x": [
-      [
-       "Cos'è",
-       "A circa 65 km da Jodhpur, Osian fu un grande centro di commerci tra l'VIII e il XII secolo. Restano templi hindu e jainisti scolpiti: il tempio del Sole, quelli di Harihara, il tempio di Sachiya Mata sulla collina e quello jainista di Mahavira."
-      ],
-      [
-       "Da sapere",
-       "Nei templi jainisti niente cuoio. Intorno ci sono dune basse: si vede il deserto anche qui."
-      ]
-     ],
-     "q": "Osian temples, Osian, Rajasthan",
-     "c": [
-      26.7167,
-      72.9167
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Osiyan1_photo_wiki.jpg/500px-Osiyan1_photo_wiki.jpg",
-      "autore": "Lakhindr",
-      "licenza": "CC BY-SA 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Osiyan1_photo_wiki.jpg"
-     },
-     "w": {
-      "en": "Osian, Rajasthan"
      }
     }
    ],
@@ -2668,7 +2953,56 @@
    "w": {
     "it": "Jodhpur",
     "en": "Jodhpur"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "ghanerao",
+   "nome": "Ghanerao",
+   "quando": "27 dicembre, lungo la strada",
+   "clima": {
+    "min": 8,
+    "max": 25,
+    "nota": "Come Ranakpur."
+   },
+   "vedere": [
+    {
+     "t": "Ghanerao",
+     "d": "Villaggio con un castello del 1606, pozzi a gradini e templi jainisti.",
+     "x": [
+      [
+       "Cos'è",
+       "A circa 19 km da Ranakpur: un castello oggi hotel di charme, molti pozzi a gradini e, a qualche chilometro, il tempio jainista di Muchhal Mahavir, il \"Mahavir coi baffi\"."
+      ],
+      [
+       "Quanto tempo",
+       "Una breve sosta sulla strada da Jodhpur."
+      ]
+     ],
+     "q": "Ghanerao Castle, Ghanerao",
+     "c": [
+      25.2333,
+      73.5333
+     ],
+     "w": {
+      "it": "Ranakpur",
+      "en": "Ghanerao"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#7f8fa3",
+   "sigla": "Gha",
+   "w": {
+    "en": "Ghanerao"
+   },
+   "da": [
+    "ranakpur"
+   ],
+   "lat": 25.2333,
+   "lon": 73.5333,
+   "notte": false
   },
   {
    "id": "ranakpur",
@@ -2745,29 +3079,6 @@
       "licenza": "CC BY-SA 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Parshvanath_Svetambara_Jainism_Ranakpur_Rajasthan_India.jpg",
       "nota": "Una scultura di Parshvanath a Ranakpur"
-     }
-    },
-    {
-     "t": "Ghanerao",
-     "d": "Villaggio con un castello del 1606, pozzi a gradini e templi jainisti.",
-     "x": [
-      [
-       "Cos'è",
-       "A circa 19 km da Ranakpur: un castello oggi hotel di charme, molti pozzi a gradini e, a qualche chilometro, il tempio jainista di Muchhal Mahavir, il \"Mahavir coi baffi\"."
-      ],
-      [
-       "Quanto tempo",
-       "Una breve sosta sulla strada da Jodhpur."
-      ]
-     ],
-     "q": "Ghanerao Castle, Ghanerao",
-     "c": [
-      25.2333,
-      73.5333
-     ],
-     "w": {
-      "it": "Ranakpur",
-      "en": "Ghanerao"
      }
     }
    ],
@@ -2971,7 +3282,8 @@
    "w": {
     "it": "Ranakpur",
     "en": "Ranakpur"
-   }
+   },
+   "notte": false
   },
   {
    "id": "kumbhalgarh",
@@ -3297,7 +3609,70 @@
    "w": {
     "it": "Forte Kumbhalgarh",
     "en": "Kumbhalgarh"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "nagda",
+   "nome": "Nagda",
+   "quando": "28 dicembre, lungo la strada",
+   "clima": {
+    "min": 8,
+    "max": 25,
+    "nota": "Come Udaipur."
+   },
+   "vedere": [
+    {
+     "t": "Templi di Sas-Bahu a Nagda",
+     "d": "Due templi del X secolo coperti di sculture, vicino a un lago.",
+     "x": [
+      [
+       "Cos'è",
+       "Sahastra Bahu, \"dalle mille braccia\", dedicati a Vishnu: il nome popolare Sas-Bahu significa \"suocera e nuora\". Pareti e soffitti scolpiti fittissimi."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora o tre quarti d'ora, a circa 20 km da Udaipur, verso Eklingji."
+      ]
+     ],
+     "q": "Sas Bahu Temple, Nagda, Udaipur",
+     "c": [
+      24.7361,
+      73.7208
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG/500px-N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG",
+      "autore": "SolReyes",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG"
+     },
+     "w": {
+      "it": "Udaipur (Rajasthan)",
+      "en": "Sahasra Bahu Temples"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#188a86",
+   "sigla": "Nag",
+   "w": {
+    "en": "Sahasra Bahu Temples"
+   },
+   "da": [
+    "udaipur"
+   ],
+   "lat": 24.7361,
+   "lon": 73.7208,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG/1280px-N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG/500px-N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG",
+    "autore": "SolReyes",
+    "licenza": "CC BY-SA 3.0",
+    "soggetto": "Templi di Sas-Bahu",
+    "pagina": "https://commons.wikimedia.org/wiki/File:N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG"
+   },
+   "notte": false
   },
   {
    "id": "udaipur",
@@ -3500,35 +3875,6 @@
      ],
      "w": {
       "en": "Monsoon Palace"
-     }
-    },
-    {
-     "t": "Templi di Sas-Bahu a Nagda",
-     "d": "Due templi del X secolo coperti di sculture, vicino a un lago.",
-     "x": [
-      [
-       "Cos'è",
-       "Sahastra Bahu, \"dalle mille braccia\", dedicati a Vishnu: il nome popolare Sas-Bahu significa \"suocera e nuora\". Pareti e soffitti scolpiti fittissimi."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora o tre quarti d'ora, a circa 20 km da Udaipur, verso Eklingji."
-      ]
-     ],
-     "q": "Sas Bahu Temple, Nagda, Udaipur",
-     "c": [
-      24.7361,
-      73.7208
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG/500px-N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG",
-      "autore": "SolReyes",
-      "licenza": "CC BY-SA 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG"
-     },
-     "w": {
-      "it": "Udaipur (Rajasthan)",
-      "en": "Sahasra Bahu Temples"
      }
     }
    ],
@@ -3868,7 +4214,8 @@
    "w": {
     "it": "Udaipur (Rajasthan)",
     "en": "Udaipur"
-   }
+   },
+   "notte": true
   },
   {
    "id": "chittorgarh",
@@ -4197,7 +4544,8 @@
    "w": {
     "it": "Chittorgarh",
     "en": "Chittor Fort"
-   }
+   },
+   "notte": false
   },
   {
    "id": "bundi",
@@ -4557,16 +4905,17 @@
    "w": {
     "it": "Bundi",
     "en": "Bundi"
-   }
+   },
+   "notte": true
   },
   {
-   "id": "ajmer-pushkar",
-   "nome": "Ajmer e Pushkar",
-   "quando": "31 dicembre – 1 gennaio, Capodanno a Pushkar",
+   "id": "ajmer",
+   "nome": "Ajmer",
+   "quando": "31 dicembre, lungo la strada",
    "clima": {
     "min": 7,
     "max": 24,
-    "nota": "Secco e soleggiato."
+    "nota": "Come Pushkar."
    },
    "vedere": [
     {
@@ -4600,7 +4949,130 @@
      "w": {
       "en": "Ajmer Sharif Dargah"
      }
+    }
+   ],
+   "mangiare": [
+    {
+     "t": "Sohan halwa",
+     "d": "Il dolce di Ajmer, da portare a casa.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Dolce compatto e caramellato di farina di grano, latte, ghee e zucchero, cotto e mescolato a lungo finché diventa duro, e coperto di mandorle e pistacchi. Si taglia a quadretti."
+      ],
+      [
+       "Sapore",
+       "Di caramello e burro tostato, molto dolce; consistenza dura e masticabile, un po' come un torrone morbido."
+      ],
+      [
+       "Da sapere",
+       "Lo vendono le botteghe attorno al Dargah: i pellegrini lo portano a casa. Si conserva bene, buono da regalare."
+      ]
+     ],
+     "w": {
+      "en": "Sohan halwa"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Sohan_Halwa.JPG/500px-Sohan_Halwa.JPG",
+      "autore": "Miansari66",
+      "licenza": "Pubblico dominio",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Sohan_Halwa.JPG"
+     }
+    }
+   ],
+   "consigli": [
+    "Il 31 dicembre è giovedì: al Dargah giovedì e venerdì sono i giorni di massima affluenza, e a fine anno ancora di più. Aspettarsi una calca molto forte.",
+    "Al Dargah: testa coperta per uomini e donne, scarpe lasciate ai banchi all'esterno, niente borse né fotocamere (meglio lasciare tutto sul pulmino). I telefoni in genere passano. Attenzione ai borseggi.",
+    "Al Dargah non serve un accompagnatore e non esiste un'offerta obbligatoria."
+   ],
+   "colore": "#c2477a",
+   "sigla": "Ajm",
+   "locali": [
+    {
+     "id": "biryani-dargah",
+     "n": "Biryani del Dargah Bazar",
+     "zona": "Vicoli attorno al Dargah, Ajmer",
+     "vicino": [
+      "Dargah Sharif di Ajmer"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "completo",
+     "cosa": "Biryani cotto nei grandi pentoloni, anche a mezza mattina.",
+     "prezzo": 1,
+     "nota": "Scegliere dove c'è ricambio e si serve caldo.",
+     "q": "Dargah Bazar, Ajmer"
     },
+    {
+     "id": "sohan-halwa",
+     "n": "Botteghe di sohan halwa",
+     "zona": "Dargah Bazar, Ajmer",
+     "vicino": [
+      "Dargah Sharif di Ajmer"
+     ],
+     "pasti": [
+      "spuntino"
+     ],
+     "tipo": "leggero",
+     "cosa": "Sohan halwa a peso: dolce duro e burroso, si conserva e si porta via.",
+     "prezzo": 1,
+     "veg": true,
+     "q": "Dargah Bazar, Ajmer",
+     "piatti": [
+      "Sohan halwa"
+     ]
+    },
+    {
+     "id": "madni-darbar",
+     "n": "Madni Darbar",
+     "zona": "Dargah Bazar, Ajmer",
+     "vicino": [
+      "Dargah Sharif di Ajmer"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Cucina moghul e biryani nel bazar del Dargah.",
+     "prezzo": 2,
+     "pid": "ChIJq7PLIO7nazkReg9GvfcJWXg",
+     "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
+     "q": "Madni Darbar Restaurant, Ajmer"
+    }
+   ],
+   "w": {
+    "it": "Ajmer",
+    "en": "Ajmer"
+   },
+   "da": [
+    "ajmer-pushkar"
+   ],
+   "lat": 26.4563,
+   "lon": 74.6283,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG/1280px-Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG/500px-Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG",
+    "autore": "Shahnoor Habib Munmun",
+    "licenza": "CC BY 3.0",
+    "soggetto": "Il Dargah di Ajmer",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG"
+   },
+   "notte": false
+  },
+  {
+   "id": "pushkar",
+   "nome": "Pushkar",
+   "quando": "31 dicembre – 1 gennaio, Capodanno",
+   "clima": {
+    "min": 7,
+    "max": 24,
+    "nota": "Secco e soleggiato."
+   },
+   "vedere": [
     {
      "t": "Lago sacro di Pushkar",
      "d": "52 ghat e centinaia di templi attorno all'acqua.",
@@ -4725,36 +5197,6 @@
      "w": {
       "it": "Aarti",
       "en": "Aarti"
-     }
-    },
-    {
-     "t": "Kishangarh",
-     "d": "La città della pittura Bani Thani e del marmo.",
-     "x": [
-      [
-       "Cos'è",
-       "Piccolo regno famoso per la scuola di miniatura del Settecento: la Bani Thani, la dama dal profilo allungato, è chiamata la Monna Lisa indiana. Oggi Kishangarh è il grande mercato del marmo."
-      ],
-      [
-       "Cosa vedere",
-       "Il forte e il lago Gundolao. Fuori città la discarica degli scarti di marmo, una distesa bianca diventata set fotografico."
-      ]
-     ],
-     "q": "Kishangarh Fort, Kishangarh",
-     "c": [
-      26.588,
-      74.865
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Kishangarh_Fort_Front.jpg/500px-Kishangarh_Fort_Front.jpg",
-      "autore": "Ramesh Lalwani",
-      "licenza": "CC BY 2.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Kishangarh_Fort_Front.jpg",
-      "nota": "Il forte"
-     },
-     "w": {
-      "it": "Kishangarh",
-      "en": "Kishangarh"
      }
     }
    ],
@@ -4901,41 +5343,9 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kulhad_lassi.jpg"
      }
-    },
-    {
-     "t": "Sohan halwa",
-     "d": "Il dolce di Ajmer, da portare a casa.",
-     "piccante": 0,
-     "veg": true,
-     "x": [
-      [
-       "Com'è",
-       "Dolce compatto e caramellato di farina di grano, latte, ghee e zucchero, cotto e mescolato a lungo finché diventa duro, e coperto di mandorle e pistacchi. Si taglia a quadretti."
-      ],
-      [
-       "Sapore",
-       "Di caramello e burro tostato, molto dolce; consistenza dura e masticabile, un po' come un torrone morbido."
-      ],
-      [
-       "Da sapere",
-       "Lo vendono le botteghe attorno al Dargah: i pellegrini lo portano a casa. Si conserva bene, buono da regalare."
-      ]
-     ],
-     "w": {
-      "en": "Sohan halwa"
-     },
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Sohan_Halwa.JPG/500px-Sohan_Halwa.JPG",
-      "autore": "Miansari66",
-      "licenza": "Pubblico dominio",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Sohan_Halwa.JPG"
-     }
     }
    ],
    "consigli": [
-    "Il 31 dicembre è giovedì: al Dargah giovedì e venerdì sono i giorni di massima affluenza, e a fine anno ancora di più. Aspettarsi una calca molto forte.",
-    "Al Dargah: testa coperta per uomini e donne, scarpe lasciate ai banchi all'esterno, niente borse né fotocamere (meglio lasciare tutto sul pulmino). I telefoni in genere passano. Attenzione ai borseggi.",
-    "Al Dargah non serve un accompagnatore e non esiste un'offerta obbligatoria.",
     "Ai ghat di Pushkar ci si toglie le scarpe scendendo verso l'acqua. Non fotografare chi fa il bagno.",
     "La truffa dei fiori: qualcuno ti mette in mano dei petali o ti porta sul ghat per una \"benedizione\", poi chiede una donazione consistente. Non accettare fiori e non seguire nessuno.",
     "Nel tempio di Brahma non si fotografa all'interno e le borse si lasciano fuori.",
@@ -4954,41 +5364,6 @@
    },
    "sigla": "Pus",
    "locali": [
-    {
-     "id": "biryani-dargah",
-     "n": "Biryani del Dargah Bazar",
-     "zona": "Vicoli attorno al Dargah, Ajmer",
-     "vicino": [
-      "Dargah Sharif di Ajmer"
-     ],
-     "pasti": [
-      "pranzo"
-     ],
-     "tipo": "completo",
-     "cosa": "Biryani cotto nei grandi pentoloni, anche a mezza mattina.",
-     "prezzo": 1,
-     "nota": "Scegliere dove c'è ricambio e si serve caldo.",
-     "q": "Dargah Bazar, Ajmer"
-    },
-    {
-     "id": "sohan-halwa",
-     "n": "Botteghe di sohan halwa",
-     "zona": "Dargah Bazar, Ajmer",
-     "vicino": [
-      "Dargah Sharif di Ajmer"
-     ],
-     "pasti": [
-      "spuntino"
-     ],
-     "tipo": "leggero",
-     "cosa": "Sohan halwa a peso: dolce duro e burroso, si conserva e si porta via.",
-     "prezzo": 1,
-     "veg": true,
-     "q": "Dargah Bazar, Ajmer",
-     "piatti": [
-      "Sohan halwa"
-     ]
-    },
     {
      "id": "out-of-the-blue",
      "n": "Out of the Blue",
@@ -5074,24 +5449,6 @@
      ]
     },
     {
-     "id": "madni-darbar",
-     "n": "Madni Darbar",
-     "zona": "Dargah Bazar, Ajmer",
-     "vicino": [
-      "Dargah Sharif di Ajmer"
-     ],
-     "pasti": [
-      "pranzo",
-      "cena"
-     ],
-     "tipo": "completo",
-     "cosa": "Cucina moghul e biryani nel bazar del Dargah.",
-     "prezzo": 2,
-     "pid": "ChIJq7PLIO7nazkReg9GvfcJWXg",
-     "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
-     "q": "Madni Darbar Restaurant, Ajmer"
-    },
-    {
      "id": "raju-terrace",
      "n": "Raju Terrace Garden",
      "zona": "Main Market Road, Pushkar",
@@ -5113,7 +5470,60 @@
      "piatti": [
       "Thali rajasthano"
      ]
-    },
+    }
+   ],
+   "w": {
+    "it": "Pushkar",
+    "en": "Pushkar"
+   },
+   "notte": true
+  },
+  {
+   "id": "kishangarh",
+   "nome": "Kishangarh",
+   "quando": "1 gennaio, lungo la strada",
+   "clima": {
+    "min": 7,
+    "max": 24,
+    "nota": "Come Pushkar."
+   },
+   "vedere": [
+    {
+     "t": "Kishangarh",
+     "d": "La città della pittura Bani Thani e del marmo.",
+     "x": [
+      [
+       "Cos'è",
+       "Piccolo regno famoso per la scuola di miniatura del Settecento: la Bani Thani, la dama dal profilo allungato, è chiamata la Monna Lisa indiana. Oggi Kishangarh è il grande mercato del marmo."
+      ],
+      [
+       "Cosa vedere",
+       "Il forte e il lago Gundolao. Fuori città la discarica degli scarti di marmo, una distesa bianca diventata set fotografico."
+      ]
+     ],
+     "q": "Kishangarh Fort, Kishangarh",
+     "c": [
+      26.588,
+      74.865
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Kishangarh_Fort_Front.jpg/500px-Kishangarh_Fort_Front.jpg",
+      "autore": "Ramesh Lalwani",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kishangarh_Fort_Front.jpg",
+      "nota": "Il forte"
+     },
+     "w": {
+      "it": "Kishangarh",
+      "en": "Kishangarh"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#c2477a",
+   "sigla": "Kis",
+   "locali": [
     {
      "id": "highway-king",
      "n": "Hotel Highway King",
@@ -5135,13 +5545,23 @@
     }
    ],
    "w": {
-    "it": "Pushkar",
-    "en": "Pushkar"
+    "it": "Kishangarh",
+    "en": "Kishangarh"
    },
-   "w2": {
-    "it": "Ajmer",
-    "en": "Ajmer"
-   }
+   "da": [
+    "ajmer-pushkar"
+   ],
+   "lat": 26.588,
+   "lon": 74.865,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Kishangarh_Fort_Front.jpg/1280px-Kishangarh_Fort_Front.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Kishangarh_Fort_Front.jpg/500px-Kishangarh_Fort_Front.jpg",
+    "autore": "Ramesh Lalwani",
+    "licenza": "CC BY 2.0",
+    "soggetto": "Forte di Kishangarh",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Kishangarh_Fort_Front.jpg"
+   },
+   "notte": false
   },
   {
    "id": "jaipur",
@@ -5737,7 +6157,97 @@
    "w": {
     "it": "Jaipur",
     "en": "Jaipur"
-   }
+   },
+   "notte": true
+  },
+  {
+   "id": "abhaneri",
+   "nome": "Abhaneri",
+   "quando": "3 gennaio, lungo la strada",
+   "clima": {
+    "min": 7,
+    "max": 22,
+    "nota": "Come Fatehpur Sikri."
+   },
+   "vedere": [
+    {
+     "t": "Chand Baori ad Abhaneri",
+     "d": "Uno dei pozzi a gradini più grandi e profondi dell'India.",
+     "x": [
+      [
+       "Cos'è",
+       "Pozzo dell'VIII–IX secolo: circa 3.500 gradini disposti a piramide rovesciata su tredici livelli. Accanto c'è il tempio di Harshat Mata, in rovina ma con belle sculture."
+      ],
+      [
+       "Da sapere",
+       "Orari indicati 7:30–18:30; biglietto per stranieri 300 ₹ in contanti, 250 ₹ online. Non si scende sui gradini."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora o tre quarti d'ora."
+      ]
+     ],
+     "q": "Chand Baori, Abhaneri",
+     "c": [
+      27.0073,
+      76.6065
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Chand_Baori_perspective_panorama_%28July_2022%29.jpg/500px-Chand_Baori_perspective_panorama_%28July_2022%29.jpg",
+      "autore": "Chainwit.",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Chand_Baori_perspective_panorama_%28July_2022%29.jpg"
+     },
+     "w": {
+      "it": "Chand Baori",
+      "en": "Chand Baori"
+     }
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#9a3a2b",
+   "sigla": "Abh",
+   "locali": [
+    {
+     "id": "chand-baori-rest",
+     "n": "Chand Baori Restaurant",
+     "zona": "Accanto al pozzo",
+     "vicino": [
+      "Chand Baori ad Abhaneri"
+     ],
+     "pasti": [
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Sosta per chai e uno spuntino, o un pranzo semplice.",
+     "prezzo": 1,
+     "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
+     "q": "Chand Baori Restaurant, Abhaneri",
+     "pid": "ChIJT7hNa8dxcjkRb9eF5xonzOM",
+     "piatti": [
+      "Chai e pakora"
+     ]
+    }
+   ],
+   "w": {
+    "en": "Abhaneri"
+   },
+   "da": [
+    "fatehpur-sikri"
+   ],
+   "lat": 27.0073,
+   "lon": 76.6065,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Chand_Baori_perspective_panorama_%28July_2022%29.jpg/1280px-Chand_Baori_perspective_panorama_%28July_2022%29.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Chand_Baori_perspective_panorama_%28July_2022%29.jpg/500px-Chand_Baori_perspective_panorama_%28July_2022%29.jpg",
+    "autore": "Chainwit.",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "Chand Baori",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Chand_Baori_perspective_panorama_%28July_2022%29.jpg"
+   },
+   "notte": false
   },
   {
    "id": "fatehpur-sikri",
@@ -5843,39 +6353,6 @@
      "w": {
       "it": "Mausoleo di Salim Chishti",
       "en": "Tomb of Salim Chishti"
-     }
-    },
-    {
-     "t": "Chand Baori ad Abhaneri",
-     "d": "Uno dei pozzi a gradini più grandi e profondi dell'India.",
-     "x": [
-      [
-       "Cos'è",
-       "Pozzo dell'VIII–IX secolo: circa 3.500 gradini disposti a piramide rovesciata su tredici livelli. Accanto c'è il tempio di Harshat Mata, in rovina ma con belle sculture."
-      ],
-      [
-       "Da sapere",
-       "Orari indicati 7:30–18:30; biglietto per stranieri 300 ₹ in contanti, 250 ₹ online. Non si scende sui gradini."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora o tre quarti d'ora."
-      ]
-     ],
-     "q": "Chand Baori, Abhaneri",
-     "c": [
-      27.0073,
-      76.6065
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Chand_Baori_perspective_panorama_%28July_2022%29.jpg/500px-Chand_Baori_perspective_panorama_%28July_2022%29.jpg",
-      "autore": "Chainwit.",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Chand_Baori_perspective_panorama_%28July_2022%29.jpg"
-     },
-     "w": {
-      "it": "Chand Baori",
-      "en": "Chand Baori"
      }
     }
    ],
@@ -5987,33 +6464,13 @@
      "piatti": [
       "Cucina moghul"
      ]
-    },
-    {
-     "id": "chand-baori-rest",
-     "n": "Chand Baori Restaurant",
-     "zona": "Accanto al pozzo",
-     "vicino": [
-      "Chand Baori ad Abhaneri"
-     ],
-     "pasti": [
-      "pranzo",
-      "spuntino"
-     ],
-     "tipo": "entrambi",
-     "cosa": "Sosta per chai e uno spuntino, o un pranzo semplice.",
-     "prezzo": 1,
-     "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
-     "q": "Chand Baori Restaurant, Abhaneri",
-     "pid": "ChIJT7hNa8dxcjkRb9eF5xonzOM",
-     "piatti": [
-      "Chai e pakora"
-     ]
     }
    ],
    "w": {
     "it": "Fatehpur Sikri",
     "en": "Fatehpur Sikri"
-   }
+   },
+   "notte": false
   },
   {
    "id": "agra",
@@ -6441,7 +6898,8 @@
    "w": {
     "it": "Agra",
     "en": "Agra"
-   }
+   },
+   "notte": true
   }
  ],
  "percorsi": [],
@@ -6649,5 +7107,40 @@
     ]
    ]
   }
- ]
+ ],
+ "migra": {
+  "tappe": {
+   "ajmer-pushkar": "pushkar"
+  },
+  "posti": {
+   "b-mandawa-v-haveli-di-nadine-le-prince-a-fatehpur": "b-fatehpur-v-haveli-di-nadine-le-prince-a-fatehpur",
+   "b-mandawa-v-tempio-di-rani-sati-a-jhunjhunu": "b-jhunjhunu-v-tempio-di-rani-sati-a-jhunjhunu",
+   "b-mandawa-v-khetri-mahal-a-jhunjhunu": "b-jhunjhunu-v-khetri-mahal-a-jhunjhunu",
+   "b-bikaner-v-tempio-di-karni-mata-a-deshnok": "b-deshnok-v-tempio-di-karni-mata-a-deshnok",
+   "b-bikaner-v-kolayat": "b-kolayat-v-kolayat",
+   "b-jaisalmer-v-bada-bagh": "b-bada-bagh-v-bada-bagh",
+   "b-jaisalmer-v-khichan-e-le-gru": "b-khichan-v-khichan-e-le-gru",
+   "b-jodhpur-v-forte-di-pokhran": "b-pokhran-v-forte-di-pokhran",
+   "b-jodhpur-v-templi-di-osian": "b-osian-v-templi-di-osian",
+   "b-ranakpur-v-ghanerao": "b-ghanerao-v-ghanerao",
+   "b-udaipur-v-templi-di-sas-bahu-a-nagda": "b-nagda-v-templi-di-sas-bahu-a-nagda",
+   "b-fatehpur-sikri-v-chand-baori-ad-abhaneri": "b-abhaneri-v-chand-baori-ad-abhaneri",
+   "b-fatehpur-sikri-l-chand-baori-rest": "b-abhaneri-l-chand-baori-rest",
+   "b-ajmer-pushkar-v-dargah-sharif-di-ajmer": "b-ajmer-v-dargah-sharif-di-ajmer",
+   "b-ajmer-pushkar-v-lago-sacro-di-pushkar": "b-pushkar-v-lago-sacro-di-pushkar",
+   "b-ajmer-pushkar-v-tempio-di-brahma": "b-pushkar-v-tempio-di-brahma",
+   "b-ajmer-pushkar-v-tempio-di-savitri": "b-pushkar-v-tempio-di-savitri",
+   "b-ajmer-pushkar-v-aarti-serale-sui-ghat": "b-pushkar-v-aarti-serale-sui-ghat",
+   "b-ajmer-pushkar-v-kishangarh": "b-kishangarh-v-kishangarh",
+   "b-ajmer-pushkar-l-biryani-dargah": "b-ajmer-l-biryani-dargah",
+   "b-ajmer-pushkar-l-sohan-halwa": "b-ajmer-l-sohan-halwa",
+   "b-ajmer-pushkar-l-out-of-the-blue": "b-pushkar-l-out-of-the-blue",
+   "b-ajmer-pushkar-l-sunset-cafe": "b-pushkar-l-sunset-cafe",
+   "b-ajmer-pushkar-l-pushkar-raj": "b-pushkar-l-pushkar-raj",
+   "b-ajmer-pushkar-l-malpua-bancarelle": "b-pushkar-l-malpua-bancarelle",
+   "b-ajmer-pushkar-l-madni-darbar": "b-ajmer-l-madni-darbar",
+   "b-ajmer-pushkar-l-raju-terrace": "b-pushkar-l-raju-terrace",
+   "b-ajmer-pushkar-l-highway-king": "b-kishangarh-l-highway-king"
+  }
+ }
 }
