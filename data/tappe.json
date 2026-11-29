@@ -713,6 +713,45 @@
       "Chaat e jalebi",
       "Chole bhature"
      ]
+    },
+    {
+     "id": "gulati",
+     "n": "Gulati",
+     "zona": "Pandara Road, circa 1,5 km a sud dell'India Gate",
+     "vicino": [
+      "India Gate"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Cucina del Punjab e moghul: pollo al burro, kebab, naan. Porzioni grandi.",
+     "prezzo": 2,
+     "veg": false,
+     "q": "Gulati Restaurant, Pandara Road, New Delhi",
+     "pid": "ChIJWWucW9viDDkREjRF1qQeKTE",
+     "piatti": [],
+     "nota": "Molto frequentato la sera: può esserci da aspettare."
+    },
+    {
+     "id": "pindi",
+     "n": "Pindi",
+     "zona": "Pandara Road, accanto a Gulati",
+     "vicino": [
+      "India Gate"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Cucina del Punjab, curry e piatti alla brace.",
+     "prezzo": 2,
+     "veg": false,
+     "q": "Pindi Restaurant, Pandara Road, New Delhi",
+     "pid": "ChIJ4cGusFP3ZxQRiylydpgVif8",
+     "piatti": []
     }
    ],
    "w": {
@@ -811,7 +850,49 @@
     "soggetto": "Tempio di Rani Sati",
     "pagina": "https://commons.wikimedia.org/wiki/File:%28_Side_view_of_Rani_Sati_temple_Jhunjhunu_%29.jpg"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "rani-sati-rest",
+     "n": "Shree Rani Sati Ji Restaurant",
+     "zona": "Vicino al tempio di Rani Sati",
+     "vicino": [
+      "Tempio di Rani Sati a Jhunjhunu"
+     ],
+     "pasti": [
+      "colazione",
+      "pranzo"
+     ],
+     "tipo": "leggero",
+     "cosa": "Ristorante vegetariano semplice per colazione e pranzo.",
+     "prezzo": 1,
+     "veg": true,
+     "q": "Shree Rani sati ji restaurant, Jhunjhunu",
+     "pid": "ChIJq9ZP26o5EzkRgrr2PxWu6w0",
+     "piatti": []
+    },
+    {
+     "id": "green-umbrella",
+     "n": "Green Umbrella",
+     "zona": "Station Road, tra il tempio e il Khetri Mahal",
+     "vicino": [
+      "Khetri Mahal a Jhunjhunu",
+      "Tempio di Rani Sati a Jhunjhunu"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Cucina dell'India del nord.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Green Umbrella, Station Road, Jhunjhunu",
+     "pid": "ChIJb1q4H6s5EzkRifYoR7aUTMo",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    }
+   ]
   },
   {
    "id": "mandawa",
@@ -1161,7 +1242,49 @@
     "soggetto": "Cortile della haveli di Nadine Le Prince",
     "pagina": "https://commons.wikimedia.org/wiki/File:Le_Prince_Haveli_courtyard.JPG"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "panchamrita",
+     "n": "Panchamrita Restaurant & Cafe",
+     "zona": "Bawri Gate Road, a circa 600 m dalla haveli di Nadine Le Prince",
+     "vicino": [
+      "Haveli di Nadine Le Prince a Fatehpur"
+     ],
+     "pasti": [
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Ristorante e caffè per famiglie, piatti indiani.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Panchamrita restaurant and cafe, Fatehpur, Rajasthan",
+     "pid": "ChIJFVrVPgCpFDkRDrFuahGWW-Q",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    },
+    {
+     "id": "kunba",
+     "n": "Kunba Restaurant",
+     "zona": "Vicino all'Hotel Haveli Gate",
+     "vicino": [
+      "Haveli di Nadine Le Prince a Fatehpur"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Ristorante di cucina indiana.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Kunba Restaurant, Fatehpur, Rajasthan",
+     "pid": "ChIJs4NB_kmpFDkR1CRtg9XeUCo",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    }
+   ]
   },
   {
    "id": "deshnok",
@@ -1231,7 +1354,48 @@
     "soggetto": "Tempio di Karni Mata",
     "pagina": "https://commons.wikimedia.org/wiki/File:20191212_%C5%9Awi%C4%85tynia_Karni_Maty_w_De%C5%9Bnok_1031_8078_DxO.jpg"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "karni-kripa",
+     "n": "Shree Karni Kripa",
+     "zona": "A pochi passi dal tempio di Karni Mata",
+     "vicino": [
+      "Tempio di Karni Mata a Deshnok"
+     ],
+     "pasti": [
+      "colazione",
+      "pranzo"
+     ],
+     "tipo": "leggero",
+     "cosa": "Locale vegetariano per pellegrini: thali, chai, dolci.",
+     "prezzo": 1,
+     "veg": true,
+     "q": "Shree Karni Kripa Hotel and Restaurant, Deshnok",
+     "pid": "ChIJ6XFFSA_7PzkR1NQ8_fJLxBo",
+     "piatti": [],
+     "nota": "Vicino ai templi tutto è vegetariano."
+    },
+    {
+     "id": "kasturi",
+     "n": "Kasturi Restaurant",
+     "zona": "Hotel Kasturi Palace, sulla strada statale vicino al tempio",
+     "vicino": [
+      "Tempio di Karni Mata a Deshnok"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Ristorante vegetariano.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Kasturi Restaurant, Kasturi Palace, Deshnok",
+     "pid": "ChIJy1AyigL7PzkROhyzWkS9d5g",
+     "piatti": []
+    }
+   ]
   },
   {
    "id": "bikaner",
@@ -1683,7 +1847,29 @@
     "soggetto": "Il lago di Kolayat",
     "pagina": "https://commons.wikimedia.org/wiki/File:Kolayat%2C_Rajasthan_334302%2C_India_-_panoramio.jpg"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "madhav-sweets",
+     "n": "Madhav Sweets and Restaurant",
+     "zona": "Strada per Jhajhu, all'ingresso del paese",
+     "vicino": [
+      "Kolayat"
+     ],
+     "pasti": [
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Dolci e ristorante vegetariano: buono per una sosta col chai.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Madhav sweets and restaurant, Kolayat",
+     "pid": "ChIJxX5K51yRPzkRfsSckAb4LKM",
+     "piatti": [],
+     "nota": "Kolayat è luogo sacro: niente carne né alcol."
+    }
+   ]
   },
   {
    "id": "khichan",
@@ -1749,7 +1935,46 @@
     "soggetto": "Gru damigella a Khichan",
     "pagina": "https://commons.wikimedia.org/wiki/File:RJ_SH_19-Khichan-1-20131009.jpg"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "bhadu-bhai",
+     "n": "New Bhadu Bhai Hotel",
+     "zona": "Sulla statale 11 a Khichan, vicino al distributore HPCL",
+     "vicino": [
+      "Khichan e le gru"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Dhaba di strada con cucina dell'India del nord.",
+     "prezzo": 1,
+     "veg": false,
+     "q": "New bhadu bhai hotel and family restaurant, Khichan",
+     "pid": "ChIJezTted3rQDkRv-PVR0Umcc4",
+     "piatti": []
+    },
+    {
+     "id": "marudhara",
+     "n": "Marudhara Restaurant",
+     "zona": "A Phalodi, Ambedkar Circle, circa 4 km da Khichan",
+     "vicino": [
+      "Khichan e le gru"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Ristorante vegetariano.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Marudhara Restaurant, Phalodi",
+     "pid": "ChIJBw7wTvXrQDkRj48tlvVKERY",
+     "piatti": []
+    }
+   ]
   },
   {
    "id": "bada-bagh",
@@ -2373,7 +2598,67 @@
     "soggetto": "Forte di Pokhran",
     "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "pokaran-foodies",
+     "n": "Pokaran Foodies",
+     "zona": "Sardar Bazar, sotto il forte",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "leggero",
+     "cosa": "Spuntini e piatti veloci.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Pokaran foodies, Sardar Bazar, Pokhran",
+     "pid": "ChIJwUWHno4tRzkRF0psd2K94Nc",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    },
+    {
+     "id": "devrang",
+     "n": "Devrang Misthan Bhandar",
+     "zona": "Vicino al forte",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "spuntino",
+      "pranzo"
+     ],
+     "tipo": "leggero",
+     "cosa": "Bottega di dolci con ristorante.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Hotel Devrang Misthan Bhandar & Restaurant, Pokaran",
+     "pid": "ChIJ9ZyveJ0yRzkRKsr4O8pwYUY",
+     "piatti": []
+    },
+    {
+     "id": "fort-pokaran",
+     "n": "Ristorante del Fort Pokaran",
+     "zona": "Dentro il forte, oggi hotel storico",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "completo",
+     "cosa": "Pranzo in una sala del forte.",
+     "prezzo": 3,
+     "veg": false,
+     "q": "The Fort Pokaran - A Heritage Hotel, Pokhran",
+     "pid": "ChIJW55fH30tRzkRf1KVISjHl3Q",
+     "piatti": [],
+     "nota": "È un hotel: chiedere prima se servono il pranzo a chi non dorme lì."
+    }
+   ]
   },
   {
    "id": "osian",
@@ -2434,7 +2719,49 @@
     "soggetto": "Templi di Osian",
     "pagina": "https://commons.wikimedia.org/wiki/File:Osiyan1_photo_wiki.jpg"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "swad-osian",
+     "n": "The Swad Restaurant",
+     "zona": "Kabutaro Ka Chowk, vicino al tempio di Sachiya Mata",
+     "vicino": [
+      "Templi di Osian"
+     ],
+     "pasti": [
+      "colazione",
+      "pranzo"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Cucina indiana, anche colazione.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "The Swad Restaurant, Osian",
+     "pid": "ChIJJXg6kTGwQTkRX6ju6kIAQMk",
+     "piatti": [],
+     "nota": "Osian è luogo di pellegrinaggio: in genere vegetariano."
+    },
+    {
+     "id": "khamma-ghani",
+     "n": "Khamma Ghani Restaurant",
+     "zona": "Bhaskar Circle, Hotel Madhav",
+     "vicino": [
+      "Templi di Osian"
+     ],
+     "pasti": [
+      "pranzo",
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Ristorante di cucina indiana.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Khamma Ghani Restaurant, Osian",
+     "pid": "ChIJxXJesiKxQTkR6MflvSsYXYc",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    }
+   ]
   },
   {
    "id": "jodhpur",
@@ -3002,7 +3329,28 @@
    ],
    "lat": 25.2333,
    "lon": 73.5333,
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "ghanerao-castle",
+     "n": "Ghanerao Royal Castle",
+     "zona": "Dentro il castello",
+     "vicino": [
+      "Ghanerao"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "completo",
+     "cosa": "Pranzo nel castello del 1606, oggi hotel.",
+     "prezzo": 3,
+     "veg": false,
+     "q": "Ghanerao Royal Castle, Ghanerao",
+     "pid": "ChIJ42cFV40maDkRgdTFIN9IXBM",
+     "piatti": [],
+     "nota": "È un hotel: chiedere prima, magari tramite il coordinatore."
+    }
+   ]
   },
   {
    "id": "ranakpur",
@@ -3591,7 +3939,8 @@
      "zona": "Ai piedi del forte",
      "vicino": [
       "Forte di Kumbhalgarh",
-      "Spettacolo di luci e suoni"
+      "Spettacolo di luci e suoni",
+      "Mura e templi del forte"
      ],
      "pasti": [
       "pranzo",
@@ -3672,7 +4021,46 @@
     "soggetto": "Templi di Sas-Bahu",
     "pagina": "https://commons.wikimedia.org/wiki/File:N-RJ-147SasBahuTemplesUdaipur-SolReyes20100922_511.JPG"
    },
-   "notte": false
+   "notte": false,
+   "locali": [
+    {
+     "id": "prem-sagar",
+     "n": "Prem Sagar Dhaba",
+     "zona": "A Eklingji, sulla circonvallazione, circa 2 km dai templi",
+     "vicino": [
+      "Templi di Sas-Bahu a Nagda"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Dhaba molto frequentato, cucina indiana vegetariana.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Prem Sagar Dhaba & Restaurant, Eklingji",
+     "pid": "ChIJaTur9zDiZzkRZq4K6CYe-ks",
+     "piatti": []
+    },
+    {
+     "id": "nivasa-rasoi",
+     "n": "Nivasa Rasoi",
+     "zona": "A Eklingji, vicino al tempio",
+     "vicino": [
+      "Templi di Sas-Bahu a Nagda"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Cucina di casa del Mewar.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Nivasa rasoi, Eklingji",
+     "pid": "ChIJdVJ7CwDjZzkRtCBiiKL_TpY",
+     "piatti": [],
+     "nota": "Vicino al tempio di Eklingji: vegetariano."
+    }
+   ]
   },
   {
    "id": "udaipur",
@@ -4209,6 +4597,24 @@
      "pid": "ChIJQ86KUqDlZzkRPt10UozWnZo",
      "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
      "q": "The Sky Lounge, Udaipur"
+    },
+    {
+     "id": "hathai-rooftop",
+     "n": "Hathai Rooftop",
+     "zona": "Sajjangarh Road, sotto il Palazzo dei Monsoni",
+     "vicino": [
+      "Tramonto dall'alto"
+     ],
+     "pasti": [
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Terrazza con cucina dell'India del nord, per cenare dopo il tramonto a Sajjangarh.",
+     "prezzo": 2,
+     "veg": false,
+     "q": "Hathai Rooftop, Sajjangarh Road, Udaipur",
+     "pid": "ChIJ8eacLpL7ZzkRIZgeU3x--gY",
+     "piatti": []
     }
    ],
    "w": {
@@ -4505,7 +4911,8 @@
      "zona": "Dentro il forte, vicino al palazzo di Ratan Singh",
      "vicino": [
       "Palazzo di Rana Kumbha",
-      "Torre della Vittoria"
+      "Torre della Vittoria",
+      "Torre della Fama"
      ],
      "pasti": [
       "pranzo",
@@ -4828,7 +5235,8 @@
      "zona": "Davanti al Garh Palace",
      "vicino": [
       "Garh Palace e Chitrashala",
-      "Lago Nawal Sagar e città vecchia"
+      "Lago Nawal Sagar e città vecchia",
+      "Forte di Taragarh"
      ],
      "pasti": [
       "colazione",
@@ -5470,6 +5878,27 @@
      "piatti": [
       "Thali rajasthano"
      ]
+    },
+    {
+     "id": "cafe-sol",
+     "n": "Cafe Sol",
+     "zona": "Rawai by Oyster, ai piedi della collina di Savitri",
+     "vicino": [
+      "Tempio di Savitri"
+     ],
+     "pasti": [
+      "colazione",
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "entrambi",
+     "cosa": "Caffè e ristorante di un resort di tende: utile prima o dopo la salita.",
+     "prezzo": 3,
+     "veg": true,
+     "q": "Cafe Sol By Oyster, Pushkar",
+     "pid": "ChIJmyKOUKrdazkRe_P7ADYeNjs",
+     "piatti": [],
+     "nota": "Pushkar: tutto vegetariano."
     }
    ],
    "w": {
@@ -6152,6 +6581,26 @@
      "pid": "ChIJm5d8BQCxbTkRij5I1TJxX1o",
      "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
      "q": "RajRasa, Amer Road, Jaipur"
+    },
+    {
+     "id": "padao",
+     "n": "Padao",
+     "zona": "Dentro il forte di Nahargarh, sui bastioni",
+     "vicino": [
+      "Nahargarh"
+     ],
+     "pasti": [
+      "spuntino",
+      "cena"
+     ],
+     "tipo": "leggero",
+     "cosa": "Caffè e spuntini con la vista sulla città al tramonto.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Padao Restaurant, Nahargarh Fort, Jaipur",
+     "pid": "ChIJK0g8V1mxbTkRSAeLemsKX5Y",
+     "piatti": [],
+     "nota": "Al tramonto è pieno: si viene soprattutto per la vista."
     }
    ],
    "w": {
