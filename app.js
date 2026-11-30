@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.3';
+const VERSIONE = '2026-12-01.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1693,8 +1693,17 @@ function modelloGiorno(g) {
 }
 function agDati(g) {
   const db = ((gruppo().agenda || {})[g.data]);
-  if (db && db.inizio) return { inizio: true, b: db.b || {}, cor: db.cor || {}, ci: db.ci || {} };
+  if (db && db.inizio) return senzaCorsie({ inizio: true, b: db.b || {}, cor: db.cor || {}, ci: db.ci || {} });
   return modelloGiorno(g);
+}
+// Dal 1/12 il gruppo non si divide più in corsie: quelle salvate prima tornano nella fila principale, una dopo l'altra.
+function senzaCorsie(d) {
+  const biv = Object.values(d.b).filter((x) => x && x.t === 'bivio');
+  if (!biv.length && !Object.values(d.b).some((x) => x && x.cor)) return d;
+  const b = {}; Object.values(d.b).forEach((x) => { if (x && x.t !== 'bivio') b[x.id] = Object.assign({}, x); });
+  biv.forEach((bv) => { let n = 0; corsieDi(d, bv.id).forEach((c) => filaDi(d, c.id).forEach((x) => { b[x.id].cor = ''; b[x.id].pos = bv.pos + (++n) / 1000; })); });
+  Object.values(b).forEach((x) => { if (x.cor) { x.cor = ''; } });
+  return { inizio: d.inizio, b, cor: {}, ci: {}, daPulire: { bivi: biv.map((x) => x.id), cor: Object.keys(d.cor), ci: Object.keys(d.ci) } };
 }
 function filaDi(d, cor) { return Object.values(d.b).filter((x) => x && (x.cor || '') === cor).sort((a, b) => a.pos - b.pos); }
 function corsieDi(d, biv) { return Object.entries(d.cor).filter(([, c]) => c && c.biv === biv).map(([id, c]) => Object.assign({ id }, c)).sort((a, b) => a.pos - b.pos); }
@@ -1760,6 +1769,10 @@ function agScrivi(g, patch, annulla) {
       else campi[pre + k] = v;
       if (m && m[2] && !annulla && d.b[m[1]]) campi[pre + 'b/' + m[1] + '/mod'] = mod;
     });
+  }
+  if (d.inizio && d.daPulire) {
+    d.daPulire.bivi.forEach((id) => { campi[pre + 'b/' + id] = null; }); campi[pre + 'cor'] = null; campi[pre + 'ci'] = null;
+    Object.values(d.b).forEach((x) => { if (!patch['b/' + x.id] && !patch['b/' + x.id + '/pos']) { campi[pre + 'b/' + x.id + '/cor'] = ''; campi[pre + 'b/' + x.id + '/pos'] = x.pos; } });
   }
   if (!annulla) { AG.storia.push({ data: g.data, inv }); if (AG.storia.length > 30) AG.storia.shift(); }
   grScrivi(campi, true);
@@ -2005,7 +2018,7 @@ function agApri(id) {
   if (it.t === 'partenza') h += '<div class="fila"><button class="btn chiaro" data-az="agOra" data-v="-15">−15 min</button><span class="ag-durata">' + hhmm(it.ora) + '</span><button class="btn chiaro" data-az="agOra" data-v="15">+15 min</button></div><p>Cambiando la partenza si ricalcola tutta la giornata.</p>';
   else {
     h += '<div class="fila"><button class="btn chiaro" data-az="agDur" data-v="-15" aria-label="15 minuti in meno">−15</button><span class="ag-durata">' + fmtMin(it.dur) + '</span><button class="btn chiaro" data-az="agDur" data-v="15" aria-label="15 minuti in più">+15</button></div>';
-    h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button>' + (!it.cor ? '<button class="btn chiaro" data-az="agDividi">Qui ci si divide</button>' : '<button class="btn chiaro" data-az="agNomeCo">Rinomina la corsia</button>') +
+    h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button>' + 
       '<button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
     if (it.t === 'pasto' || it.t === 'pausa') {
       const vic = g.tappe.flatMap((tid) => postiDi(tid, 'm')).map((l) => ({ l, k: coordPosto(l) && it.c ? distanzaKm(coordPosto(l), it.c) : 99 })).sort((a, b) => a.k - b.k).slice(0, 8);
@@ -2032,7 +2045,6 @@ function azioneAgenda(az, el) {
   if (az === 'agAggiungi') { agMenuAggiungi(); return true; }
   if (az === 'agAnnulla') { agAnnulla(); return true; }
   const d = agDati(g);
-  if (az === 'agCi') { const co = el.dataset.co, me = io().id, patch = {}; Object.keys(d.cor).forEach((k) => { if (d.cor[k] && d.cor[k].biv === d.cor[co].biv && (d.ci[k] || {})[me]) patch['ci/' + k + '/' + me] = null; }); if (!(d.ci[co] || {})[me]) patch['ci/' + co + '/' + me] = true; agScrivi(g, patch); disegnaAgenda(); return true; }
   if (az === 'agAgg') {
     const fila = filaDi(d, ''), cena = fila.find((x) => x.id === 'cena') || fila[fila.length - 1], i = fila.indexOf(cena), prec = fila[i - 1];
     const ultimo = fila.slice(0, i).reverse().find((x) => x.c), c = ultimo ? ultimo.c : null, id = 'u' + nuovoId();
@@ -2060,16 +2072,6 @@ function azioneAgenda(az, el) {
     if (it.cor) pulisciCorsia(d, it.cor, it.id, patch);
     agScrivi(g, patch); agChiudi(true); return true;
   }
-  if (az === 'agDividi') {
-    const biv = 'u' + nuovoId(), cA = 'u' + nuovoId(), cB = 'u' + nuovoId(), pz = 'u' + nuovoId();
-    agScrivi(g, { ['b/' + biv]: { id: biv, t: 'bivio', n: 'Ci si divide', cor: '', pos: it.pos }, [k + 'cor']: cA, [k + 'pos']: 10, ['cor/' + cA]: { n: it.n, biv, pos: 1 }, ['cor/' + cB]: { n: 'Pausa', biv, pos: 2 },
-      ['b/' + pz]: { id: pz, t: 'pausa', n: 'Pausa, chai o riposo', c: it.c, dur: it.dur, cor: cB, pos: 10 }, ['ci/' + cA + '/' + io().id]: true });
-    agChiudi(true); toast('Due corsie: rinominale e scegli la tua con "Ci sto".'); return true;
-  }
-  if (az === 'agNomeCo') {
-    const co = d.cor[it.cor]; agFoglio('<h3>Nome della corsia</h3><label>Nome<input id="agNomeIn" maxlength="40" value="' + esc(co.n) + '"></label><div class="fila"><button class="btn" data-az="agNomeOk" data-co="' + esc(it.cor) + '">Salva</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>'); return true;
-  }
-  if (az === 'agNomeOk') { const v = ($('#agNomeIn') || {}).value || ''; if (v.trim()) agScrivi(g, { ['cor/' + el.dataset.co + '/n']: v.trim().slice(0, 40) }); agChiudi(true); return true; }
   return true;
 }
 function toast(t) {
