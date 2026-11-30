@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.2';
+const VERSIONE = '2026-12-01.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1876,7 +1876,7 @@ function disegnaAgenda() {
       if (nuovo) setTimeout(() => { if (rotta.nome === 'itinerari') disegnaAgenda(); }, 8200);
     }
     const el = nodo(x.k, cls);
-    if (x.it) { el.dataset.id = x.it.id; el.style.setProperty('--c', x.it.col || 'var(--citta)'); el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', x.it.n + ', ' + hhmm(arrot(x.t))); }
+    if (x.it) { if (x.it.cor) el.dataset.cor = x.it.cor; else delete el.dataset.cor; el.dataset.id = x.it.id; el.style.setProperty('--c', x.it.col || 'var(--citta)'); el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', x.it.n + ', ' + hhmm(arrot(x.t))); }
     const alto = x.it && x.it.t === 'partenza' ? 34 : Math.max(x.dur * AG_PPM - 3, x.sp || x.attesa ? 22 : 40);
     if (!(AG.drag && x.it && AG.drag.id === x.it.id)) el.style.top = y(x.t, x.lane) + 'px';
     Object.assign(el.style, { left: gg.left + 'px', width: gg.width + 'px', height: alto + 'px' });
@@ -1894,6 +1894,18 @@ function disegnaAgenda() {
 }
 
 /* ---------- Tocco: premi a lungo (dito) o trascina (mouse) per spostare, barretta per la durata, tocco breve per il foglio ---------- */
+// Una corsia rimasta vuota sparisce; se resta una corsia sola, i suoi blocchi tornano nella fila principale.
+function pulisciCorsia(d, corId, toltoId, patch) {
+  const co = d.cor[corId]; if (!co) return;
+  if (filaDi(d, corId).some((x) => x.id !== toltoId)) return;
+  const altre = corsieDi(d, co.biv).filter((c) => c.id !== corId);
+  patch['cor/' + corId] = null; patch['ci/' + corId] = null;
+  if (altre.length < 2) {
+    const biv = d.b[co.biv];
+    altre.forEach((c) => { filaDi(d, c.id).forEach((x, n) => { patch['b/' + x.id + '/cor'] = ''; patch['b/' + x.id + '/pos'] = biv.pos + (n + 1) / 100; }); patch['cor/' + c.id] = null; patch['ci/' + c.id] = null; });
+    patch['b/' + co.biv] = null;
+  }
+}
 function agTrova(d, id) { const it = d.b[id]; if (!it) return null; return { it, fila: filaDi(d, it.cor || ''), cor: it.cor || '' }; }
 function agInizio(e) {
   const A = e.target.closest && e.target.closest('#agenda'); if (!A) return;
@@ -1911,7 +1923,7 @@ function agDrag(e) {
   if (!f || f.it.t === 'partenza' || f.it.lock) { p.bloccato = true; if (f && f.it.lock) toast('È fissato: toccalo e sbloccalo per spostarlo.'); return; }
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
   AG.locale = JSON.parse(JSON.stringify(d));
-  AG.drag = { id: p.id, dy: p.y0 - p.el.getBoundingClientRect().top, y: p.y0, cor: f.cor };
+  AG.drag = { id: p.id, dy: p.y0 - p.el.getBoundingClientRect().top, y: p.y0, x: p.x0, cor: f.cor, ultimo: f.cor };
   disegnaAgenda(); agScorri();
 }
 function agMuovi(e) {
@@ -1922,24 +1934,29 @@ function agMuovi(e) {
     if (p.mouse) { if (mosso > 6 && !p.bloccato) agDrag(e); if (!AG.drag) return; }
     else { if (mosso > 10) { clearTimeout(p.t); AG.press = null; } return; }
   }
-  AG.drag.y = e.clientY; agRiordina();
+  AG.drag.y = e.clientY; AG.drag.x = e.clientX; agRiordina();
 }
 function agRiordina() {
   const A = $('#agenda'), D = AG.drag, el = A && A.querySelector('[data-k="' + D.id + '"]'); if (!el) return;
-  const top = D.y - A.getBoundingClientRect().top - D.dy; el.style.top = top + 'px';
-  const d = AG.locale, fila = filaDi(d, D.cor).filter((x) => x.t !== 'partenza'), me = d.b[D.id], altri = fila.filter((x) => x !== me);
-  // Il centro di un bivio sta a metà tra i titoli delle corsie e il primo blocco dopo le corsie.
+  const R = A.getBoundingClientRect(), top = D.y - R.top - D.dy, xF = (D.x || 0) - R.left; el.style.top = top + 'px';
+  const d = AG.locale, me = d.b[D.id], yC = top + 20;
+  // Dove cade il dito: dentro una corsia (si sposta in quella corsia) o nella fila principale.
+  let dest = '';
+  filaDi(d, '').filter((x) => x.t === 'bivio').forEach((bv) => {
+    const co = corsieDi(d, bv.id), hs = co.map((c) => A.querySelector('[data-k="ct-' + c.id + '"]'));
+    if (!hs.every(Boolean)) return;
+    const inizio = Math.min(...hs.map((h) => h.offsetTop)) + 30;
+    const dentro = [...A.querySelectorAll('.ag-bl[data-cor]')].filter((n) => n.dataset.id !== me.id && co.some((c) => c.id === n.dataset.cor));
+    const fine = Math.max(inizio + 50, ...dentro.map((n) => n.offsetTop + n.offsetHeight));
+    if (yC >= inizio && yC <= fine) hs.forEach((h, k) => { if (xF >= h.offsetLeft - 4 && xF <= h.offsetLeft + h.offsetWidth + 4) dest = co[k].id; });
+  });
+  if (dest !== (me.cor || '')) { me.cor = dest; D.cor = dest; me.pos = 1e6; }
+  const fila = filaDi(d, D.cor).filter((x) => x.t !== 'partenza'), altri = fila.filter((x) => x !== me);
   const nodoDi = (x) => A.querySelector('[data-k="' + (x.t === 'bivio' ? 'ct-' + ((corsieDi(d, x.id)[0] || {}).id) : x.id) + '"]');
-  const centro = (x) => {
-    const n = nodoDi(x); if (!n) return 0;
-    if (x.t !== 'bivio') return n.offsetTop + n.offsetHeight / 2;
-    const ff = filaDi(d, D.cor), dopo = ff.slice(ff.indexOf(x) + 1).find((y) => y !== me), nd = dopo ? nodoDi(dopo) : null;
-    const fine = nd ? nd.offsetTop : Math.max(n.offsetTop + 80, ...[...A.querySelectorAll('.ag-bl[data-id]')].filter((e) => e.dataset.id !== me.id).map((e) => e.offsetTop + e.offsetHeight));
-    return (n.offsetTop + fine) / 2;
-  };
-  const i = altri.filter((x) => centro(x) < top + 20).length;
+  const centro = (x) => { const n = nodoDi(x); return !n ? 0 : x.t === 'bivio' ? n.offsetTop + 20 : n.offsetTop + n.offsetHeight / 2; };
+  const i = altri.filter((x) => centro(x) < yC).length;
   const nuovo = altri.slice(); nuovo.splice(i, 0, me);
-  if (nuovo.some((x, j) => x !== fila[j])) { const base = (filaDi(d, D.cor)[0] || {}).t === 'partenza' ? filaDi(d, D.cor)[0].pos : 0; nuovo.forEach((x, j) => { x.pos = base + (j + 1) * 10; }); disegnaAgenda(); }
+  if (nuovo.some((x, j) => x !== fila[j]) || dest !== D.ultimo) { D.ultimo = dest; const f0 = filaDi(d, D.cor)[0], base = f0 && f0.t === 'partenza' ? f0.pos : 0; nuovo.forEach((x, j) => { x.pos = base + (j + 1) * 10; }); disegnaAgenda(); }
 }
 function agScorri() { if (!AG.drag) return; const m = 90; if (AG.drag.y < m) { window.scrollBy(0, -10); agRiordina(); } else if (AG.drag.y > innerHeight - m - 70) { window.scrollBy(0, 10); agRiordina(); } requestAnimationFrame(agScorri); }
 function agFine(e) {
@@ -1948,11 +1965,15 @@ function agFine(e) {
   if (p.tira) { const dur = p.tira.dur, id = p.tira.id; AG.locale = null; if (dur !== p.d0) agScrivi(g, { ['b/' + id + '/dur']: dur }); disegnaAgenda(); return; }
   if (AG.drag) {
     const D = AG.drag, loc = AG.locale; AG.drag = null; AG.locale = null;
-    const fila = filaDi(loc, D.cor), i = fila.findIndex((x) => x.id === D.id), vero = agDati(g), fv = filaDi(vero, D.cor).filter((x) => x.id !== D.id);
-    const prima = i > 0 ? fila[i - 1].id : null, dopo = fila[i + 1] ? fila[i + 1].id : null;
-    const pa = prima ? (vero.b[prima] || {}).pos : null, pb = dopo ? (vero.b[dopo] || {}).pos : null;
-    const ordineVecchio = filaDi(vero, D.cor).map((x) => x.id).join(), ordineNuovo = fila.map((x) => x.id).join();
-    if (ordineVecchio !== ordineNuovo) agScrivi(g, { ['b/' + D.id + '/pos']: posTra(pa, pb != null ? pb : (fv.length ? null : null)) });
+    const me = loc.b[D.id], vero = agDati(g), orig = vero.b[D.id], cor = me.cor || '';
+    const fila = filaDi(loc, cor), i = fila.findIndex((x) => x.id === D.id);
+    const prima = fila.slice(0, i).reverse().find((x) => vero.b[x.id]), dopo = fila.slice(i + 1).find((x) => vero.b[x.id]);
+    const cambiaCor = (orig.cor || '') !== cor, cambiaOrdine = filaDi(vero, cor).map((x) => x.id).join() !== fila.map((x) => x.id).join();
+    if (orig && (cambiaCor || cambiaOrdine)) {
+      const patch = { ['b/' + D.id + '/pos']: posTra(prima ? vero.b[prima.id].pos : null, dopo ? vero.b[dopo.id].pos : null) };
+      if (cambiaCor) { patch['b/' + D.id + '/cor'] = cor; if (orig.cor) pulisciCorsia(vero, orig.cor, D.id, patch); }
+      agScrivi(g, patch);
+    }
     disegnaAgenda(); return;
   }
   if (!p.bloccato && e.type === 'pointerup') agApri(p.id);
@@ -2036,14 +2057,7 @@ function azioneAgenda(az, el) {
   }
   if (az === 'agTogli') {
     const patch = { ['b/' + it.id]: null };
-    if (it.cor) {
-      const resto = filaDi(d, it.cor).filter((x) => x.id !== it.id), co = d.cor[it.cor];
-      if (!resto.length) {
-        const altre = corsieDi(d, co.biv).filter((c) => c.id !== it.cor);
-        patch['cor/' + it.cor] = null; patch['ci/' + it.cor] = null;
-        if (altre.length < 2) { const biv = d.b[co.biv]; altre.forEach((c) => { filaDi(d, c.id).forEach((x, n) => { patch['b/' + x.id + '/cor'] = ''; patch['b/' + x.id + '/pos'] = biv.pos + (n + 1) / 100; }); patch['cor/' + c.id] = null; patch['ci/' + c.id] = null; }); patch['b/' + co.biv] = null; }
-      }
-    }
+    if (it.cor) pulisciCorsia(d, it.cor, it.id, patch);
     agScrivi(g, patch); agChiudi(true); return true;
   }
   if (az === 'agDividi') {
