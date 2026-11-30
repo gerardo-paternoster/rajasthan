@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-30.3';
+const VERSIONE = '2026-11-30.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1540,9 +1540,36 @@ function tratto(a, b) {
   // Tarato il 30/11 su distanze e tempi stradali (Bikaner–Kolayat 51 km, Kolayat–Phalodi 119 km, Phalodi–Jaisalmer circa 165 km): oltre 30 km strada +20% e 60 km/h.
   const km = d * (d > 30 ? 1.2 : 1.35); return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : d > 30 ? 60 : 45) * 60 / 5) * 5) };
 }
+// Tempi di Google Maps per i tratti in pulmino (Routes API): durata prevista per quel giorno e quell'ora, col traffico tipico.
+// Tenuti sul telefono come gli altri dati di Google (al massimo 30 giorni); finché non arrivano vale la stima.
+const ROTTE_IN_CORSO = {};
+let ROTTE_CHIEDI = false;
+function chiaveRotta(a, b, data, min) { return 'r:' + a[0].toFixed(3) + ',' + a[1].toFixed(3) + '>' + b[0].toFixed(3) + ',' + b[1].toFixed(3) + '@' + data + 'T' + String(Math.floor(min / 60)).padStart(2, '0'); }
+function trattoStrada(a, b, data, min) {
+  const t = tratto(a, b); if (!t || t.tipo !== 'pulmino' || t.km < 3 || !data) return t;
+  const k = chiaveRotta(a, b, data, min), x = gp(k);
+  if (x && x.min) return { tipo: 'pulmino', km: x.km, min: Math.max(5, Math.round(x.min / 5) * 5), g: true };
+  if (ROTTE_CHIEDI && PLACES_KEY && navigator.onLine && !ROTTE_IN_CORSO[k] && Object.keys(ROTTE_IN_CORSO).length < 12) chiediRotta(k, a, b, data, min);
+  return t;
+}
+async function chiediRotta(k, a, b, data, min) {
+  ROTTE_IN_CORSO[k] = true;
+  const punto = (c) => ({ location: { latLng: { latitude: c[0], longitude: c[1] } } });
+  const quando = data + 'T' + String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(Math.floor(min % 60)).padStart(2, '0') + ':00+05:30';
+  const prova = async (conOra) => {
+    const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': PLACES_KEY, 'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters' },
+      body: JSON.stringify(Object.assign({ origin: punto(a), destination: punto(b), travelMode: 'DRIVE', languageCode: 'it' }, conOra && new Date(quando) > new Date() ? { routingPreference: 'TRAFFIC_AWARE', departureTime: quando } : {}))
+    });
+    const j = await r.json(); const ro = r.ok && j.routes && j.routes[0];
+    return ro && ro.duration ? { min: parseInt(ro.duration, 10) / 60, km: (ro.distanceMeters || 0) / 1000 } : null;
+  };
+  try { const x = (await prova(true)) || (await prova(false)); if (x) { gpSalva(k, x); disegnaSePossibile(); } } catch (e) {}
+  setTimeout(() => { delete ROTTE_IN_CORSO[k]; }, 60000);
+}
 function htmlTratto(t) {
   if (!t) return '<li class="tratto ignoto" aria-label="Spostamento"><span class="tr-ico"></span><span>Spostamento</span></li>';
-  return '<li class="tratto ' + t.tipo + '"><span class="tr-ico">' + ICO[t.tipo] + '</span><span>' + (t.tipo === 'piedi' ? 'A piedi' : 'In pulmino') + ', circa ' + fmtMin(t.min) + ' <span class="tenue">(' + fmtDist(t.km) + ')</span></span></li>';
+  return '<li class="tratto ' + t.tipo + '"><span class="tr-ico">' + ICO[t.tipo] + '</span><span>' + (t.tipo === 'piedi' ? 'A piedi' : 'In pulmino') + ', circa ' + fmtMin(t.min) + ' <span class="tenue">(' + fmtDist(t.km) + (t.g ? ', Google Maps' : ', stima') + ')</span></span></li>';
 }
 // Riassunto: zone da girare a piedi (soste unite da tratti a piedi) e tratti in pulmino.
 function riassuntoTratti(coords) {
@@ -1686,7 +1713,7 @@ function calcolaGiornata(g) {
   let t = aMin(vincente(g, F[0]).o.ora) || 510, pos = prima ? [prima.lat, prima.lon] : null;
   const righe = [], avvisi = [], blocchi = [];
   let guida = 0, pranzoFatto = false;
-  const vai = (c, nome) => { if (!pos || !c) { pos = c || pos; return; } const tr = tratto(pos, c); if (tr) { righe.push({ tipo: 'tratto', tr, ora: t }); t += tr.min; if (tr.tipo === 'pulmino') guida += tr.min; } pos = c; };
+  const vai = (c, nome) => { if (!pos || !c) { pos = c || pos; return; } const tr = trattoStrada(pos, c, g.data, t); if (tr) { righe.push({ tipo: 'tratto', tr, ora: t }); t += tr.min; if (tr.tipo === 'pulmino') guida += tr.min; } pos = c; };
   const visita = (s, f) => {
     const p = postoSosta(s); if (!p) return;
     const c = coordPosto(p); vai(c, p.n);
@@ -1782,7 +1809,7 @@ function vistaItinerari(arg) {
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da scegliere in questo giorno.</p></div>', dopo: centraStriscia };
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
-  const c = calcolaGiornata(g);
+  ROTTE_CHIEDI = true; const c = calcolaGiornata(g); ROTTE_CHIEDI = false;
   h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma si compone da solo con le scelte di tutti: in ogni parte della giornata tocca "Ci sto" sull\'opzione che preferisci. Vale quella con più persone; chi vuole fa altro.</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   if (c.avvisi.length) h += '<div class="avvisi-g">' + c.avvisi.map((a) => '<p>' + esc(a) + '</p>').join('') + '</div>';
@@ -1795,7 +1822,7 @@ function vistaItinerari(arg) {
   const tutte = c.righe.filter((r) => r.p).map((r) => r.s);
   const up = urlPercorso(tutte);
   if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a></p>';
-  h += '<p class="pie">Orari stimati: spostamenti calcolati in linea d\'aria (strada +20–35%, pulmino 45–60 km/h fuori città), visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
+  h += '<p class="pie">Tratti in pulmino: tempi di Google Maps per quel giorno e quell\'ora, col traffico tipico; dove manca la rete vale una stima in linea d\'aria. Visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
   return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); if (fa) { const el = document.getElementById('f-' + fa); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } } } };
 }
 // Proposta per una fascia: #proponi/data/fascia[/id da modificare]
