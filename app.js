@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.1';
+const VERSIONE = '2026-12-01.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1928,7 +1928,15 @@ function agRiordina() {
   const A = $('#agenda'), D = AG.drag, el = A && A.querySelector('[data-k="' + D.id + '"]'); if (!el) return;
   const top = D.y - A.getBoundingClientRect().top - D.dy; el.style.top = top + 'px';
   const d = AG.locale, fila = filaDi(d, D.cor).filter((x) => x.t !== 'partenza'), me = d.b[D.id], altri = fila.filter((x) => x !== me);
-  const centro = (x) => { const n = A.querySelector('[data-k="' + (x.t === 'bivio' ? 'ct-' + ((corsieDi(d, x.id)[0] || {}).id) : x.id) + '"]'); return n ? n.offsetTop + n.offsetHeight / 2 : 0; };
+  // Il centro di un bivio sta a metà tra i titoli delle corsie e il primo blocco dopo le corsie.
+  const nodoDi = (x) => A.querySelector('[data-k="' + (x.t === 'bivio' ? 'ct-' + ((corsieDi(d, x.id)[0] || {}).id) : x.id) + '"]');
+  const centro = (x) => {
+    const n = nodoDi(x); if (!n) return 0;
+    if (x.t !== 'bivio') return n.offsetTop + n.offsetHeight / 2;
+    const ff = filaDi(d, D.cor), dopo = ff[ff.indexOf(x) + 1], nd = dopo && dopo !== me ? nodoDi(dopo) : null;
+    const fine = nd ? nd.offsetTop : n.offsetTop + 240;
+    return (n.offsetTop + fine) / 2;
+  };
   const i = altri.filter((x) => centro(x) < top + 20).length;
   const nuovo = altri.slice(); nuovo.splice(i, 0, me);
   if (nuovo.some((x, j) => x !== fila[j])) { const base = (filaDi(d, D.cor)[0] || {}).t === 'partenza' ? filaDi(d, D.cor)[0].pos : 0; nuovo.forEach((x, j) => { x.pos = base + (j + 1) * 10; }); disegnaAgenda(); }
