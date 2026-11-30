@@ -1933,8 +1933,8 @@ function agRiordina() {
   const centro = (x) => {
     const n = nodoDi(x); if (!n) return 0;
     if (x.t !== 'bivio') return n.offsetTop + n.offsetHeight / 2;
-    const ff = filaDi(d, D.cor), dopo = ff[ff.indexOf(x) + 1], nd = dopo && dopo !== me ? nodoDi(dopo) : null;
-    const fine = nd ? nd.offsetTop : n.offsetTop + 240;
+    const ff = filaDi(d, D.cor), dopo = ff.slice(ff.indexOf(x) + 1).find((y) => y !== me), nd = dopo ? nodoDi(dopo) : null;
+    const fine = nd ? nd.offsetTop : Math.max(n.offsetTop + 80, ...[...A.querySelectorAll('.ag-bl[data-id]')].filter((e) => e.dataset.id !== me.id).map((e) => e.offsetTop + e.offsetHeight));
     return (n.offsetTop + fine) / 2;
   };
   const i = altri.filter((x) => centro(x) < top + 20).length;
