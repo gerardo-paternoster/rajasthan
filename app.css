@@ -794,3 +794,15 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .toast.su { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s, opacity .3s; }
 :root[data-tema="scuro"] .ag-bl.pasto { color: #fdba74; }
 @media (prefers-reduced-motion: reduce) { .ag-bl, .ag-foglio, .toast { transition: none; } .ag-di { animation: none; } }
+
+/* Agenda per città (1/12) */
+.ag-citta { position: absolute; z-index: 0; border-radius: 14px; background: color-mix(in srgb, var(--citta) 9%, var(--foglio)); border-left: 5px solid var(--citta); transition: top .25s, height .25s; }
+.ag-citta.vuota { background: transparent; border-left-style: dashed; }
+.ag-citta-t { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; }
+.ag-citta-t b { font: 700 15px/1.1 var(--testo); color: var(--citta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-citta-t span { font-size: 13px; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ag-piu { margin-left: auto; width: 32px; height: 28px; border-radius: 14px; border: 1.5px solid var(--citta); background: var(--foglio); color: var(--citta); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ag-piu svg { width: 16px; height: 16px; }
+.ag-bl.notte { background: color-mix(in srgb, var(--c) 18%, var(--foglio)); color: var(--inchiostro); border: 2px dashed var(--c); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.ag-bl.notte b { flex: none; max-width: 60%; }
+.ag-bl.notte small { overflow: hidden; text-overflow: ellipsis; }
