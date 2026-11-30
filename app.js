@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-30.4';
+const VERSIONE = '2026-11-30.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -97,6 +97,7 @@ const ICO = {
   campana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 23H20"/></svg>',
   mappa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  lucchetto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   sole: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 14H2M22 14h-2.5M6.3 8.3 4.8 6.8M17.7 8.3l1.5-1.5M3 19h18"/></svg>',
   posate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-2.5 4-2.5 7H16v11"/></svg>',
   bussola: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>'
@@ -1100,7 +1101,18 @@ function gruppo() {
   if (!GRV) { GRV = JSON.parse(JSON.stringify(GR || {})); Object.keys(coda).forEach((k) => impostaIn(GRV, k, coda[k])); }
   return GRV;
 }
-function grScrivi(campi) { Object.assign(coda, campi); LS.set('rj.grCoda', coda); GRV = null; clearTimeout(timerGr); timerGr = setTimeout(grSincronizza, 800); }
+function grScrivi(campi, subito) { Object.assign(coda, campi); LS.set('rj.grCoda', coda); GRV = null; clearTimeout(timerGr); timerGr = setTimeout(grSincronizza, subito ? 150 : 800); }
+// Firebase rifiuta un invio con percorsi uno dentro l'altro: si fondono nel percorso più alto.
+function compatta(invio) {
+  const out = {};
+  Object.keys(invio).forEach((k) => {
+    const sopra = Object.keys(out).find((a) => k.startsWith(a + '/'));
+    if (sopra) { if (out[sopra] === null || typeof out[sopra] !== 'object') out[sopra] = {}; impostaIn(out[sopra], k.slice(sopra.length + 1), invio[k]); return; }
+    Object.keys(out).forEach((a) => { if (a.startsWith(k + '/')) delete out[a]; });
+    out[k] = invio[k] && typeof invio[k] === 'object' ? JSON.parse(JSON.stringify(invio[k])) : invio[k];
+  });
+  return out;
+}
 function grUrl(tok) { return FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo()) + '.json?auth=' + encodeURIComponent(tok); }
 async function grSincronizza() {
   if (!FIREBASE_DB || !codiceGruppo() || !ACC || grInCorso || !navigator.onLine) return;
@@ -1111,7 +1123,7 @@ async function grSincronizza() {
     Object.keys(coda).forEach((k) => { const m = /^cose\/([^/]+)\/fatti\//.exec(k); if (m && !/^b-/.test(m[1]) && !((GR.cose || {})[m[1]]) && !coda['cose/' + m[1]]) delete coda[k]; });
     const invio = Object.assign({}, coda);
     if (Object.keys(invio).length) {
-      const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(invio) });
+      const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(compatta(invio)) });
       if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
       Object.keys(invio).forEach((k) => { if (JSON.stringify(coda[k]) === JSON.stringify(invio[k])) delete coda[k]; });
       LS.set('rj.grCoda', coda);
@@ -1633,261 +1645,413 @@ function giornoItinerari(arg) {
 }
 const fmtGg = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric' });
 const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'short' });
-/* ---------- Programma del giorno a fasce (30/11) ----------
-   Ogni giorno è una sequenza di fasce. Le parti fisse vengono dal programma del coordinatore (tappe del giorno, in ordine);
-   in ogni fascia ci sono opzioni (quelle dell'app, id "b-…", e quelle proposte dal gruppo) e ognuno tocca "Ci sto".
-   Nessuno decide: vale l'opzione con più persone (a parità, quella che viene prima); senza scelte vale quella dell'app.
-   Database: giornate/{data}/{fascia}/{id} = {t, soste [{tappa, id}], ora, nota, autore {id, n}, ts};
-             scelte/{data}/{fascia}/{uid} = id dell'opzione. */
-const ORE_PARTENZA = [['07:30', 'Presto, per non perdere luce'], ['08:00', ''], ['08:30', ''], ['09:00', 'Con calma, dopo colazione'], ['09:30', 'Molto con calma']];
-function giornoPrima(g) { const i = CONT.giorni.indexOf(g); for (let j = i - 1; j >= 0; j--) { const t = tappaDelGiorno(CONT.giorni[j]); if (t) return t; } return CONT.tappe[0] && CONT.tappe[0].notte !== false && g.tappe[0] !== CONT.tappe[0].id ? CONT.tappe[0] : null; }
-function fasceDi(g) {
-  const ts = g.tappe.map(tappa).filter(Boolean); if (!ts.length) return [];
-  const arrivo = ts[ts.length - 1], prima = giornoPrima(g), trasf = ts.length > 1 || (prima && prima.id !== arrivo.id);
-  const out = [{ k: 'partenza', tipo: 'ora', t: trasf ? 'Partenza' : 'Si esce' }];
-  if (trasf) {
-    ts.slice(0, -1).forEach((t, i) => out.push({ k: 's-' + t.id, tipo: 'luoghi', tappe: [t.id], t: i === 0 && t.notte !== false && (!prima || prima.id === t.id) ? 'Prima di partire, a ' + t.nome : 'Sosta a ' + t.nome, sosta: t.notte === false, primaDi: t.notte !== false }));
-    out.push({ k: 'pranzo', tipo: 'pasto', pasto: 'pranzo', t: 'Pranzo', tappe: ts.map((t) => t.id) });
-    out.push({ k: 'arrivo', tipo: 'luoghi', t: 'Arrivati a ' + arrivo.nome, tappe: [arrivo.id] });
-  } else {
-    out.push({ k: 'mattina', tipo: 'luoghi', t: 'Mattina', tappe: [arrivo.id] });
-    out.push({ k: 'pranzo', tipo: 'pasto', pasto: 'pranzo', t: 'Pranzo', tappe: [arrivo.id] });
-    out.push({ k: 'pomeriggio', tipo: 'luoghi', t: 'Pomeriggio', tappe: [arrivo.id] });
-  }
-  out.push({ k: 'tramonto', tipo: 'luoghi', t: 'Tramonto', tappe: [arrivo.id], tramonto: true });
-  out.push({ k: 'cena', tipo: 'pasto', pasto: 'cena', t: 'Cena', tappe: [arrivo.id] });
-  return out;
-}
-function vedereDi(tid) { const t = tappa(tid); return t ? postiDi(tid, 'v').map((p) => Object.assign({}, p, { dur: p.dur || 60 })) : []; }
-function sostaDi(p) { return { tappa: p.tappa, id: p.id }; }
-// Opzioni dell'app per una fascia.
-function opzioniBase(g, f) {
-  if (f.tipo === 'ora') return ORE_PARTENZA.map(([o, n]) => ({ id: 'b-' + o.replace(':', ''), ora: o, t: o, nota: n, base: true }));
-  if (f.tipo === 'pasto') {
-    const l = [];
-    f.tappe.forEach((tid) => postiDi(tid, 'm').forEach((p) => { if (!p.pasti || p.pasti.indexOf(f.pasto) >= 0 || p.pasti.indexOf('spuntino') >= 0 && f.pasto === 'pranzo') l.push(p); }));
-    const prime = f.pasto === 'pranzo' && f.tappe.length > 1 ? [{ id: 'b-veloce', t: 'Veloce, lungo la strada', nota: 'Un dhaba o qualcosa al volo dove capita, circa mezz\'ora.', base: true }] : [];
-    return prime.concat(l.slice(0, 12).map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], nota: p.cosa || '', base: true })));
-  }
-  const v = [];
-  f.tappe.forEach((tid) => vedereDi(tid).forEach((p) => v.push(p)));
-  if (f.tramonto) {
-    const luoghi = v.filter((p) => p.quando === 'tramonto').map((p) => ({ id: 'b-' + p.id, t: p.n, soste: [sostaDi(p)], base: true }));
-    return giorniTrasf(g) ? [{ id: 'b-niente', t: 'In viaggio o in albergo', base: true }].concat(luoghi) : luoghi;
-  }
-  if (f.sosta) {
-    const tutti = v.filter((p) => p.quando !== 'tramonto' || f.k.indexOf('bada') >= 0);
-    const o = [];
-    if (tutti.length) o.push({ id: 'b-tutto', t: tutti.length > 1 ? 'Tutto: ' + tutti.map((p) => p.n).join(', ') : tutti[0].n, soste: tutti.map(sostaDi), base: true });
-    if (tutti.length > 1) o.push({ id: 'b-breve', t: 'Solo ' + tutti[0].n, soste: [sostaDi(tutti[0])], base: true });
-    o.push({ id: 'b-salta', t: 'Non ci fermiamo', base: true });
-    return o;
-  }
-  if (f.primaDi) return [{ id: 'b-niente', t: 'Niente, si parte subito', base: true }];
-  return [];
-}
-function giorniTrasf(g) { return fasceDi(g).some((f) => f.k === 'arrivo'); }
-function opzioniDi(g, f) {
-  const db = ((gruppo().giornate || {})[g.data] || {})[f.k] || {};
-  const prop = Object.entries(db).filter(([, o]) => o).map(([id, o]) => Object.assign({}, o, { id })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  return opzioniBase(g, f).concat(prop);
-}
-function sceltaDi(data, k, chi) { return (((gruppo().scelte || {})[data] || {})[k] || {})[chi || io().id] || ''; }
-function chiSta(data, k, oid) { const s = ((gruppo().scelte || {})[data] || {})[k] || {}; return Object.keys(s).filter((u) => s[u] === oid); }
-// Opzione che vale: la più scelta; a parità la prima; senza scelte quella dell'app (per la partenza nessuna: si usa 8:30).
-function vincente(g, f) {
-  const l = opzioniDi(g, f).map((o, i) => ({ o, i, n: chiSta(g.data, f.k, o.id).length }));
-  const c = l.filter((x) => x.n).sort((a, b) => b.n - a.n || a.i - b.i);
-  if (c.length) return { o: c[0].o, n: c[0].n, pari: c.length > 1 && c[1].n === c[0].n, scelta: true };
-  if (f.tipo === 'ora') return { o: { id: '', ora: '08:30', t: '08:30' }, n: 0, scelta: false, dafare: true };
-  return l.length ? { o: l[0].o, n: 0, scelta: false } : null;
-}
+/* ---------- Agenda del giorno (30/11 notte) ----------
+   Un programma condiviso per ogni giorno, che tutti modificano dal vivo: blocchi (visita, pausa, pasto) in fila con gli
+   spostamenti calcolati in mezzo, orari fissati, "corsie" quando il gruppo si divide.
+   Database: agenda/{data} = { inizio: true, b: {id: blocco}, cor: {id: {n, biv, pos}}, ci: {corsia: {uid: true}} }
+     blocco = { t: partenza|visita|pausa|pasto|bivio, n, c [lat, lon], rif {tappa, id}, dur, pos, cor ('' = fila principale),
+                lock, ora, nonPrima, col, tram, mod {u, n, ts} }
+   Finché nessuno modifica, vale il modello calcolato dal programma (id fissi); alla prima modifica il modello va nel database.
+   presenza/{data}/{uid} = {n, ts}: chi sta guardando il giorno. */
 const aMin = (s) => { const m = /(\d{1,2}):(\d{2})/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.round(m) % 60).padStart(2, '0');
 const arrot = (m) => Math.round(m / 5) * 5;
-// Calcolo degli orari: partenza, spostamenti (stima: strada = linea d'aria +35%, pulmino 45 km/h fuori città), visite, pasti, tramonto.
-function calcolaGiornata(g) {
-  const F = fasceDi(g); if (!F.length) return null;
-  const arrivo = tappa(g.tappe[g.tappe.length - 1]), prima = giornoPrima(g) || tappa(g.tappe[0]);
-  const tram = aMin(sole(g.data, arrivo.lat, arrivo.lon, false));
-  let t = aMin(vincente(g, F[0]).o.ora) || 510, pos = prima ? [prima.lat, prima.lon] : null;
-  const righe = [], avvisi = [], blocchi = [];
-  let guida = 0, pranzoFatto = false;
-  const vai = (c, nome) => { if (!pos || !c) { pos = c || pos; return; } const tr = trattoStrada(pos, c, g.data, t); if (tr) { righe.push({ tipo: 'tratto', tr, ora: t }); t += tr.min; if (tr.tipo === 'pulmino') guida += tr.min; } pos = c; };
-  const visita = (s, f) => {
-    const p = postoSosta(s); if (!p) return;
-    const c = coordPosto(p); vai(c, p.n);
-    if (f && f.tramonto && tram) { const ini = tram - Math.min(p.dur || 45, 60) + 10; if (t < ini - 20) { righe.push({ tipo: 'attesa', ora: t, min: ini - t }); t = ini; } }
-    const dur = p.tipo === 'v' ? p.dur || 60 : (f && f.pasto === 'cena' ? 75 : 60);
-    righe.push({ tipo: 'posto', p, s, ora: t, dur, k: f ? f.k : '' });
-    if (p.orari) { const a = aMin(p.orari[0]), b = aMin(p.orari[1]); if (a && t < a) avvisi.push(p.n + ' apre alle ' + p.orari[0] + ': si arriva prima.'); if (b && t + dur > b) avvisi.push(p.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.'); }
-    if (p.quando === 'tramonto' && tram && !(f && f.tramonto) && Math.abs(t + dur / 2 - tram) > 60) avvisi.push(p.n + ' rende meglio al tramonto (' + hhmm(tram) + '): qui ci si passa alle ' + hhmm(t) + '.');
-    t += dur;
-  };
-  const pranzo = (f) => {
-    if (pranzoFatto) return; pranzoFatto = true;
-    const w = vincente(g, f), ini = righe.length;
-    if (!w) { blocchi.push({ f, w, da: ini, a: ini }); return; }
-    if (w.o.soste && w.o.soste.length) visita(w.o.soste[0], f);
-    else { righe.push({ tipo: 'pasto', t: w.o.t, ora: t, dur: w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60, k: f.k }); t += w.o.id === 'b-veloce' && f.tappe.length > 1 ? 30 : 60; }
-    blocchi.push({ f, w, da: ini, a: righe.length });
-  };
-  const fP = F.find((f) => f.k === 'pranzo');
-  const tappaPranzo = (() => { const w = fP && vincente(g, fP); return w && w.o.soste && w.o.soste[0] ? normSosta(w.o.soste[0]).tappa : ''; })();
-  F.slice(1).forEach((f) => {
-    if (f.k === 'pranzo') { if (!pranzoFatto && !giorniTrasf(g)) pranzo(f); return; }
-    if (f.k === 'arrivo' && !pranzoFatto && (!tappaPranzo || tappaPranzo === arrivo.id)) pranzo(fP);
-    if (f.k === 'tramonto' && !pranzoFatto) pranzo(fP);
-    if (f.k === 'cena') { t = Math.max(t, 19 * 60 + 30); }
-    const w = vincente(g, f), ini = righe.length;
-    if (f.k === 'arrivo') { vai([arrivo.lat, arrivo.lon]); righe.push({ tipo: 'arrivo', t: arrivo.nome, ora: t }); }
-    (w && w.o.soste || []).forEach((s) => visita(s, f));
-    if (w && f.tipo === 'pasto' && !(w.o.soste || []).length && f.k === 'cena') righe.push({ tipo: 'pasto', t: w.o.t, ora: t, dur: 0, k: f.k });
-    blocchi.push({ f, w, da: ini, a: righe.length });
-    // Pranzo lungo la strada: dopo la sosta della tappa scelta, oppure dopo la prima sosta che finisce dopo le 12:30.
-    if (giorniTrasf(g) && !pranzoFatto && f.k.startsWith('s-') && ((tappaPranzo && f.tappe[0] === tappaPranzo) || (!tappaPranzo && t >= 12 * 60 + 30))) pranzo(fP);
-  });
-  if (giorniTrasf(g)) {
-    const ia = righe.findIndex((r) => r.tipo === 'arrivo');
-    if (ia >= 0) { const r = righe[ia]; if (tram && r.ora > tram + 30) avvisi.push('Si arriva a ' + arrivo.nome + ' col buio, verso le ' + hhmm(arrot(r.ora)) + '.'); }
-    if (guida > 7 * 60) avvisi.push('Circa ' + fmtMin(arrot(guida)) + ' di pulmino: giornata pesante.');
+const AG_PPM = 1.5; // pixel per minuto
+function giornoPrima(g) { const i = CONT.giorni.indexOf(g); for (let j = i - 1; j >= 0; j--) { const t = tappaDelGiorno(CONT.giorni[j]); if (t) return t; } return CONT.tappe[0] && CONT.tappe[0].notte !== false && g.tappe[0] !== CONT.tappe[0].id ? CONT.tappe[0] : null; }
+function vedereDi(tid) { return tappa(tid) ? postiDi(tid, 'v') : []; }
+function tramontoDi(g) { const t = tappaDelGiorno(g) || tappa(g.tappe[g.tappe.length - 1]); return t ? aMin(sole(g.data, t.lat, t.lon, false)) : null; }
+function giornoTrasf(g) { const ts = g.tappe; const prima = giornoPrima(g); return ts.length > 1 || !!(prima && prima.id !== ts[ts.length - 1]); }
+function bloccoVisita(p, extra) {
+  const t = tappa(p.tappa) || {}, c = coordPosto(p) || [t.lat, t.lon];
+  return Object.assign({ id: 'v-' + p.id, t: 'visita', n: p.n, rif: { tappa: p.tappa, id: p.id }, c, dur: p.dur || 60, col: t.colore || '' }, p.quando === 'tramonto' ? { tram: true } : {}, extra || {});
+}
+// Modello di partenza dal programma del coordinatore.
+function modelloGiorno(g) {
+  const ts = g.tappe.map(tappa).filter(Boolean); if (!ts.length) return null;
+  const arrivo = ts[ts.length - 1], prima = giornoPrima(g) || ts[0], trasf = giornoTrasf(g), tram = tramontoDi(g);
+  const b = {}; let pos = 0;
+  const add = (x) => { if (b[x.id]) return; x.pos = (pos += 10); x.cor = ''; b[x.id] = x; };
+  add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
+  if (trasf) {
+    ts.forEach((t, i) => { if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereDi(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p, p.quando === 'tramonto' && tram ? { nonPrima: tram - 35 } : {}))); });
+    // All'arrivo il tramonto solo se il luogo è in città (non le dune a 40 km).
+    const tp = vedereDi(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8);
+    if (tp) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
+  } else {
+    let tot = 0;
+    vedereDi(arrivo.id).filter((p) => !p.quando).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
+    const tp = vedereDi(arrivo.id).find((p) => p.quando === 'tramonto');
+    if (tp && tram) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
   }
-  return { righe, avvisi, blocchi, tram, guida, F, fine: t, partenza: vincente(g, F[0]) };
+  add({ id: 'cena', t: 'pasto', n: 'Cena', c: [arrivo.lat, arrivo.lon], dur: 75, nonPrima: 19 * 60 + 30 });
+  // Pranzo prima del primo blocco che comincerebbe dopo le 12:15.
+  const d = { inizio: false, b, cor: {}, ci: {} }, sim = calcolaAgenda(g, d, true);
+  const dopo = sim.out.find((x) => x.it && x.lane == null && x.it.t !== 'partenza' && x.t >= 12 * 60 + 15);
+  const fila = Object.values(b).sort((x, y) => x.pos - y.pos), i = dopo ? fila.indexOf(dopo.it) : fila.length - 1, prec = fila[Math.max(0, i - 1)];
+  b.pranzo = { id: 'pranzo', t: 'pasto', n: trasf ? 'Pranzo lungo la strada' : 'Pranzo', c: prec.c, dur: trasf ? 40 : 60, cor: '', pos: (prec.pos + fila[i].pos) / 2 };
+  return d;
+}
+function agDati(g) {
+  const db = ((gruppo().agenda || {})[g.data]);
+  if (db && db.inizio) return { inizio: true, b: db.b || {}, cor: db.cor || {}, ci: db.ci || {} };
+  return modelloGiorno(g);
+}
+function filaDi(d, cor) { return Object.values(d.b).filter((x) => x && (x.cor || '') === cor).sort((a, b) => a.pos - b.pos); }
+function corsieDi(d, biv) { return Object.entries(d.cor).filter(([, c]) => c && c.biv === biv).map(([id, c]) => Object.assign({ id }, c)).sort((a, b) => a.pos - b.pos); }
+// Calcolo degli orari: spostamenti (Google Maps se c'è, altrimenti stima), attese davanti agli orari fissi e al tramonto, avvisi.
+function calcolaAgenda(g, d, senzaGoogle) {
+  const out = [], avv = [], tram = tramontoDi(g), arrivo = tappa(g.tappe[g.tappe.length - 1]);
+  let t = 510, pos = null, guida = 0, strada = 0, finePulmino = null;
+  const spost = (a, b, quando) => senzaGoogle ? tratto(a, b) : trattoStrada(a, b, g.data, quando);
+  const metti = (it, lane, conta) => {
+    if (it.t === 'partenza') { t = it.ora; pos = it.c; out.push({ k: it.id, it, t, dur: 0, lane }); return; }
+    if (pos && it.c) { const tr = spost(pos, it.c, t); if (tr) { out.push({ k: 'sp-' + it.id, sp: tr, t, dur: tr.min, lane }); t += tr.min; if (tr.tipo === 'pulmino' && conta) { guida += tr.min; strada += tr.km; finePulmino = t; } } }
+    if (it.c) pos = it.c;
+    const fisso = it.lock ? it.ora : it.nonPrima;
+    if (fisso != null && t < fisso - 5) { out.push({ k: 'at-' + it.id, attesa: fisso - t, t, dur: fisso - t, lane, perche: it.tram && !it.lock ? 'Tempo libero prima del tramonto' : 'Tempo libero' }); t = fisso; }
+    if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
+    const p = it.rif && postoSosta(it.rif);
+    if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0] + '.' }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.' }); }
+    if (it.tram && tram && (t > tram + 10 || t + it.dur < tram - 40)) avv.push({ id: it.id, txt: it.n + ' rende al tramonto (' + hhmm(tram) + '): ci sei ' + hhmm(arrot(t)) + '–' + hhmm(arrot(t + it.dur)) + '.' });
+    out.push({ k: it.id, it, t, dur: it.dur, lane });
+    t += it.dur;
+  };
+  const fila = filaDi(d, '');
+  fila.forEach((it, i) => {
+    if (it.t !== 'bivio') return metti(it, null, true);
+    const t0 = t, p0 = pos, fine = [], dopo = fila[i + 1], co = corsieDi(d, it.id);
+    co.forEach((c, li) => {
+      t = t0; pos = p0; out.push({ k: 'ct-' + c.id, testa: c, t: t0, lane: li, n: co.length });
+      filaDi(d, c.id).forEach((x) => metti(x, li, li === 0));
+      if (dopo && pos && dopo.c) { const tr = spost(pos, dopo.c, t); if (tr) { out.push({ k: 'sp-' + c.id, sp: tr, t, dur: tr.min, lane: li }); t += tr.min; if (!li && tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; } } }
+      fine.push(t);
+    });
+    if (fine.length) { t = Math.max(...fine); pos = dopo && dopo.c ? dopo.c : pos; out.push({ k: 'bv-' + it.id, bivio: it, t: t0, n: co.length }); }
+    if (dopo && dopo.c) pos = dopo.c;
+  });
+  const trasf = giornoTrasf(g);
+  if (trasf && finePulmino && tram && finePulmino > tram + 30) avv.push({ txt: 'Ultimo tratto in pulmino col buio: si arriva verso le ' + hhmm(arrot(finePulmino)) + '.' });
+  if (guida > 7 * 60) avv.push({ txt: 'Circa ' + fmtMin(arrot(guida)) + ' di pulmino: giornata pesante.' });
+  return { out, avv, guida, strada, fine: t, tram, arrivo, finePulmino, trasf };
 }
 function riassuntoGiornata(g) {
-  const c = calcolaGiornata(g); if (!c) return '';
-  const a = c.righe.find((r) => r.tipo === 'arrivo');
-  return (c.partenza.dafare ? 'Partenza da decidere' : (giorniTrasf(g) ? 'Partenza ' : 'Si esce alle ') + c.partenza.o.ora) + (a ? ', arrivo a ' + a.t + ' verso le ' + hhmm(arrot(a.ora)) : '') + (c.guida > 30 ? ', circa ' + fmtMin(arrot(c.guida)) + ' di pulmino' : '');
+  const d = agDati(g); if (!d) return '';
+  const c = calcolaAgenda(g, d), p = d.b.partenza;
+  return (c.trasf ? 'Partenza ' : 'Si esce alle ') + (p ? hhmm(p.ora) : '8:30') + (c.trasf && c.finePulmino ? ', arrivo a ' + c.arrivo.nome + ' verso le ' + hhmm(arrot(c.finePulmino)) : '') + (c.guida > 30 ? ', circa ' + fmtMin(arrot(c.guida)) + ' di pulmino' : '');
 }
-function htmlRiga(r) {
-  if (r.tipo === 'tratto') return htmlTratto(r.tr);
-  if (r.tipo === 'attesa') return '<li class="tratto attesa"><span class="tr-ico">' + ICO.sole + '</span><span>Tempo libero fino al tramonto, circa ' + fmtMin(arrot(r.min)) + '</span></li>';
-  const ora = '<span class="ora">' + hhmm(arrot(r.ora)) + '</span>';
-  if (r.tipo === 'arrivo') return '<li class="sosta arrivo">' + ora + '<div><b>Arrivo a ' + esc(r.t) + '</b></div></li>';
-  if (r.tipo === 'pasto') return '<li class="sosta">' + ora + '<div><b><span class="num t-m">' + ICO.posate + '</span>' + esc(r.t) + '</b></div></li>';
-  const p = r.p, vic = p.tipo === 'v' ? vicinoA_(p.tappa, p.id, 'm').slice(0, 3) : [];
-  return '<li class="sosta">' + ora + '<div><b><span class="num t-' + p.tipo + '">' + (p.tipo === 'v' ? '' : ICO.posate) + '</span><a href="' + esc(hrefPosto(p.tappa, p.id)) + '">' + esc(p.n) + '</a></b> <span class="tenue">' + (p.tipo === 'v' ? fmtMin(r.dur) : '') + '</span>' +
-    ' <a class="mappa piccola" href="' + esc(urlMappa(p.q || p.n + ', India', p.pid)) + '" target="_blank" rel="noopener" aria-label="' + esc(p.n) + ' su Google Maps">' + ICO.mappa + '</a>' +
-    (vic.length && r.k !== 'pranzo' && r.k !== 'cena' ? '<p class="mangia-qui"><span>Per mangiare qui:</span> ' + vic.map((l) => '<a href="' + esc(hrefPosto(l.tappa, l.id)) + '">' + esc(l.n) + '</a>').join(', ') + '</p>' : '') + '</div></li>';
+function giornoModificato(g) { const x = (gruppo().agenda || {})[g.data]; return !!(x && x.inizio); }
+
+/* ---------- Scritture: ogni modifica tocca solo i campi cambiati, con l'inversa per "Annulla" ---------- */
+let AG = { data: '', locale: null, drag: null, sel: null, storia: [], press: null };
+function agLeggi(d, k) { const p = k.split('/'); let x = d; for (const s of p) { if (x == null) return null; x = x[s]; } return x == null ? null : JSON.parse(JSON.stringify(x)); }
+function agScrivi(g, patch, annulla) {
+  const d = agDati(g), me = io(), pre = 'agenda/' + g.data + '/', inv = {}, mod = { u: me.id, n: me.n || '', ts: Date.now() }, campi = {};
+  Object.keys(patch).forEach((k) => { inv[k] = agLeggi(d, k); });
+  if (!d.inizio) {
+    // Prima modifica del giorno: il modello va nel database con la modifica già applicata (niente percorsi sovrapposti).
+    const tutto = JSON.parse(JSON.stringify({ b: d.b, cor: d.cor, ci: d.ci }));
+    Object.keys(patch).forEach((k) => impostaIn(tutto, k, patch[k]));
+    Object.keys(patch).forEach((k) => { const m = /^b\/([^/]+)/.exec(k); if (m && tutto.b[m[1]] && !annulla) tutto.b[m[1]].mod = mod; });
+    campi[pre.slice(0, -1)] = Object.assign({ inizio: true }, tutto);
+  } else {
+    Object.keys(patch).forEach((k) => {
+      const v = patch[k], m = /^b\/([^/]+)(\/.*)?$/.exec(k);
+      if (m && !m[2] && v && typeof v === 'object' && !annulla) campi[pre + k] = Object.assign({}, v, { mod });
+      else campi[pre + k] = v;
+      if (m && m[2] && !annulla && d.b[m[1]]) campi[pre + 'b/' + m[1] + '/mod'] = mod;
+    });
+  }
+  if (!annulla) { AG.storia.push({ data: g.data, inv }); if (AG.storia.length > 30) AG.storia.shift(); }
+  grScrivi(campi, true);
 }
-function htmlOpzione(g, f, o, w) {
-  const chi = chiSta(g.data, f.k, o.id), mia = sceltaDi(g.data, f.k) === o.id, vale = w && w.o.id === o.id;
-  const mio = !o.base && o.autore && (o.autore.id === io().id || superadmin());
-  let durata = '';
-  if (o.soste && o.soste.length && f.tipo === 'luoghi') { const d = o.soste.map(postoSosta).filter(Boolean).reduce((s, p) => s + (p.dur || 60), 0); if (d) durata = ' <span class="tenue">' + fmtMin(d) + ' di visite</span>'; }
-  return '<li class="opz' + (vale ? ' vale' : '') + '"><div class="opz-t"><b>' + esc(o.t || '') + '</b>' + durata + (o.nota ? '<p class="tenue">' + esc(o.nota) + '</p>' : '') +
-    (!o.base ? '<p class="tenue piccola">Proposta da ' + esc(o.autore && o.autore.id === io().id ? 'te' : (o.autore && o.autore.n) || 'qualcuno') + (mio ? ' · <a class="link" href="#proponi/' + esc(g.data) + '/' + esc(f.k) + '/' + esc(o.id) + '">Modifica</a>' : '') + '</p>' : '') +
-    (chi.length ? '<p class="chi">' + esc(chi.map(nomeDi).join(', ')) + '</p>' : '') + '</div>' +
-    '<button class="btn piccolo' + (mia ? '' : ' chiaro') + '" data-az="ciSto" data-d="' + esc(g.data) + '" data-k="' + esc(f.k) + '" data-o="' + esc(o.id) + '" aria-pressed="' + mia + '">' + (mia ? 'Ci sto ✓' : 'Ci sto') + (chi.length ? ' <span class="n">' + chi.length + '</span>' : '') + '</button></li>';
+function agAnnulla() {
+  const x = AG.storia.pop(); if (!x) return; const g = CONT.giorni.find((y) => y.data === x.data); if (!g) return;
+  const p = Object.assign({}, x.inv); delete p.__nuovo;
+  agScrivi(g, p, true); disegnaAgenda();
 }
-function htmlFascia(g, f, c, aperta) {
-  const b = c.blocchi.find((x) => x.f.k === f.k) || { da: 0, a: 0 }, w = b.w || vincente(g, f), ops = opzioniDi(g, f);
-  const righe = c.righe.slice(b.da, b.a), oraIni = righe.length ? righe.find((r) => r.ora != null) : null;
-  const stato = f.tipo === 'ora' ? (w.dafare ? '<span class="et">Da decidere</span>' : '') : (!w ? '' : w.scelta ? (w.pari ? '<span class="et">In parità</span>' : '') : '<span class="et tenue-et">Proposta dell\'app</span>');
-  let h = '<section class="fascia-g' + (f.k === 'tramonto' ? ' tram' : '') + '" id="f-' + esc(f.k) + '"><header><h3>' + esc(f.t) + '</h3>' + (f.k === 'tramonto' && c.tram ? '<span class="tenue">tramonto ' + hhmm(c.tram) + '</span>' : (oraIni && f.tipo !== 'ora' ? '<span class="tenue">' + hhmm(arrot(oraIni.ora)) + '</span>' : '')) + stato + '</header>';
-  if (f.tipo === 'ora') h += '<p class="ora-grande">' + esc(w.o.ora) + (w.dafare ? ' <span class="tenue">(per ora)</span>' : '') + '</p>';
-  else if (righe.length) h += '<ol class="soste">' + righe.map(htmlRiga).join('') + '</ol>';
-  else h += '<p class="vale-t">' + (w ? esc(w.o.t) : '<span class="tenue">Ancora niente: proponi tu qualcosa.</span>') + '</p>';
-  const mia = sceltaDi(g.data, f.k);
-  h += '<details class="scegli"' + (aperta ? ' open' : '') + '><summary>' + (!ops.length ? 'Proponi' : (mia ? 'Hai scelto' : 'Scegli') + ' · ' + ops.length + (ops.length === 1 ? ' opzione' : ' opzioni')) + ICO.giu + '</summary><ul class="opzioni">' + ops.map((o) => htmlOpzione(g, f, o, w)).join('') + '</ul>' +
-    '<div class="azioni"><a class="chip" href="#proponi/' + esc(g.data) + '/' + esc(f.k) + '">' + ICO.piu + (f.tipo === 'ora' ? 'Proponi un altro orario' : f.tipo === 'pasto' ? 'Proponi un altro posto' : 'Proponi cosa fare') + '</a></div></details></section>';
-  return h;
+function posTra(a, b) { return a == null && b == null ? 10 : a == null ? b - 10 : b == null ? a + 10 : (a + b) / 2; }
+
+/* ---------- Dal vivo: flusso di Firebase sul giorno aperto e presenza ---------- */
+let AG_ES = [], AG_ES_D = '', AG_PRES = null;
+function agSmetti() { AG_ES.forEach((e) => e.close()); AG_ES = []; if (AG_ES_D && ACC && codiceGruppo()) grScrivi({ ['presenza/' + AG_ES_D + '/' + io().id]: null }); AG_ES_D = ''; clearInterval(AG_PRES); AG_PRES = null; }
+async function agAscolta(data) {
+  if (AG_ES_D === data || !FIREBASE_DB || !codiceGruppo() || !ACC || !window.EventSource || !navigator.onLine) return;
+  agSmetti(); AG_ES_D = data;
+  let tok; try { tok = await tokenAcc(); } catch (e) { return; }
+  if (AG_ES_D !== data) return;
+  const base = FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo());
+  const apri = (ramo) => {
+    const es = new EventSource(base + '/' + ramo + '/' + data + '.json?auth=' + encodeURIComponent(tok));
+    const applica = (e, patch) => {
+      let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+      if (!m) return;
+      GR[ramo] = GR[ramo] || {};
+      if (m.path === '/' && !patch) GR[ramo][data] = m.data || {};
+      else { GR[ramo][data] = GR[ramo][data] || {}; const radice = m.path.replace(/^\//, ''); if (patch) Object.keys(m.data || {}).forEach((k) => impostaIn(GR[ramo][data], (radice ? radice + '/' : '') + k, m.data[k])); else impostaIn(GR[ramo][data], radice, m.data); }
+      GRV = null; clearTimeout(agTimerLS); agTimerLS = setTimeout(() => LS.set('rj.gr', GR), 1500);
+      if (rotta.nome === 'itinerari' && !AG.drag && !AG.press) disegnaAgenda();
+    };
+    es.addEventListener('put', (e) => applica(e, false));
+    es.addEventListener('patch', (e) => applica(e, true));
+    es.addEventListener('auth_revoked', () => { const d = AG_ES_D; agSmetti(); agAscolta(d); });
+    es.onerror = () => {};
+    AG_ES.push(es);
+  };
+  apri('agenda'); apri('presenza');
+  const ci = () => { const me = io(); grScrivi({ ['presenza/' + data + '/' + me.id]: { n: me.n || '', ts: Date.now() } }); };
+  ci(); AG_PRES = setInterval(ci, 60000);
 }
+let agTimerLS = null;
+function presentiDi(data) { const p = (gruppo().presenza || {})[data] || {}; return Object.entries(p).filter(([, x]) => x && Date.now() - x.ts < 150000).map(([u, x]) => ({ u, n: x.n || nomeDi(u) })); }
+const COLORI_PERS = ['#a8322b', '#23795a', '#7b4bb0', '#b8860b', '#1f6fb2', '#c2410c', '#0f766e', '#9d174d'];
+function colorePers(u) { let h = 0; for (const ch of String(u)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORI_PERS[h % COLORI_PERS.length]; }
+
+/* ---------- Pagina del giorno ---------- */
 function vistaItinerari(arg) {
-  const [d0, fa] = String(arg || '').split('/');
-  const data = giornoItinerari(d0), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
+  const data = giornoItinerari(String(arg || '').split('/')[0]), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
   LS.set('rj.itiGiorno', data);
+  if (AG.data !== data) { AG.data = data; AG.locale = null; AG.sel = null; }
   let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
-    const t = tappaDelGiorno(x), mie = fasceDi(x).filter((f) => sceltaDi(x.data, f.k)).length;
+    const t = tappaDelGiorno(x), m = x.tappe.length && giornoModificato(x);
     return '<a href="#itinerari/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
       '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span>' +
-      '<span class="segno">' + (mie ? '✓' : '') + '</span><span class="vh">' + (mie ? 'hai scelto' : '') + '</span></a>';
+      '<span class="segno">' + (m ? '•' : '') + '</span><span class="vh">' + (m ? 'modificato dal gruppo' : '') + '</span></a>';
   }).join('') + '</nav>';
   const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
   h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
-  if (!g.tappe.length) return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da scegliere in questo giorno.</p></div>', dopo: centraStriscia };
+  if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += '<p class="tappe-giorno">' + g.tappe.map((tid) => { const t = tappa(tid); return t ? '<a class="chip"' + stileCitta(t) + ' href="#tappa/' + esc(tid) + '">' + arco(t.colore, 16) + esc(t.nome) + '</a>' : ''; }).join('') + '</p>';
-  ROTTE_CHIEDI = true; const c = calcolaGiornata(g); ROTTE_CHIEDI = false;
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma si compone da solo con le scelte di tutti: in ogni parte della giornata tocca "Ci sto" sull\'opzione che preferisci. Vale quella con più persone; chi vuole fa altro.</p>';
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma è uno solo e lo cambiano tutti: tieni premuto un blocco e trascinalo, tira la barretta per cambiare la durata, toccalo per le altre scelte.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo() + htmlNome();
-  if (c.avvisi.length) h += '<div class="avvisi-g">' + c.avvisi.map((a) => '<p>' + esc(a) + '</p>').join('') + '</div>';
-  const tGiorno = tappaDelGiorno(g);
-  // Le fasce in ordine di orario (il pranzo lungo la strada cade tra una sosta e l'altra).
-  const ord = c.F.map((f, i) => { const b = c.blocchi.find((x) => x.f.k === f.k), r = b ? c.righe.slice(b.da, b.a).find((x) => x.ora != null) : null; return { f, i, o: i === 0 ? -1 : r ? r.ora : null }; });
-  ord.forEach((x, i) => { if (x.o == null) x.o = i ? ord[i - 1].o : -1; });
-  ord.sort((a, b) => a.o - b.o || a.i - b.i);
-  h += '<div class="giornata"' + (tGiorno ? stileCitta(tGiorno) : '') + '>' + ord.map((x) => htmlFascia(g, x.f, c, fa === x.f.k)).join('') + '</div>';
-  const tutte = c.righe.filter((r) => r.p).map((r) => r.s);
-  const up = urlPercorso(tutte);
-  if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a></p>';
-  h += '<p class="pie">Tratti in pulmino: tempi di Google Maps per quel giorno e quell\'ora, col traffico tipico; dove manca la rete vale una stima in linea d\'aria. Visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
-  return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); if (fa) { const el = document.getElementById('f-' + fa); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } } } };
+  const tG = tappaDelGiorno(g);
+  h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
+    '<div class="ag-barra"><button class="chip" data-az="agAggiungi">' + ICO.piu + 'Aggiungi</button><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button><span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
+    '<div class="agenda"' + (tG ? stileCitta(tG) : '') + ' id="agenda"></div>';
+  h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi di Google Maps per quel giorno e quell\'ora (traffico tipico); senza rete una stima in linea d\'aria. Visite coi tempi totali stimati delle schede. Il coordinatore può cambiare tutto.</p>';
+  return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
 }
-// Proposta per una fascia: #proponi/data/fascia[/id da modificare]
-let PF = null;
-function vistaProponiFascia(arg) {
-  const [data, k, oid] = String(arg).split('/'); const g = CONT.giorni.find((x) => x.data === data);
-  const f = g && fasceDi(g).find((x) => x.k === k); if (!f) return vistaItinerari(data);
-  const chiave = arg;
-  if (!PF || PF.chiave !== chiave) {
-    const o = oid ? (((gruppo().giornate || {})[data] || {})[k] || {})[oid] : null;
-    PF = { chiave, data, k, oid: o ? oid : '', t: o ? o.t || '' : '', nota: o ? o.nota || '' : '', ora: o ? o.ora || '' : '', sel: o && o.soste ? o.soste.map(normSosta).map((s) => s.tappa + '|' + s.id) : [] };
-  }
-  const b = PF, tipo = f.tipo === 'pasto' ? 'm' : 'v';
-  let h = '<p class="tenue intro-giorno">' + esc(fmtLungo.format(dataDa(data))) + ' · ' + esc(f.t) + '. La proposta la vedono tutti: chi è d\'accordo tocca "Ci sto".</p>' + htmlNome() + '<div class="pannello pieno editor">';
-  if (f.tipo === 'ora') h += '<label>Orario<input type="time" data-pf="ora" value="' + esc(b.ora) + '"></label>';
-  else {
-    h += '<p class="ed-tappa">' + (tipo === 'm' ? 'Scegli il posto' : 'Tocca i luoghi nell\'ordine in cui andarci') + '</p>';
-    f.tappe.forEach((tid) => {
-      const t = tappa(tid), l = postiDi(tid, tipo); if (!l.length) return;
-      if (f.tappe.length > 1) h += '<p class="ed-tappa">' + esc(t.nome) + '</p>';
-      h += '<ul class="scegli-luoghi">' + l.map((p) => { const kk = tid + '|' + p.id, n = b.sel.indexOf(kk) + 1; return '<li><button class="luogo t-' + tipo + (n ? ' on' : '') + '" data-az="pfSel" data-k="' + esc(kk) + '" aria-pressed="' + !!n + '"><span class="num">' + (tipo === 'v' && n ? n : '') + '</span>' + esc(p.n) + (p.dur ? ' <span class="tenue">' + fmtMin(p.dur) + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
-    });
-    if (tipo === 'v' && b.sel.length) {
-      const ps = b.sel.map((x) => { const [a, c] = x.split('|'); return postoDa(a, c); });
-      const tot = ps.reduce((s, p, i) => s + (p ? p.dur || 60 : 0) + (i && p && ps[i - 1] ? ((tratto(coordPosto(ps[i - 1]), coordPosto(p)) || {}).min || 0) : 0), 0);
-      h += '<ol class="ordine-ed">' + ps.map((p, i) => '<li><span class="num">' + (i + 1) + '</span><span class="nome">' + esc(p ? p.n : '?') + '</span><button class="icona" data-az="pfSu" data-i="' + i + '" aria-label="Sposta prima"' + (i ? '' : ' disabled') + '>↑</button><button class="icona" data-az="pfSel" data-k="' + esc(b.sel[i]) + '" aria-label="Togli">✕</button></li>').join('') + '</ol><p class="tenue">Circa ' + fmtMin(arrot(tot)) + ' con gli spostamenti.</p>';
+function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
+// Disegno dell'agenda: i blocchi restano gli stessi nodi (chiave = id), così si muovono con una transizione.
+function disegnaAgenda() {
+  const A = $('#agenda'), g = agGiorno(); if (!A || !g) return;
+  const d = AG.locale || agDati(g);
+  ROTTE_CHIEDI = true; const C = calcolaAgenda(g, d); ROTTE_CHIEDI = false; AG.calc = C;
+  const part = d.b.partenza, min0 = Math.floor(((part ? part.ora : 510) - 30) / 60) * 60, max = Math.ceil((C.fine + 30) / 60) * 60;
+  // Sopra le corsie serve spazio per i titoli (e per la partenza, se le corsie cominciano subito dopo).
+  const tb = (C.out.find((x) => x.testa) || {}).t, y0 = (t) => (t - min0) * AG_PPM + 10;
+  const sopra = C.out.filter((x) => x.it && x.lane == null && x.it.t !== 'bivio' && x.t <= (tb == null ? -1 : tb)).reduce((m, x) => Math.max(m, y0(x.t) + (x.it.t === 'partenza' ? 34 : Math.max(x.dur * AG_PPM - 3, 40))), 0);
+  const HDR = 46 + (tb != null ? Math.max(0, sopra + 4 - y0(tb)) : 0);
+  const y = (t, lane) => y0(t) + (tb != null && (t > tb || lane != null) ? HDR : 0);
+  A.style.height = y(max) + 20 + 'px';
+  const vivi = new Set();
+  const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls; vivi.add(el); return el; };
+  for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = y(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = y(ora) + 'px'; }
+  if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tra-<br>monto</span>'; }
+  const W = A.clientWidth - 62, nCo = (C.out.find((x) => x.testa) || {}).n || 2, colW = (W - 8 * (nCo - 1)) / nCo;
+  const geo = (lane) => lane == null ? { left: 52, width: W } : { left: 52 + lane * (colW + 8), width: colW };
+  const me = io().id, ci = d.ci || {};
+  C.out.forEach((x) => {
+    if (x.bivio) return;
+    const gg = geo(x.lane);
+    if (x.testa) {
+      const el = nodo(x.k, 'ag-corsia'), chi = Object.keys(ci[x.testa.id] || {}), mio = chi.indexOf(me) >= 0;
+      Object.assign(el.style, { top: y(x.t, x.lane) - 44 + 'px', left: gg.left + 'px', width: gg.width + 'px' });
+      const hh = '<span class="ag-cn">' + esc(x.testa.n) + '</span>' + chi.map((u) => '<span class="ag-av" style="background:' + colorePers(u) + '" title="' + esc(nomeDi(u)) + '">' + esc((nomeDi(u) || '?')[0]) + '</span>').join('') +
+        '<button class="ag-ci' + (mio ? ' on' : '') + '" data-az="agCi" data-co="' + esc(x.testa.id) + '" aria-pressed="' + mio + '">' + (mio ? 'Ci sto ✓' : 'Ci sto') + '</button>';
+      if (el.innerHTML !== hh) el.innerHTML = hh;
+      return;
     }
-    h += '<label>Titolo (facoltativo)<input data-pf="t" maxlength="60" value="' + esc(b.t) + '" placeholder="' + (tipo === 'm' ? 'Es. Thali sulla terrazza' : 'Es. Forte e città blu') + '"></label>';
-  }
-  h += '<label>Nota (facoltativa)<textarea data-pf="nota" rows="2" maxlength="200">' + esc(b.nota) + '</textarea></label>';
-  h += '<p class="err" id="errPf" hidden></p><div class="azioni larghe"><button class="btn" data-az="pfSalva">' + (b.oid ? 'Salva' : 'Proponi') + '</button><a class="btn chiaro" href="#itinerari/' + esc(data) + '/' + esc(k) + '">Annulla</a>' + (b.oid ? '<button class="btn pericolo" data-az="pfRitira">Ritira</button>' : '') + '</div></div>';
-  return { titolo: b.oid ? 'Modifica la proposta' : 'Proponi', html: h, indietro: '#itinerari/' + data + '/' + k };
-}
-function azioneFascia(az, el) {
-  if (az === 'ciSto') {
-    const d = el.dataset.d, k = el.dataset.k, o = el.dataset.o, me = io().id;
-    grScrivi({ ['scelte/' + d + '/' + k + '/' + me]: sceltaDi(d, k) === o ? null : o }); disegna(); return true;
-  }
-  if (!PF) return false;
-  if (az === 'pfSel') {
-    const g = CONT.giorni.find((x) => x.data === PF.data), f = fasceDi(g).find((x) => x.k === PF.k), i = PF.sel.indexOf(el.dataset.k);
-    if (i >= 0) PF.sel.splice(i, 1); else if (f.tipo === 'pasto') PF.sel = [el.dataset.k]; else PF.sel.push(el.dataset.k);
-    disegna(); return true;
-  }
-  if (az === 'pfSu') { const i = +el.dataset.i; if (i > 0) { const x = PF.sel[i]; PF.sel[i] = PF.sel[i - 1]; PF.sel[i - 1] = x; } disegna(); return true; }
-  if (az === 'pfRitira') { if (!confirm('Ritirare la proposta?')) return true; grScrivi({ ['giornate/' + PF.data + '/' + PF.k + '/' + PF.oid]: null }); const d = PF.data, k = PF.k; PF = null; location.hash = '#itinerari/' + d + '/' + k; return true; }
-  if (az === 'pfSalva') {
-    const g = CONT.giorni.find((x) => x.data === PF.data), f = fasceDi(g).find((x) => x.k === PF.k), err = $('#errPf');
-    const no = (m) => { err.textContent = m; err.hidden = false; return true; };
-    if (!io().n) return no('Scrivi il tuo nome qui sopra: serve agli altri per sapere chi propone.');
-    const me = io(), x = { autore: { id: me.id, n: me.n }, ts: Date.now() };
-    if (PF.nota.trim()) x.nota = PF.nota.trim();
-    if (f.tipo === 'ora') { if (!/^\d{2}:\d{2}$/.test(PF.ora)) return no('Scegli un orario.'); x.ora = PF.ora; x.t = PF.ora; }
+    let cls = 'ag-bl', hh = '';
+    if (x.sp) { cls += ' sp'; hh = '<span>' + (x.sp.tipo === 'piedi' ? 'A piedi' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.g ? '' : ' · stima') + '</span>'; }
+    else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
-      if (!PF.sel.length) return no(f.tipo === 'pasto' ? 'Scegli un posto.' : 'Scegli almeno un luogo.');
-      x.soste = PF.sel.map((s) => { const [a, c] = s.split('|'); return { tappa: a, id: c }; });
-      x.t = PF.t.trim() || x.soste.map((s) => nomeSosta(s)).join(', ').slice(0, 60);
+      const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000;
+      cls += ' ' + it.t + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
+      hh = '<b>' + esc(it.n) + '</b><small>' + hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + fmtMin(it.dur) : '') + '</small>' +
+        (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
+        (it.t !== 'partenza' ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
+        (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
+      if (nuovo) setTimeout(() => { if (rotta.nome === 'itinerari') disegnaAgenda(); }, 8200);
     }
-    const id = PF.oid || 'u' + nuovoId();
-    grScrivi({ ['giornate/' + PF.data + '/' + PF.k + '/' + id]: x, ['scelte/' + PF.data + '/' + PF.k + '/' + me.id]: id });
-    const d = PF.data, k = PF.k; PF = null; location.hash = '#itinerari/' + d + '/' + k; return true;
-  }
-  return false;
+    const el = nodo(x.k, cls);
+    if (x.it) { el.dataset.id = x.it.id; el.style.setProperty('--c', x.it.col || 'var(--citta)'); el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', x.it.n + ', ' + hhmm(arrot(x.t))); }
+    const alto = x.it && x.it.t === 'partenza' ? 34 : Math.max(x.dur * AG_PPM - 3, x.sp || x.attesa ? 22 : 40);
+    if (!(AG.drag && x.it && AG.drag.id === x.it.id)) el.style.top = y(x.t, x.lane) + 'px';
+    Object.assign(el.style, { left: gg.left + 'px', width: gg.width + 'px', height: alto + 'px' });
+    if (el.innerHTML !== hh) el.innerHTML = hh;
+  });
+  A.querySelectorAll('[data-k]').forEach((el) => { if (!vivi.has(el)) el.remove(); });
+  const R = $('#agRiep');
+  if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + (part && part.lock ? '' : '') + '</span></div>' +
+    '<div><b>' + (C.trasf && C.finePulmino ? hhmm(arrot(C.finePulmino)) : hhmm(arrot(C.fine))) + '</b><span>' + (C.trasf && C.finePulmino ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine giornata') + '</span></div>' +
+    '<div><b>' + fmtMin(arrot(C.guida)) + '</b><span>di pulmino' + (C.strada ? ', ' + Math.round(C.strada) + ' km' : '') + '</span></div>';
+  const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');
+  const CH = $('#agChi'); if (CH) { const pr = presentiDi(g.data); CH.innerHTML = pr.map((p) => '<span class="ag-av" style="background:' + colorePers(p.u) + '" title="' + esc(p.u === me ? 'Tu' : p.n) + ' sta guardando">' + esc((p.u === me ? 'Tu' : p.n || '?')[0]) + '</span>').join(''); }
+  const AN = $('#agAnn'); if (AN) AN.disabled = !AG.storia.some((s) => s.data === g.data);
+  const M = $('#agMappa'); if (M) { const u = urlPercorso(C.out.filter((x) => x.it && x.it.rif && x.lane == null).map((x) => x.it.rif)); M.innerHTML = u ? '<a class="mappa" href="' + esc(u) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a>' : ''; }
 }
-function pfDaCampo(el) { if (!PF || !el.dataset || !el.dataset.pf) return false; PF[el.dataset.pf] = el.value; return true; }
+
+/* ---------- Tocco: premi a lungo (dito) o trascina (mouse) per spostare, barretta per la durata, tocco breve per il foglio ---------- */
+function agTrova(d, id) { const it = d.b[id]; if (!it) return null; return { it, fila: filaDi(d, it.cor || ''), cor: it.cor || '' }; }
+function agInizio(e) {
+  const A = e.target.closest && e.target.closest('#agenda'); if (!A) return;
+  const g = agGiorno(); if (!g) return;
+  const tira = e.target.closest('[data-tira]');
+  if (tira) { AG.locale = JSON.parse(JSON.stringify(agDati(g))); const it = AG.locale.b[tira.dataset.tira]; AG.press = { tira: it, y0: e.clientY, d0: it.dur }; try { tira.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); return; }
+  const bl = e.target.closest('.ag-bl[data-id]'); if (!bl) return;
+  const mouse = e.pointerType === 'mouse';
+  AG.press = { id: bl.dataset.id, x0: e.clientX, y0: e.clientY, el: bl, mouse, t: mouse ? 0 : setTimeout(() => agDrag(e), 320) };
+  if (mouse) e.preventDefault();
+}
+function agDrag(e) {
+  const p = AG.press, g = agGiorno(); if (!p || !g) return;
+  const d = agDati(g), f = agTrova(d, p.id);
+  if (!f || f.it.t === 'partenza' || f.it.lock) { p.bloccato = true; if (f && f.it.lock) toast('È fissato: toccalo e sbloccalo per spostarlo.'); return; }
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
+  AG.locale = JSON.parse(JSON.stringify(d));
+  AG.drag = { id: p.id, dy: p.y0 - p.el.getBoundingClientRect().top, y: p.y0, cor: f.cor };
+  disegnaAgenda(); agScorri();
+}
+function agMuovi(e) {
+  const p = AG.press; if (!p) return;
+  if (p.tira) { const d = Math.max(15, Math.round((p.d0 + (e.clientY - p.y0) / AG_PPM) / 15) * 15); if (d !== p.tira.dur) { p.tira.dur = d; disegnaAgenda(); } return; }
+  if (!AG.drag) {
+    const mosso = Math.hypot(e.clientX - p.x0, e.clientY - p.y0);
+    if (p.mouse) { if (mosso > 6 && !p.bloccato) agDrag(e); if (!AG.drag) return; }
+    else { if (mosso > 10) { clearTimeout(p.t); AG.press = null; } return; }
+  }
+  AG.drag.y = e.clientY; agRiordina();
+}
+function agRiordina() {
+  const A = $('#agenda'), D = AG.drag, el = A && A.querySelector('[data-k="' + D.id + '"]'); if (!el) return;
+  const top = D.y - A.getBoundingClientRect().top - D.dy; el.style.top = top + 'px';
+  const d = AG.locale, fila = filaDi(d, D.cor).filter((x) => x.t !== 'partenza'), me = d.b[D.id], altri = fila.filter((x) => x !== me);
+  const centro = (x) => { const n = A.querySelector('[data-k="' + (x.t === 'bivio' ? 'ct-' + ((corsieDi(d, x.id)[0] || {}).id) : x.id) + '"]'); return n ? n.offsetTop + n.offsetHeight / 2 : 0; };
+  const i = altri.filter((x) => centro(x) < top + 20).length;
+  const nuovo = altri.slice(); nuovo.splice(i, 0, me);
+  if (nuovo.some((x, j) => x !== fila[j])) { const base = (filaDi(d, D.cor)[0] || {}).t === 'partenza' ? filaDi(d, D.cor)[0].pos : 0; nuovo.forEach((x, j) => { x.pos = base + (j + 1) * 10; }); disegnaAgenda(); }
+}
+function agScorri() { if (!AG.drag) return; const m = 90; if (AG.drag.y < m) { window.scrollBy(0, -10); agRiordina(); } else if (AG.drag.y > innerHeight - m - 70) { window.scrollBy(0, 10); agRiordina(); } requestAnimationFrame(agScorri); }
+function agFine(e) {
+  const p = AG.press; if (!p) return; clearTimeout(p.t); AG.press = null;
+  const g = agGiorno(); if (!g) return;
+  if (p.tira) { const dur = p.tira.dur, id = p.tira.id; AG.locale = null; if (dur !== p.d0) agScrivi(g, { ['b/' + id + '/dur']: dur }); disegnaAgenda(); return; }
+  if (AG.drag) {
+    const D = AG.drag, loc = AG.locale; AG.drag = null; AG.locale = null;
+    const fila = filaDi(loc, D.cor), i = fila.findIndex((x) => x.id === D.id), vero = agDati(g), fv = filaDi(vero, D.cor).filter((x) => x.id !== D.id);
+    const prima = i > 0 ? fila[i - 1].id : null, dopo = fila[i + 1] ? fila[i + 1].id : null;
+    const pa = prima ? (vero.b[prima] || {}).pos : null, pb = dopo ? (vero.b[dopo] || {}).pos : null;
+    const ordineVecchio = filaDi(vero, D.cor).map((x) => x.id).join(), ordineNuovo = fila.map((x) => x.id).join();
+    if (ordineVecchio !== ordineNuovo) agScrivi(g, { ['b/' + D.id + '/pos']: posTra(pa, pb != null ? pb : (fv.length ? null : null)) });
+    disegnaAgenda(); return;
+  }
+  if (!p.bloccato && e.type === 'pointerup') agApri(p.id);
+}
+document.addEventListener('pointerdown', agInizio);
+window.addEventListener('pointermove', agMuovi);
+window.addEventListener('pointerup', agFine);
+window.addEventListener('pointercancel', (e) => { if (AG.press && !AG.drag && !AG.press.tira) { clearTimeout(AG.press.t); AG.press = null; } else agFine(e); });
+document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && AG.press.tira)) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', (e) => { const bl = e.target.closest && e.target.closest('#agenda .ag-bl[data-id]'); if (bl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); agApri(bl.dataset.id); } });
+
+/* ---------- Foglio dei comandi ---------- */
+let AG_APERTO = 0;
+function agFoglio(html) {
+  let F = $('#agFoglio'), V = $('#agVelo');
+  if (!F) { F = document.createElement('section'); F.id = 'agFoglio'; F.className = 'ag-foglio'; F.setAttribute('aria-live', 'polite'); document.body.appendChild(F); V = document.createElement('div'); V.id = 'agVelo'; V.className = 'ag-velo'; V.dataset.az = 'agChiudi'; document.body.appendChild(V); }
+  F.innerHTML = html; F.classList.add('su'); V.classList.add('su'); AG_APERTO = Date.now();
+}
+function agChiudi(forza) {
+  if (!forza && Date.now() - AG_APERTO < 450) return;
+  const F = $('#agFoglio'), V = $('#agVelo'); if (F) F.classList.remove('su'); if (V) V.classList.remove('su'); AG.sel = null; disegnaAgenda();
+}
+function agApri(id) {
+  const g = agGiorno(), d = agDati(g), f = agTrova(d, id); if (!f) return; AG.sel = id;
+  const it = f.it, x = (AG.calc ? AG.calc.out : []).find((o) => o.k === id) || { t: 0 }, co = it.cor ? d.cor[it.cor] : null, p = it.rif && postoSosta(it.rif);
+  let h = '<h3>' + esc(it.n) + '</h3><p>' + hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '') + (it.lock ? ' · fissato' : '') + (co ? ' · corsia "' + esc(co.n) + '"' : '') + (it.mod && it.mod.n ? ' · ultima modifica di ' + esc(it.mod.u === io().id ? 'te' : it.mod.n) : '') + '</p>';
+  if (it.t === 'partenza') h += '<div class="fila"><button class="btn chiaro" data-az="agOra" data-v="-15">−15 min</button><span class="ag-durata">' + hhmm(it.ora) + '</span><button class="btn chiaro" data-az="agOra" data-v="15">+15 min</button></div><p>Cambiando la partenza si ricalcola tutta la giornata.</p>';
+  else {
+    h += '<div class="fila"><button class="btn chiaro" data-az="agDur" data-v="-15" aria-label="15 minuti in meno">−15</button><span class="ag-durata">' + fmtMin(it.dur) + '</span><button class="btn chiaro" data-az="agDur" data-v="15" aria-label="15 minuti in più">+15</button></div>';
+    h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button>' + (!it.cor ? '<button class="btn chiaro" data-az="agDividi">Qui ci si divide</button>' : '<button class="btn chiaro" data-az="agNomeCo">Rinomina la corsia</button>') +
+      '<button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
+    if (it.t === 'pasto' || it.t === 'pausa') {
+      const vic = g.tappe.flatMap((tid) => postiDi(tid, 'm')).map((l) => ({ l, k: coordPosto(l) && it.c ? distanzaKm(coordPosto(l), it.c) : 99 })).sort((a, b) => a.k - b.k).slice(0, 8);
+      if (vic.length) h += '<p>Dove</p><div class="fila">' + vic.map((v) => '<button class="btn chiaro' + (it.rif && it.rif.id === v.l.id ? ' on' : '') + '" data-az="agDove" data-t="' + esc(v.l.tappa) + '" data-i="' + esc(v.l.id) + '">' + esc(v.l.n) + (v.k < 50 ? ' <span class="tenue">' + fmtDist(v.k) + '</span>' : '') + '</button>').join('') + '</div>';
+    }
+    if (p) h += '<p><a class="link" href="' + esc(hrefPosto(p.tappa, p.id)) + '">Apri la scheda</a> · <a class="link" href="' + esc(urlMappa(p.q || p.n + ', India', p.pid)) + '" target="_blank" rel="noopener">Google Maps</a></p>';
+  }
+  agFoglio(h + '<div class="fila"><button class="btn" data-az="agChiudi" data-forza="1">Fatto</button></div>');
+  disegnaAgenda();
+}
+function agMenuAggiungi() {
+  const g = agGiorno(), d = agDati(g), gia = new Set(Object.values(d.b).map((x) => x.rif && x.rif.id).filter(Boolean));
+  const luoghi = g.tappe.flatMap((tid) => vedereDi(tid)).filter((p) => !gia.has(p.id));
+  AG.sel = null;
+  agFoglio('<h3>Aggiungi alla giornata</h3><p>Va prima della cena: poi trascinalo dove vuoi.</p><div class="fila">' +
+    [['chai', 'Chai, 20 min'], ['bagno', 'Sosta tecnica, 15 min'], ['riposo', 'Riposo, 30 min'], ['pasto', 'Pasto, 45 min']].map(([k, n]) => '<button class="btn chiaro" data-az="agAgg" data-v="' + k + '">' + n + '</button>').join('') + '</div>' +
+    (luoghi.length ? '<p>Luoghi del giorno</p><div class="fila">' + luoghi.map((p) => '<button class="btn chiaro" data-az="agAgg" data-t="' + esc(p.tappa) + '" data-v="' + esc(p.id) + '">' + esc(p.n) + ' <span class="tenue">' + fmtMin(p.dur || 60) + '</span></button>').join('') + '</div>' : '') +
+    '<div class="fila"><button class="btn" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+}
+function azioneAgenda(az, el) {
+  if (!az.startsWith('ag')) return false;
+  const g = agGiorno(); if (!g) return true;
+  if (az === 'agChiudi') { agChiudi(!!el.dataset.forza); return true; }
+  if (az === 'agAggiungi') { agMenuAggiungi(); return true; }
+  if (az === 'agAnnulla') { agAnnulla(); return true; }
+  const d = agDati(g);
+  if (az === 'agCi') { const co = el.dataset.co, me = io().id, patch = {}; Object.keys(d.cor).forEach((k) => { if (d.cor[k] && d.cor[k].biv === d.cor[co].biv && (d.ci[k] || {})[me]) patch['ci/' + k + '/' + me] = null; }); if (!(d.ci[co] || {})[me]) patch['ci/' + co + '/' + me] = true; agScrivi(g, patch); disegnaAgenda(); return true; }
+  if (az === 'agAgg') {
+    const fila = filaDi(d, ''), cena = fila.find((x) => x.id === 'cena') || fila[fila.length - 1], i = fila.indexOf(cena), prec = fila[i - 1];
+    const ultimo = fila.slice(0, i).reverse().find((x) => x.c), c = ultimo ? ultimo.c : null, id = 'u' + nuovoId();
+    let it;
+    if (el.dataset.t) { const p = postoDa(el.dataset.t, el.dataset.v); if (!p) return true; it = bloccoVisita(p); it.id = id; }
+    else it = { id, c, t: el.dataset.v === 'pasto' ? 'pasto' : 'pausa', n: { chai: 'Chai', bagno: 'Sosta tecnica', riposo: 'Riposo', pasto: 'Pasto' }[el.dataset.v], dur: { chai: 20, bagno: 15, riposo: 30, pasto: 45 }[el.dataset.v] };
+    it.cor = ''; it.pos = posTra(prec ? prec.pos : null, cena ? cena.pos : null);
+    agScrivi(g, { ['b/' + id]: it }); agChiudi(true); toast(it.n + ': aggiunto prima della cena.'); return true;
+  }
+  const f = agTrova(d, AG.sel); if (!f) { agChiudi(true); return true; }
+  const it = f.it, k = 'b/' + it.id + '/';
+  if (az === 'agOra') { agScrivi(g, { [k + 'ora']: it.ora + +el.dataset.v }); agApri(it.id); return true; }
+  if (az === 'agDur') { agScrivi(g, { [k + 'dur']: Math.max(15, it.dur + +el.dataset.v) }); agApri(it.id); return true; }
+  if (az === 'agLock') { const x = AG.calc.out.find((o) => o.k === it.id); agScrivi(g, it.lock ? { [k + 'lock']: null, [k + 'ora']: null } : { [k + 'lock']: true, [k + 'ora']: arrot(x.t) }); agApri(it.id); return true; }
+  if (az === 'agDove') { const p = postoDa(el.dataset.t, el.dataset.i); if (p) agScrivi(g, { [k + 'rif']: { tappa: p.tappa, id: p.id }, [k + 'n']: (it.t === 'pasto' ? (it.id === 'cena' ? 'Cena da ' : 'Pranzo da ') : '') + p.n, [k + 'c']: coordPosto(p) || it.c }); agApri(it.id); return true; }
+  if (az === 'agSposta') {
+    const fila = f.fila.filter((x) => x.t !== 'partenza'), i = fila.indexOf(it), j = i + +el.dataset.v;
+    if (j < 0 || j >= fila.length) return true;
+    const vic = fila[j], oltre = fila[j + +el.dataset.v];
+    agScrivi(g, { [k + 'pos']: posTra(+el.dataset.v < 0 ? (oltre ? oltre.pos : (f.fila[0].t === 'partenza' ? f.fila[0].pos : vic.pos - 20)) : vic.pos, +el.dataset.v < 0 ? vic.pos : (oltre ? oltre.pos : vic.pos + 20)) });
+    agApri(it.id); return true;
+  }
+  if (az === 'agTogli') {
+    const patch = { ['b/' + it.id]: null };
+    if (it.cor) {
+      const resto = filaDi(d, it.cor).filter((x) => x.id !== it.id), co = d.cor[it.cor];
+      if (!resto.length) {
+        const altre = corsieDi(d, co.biv).filter((c) => c.id !== it.cor);
+        patch['cor/' + it.cor] = null; patch['ci/' + it.cor] = null;
+        if (altre.length < 2) { const biv = d.b[co.biv]; altre.forEach((c) => { filaDi(d, c.id).forEach((x, n) => { patch['b/' + x.id + '/cor'] = ''; patch['b/' + x.id + '/pos'] = biv.pos + (n + 1) / 100; }); patch['cor/' + c.id] = null; patch['ci/' + c.id] = null; }); patch['b/' + co.biv] = null; }
+      }
+    }
+    agScrivi(g, patch); agChiudi(true); return true;
+  }
+  if (az === 'agDividi') {
+    const biv = 'u' + nuovoId(), cA = 'u' + nuovoId(), cB = 'u' + nuovoId(), pz = 'u' + nuovoId();
+    agScrivi(g, { ['b/' + biv]: { id: biv, t: 'bivio', n: 'Ci si divide', cor: '', pos: it.pos }, [k + 'cor']: cA, [k + 'pos']: 10, ['cor/' + cA]: { n: it.n, biv, pos: 1 }, ['cor/' + cB]: { n: 'Pausa', biv, pos: 2 },
+      ['b/' + pz]: { id: pz, t: 'pausa', n: 'Pausa, chai o riposo', c: it.c, dur: it.dur, cor: cB, pos: 10 }, ['ci/' + cA + '/' + io().id]: true });
+    agChiudi(true); toast('Due corsie: rinominale e scegli la tua con "Ci sto".'); return true;
+  }
+  if (az === 'agNomeCo') {
+    const co = d.cor[it.cor]; agFoglio('<h3>Nome della corsia</h3><label>Nome<input id="agNomeIn" maxlength="40" value="' + esc(co.n) + '"></label><div class="fila"><button class="btn" data-az="agNomeOk" data-co="' + esc(it.cor) + '">Salva</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>'); return true;
+  }
+  if (az === 'agNomeOk') { const v = ($('#agNomeIn') || {}).value || ''; if (v.trim()) agScrivi(g, { ['cor/' + el.dataset.co + '/n']: v.trim().slice(0, 40) }); agChiudi(true); return true; }
+  return true;
+}
+function toast(t) {
+  let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t; el.classList.add('su'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('su'), 3200);
+}
 function centraStriscia() { const q = $('.striscia .qui'); if (q) q.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 // Pagine vecchie in cache: la scheda "Itinerari" la crea lo script.
 // Icone in alto: tema (automatico, chiaro, scuro) e consigli per il viaggio. Le pagine vecchie in cache non le hanno: le crea lo script.
@@ -2359,17 +2523,18 @@ function staScrivendo() {
   return a && $('#vista').contains(a) && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
 }
 // Ridisegno in sottofondo (sincronizzazione, meteo): se non è cambiato niente non si tocca la pagina; altrimenti si tengono posizione e sezioni aperte.
-function disegnaSePossibile() { if (staScrivendo() || $('#dlg').open) { disegnoRimandato = true; return; } disegna(true); }
+function disegnaSePossibile() { if (staScrivendo() || $('#dlg').open) { disegnoRimandato = true; return; } if (rotta.nome === 'itinerari' && (AG.drag || AG.press)) return; disegna(true); if (rotta.nome === 'itinerari') disegnaAgenda(); }
 let ULTIMO_HTML = '', ULTIMA_ROTTA = '';
 
 function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => (String(a).split('/')[1] ? vistaProponiFascia(a) : vistaItinerari(String(a).split('/')[0])), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
+  if (rotta.nome !== 'itinerari' && AG_ES_D) agSmetti();
   const r = f(rotta.arg), qui = rotta.nome + '/' + (rotta.arg || '');
   sfondo = sfondo && qui === ULTIMA_ROTTA;
   if (sfondo && r.html === ULTIMO_HTML) return;
@@ -2423,7 +2588,7 @@ function vistaViaggio() {
     if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
     if (g.voli) h += htmlVoli(g.voli);
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
-    if (g.tappe.length) { const n = fasceDi(g).some((f) => sceltaDi(g.data, f.k)); h += '<a class="chip' + (n ? ' scritto' : '') + '" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma' + (n ? ' ✓' : '') + '</a>'; }
+    if (g.tappe.length) h += '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma</a>';
     h += '</div>';
     if (g.tappe.length) { const r = riassuntoGiornata(g); if (r) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '">' + esc(r) + '</a>'; }
     h += '</div>';
@@ -3099,7 +3264,6 @@ const timerCampo = {};
 function campoDi(el) { const k = el.dataset && el.dataset.campo; if (!k) return null; const i = k.indexOf('|'); return { k, sez: k.slice(0, i), id: k.slice(i + 1) }; }
 $('#vista').addEventListener('input', (e) => {
   if (e.target.id === 'fCerca') { clearTimeout(timerCerca); const v = e.target.value.trim(); timerCerca = setTimeout(() => cercaPosti(v), 350); return; }
-  if (pfDaCampo(e.target)) return;
   bozzaDaCampo(e.target); aggDaCampo(e.target);
   const c = campoDi(e.target); if (!c) return;
   const ta = e.target;
@@ -3134,11 +3298,13 @@ $('#vista').addEventListener('change', (e) => {
     return;
   }
 });
+// Il foglio dei comandi dell'agenda sta fuori da #vista.
+document.addEventListener('click', (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (el) azioneAgenda(el.dataset.az, el); });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
   if (await azioneAccount(az, el)) return;
-  if (azioneFascia(az, el)) return;
+  if (azioneAgenda(az, el)) return;
   if (await azioneGruppo(az, el)) return;
   if (await azioneAdmin(az, el)) return;
   if (await azioneDaFare(az, el)) return;
