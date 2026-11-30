@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-30.5';
+const VERSIONE = '2026-12-01.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1949,6 +1949,8 @@ function agFine(e) {
   }
   if (!p.bloccato && e.type === 'pointerup') agApri(p.id);
 }
+// Premendo a lungo il telefono aprirebbe il menu (copia, seleziona…): nell'agenda no.
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#agenda')) e.preventDefault(); });
 document.addEventListener('pointerdown', agInizio);
 window.addEventListener('pointermove', agMuovi);
 window.addEventListener('pointerup', agFine);
