@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-11-30.2';
+const VERSIONE = '2026-11-30.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1537,7 +1537,8 @@ function tratto(a, b) {
   const d = distanzaKm(a, b);
   if (d <= 1) { const km = d * 1.25; return { tipo: 'piedi', km, min: Math.max(2, Math.round(km / 4.5 * 60)) }; }
   // Fuori città sulle statali si va più spediti: oltre 60 km strada +25% e 55 km/h di media, soste tecniche comprese.
-  const km = d * (d > 60 ? 1.25 : 1.35); return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : km > 75 ? 55 : 45) * 60 / 5) * 5) };
+  // Tarato il 30/11 su distanze e tempi stradali (Bikaner–Kolayat 51 km, Kolayat–Phalodi 119 km, Phalodi–Jaisalmer circa 165 km): oltre 30 km strada +20% e 60 km/h.
+  const km = d * (d > 30 ? 1.2 : 1.35); return { tipo: 'pulmino', km, min: Math.max(5, Math.round(km / (km < 15 ? 22 : d > 30 ? 60 : 45) * 60 / 5) * 5) };
 }
 function htmlTratto(t) {
   if (!t) return '<li class="tratto ignoto" aria-label="Spostamento"><span class="tr-ico"></span><span>Spostamento</span></li>';
@@ -1794,7 +1795,7 @@ function vistaItinerari(arg) {
   const tutte = c.righe.filter((r) => r.p).map((r) => r.s);
   const up = urlPercorso(tutte);
   if (up) h += '<p class="riga-mappa percorso-mappa"><a class="mappa" href="' + esc(up) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a></p>';
-  h += '<p class="pie">Orari stimati: spostamenti calcolati in linea d\'aria (strada +35%, pulmino 45 km/h fuori città), visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
+  h += '<p class="pie">Orari stimati: spostamenti calcolati in linea d\'aria (strada +20–35%, pulmino 45–60 km/h fuori città), visite con i tempi delle schede. Il coordinatore può cambiare tutto.</p>';
   return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); if (fa) { const el = document.getElementById('f-' + fa); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } } } };
 }
 // Proposta per una fascia: #proponi/data/fascia[/id da modificare]
