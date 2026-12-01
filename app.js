@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.6';
+const VERSIONE = '2026-12-01.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -850,11 +850,15 @@ function vistaAdmin() {
         '<button class="link-btn" data-az="admBlocca" data-uid="' + esc(uid) + '">' + (bl ? 'Sblocca' : 'Blocca') + '</button><button class="link-btn pericolo-t" data-az="admRimuovi" data-uid="' + esc(uid) + '">Rimuovi</button>') + '</p></li>';
   });
   h += '</ul><ul class="punti tenue nota"><li><b>PIN dimenticato</b>: il nome torna libero; la persona rientra dal link con lo stesso nome e un PIN nuovo, poi qui "Unisci a…" passa voti e proposte dal vecchio al nuovo.</li><li><b>Rimuovi</b>: toglie la persona e i suoi voti; proposte e posti restano.</li><li><b>Blocca</b>: non può più vedere né scrivere.</li></ul></section>';
+  const nAg = Object.values(g.agenda || {}).filter((x) => x && x.inizio).length;
+  h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (nAg ? nAg + (nAg === 1 ? ' giorno modificato' : ' giorni modificati') + ' dal gruppo.' : 'Tutti i giorni hanno il programma proposto dall\'app.') + '</p>' +
+    (nAg ? '<div class="azioni"><button class="btn pericolo" data-az="admAzzeraAgenda">Riporta tutti i giorni al programma proposto</button></div>' : '') + '</section>';
   return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
 }
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
+  if (az === 'admAzzeraAgenda') { if (!confirm('Riportare tutti i giorni al programma proposto dall\'app? Le modifiche di tutti si perdono.')) return true; azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); return true; }
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
   if (az === 'admRiprova') { REC = { fase: '', errore: '' }; disegna(); return true; }
@@ -1113,6 +1117,11 @@ function compatta(invio) {
   });
   return out;
 }
+function azzeramentoUnaTantum() {
+  const f = 'rj.agendaAzzerata.20261201'; if (LS.get(f, false)) return;
+  if (!codiceGruppo() || !ACC) { azzeraAgenda(); LS.set(f, true); return; }
+  if (superadmin() && statoGr.fase === 'ok') { azzeraAgenda(); LS.set(f, true); }
+}
 function grUrl(tok) { return FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo()) + '.json?auth=' + encodeURIComponent(tok); }
 async function grSincronizza() {
   if (!FIREBASE_DB || !codiceGruppo() || !ACC || grInCorso || !navigator.onLine) return;
@@ -1139,6 +1148,7 @@ async function grSincronizza() {
     statoGr.errore = /fetch|Network|Load failed/i.test(e.message) ? 'Rete non raggiungibile: riprovo da solo.' : e.message;
   }
   grInCorso = false;
+  azzeramentoUnaTantum();
   if (['giorno', 'itinerari', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
@@ -1849,10 +1859,19 @@ function vistaItinerari(arg) {
   h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma è uno solo e lo cambiano tutti. Ogni città ha i suoi blocchi: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
-    '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button><span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
+    '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' + (giornoModificato(g) ? '<button class="chip" data-az="agRipristina">Torna al programma proposto</button>' : '') + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
     '<div class="agenda" id="agenda"></div>';
   h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi di Google Maps per quel giorno e quell\'ora (traffico tipico); senza rete una stima in linea d\'aria. Visite coi tempi totali stimati delle schede. Il coordinatore può cambiare tutto.</p>';
   return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
+}
+// Azzera i programmi: nel gruppo (solo l'organizzatore) e sul telefono.
+function azzeraAgenda(data) {
+  const k = data ? 'agenda/' + data : 'agenda';
+  Object.keys(coda).forEach((c) => { if (c === k || c.startsWith(k + '/')) delete coda[c]; });
+  if (data) { if (GR.agenda) delete GR.agenda[data]; } else delete GR.agenda;
+  LS.set('rj.gr', GR); AG.storia = AG.storia.filter((x) => data && x.data !== data); AG.locale = null;
+  if (codiceGruppo() && ACC) coda[k] = null;
+  LS.set('rj.grCoda', coda); GRV = null; clearTimeout(timerGr); timerGr = setTimeout(grSincronizza, 150);
 }
 function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
 // Disegno dell'agenda: i nodi restano gli stessi (chiave = id), così i blocchi si muovono con una transizione.
@@ -2048,6 +2067,7 @@ function azioneAgenda(az, el) {
   if (az === 'agChiudi') { agChiudi(!!el.dataset.forza); return true; }
   if (az === 'agAggiungi') { agMenuAggiungi(el.dataset.tappa || g.tappe[g.tappe.length - 1]); return true; }
   if (az === 'agAnnulla') { agAnnulla(); return true; }
+  if (az === 'agRipristina') { if (!confirm('Tornare al programma proposto dall\'app per questo giorno? Le modifiche del gruppo su questo giorno si perdono.')) return true; azzeraAgenda(g.data); disegna(); return true; }
   const d = agDati(g);
   if (az === 'agAgg') {
     const tid = el.dataset.tappa, fila = filaCitta(d, tid), ult = fila[fila.length - 1], cena = fila.find((x) => x.id === 'cena');
@@ -3401,6 +3421,7 @@ window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(fals
 window.addEventListener('offline', aggiornaStato);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installa = e; if (['impostazioni', 'installa', 'invito'].indexOf(rotta.nome) >= 0) disegna(); });
+setTimeout(azzeramentoUnaTantum, 1500);
 setInterval(() => sincronizza(false), 5 * 60 * 1000);
 setInterval(() => { if (document.visibilityState === 'visible') grSincronizza(); }, 2 * 60 * 1000);
 
