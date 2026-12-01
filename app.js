@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.7';
+const VERSIONE = '2026-12-01.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1530,9 +1530,24 @@ function salvaPosto() {
   } else {
     const x = { tappa: a.tappa, tipo: a.tipo, pid: a.pid, n: a.n.trim(), nG: a.nG || '', nota: (a.nota || '').trim(), autore: { id: me.id, n: me.n }, t: Date.now() };
     if (a.usaInfo && a.info && a.info.trovato) { ['w', 'f', 'wd', 'wl', 'c'].forEach((k) => { if (a.info[k]) x[k] = a.info[k]; }); }
-    grScrivi({ ['posti/' + nuovoId()]: x });
+    const nid = nuovoId();
+    grScrivi({ ['posti/' + nid]: x });
+    if (AG_RITORNO && AG_RITORNO.tappa === a.tappa && AG_RITORNO.tipo === a.tipo) { const r = AG_RITORNO; AG_RITORNO = null; AGG = null; sessioneCerca = ''; nelProgramma(r, nid); return; }
   }
   AGG = null; sessioneCerca = ''; disegna();
+}
+// Un posto appena aggiunto da Google Maps entra nel programma del giorno da cui si era partiti.
+function nelProgramma(r, id) {
+  const g = CONT.giorni.find((x) => x.data === r.data), p = postoDa(r.tappa, id);
+  if (!g || !p) { location.hash = '#itinerari/' + r.data; return; }
+  AG.data = g.data;
+  const d = agDati(g), fila = filaCitta(d, r.tappa), cena = fila.find((x) => x.id === 'cena'), i = cena ? fila.indexOf(cena) : fila.length;
+  const pos = posTra(fila[i - 1] ? fila[i - 1].pos : null, cena ? cena.pos : null), bid = 'u' + nuovoId();
+  if (r.tipo === 'd') { if (d.b.notte) agScrivi(g, { 'b/notte/rif': { tappa: p.tappa, id: p.id }, 'b/notte/n': 'Notte da ' + p.n, 'b/notte/c': coordPosto(p) || null }); }
+  else if (r.tipo === 'm') agScrivi(g, { ['b/' + bid]: Object.assign({ id: bid, t: 'pasto', n: p.n, tappa: r.tappa, rif: { tappa: p.tappa, id: p.id }, dur: 60, pos }, coordPosto(p) ? { c: coordPosto(p) } : {}) });
+  else { const it = bloccoVisita(p); it.id = bid; it.tappa = r.tappa; it.pos = pos; agScrivi(g, { ['b/' + bid]: it }); }
+  location.hash = '#itinerari/' + r.data;
+  setTimeout(() => toast(p.n + ': aggiunto al programma.'), 300);
 }
 // Dall'editor della proposta: il posto scelto entra subito nella tappa, Wikipedia si cerca dopo.
 function aggiungiPostoGruppo(tid, tipo, pid, n) {
@@ -1668,6 +1683,8 @@ const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + Str
 const arrot = (m) => Math.round(m / 5) * 5;
 const AG_PPM = 1.5, AG_TESTA = 34; // pixel per minuto, altezza dell'intestazione di una città
 function giornoPrima(g) { const i = CONT.giorni.indexOf(g); for (let j = i - 1; j >= 0; j--) { const t = tappaDelGiorno(CONT.giorni[j]); if (t) return t; } return CONT.tappe[0] && CONT.tappe[0].notte !== false && g.tappe[0] !== CONT.tappe[0].id ? CONT.tappe[0] : null; }
+// Il programma proposto usa solo i luoghi dell'app (non quelli aggiunti dal gruppo, che si aggiungono a mano).
+function vedereBase(tid) { return vedereDi(tid).filter((p) => String(p.id).startsWith('b-')); }
 function vedereDi(tid) { return tappa(tid) ? postiDi(tid, 'v') : []; }
 function tramontoDi(g) { const t = tappaDelGiorno(g) || tappa(g.tappe[g.tappe.length - 1]); return t ? aMin(sole(g.data, t.lat, t.lon, false)) : null; }
 function giornoTrasf(g) { const ts = g.tappe; const prima = giornoPrima(g); return ts.length > 1 || !!(prima && prima.id !== ts[ts.length - 1]); }
@@ -1683,14 +1700,14 @@ function modelloGiorno(g) {
   const add = (x) => { if (b[x.id]) return; x.pos = (pos += 10); b[x.id] = x; };
   add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (trasf) {
-    ts.forEach((t, i) => { if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereDi(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p, p.quando === 'tramonto' && tram ? { nonPrima: tram - 35 } : {}))); });
+    ts.forEach((t, i) => { if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereBase(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p, p.quando === 'tramonto' && tram ? { nonPrima: tram - 35 } : {}))); });
     // All'arrivo il tramonto solo se il luogo è in città (non le dune a 40 km).
-    const tp = vedereDi(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8);
+    const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8);
     if (tp) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
   } else {
     let tot = 0;
-    vedereDi(arrivo.id).filter((p) => !p.quando).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
-    const tp = vedereDi(arrivo.id).find((p) => p.quando === 'tramonto');
+    vedereBase(arrivo.id).filter((p) => !p.quando).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
+    const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto');
     if (tp && tram) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
   }
   add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, nonPrima: 19 * 60 + 30 });
@@ -2017,7 +2034,7 @@ document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && (AG.
 document.addEventListener('keydown', (e) => { const bl = e.target.closest && e.target.closest('#agenda .ag-bl[data-id]'); if (bl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); agApri(bl.dataset.id); } });
 
 /* ---------- Foglio dei comandi ---------- */
-let AG_APERTO = 0;
+let AG_APERTO = 0, AG_RITORNO = null;
 function agFoglio(html) {
   let F = $('#agFoglio'), V = $('#agVelo');
   if (!F) { F = document.createElement('section'); F.id = 'agFoglio'; F.className = 'ag-foglio'; F.setAttribute('aria-live', 'polite'); document.body.appendChild(F); V = document.createElement('div'); V.id = 'agVelo'; V.className = 'ag-velo'; V.dataset.az = 'agChiudi'; document.body.appendChild(V); }
@@ -2058,7 +2075,8 @@ function agMenuAggiungi(tid) {
     (luoghi.length ? '<p>Da visitare</p><div class="fila">' + luoghi.map((p) => '<button class="btn chiaro" data-az="agAgg" data-tappa="' + esc(tid) + '" data-t="' + esc(p.tappa) + '" data-v="' + esc(p.id) + '">' + esc(p.n) + ' <span class="tenue">' + fmtMin(p.dur || 60) + '</span></button>').join('') + '</div>' : '') +
     (mangiare.length ? '<p>Per mangiare</p><div class="fila">' + mangiare.map((p) => btnPosto('agAgg', p, false, null, ' data-tappa="' + esc(tid) + '" data-v="m"')).join('') + '</div>' : '') +
     '<p>Pause</p><div class="fila">' + [['chai', 'Chai, 20 min'], ['bagno', 'Sosta tecnica, 15 min'], ['riposo', 'Riposo, 30 min'], ['pasto', 'Pasto, 45 min']].map(([k, n]) => '<button class="btn chiaro" data-az="agAgg" data-tappa="' + esc(tid) + '" data-v="' + k + '">' + n + '</button>').join('') + '</div>' +
-    (tid === g.tappe[g.tappe.length - 1] ? '<p>Per dormire: tocca il blocco "Notte" in fondo alla città.</p>' : '') +
+    (PLACES_KEY ? '<p>Da Google Maps</p><div class="fila">' + [['v', 'Un luogo da visitare'], ['m', 'Un posto per mangiare']].concat(tid === g.tappe[g.tappe.length - 1] && dormeQui(g) ? [['d', 'Un posto per dormire']] : []).map(([k, n]) => '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(tid) + '" data-tipo="' + k + '">' + ICO.mappa + n + '</button>').join('') + '</div>' : '') +
+    (tid === g.tappe[g.tappe.length - 1] && dormeQui(g) ? '<p>Per scegliere l\'albergo tra quelli già salvati: tocca il blocco "Notte" in fondo alla città.</p>' : '') +
     '<div class="fila"><button class="btn" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 }
 function azioneAgenda(az, el) {
@@ -2067,6 +2085,16 @@ function azioneAgenda(az, el) {
   if (az === 'agChiudi') { agChiudi(!!el.dataset.forza); return true; }
   if (az === 'agAggiungi') { agMenuAggiungi(el.dataset.tappa || g.tappe[g.tappe.length - 1]); return true; }
   if (az === 'agAnnulla') { agAnnulla(); return true; }
+  if (az === 'agGoogle') {
+    // Si cerca il posto con la ricerca di Google della pagina della tappa; salvato, entra nel programma e si torna qui.
+    const tid = el.dataset.tappa, tipo = el.dataset.tipo;
+    AG_RITORNO = { data: g.data, tappa: tid, tipo };
+    AGG = { tappa: tid, tipo, tipo0: tipo, fase: 'cerca' }; sessioneCerca = '';
+    const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[tid] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[tipo]; LS.set('rj.schedeTappa', m);
+    agChiudi(true); location.hash = '#tappa/' + tid;
+    setTimeout(() => { const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } toast('Cerca il posto: quando lo salvi entra nel programma del ' + fmtBreve.format(dataDa(g.data)) + '.'); }, 400);
+    return true;
+  }
   if (az === 'agRipristina') { if (!confirm('Tornare al programma proposto dall\'app per questo giorno? Le modifiche del gruppo su questo giorno si perdono.')) return true; azzeraAgenda(g.data); disegna(); return true; }
   const d = agDati(g);
   if (az === 'agAgg') {
@@ -2366,8 +2394,8 @@ async function azioneGruppo(az, el) {
   if (az === 'selLuogo') { selezionaLuogo(el.dataset.k); disegna(); return true; }
   if (az === 'su' || az === 'giu') { const s = BOZZA.sel, i = +el.dataset.i, j = az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < s.length) { [s[i], s[j]] = [s[j], s[i]]; BOZZA.modo = 'mano'; BOZZA.msgOrdine = ''; } disegna(); return true; }
   if (az === 'calcolaOrdine') { el.disabled = true; el.textContent = 'Calcolo…'; await calcolaOrdine(); disegna(); return true; }
-  if (az === 'apriAgg') { AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[el.dataset.tappa] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[el.dataset.tipo]; LS.set('rj.schedeTappa', m); } disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
-  if (az === 'chiudiAgg') { AGG = null; RM = null; sessioneCerca = ''; disegna(); return true; }
+  if (az === 'apriAgg') { AG_RITORNO = null; AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[el.dataset.tappa] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[el.dataset.tipo]; LS.set('rj.schedeTappa', m); } disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
+  if (az === 'chiudiAgg') { AGG = null; RM = null; sessioneCerca = ''; if (AG_RITORNO) { const d = AG_RITORNO.data; AG_RITORNO = null; location.hash = '#itinerari/' + d; return true; } disegna(); return true; }
   if (az === 'apriRM') { const i = $('#fCerca'); cercaSuMappa(i ? i.value.trim() : ''); return true; }
   if (az === 'chiudiRM') { RM = null; disegna(); return true; }
   if (az === 'sceltaRM') { RM.scelto = el.dataset.pid; disegna(); const sc = $('.ricerca-mappa .scelto'); if (sc) sc.scrollIntoView({ block: 'center' }); return true; }
