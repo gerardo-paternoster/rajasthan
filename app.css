@@ -812,3 +812,11 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .ag-foglio .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; font-size: 15px; border-width: 1.5px; }
 .ag-foglio .fila { gap: 6px; }
 .ag-foglio .btn svg, .ag-barra .chip svg { width: 18px; height: 18px; flex: none; }
+.ag-vuoto { position: absolute; z-index: 1; border-radius: 12px; border: 1.5px dashed transparent; display: flex; align-items: center; justify-content: center; color: var(--tenue); font-size: 13px; cursor: pointer; }
+.ag-vuoto span { display: inline-flex; align-items: center; gap: 4px; opacity: .55; }
+.ag-vuoto svg { width: 14px; height: 14px; }
+.ag-vuoto:hover, .ag-vuoto:focus-visible { border-color: var(--linea); }
+.ag-vuoto:hover span { opacity: 1; }
+.ag-ideale { background: color-mix(in srgb, var(--calendula) 16%, var(--foglio)); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.ag-ideale b { font-size: 15px; }
+.ag-ideale p { margin: 2px 0 0; color: var(--inchiostro); }

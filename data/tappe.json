@@ -177,7 +177,7 @@
   },
   {
    "data": "2027-01-04",
-   "titolo": "Agra – Delhi",
+   "titolo": "Agra (Taj Mahal e Forte di Agra) – Delhi",
    "tappe": [
     "agra",
     "delhi"
@@ -1927,7 +1927,9 @@
       "it": "Anthropoides virgo",
       "en": "Khichan"
      },
-     "dur": 45
+     "dur": 45,
+     "quando": "alba",
+     "ideale": "Le gru damigella di solito scendono al mattino presto (e di nuovo nel tardo pomeriggio) nel recinto dove gli abitanti le nutrono; a metà giornata possono essere già ripartite. Da verificare col coordinatore."
     }
    ],
    "mangiare": [],
@@ -2033,7 +2035,8 @@
       "en": "Bada Bagh"
      },
      "dur": 45,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "La luce radente accende d'oro l'arenaria gialla dei cenotafi e li stacca contro il cielo; a mezzogiorno la luce è piatta e fa caldo."
     }
    ],
    "mangiare": [],
@@ -2239,7 +2242,8 @@
       "it": "Deserto del Thar"
      },
      "dur": 240,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Col sole basso le creste delle dune si disegnano con ombre lunghe e la sabbia diventa arancione; poi arriva il cielo stellato. Di giorno la luce è piatta."
     }
    ],
    "mangiare": [
@@ -4189,7 +4193,8 @@
       "en": "Lake Pichola"
      },
      "dur": 60,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Con la luce calda della sera i palazzi bianchi sul lago e il Jag Mandir si colorano e si riflettono nell'acqua."
     },
     {
      "t": "Tempio di Jagdish",
@@ -4291,7 +4296,8 @@
       "en": "Lake Pichola"
      },
      "dur": 45,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Il City Palace e il lago sono di fronte: col sole basso il palazzo si colora, si riflette nell'acqua e poi si illumina."
     },
     {
      "t": "Tramonto dall'alto",
@@ -4322,7 +4328,8 @@
       "en": "Monsoon Palace"
      },
      "dur": 90,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Dall'alto si vedono i laghi e la città che cambiano colore mentre il sole cala, e poi le luci che si accendono."
     }
    ],
    "mangiare": [
@@ -5647,7 +5654,8 @@
       "en": "Savitri Mata Mandir"
      },
      "dur": 75,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Dalla collina si vede il lago di Pushkar col deserto intorno; nel tardo pomeriggio la salita è più fresca e la luce più morbida."
     },
     {
      "t": "Aarti serale sui ghat",
@@ -5679,7 +5687,8 @@
       "en": "Aarti"
      },
      "dur": 45,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "L'aarti si celebra quando cala il sole: lampade a olio, campane e canti sui gradini del lago."
     }
    ],
    "mangiare": [
@@ -6249,7 +6258,8 @@
       "en": "Nahargarh Fort"
      },
      "dur": 90,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Dai bastioni si vede tutta Jaipur, che col sole basso diventa rosa e arancione e poi si accende di luci."
     },
     {
      "t": "Bazar della città rosa",
@@ -7053,7 +7063,9 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg"
      },
-     "dur": 150
+     "dur": 150,
+     "quando": "alba",
+     "ideale": "All'alba il marmo passa dal rosa al bianco, c'è meno gente e fa più fresco. Apre mezz'ora prima dell'alba (chiuso il venerdì); d'inverno al mattino può esserci nebbia."
     },
     {
      "t": "Forte di Agra",
@@ -7122,7 +7134,8 @@
       "en": "Mehtab Bagh"
      },
      "dur": 45,
-     "quando": "tramonto"
+     "quando": "tramonto",
+     "ideale": "Il Taj si vede dall'altra riva dello Yamuna, senza folla, mentre il marmo cambia colore con la luce della sera."
     }
    ],
    "mangiare": [
