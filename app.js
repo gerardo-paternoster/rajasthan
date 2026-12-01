@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.9';
+const VERSIONE = '2026-12-01.10';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1702,17 +1702,17 @@ function modelloGiorno(g) {
   const add = (x) => { if (b[x.id]) return; x.pos = (pos += 10); b[x.id] = x; };
   add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (trasf) {
-    ts.forEach((t, i) => { if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereBase(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p, p.quando === 'tramonto' && tram ? { nonPrima: tram - 35 } : {}))); });
+    ts.forEach((t, i) => { if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereBase(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p))); });
     // All'arrivo il tramonto solo se il luogo è in città (non le dune a 40 km).
     const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8);
-    if (tp) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
+    if (tp) add(bloccoVisita(tp));
   } else {
     let tot = 0;
     vedereBase(arrivo.id).filter((p) => !p.quando).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
     const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto');
-    if (tp && tram) add(bloccoVisita(tp, { nonPrima: tram - 35 }));
+    if (tp) add(bloccoVisita(tp));
   }
-  add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, nonPrima: 19 * 60 + 30 });
+  add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, lock: true, ora: 20 * 60 });
   if (dormeQui(g)) add(bloccoNotte(arrivo));
   const d = { inizio: false, b, citta: {} };
   return d;
@@ -1749,10 +1749,10 @@ function calcolaAgenda(g, d, senzaGoogle) {
   const G = gruppiDi(g, d);
   const viaggio = (c) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = spost(pos, c, t); if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; finePulmino = t; } } pos = c; };
   const metti = (it) => {
-    if (it.t === 'notte') { out.push({ k: it.id, it, t, dur: 0 }); return; }
+    if (it.t === 'notte') { t = Math.max(t, 24 * 60); out.push({ k: it.id, it, t, dur: 0 }); return; }
     if (it.c) viaggio(it.c);
     const fisso = it.lock ? it.ora : it.nonPrima;
-    if (fisso != null && t < fisso - 5) { out.push({ k: 'at-' + it.id, attesa: fisso - t, t, dur: fisso - t, perche: it.tram && !it.lock ? 'Tempo libero prima del tramonto' : 'Tempo libero' }); t = fisso; }
+    if (fisso != null && t < fisso) t = fisso; // l'attesa resta uno spazio vuoto, senza riquadro
     if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
     const p = it.rif && postoSosta(it.rif);
     if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0] + '.' }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.' }); }
@@ -1772,8 +1772,8 @@ function calcolaAgenda(g, d, senzaGoogle) {
     out.push({ k: 'gr-' + gr.tid, gruppo: g0, t });
     // Il tempo libero allarga la città: va dopo l'ultima cosa da fare, prima della notte.
     let fatto = !libero;
-    const lib = () => { if (fatto) return; fatto = true; out.push({ k: 'lib-' + gr.tid, attesa: libero, t, dur: libero, perche: 'Tempo libero a ' + gr.t.nome, libero: gr.tid }); t += libero; };
-    gr.items.forEach((x) => { if (x.t === 'notte') lib(); metti(x); }); lib();
+    const lib = () => { if (fatto) return; fatto = true; t += libero; };
+    gr.items.forEach((x) => { if (x.t === 'notte') { lib(); g0.fine = t; } metti(x); }); lib(); if (g0.fine == null) g0.fine = t;
     g0.libero = libero;
     g0.t1 = t; gruppi.push(g0);
   });
@@ -1916,7 +1916,7 @@ function disegnaAgenda() {
     const bg = nodo('bg-' + gr.tid, 'ag-citta' + (gr.vuota ? ' vuota' : '')); bg.dataset.tappa = gr.tid;
     Object.assign(bg.style, { top: top + 'px', height: fine - top + 4 + 'px', left: '48px', width: W + 8 + 'px' }); bg.style.setProperty('--citta', t.colore);
     const ultima = gr.tid === C.arrivo.id;
-    const hh = '<div class="ag-citta-t"><b>' + esc(t.nome) + '</b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.t1 > gr.t0 ? '–' + hhmm(arrot(gr.t1)) : '')) + '</span>' +
+    const hh = '<div class="ag-citta-t"><b>' + esc(t.nome) + '</b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
       '<button class="ag-piu" data-az="agAggiungi" data-tappa="' + esc(gr.tid) + '" aria-label="Aggiungi a ' + esc(t.nome) + '">' + ICO.piu + '</button></div>';
     if (bg.innerHTML !== hh) bg.innerHTML = hh;
     // Maniglia in fondo alla città: tirandola si resta di più (tempo libero) e il trasferimento dopo scende.
@@ -1948,7 +1948,7 @@ function disegnaAgenda() {
   A.querySelectorAll('[data-k]').forEach((el) => { if (!vivi.has(el)) el.remove(); });
   const ga = C.gruppi.find((x) => x.tid === C.arrivo.id), R = $('#agRiep');
   if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + '</span></div>' +
-    '<div><b>' + (C.trasf && ga ? hhmm(arrot(ga.t0)) : hhmm(arrot(C.fine))) + '</b><span>' + (C.trasf && ga ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine giornata') + '</span></div>' +
+    '<div><b>' + (C.trasf && ga ? hhmm(arrot(ga.t0)) : hhmm(arrot(ga && ga.fine != null ? ga.fine : C.fine))) + '</b><span>' + (C.trasf && ga ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine della cena') + '</span></div>' +
     '<div><b>' + fmtMin(arrot(C.guida)) + '</b><span>di pulmino' + (C.strada ? ', ' + Math.round(C.strada) + ' km' : '') + '</span></div>';
   const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');
   const CH = $('#agChi'); if (CH) { const pr = presentiDi(g.data); CH.innerHTML = pr.map((p) => '<span class="ag-av" style="background:' + colorePers(p.u) + '" title="' + esc(p.u === me ? 'Tu' : p.n) + ' sta guardando">' + esc((p.u === me ? 'Tu' : p.n || '?')[0]) + '</span>').join(''); }
@@ -2010,7 +2010,7 @@ function agFine(e) {
   const p = AG.press; if (!p) return; clearTimeout(p.t); AG.press = null;
   const g = agGiorno(); if (!g) return;
   if (p.tira) { const dur = p.tira.dur, id = p.tira.id; AG.locale = null; if (dur !== p.d0) agScrivi(g, { ['b/' + id + '/dur']: dur }); disegnaAgenda(); return; }
-  if (p.citta) { const l = ((AG.locale.citta || {})[p.citta] || {}).libero || 0; AG.locale = null; if (l !== p.l0) { agScrivi(g, { ['citta/' + p.citta + '/libero']: l || null }); if (l > p.l0) toast('Più tempo a ' + tappa(p.citta).nome + ': ' + fmtMin(l) + ' liberi.'); } disegnaAgenda(); return; }
+  if (p.citta) { const l = ((AG.locale.citta || {})[p.citta] || {}).libero || 0; AG.locale = null; if (l !== p.l0) { agScrivi(g, { ['citta/' + p.citta + '/libero']: l || null }); if (l > p.l0) toast('Più tempo a ' + tappa(p.citta).nome + ': ' + fmtMin(l) + ' in più.'); } disegnaAgenda(); return; }
   if (AG.drag) {
     const D = AG.drag, loc = AG.locale; AG.drag = null; AG.locale = null;
     const me = loc.b[D.id], vero = agDati(g), orig = vero.b[D.id];
