@@ -2140,7 +2140,11 @@
      "w": {
       "en": "Jaisalmer Fort Jain temples"
      },
-     "dur": 60
+     "dur": 60,
+     "orari": [
+      "08:00",
+      "12:00"
+     ]
     },
     {
      "t": "Patwon Ki Haveli",

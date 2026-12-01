@@ -822,3 +822,7 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .ag-ideale b { font-size: 15px; }
 .ag-ideale p { margin: 2px 0 0; color: var(--inchiostro); }
 .ag-perche { display: block; font-style: normal; font-size: 13px; line-height: 1.25; opacity: .92; margin: 2px 0 14px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ag-tempo { background: color-mix(in srgb, var(--indaco) 7%, var(--foglio)); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.ag-tempo b { font-size: 15px; }
+.ag-tempo p { margin: 2px 0 6px; color: var(--inchiostro); }
+.et.tempo { background: color-mix(in srgb, var(--indaco) 10%, var(--foglio)); color: var(--inchiostro); }
