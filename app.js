@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.5';
+const VERSIONE = '2026-12-01.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1685,12 +1685,7 @@ function modelloGiorno(g) {
   }
   add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, nonPrima: 19 * 60 + 30 });
   if (dormeQui(g)) add(bloccoNotte(arrivo));
-  // Pranzo prima del primo blocco che comincerebbe dopo le 12:15, nella stessa città del blocco che lo precede.
-  const d = { inizio: false, b }, sim = calcolaAgenda(g, d, true);
-  const dopo = sim.out.find((x) => x.it && x.it.t !== 'partenza' && x.t >= 12 * 60 + 15);
-  const fila = Object.values(b).sort((x, y) => x.pos - y.pos), i = dopo ? fila.indexOf(dopo.it) : fila.length - 2, prec = fila[Math.max(0, i - 1)];
-  const tp2 = prec.t === 'partenza' ? (dopo ? dopo.it.tappa : arrivo.id) : prec.tappa;
-  b.pranzo = { id: 'pranzo', t: 'pasto', n: trasf ? 'Pranzo lungo la strada' : 'Pranzo', tappa: tp2, c: prec.t === 'partenza' ? null : prec.c, dur: trasf ? 40 : 60, pos: (prec.pos + fila[i].pos) / 2 };
+  const d = { inizio: false, b, citta: {} };
   return d;
 }
 // Si dorme nell'ultima città del giorno, salvo l'ultima sera (il giorno dopo c'è solo il volo).
@@ -1710,7 +1705,7 @@ function agDati(g) {
   const b = {}, daPulire = [];
   Object.values(db.b || {}).forEach((x) => { if (!x || !x.id) return; if (x.t === 'bivio') { daPulire.push(x.id); return; } b[x.id] = Object.assign({}, x, { tappa: x.t === 'partenza' ? (x.tappa || '') : tappaDiBlocco(g, x) }); });
   if (!b.notte && dormeQui(g)) { const ul = tappa(g.tappe[g.tappe.length - 1]); if (ul) { b.notte = bloccoNotte(ul); b.notte.virtuale = true; } }
-  return { inizio: true, b, daPulire: daPulire.length || db.cor || db.ci ? daPulire : null };
+  return { inizio: true, b, citta: db.citta || {}, daPulire: daPulire.length || db.cor || db.ci ? daPulire : null };
 }
 // Gruppi della giornata: la partenza, poi le città nell'ordine del programma con i loro blocchi.
 function gruppiDi(g, d) {
@@ -1744,9 +1739,13 @@ function calcolaAgenda(g, d, senzaGoogle) {
     // Se si parte dalla stessa città, lo spostamento verso il primo posto sta dentro la città.
     if (!qui) { if (primo) viaggio(primo.c); else if (!vuota || gr.tid === arrivo.id) viaggio([gr.t.lat, gr.t.lon]); }
     if (vuota && G.partenza && G.partenza.tappa === gr.tid && gr.tid !== arrivo.id) return;
-    const g0 = { tid: gr.tid, t0: t, vuota };
+    const g0 = { tid: gr.tid, t0: t, vuota }, libero = ((d.citta || {})[gr.tid] || {}).libero || 0;
     out.push({ k: 'gr-' + gr.tid, gruppo: g0, t });
-    gr.items.forEach(metti);
+    // Il tempo libero allarga la città: va dopo l'ultima cosa da fare, prima della notte.
+    let fatto = !libero;
+    const lib = () => { if (fatto) return; fatto = true; out.push({ k: 'lib-' + gr.tid, attesa: libero, t, dur: libero, perche: 'Tempo libero a ' + gr.t.nome, libero: gr.tid }); t += libero; };
+    gr.items.forEach((x) => { if (x.t === 'notte') lib(); metti(x); }); lib();
+    g0.libero = libero;
     g0.t1 = t; gruppi.push(g0);
   });
   const trasf = giornoTrasf(g);
@@ -1770,7 +1769,7 @@ function agScrivi(g, patch, annulla) {
   const pulito = (x) => { const y = Object.assign({}, x); delete y.virtuale; return y; };
   if (!d.inizio) {
     // Prima modifica del giorno: il modello va nel database con la modifica già applicata (niente percorsi sovrapposti).
-    const tutto = { b: {} }; Object.values(d.b).forEach((x) => { tutto.b[x.id] = pulito(x); });
+    const tutto = { b: {}, citta: JSON.parse(JSON.stringify(d.citta || {})) }; Object.values(d.b).forEach((x) => { tutto.b[x.id] = pulito(x); });
     Object.keys(patch).forEach((k) => impostaIn(tutto, k, patch[k]));
     Object.keys(patch).forEach((k) => { const m = /^b\/([^/]+)/.exec(k); if (m && tutto.b[m[1]] && !annulla) tutto.b[m[1]].mod = mod; });
     campi[pre.slice(0, -1)] = Object.assign({ inizio: true }, tutto);
@@ -1882,6 +1881,8 @@ function disegnaAgenda() {
     const hh = '<div class="ag-citta-t"><b>' + esc(t.nome) + '</b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.t1 > gr.t0 ? '–' + hhmm(arrot(gr.t1)) : '')) + '</span>' +
       '<button class="ag-piu" data-az="agAggiungi" data-tappa="' + esc(gr.tid) + '" aria-label="Aggiungi a ' + esc(t.nome) + '">' + ICO.piu + '</button></div>';
     if (bg.innerHTML !== hh) bg.innerHTML = hh;
+    // Maniglia in fondo alla città: tirandola si resta di più (tempo libero) e il trasferimento dopo scende.
+    if (!(gr.vuota && !ultima)) { const m = nodo('tc-' + gr.tid, 'ag-citta-tira'); m.dataset.tirac = gr.tid; m.title = 'Tira per restare di più a ' + t.nome; m.style.setProperty('--citta', t.colore); Object.assign(m.style, { top: top + (fine - top) - 7 + 'px', left: '48px', width: W + 8 + 'px' }); if (!m.innerHTML) m.innerHTML = '<i></i>'; }
   });
   C.out.forEach((x) => {
     if (x.gruppo) return;
@@ -1922,6 +1923,8 @@ function filaCitta(d, tid) { return Object.values(d.b).filter((x) => x && x.tapp
 function agInizio(e) {
   const A = e.target.closest && e.target.closest('#agenda'); if (!A || e.target.closest('.ag-piu')) return;
   const g = agGiorno(); if (!g) return;
+  const tc = e.target.closest('[data-tirac]');
+  if (tc) { AG.locale = JSON.parse(JSON.stringify(agDati(g))); AG.locale.citta = AG.locale.citta || {}; const l0 = (AG.locale.citta[tc.dataset.tirac] || {}).libero || 0; AG.press = { citta: tc.dataset.tirac, y0: e.clientY, l0 }; try { tc.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); return; }
   const tira = e.target.closest('[data-tira]');
   if (tira) { AG.locale = JSON.parse(JSON.stringify(agDati(g))); const it = AG.locale.b[tira.dataset.tira]; AG.press = { tira: it, y0: e.clientY, d0: it.dur }; try { tira.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); return; }
   const bl = e.target.closest('.ag-bl[data-id]'); if (!bl) return;
@@ -1941,6 +1944,7 @@ function agDrag(e) {
 function agMuovi(e) {
   const p = AG.press; if (!p) return;
   if (p.tira) { const d = Math.max(15, Math.round((p.d0 + (e.clientY - p.y0) / AG_PPM) / 15) * 15); if (d !== p.tira.dur) { p.tira.dur = d; disegnaAgenda(); } return; }
+  if (p.citta) { const l = Math.max(0, Math.round((p.l0 + (e.clientY - p.y0) / AG_PPM) / 15) * 15), c = AG.locale.citta; if (l !== ((c[p.citta] || {}).libero || 0)) { c[p.citta] = Object.assign({}, c[p.citta], { libero: l }); disegnaAgenda(); } return; }
   if (!AG.drag) {
     const mosso = Math.hypot(e.clientX - p.x0, e.clientY - p.y0);
     if (p.mouse) { if (mosso > 6 && !p.bloccato) agDrag(e); if (!AG.drag) return; }
@@ -1968,6 +1972,7 @@ function agFine(e) {
   const p = AG.press; if (!p) return; clearTimeout(p.t); AG.press = null;
   const g = agGiorno(); if (!g) return;
   if (p.tira) { const dur = p.tira.dur, id = p.tira.id; AG.locale = null; if (dur !== p.d0) agScrivi(g, { ['b/' + id + '/dur']: dur }); disegnaAgenda(); return; }
+  if (p.citta) { const l = ((AG.locale.citta || {})[p.citta] || {}).libero || 0; AG.locale = null; if (l !== p.l0) { agScrivi(g, { ['citta/' + p.citta + '/libero']: l || null }); if (l > p.l0) toast('Più tempo a ' + tappa(p.citta).nome + ': ' + fmtMin(l) + ' liberi.'); } disegnaAgenda(); return; }
   if (AG.drag) {
     const D = AG.drag, loc = AG.locale; AG.drag = null; AG.locale = null;
     const me = loc.b[D.id], vero = agDati(g), orig = vero.b[D.id];
@@ -1988,8 +1993,8 @@ document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.targ
 document.addEventListener('pointerdown', agInizio);
 window.addEventListener('pointermove', agMuovi);
 window.addEventListener('pointerup', agFine);
-window.addEventListener('pointercancel', (e) => { if (AG.press && !AG.drag && !AG.press.tira) { clearTimeout(AG.press.t); AG.press = null; } else agFine(e); });
-document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && AG.press.tira)) e.preventDefault(); }, { passive: false });
+window.addEventListener('pointercancel', (e) => { if (AG.press && !AG.drag && !AG.press.tira && !AG.press.citta) { clearTimeout(AG.press.t); AG.press = null; } else agFine(e); });
+document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && (AG.press.tira || AG.press.citta))) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', (e) => { const bl = e.target.closest && e.target.closest('#agenda .ag-bl[data-id]'); if (bl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); agApri(bl.dataset.id); } });
 
 /* ---------- Foglio dei comandi ---------- */
