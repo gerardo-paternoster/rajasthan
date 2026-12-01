@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-01.8';
+const VERSIONE = '2026-12-01.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1543,7 +1543,9 @@ function nelProgramma(r, id) {
   AG.data = g.data;
   const d = agDati(g), fila = filaCitta(d, r.tappa), cena = fila.find((x) => x.id === 'cena'), i = cena ? fila.indexOf(cena) : fila.length;
   const pos = posTra(fila[i - 1] ? fila[i - 1].pos : null, cena ? cena.pos : null), bid = 'u' + nuovoId();
-  if (r.tipo === 'd') { if (d.b.notte) agScrivi(g, { 'b/notte/rif': { tappa: p.tappa, id: p.id }, 'b/notte/n': 'Notte da ' + p.n, 'b/notte/c': coordPosto(p) || null }); }
+  const blo = r.blocco && d.b[r.blocco];
+  if (blo && blo.t !== 'notte') { const k = 'b/' + blo.id + '/'; agScrivi(g, { [k + 'rif']: { tappa: p.tappa, id: p.id }, [k + 'n']: (blo.id === 'cena' ? 'Cena da ' : blo.id === 'pranzo' ? 'Pranzo da ' : blo.t === 'pasto' ? '' : blo.n + ' da ') + p.n, [k + 'c']: coordPosto(p) || blo.c || null }); }
+  else if (r.tipo === 'd') { if (d.b.notte) agScrivi(g, { 'b/notte/rif': { tappa: p.tappa, id: p.id }, 'b/notte/n': 'Notte da ' + p.n, 'b/notte/c': coordPosto(p) || null }); }
   else if (r.tipo === 'm') agScrivi(g, { ['b/' + bid]: Object.assign({ id: bid, t: 'pasto', n: p.n, tappa: r.tappa, rif: { tappa: p.tappa, id: p.id }, dur: 60, pos }, coordPosto(p) ? { c: coordPosto(p) } : {}) });
   else { const it = bloccoVisita(p); it.id = bid; it.tappa = r.tappa; it.pos = pos; agScrivi(g, { ['b/' + bid]: it }); }
   location.hash = '#itinerari/' + r.data;
@@ -2052,14 +2054,14 @@ function agApri(id) {
   if (it.t === 'partenza') h += '<div class="fila"><button class="btn chiaro" data-az="agOra" data-v="-15">−15 min</button><span class="ag-durata">' + hhmm(it.ora) + '</span><button class="btn chiaro" data-az="agOra" data-v="15">+15 min</button></div><p>Cambiando la partenza si ricalcola tutta la giornata.</p>';
   else if (it.t === 'notte') {
     const alb = postiDi(it.tappa, 'd');
-    h += alb.length ? '<p>Dove si dorme</p><div class="fila">' + alb.map((a) => btnPosto('agDove', a, it.rif && it.rif.id === a.id)).join('') + '</div>' : '<p>Per ' + esc(t.nome) + ' non c\'è ancora nessun posto per dormire. Aggiungilo nella pagina della tappa, scheda Dormire, poi sceglilo qui.</p>';
+    h += '<p>Dove si dorme</p><div class="fila">' + alb.map((a) => btnPosto('agDove', a, it.rif && it.rif.id === a.id)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="d" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un posto da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>' + (alb.length ? '' : '<p>Per ' + esc(t.nome) + ' non c\'è ancora nessun posto per dormire: cercalo su Google Maps.</p>');
     h += '<p><a class="link" href="#tappa/' + esc(it.tappa) + '">Apri la tappa</a></p>';
   } else {
     h += '<div class="fila"><button class="btn chiaro" data-az="agDur" data-v="-15" aria-label="15 minuti in meno">−15</button><span class="ag-durata">' + fmtMin(it.dur) + '</span><button class="btn chiaro" data-az="agDur" data-v="15" aria-label="15 minuti in più">+15</button></div>';
     h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button><button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
     if (it.t === 'pasto' || it.t === 'pausa') {
       const ref = it.c || [t.lat, t.lon], vic = postiDi(it.tappa, 'm').map((l) => ({ l, k: coordPosto(l) ? distanzaKm(coordPosto(l), ref) : null })).sort((a, b) => (a.k == null ? 99 : a.k) - (b.k == null ? 99 : b.k)).slice(0, 10);
-      h += vic.length ? '<p>Dove, a ' + esc(t.nome) + '</p><div class="fila">' + vic.map((v) => btnPosto('agDove', v.l, it.rif && it.rif.id === v.l.id, v.k)).join('') + '</div>' : '<p>A ' + esc(t.nome) + ' non ci sono ancora posti per mangiare: si può aggiungerne uno nella pagina della tappa.</p>';
+      h += '<p>Dove, a ' + esc(t.nome) + '</p><div class="fila">' + vic.map((v) => btnPosto('agDove', v.l, it.rif && it.rif.id === v.l.id, v.k)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="m" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un posto da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>' + (vic.length ? '' : '<p>A ' + esc(t.nome) + ' non ci sono ancora posti per mangiare: cercalo su Google Maps.</p>');
       if (g.tappe.length > 1) h += '<p>In un\'altra città</p><div class="fila">' + g.tappe.filter((x) => x !== it.tappa).map((x) => '<button class="btn chiaro" data-az="agCitta" data-t="' + esc(x) + '">' + esc(tappa(x).nome) + '</button>').join('') + '</div>';
     }
     if (p) h += '<p><a class="link" href="' + esc(hrefPosto(p.tappa, p.id)) + '">Apri la scheda</a> · <a class="link" href="' + esc(urlMappa(p.q || p.n + ', India', p.pid)) + '" target="_blank" rel="noopener">Google Maps</a></p>';
@@ -2069,14 +2071,14 @@ function agApri(id) {
 }
 function agMenuAggiungi(tid) {
   const g = agGiorno(), d = agDati(g), t = tappa(tid), gia = new Set(Object.values(d.b).map((x) => x.rif && x.rif.id).filter(Boolean));
-  const luoghi = vedereDi(tid).filter((p) => !gia.has(p.id)), mangiare = postiDi(tid, 'm');
+  const luoghi = vedereDi(tid).filter((p) => !gia.has(p.id)), mangiare = postiDi(tid, 'm'), dorme = tid === g.tappe[g.tappe.length - 1] && dormeQui(g);
+  const piu = (tipo) => PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(tid) + '" data-tipo="' + tipo + '" aria-label="Cerca su Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '';
   AG.sel = null;
   agFoglio('<h3>Aggiungi a ' + esc(t.nome) + '</h3><p>Va in fondo alla città: poi trascinalo dove vuoi.</p>' +
-    (luoghi.length ? '<p>Da visitare</p><div class="fila">' + luoghi.map((p) => '<button class="btn chiaro" data-az="agAgg" data-tappa="' + esc(tid) + '" data-t="' + esc(p.tappa) + '" data-v="' + esc(p.id) + '">' + esc(p.n) + ' <span class="tenue">' + fmtMin(p.dur || 60) + '</span></button>').join('') + '</div>' : '') +
-    (mangiare.length ? '<p>Per mangiare</p><div class="fila">' + mangiare.map((p) => btnPosto('agAgg', p, false, null, ' data-tappa="' + esc(tid) + '" data-v="m"')).join('') + '</div>' : '') +
+    '<p>Da visitare</p><div class="fila">' + luoghi.map((p) => '<button class="btn chiaro" data-az="agAgg" data-tappa="' + esc(tid) + '" data-t="' + esc(p.tappa) + '" data-v="' + esc(p.id) + '">' + esc(p.n) + ' <span class="tenue">' + fmtMin(p.dur || 60) + '</span></button>').join('') + piu('v') + '</div>' +
+    '<p>Per mangiare</p><div class="fila">' + mangiare.map((p) => btnPosto('agAgg', p, false, null, ' data-tappa="' + esc(tid) + '" data-v="m"')).join('') + piu('m') + '</div>' +
+    (dorme ? '<p>Per dormire: scegli l\'albergo toccando il blocco "Notte", oppure</p><div class="fila">' + piu('d') + '</div>' : '') +
     '<p>Pause</p><div class="fila">' + [['chai', 'Chai, 20 min'], ['bagno', 'Sosta tecnica, 15 min'], ['riposo', 'Riposo, 30 min'], ['pasto', 'Pasto, 45 min']].map(([k, n]) => '<button class="btn chiaro" data-az="agAgg" data-tappa="' + esc(tid) + '" data-v="' + k + '">' + n + '</button>').join('') + '</div>' +
-    (PLACES_KEY ? '<p>Da Google Maps</p><div class="fila">' + [['v', 'Un luogo da visitare'], ['m', 'Un posto per mangiare']].concat(tid === g.tappe[g.tappe.length - 1] && dormeQui(g) ? [['d', 'Un posto per dormire']] : []).map(([k, n]) => '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(tid) + '" data-tipo="' + k + '">' + ICO.mappa + n + '</button>').join('') + '</div>' : '') +
-    (tid === g.tappe[g.tappe.length - 1] && dormeQui(g) ? '<p>Per scegliere l\'albergo tra quelli già salvati: tocca il blocco "Notte" in fondo alla città.</p>' : '') +
     '<div class="fila"><button class="btn" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 }
 function azioneAgenda(az, el) {
@@ -2088,7 +2090,7 @@ function azioneAgenda(az, el) {
   if (az === 'agGoogle') {
     // Si cerca il posto con la ricerca di Google della pagina della tappa; salvato, entra nel programma e si torna qui.
     const tid = el.dataset.tappa, tipo = el.dataset.tipo;
-    AG_RITORNO = { data: g.data, tappa: tid, tipo };
+    AG_RITORNO = { data: g.data, tappa: tid, tipo, blocco: el.dataset.blocco || '' };
     AGG = { tappa: tid, tipo, tipo0: tipo, fase: 'cerca' }; sessioneCerca = '';
     const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[tid] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[tipo]; LS.set('rj.schedeTappa', m);
     agChiudi(true); location.hash = '#tappa/' + tid;
