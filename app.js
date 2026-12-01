@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-02.3';
+const VERSIONE = '2026-12-02.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1928,6 +1928,8 @@ function disegnaAgenda() {
   const piu = (t) => extra.reduce((s, e) => s + ((e.stretto ? t > e.fine : t >= e.fine) ? e.px : 0), 0);
   const y = (t, incl) => y0(t) + AG_TESTA * sotto(t, incl !== false) + piu(t);
   A.style.height = y(max) + 30 + 'px';
+  // Da posizione a ora (per trascinare un blocco a un orario): y cresce col tempo, si cerca per bisezione.
+  AG.yInv = (py) => { let a = min0, b2 = max + 120; while (b2 - a > 1) { const m = (a + b2) >> 1; if (y(m) <= py) a = m; else b2 = m; } return a; };
   const vivi = new Set();
   const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls; vivi.add(el); return el; };
   for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = y(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = y(ora) + 'px'; }
@@ -1962,7 +1964,7 @@ function disegnaAgenda() {
       cls += ' ' + it.t + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
       const ideale = it.tram && C.tram ? ' · tramonto ' + hhmm(C.tram) : it.alba ? ' · alba ' + hhmm(aMin(sole(g.data, tappa(it.tappa).lat, tappa(it.tappa).lon, true))) : '';
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
-      hh = '<b>' + esc(it.n) + '</b><small>' + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + fmtMin(it.dur) : '') + ideale) + '</small>' + motivo +
+      hh = '<b>' + esc(it.n) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + fmtMin(it.dur) : '') + ideale) + '</small>' + motivo +
         (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
@@ -2009,7 +2011,10 @@ function agDrag(e) {
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
   AG.locale = JSON.parse(JSON.stringify(d));
   AG.drag = { id: p.id, dy: p.y0 - p.el.getBoundingClientRect().top, y: p.y0, tappa: it.tappa };
-  disegnaAgenda(); agScorri();
+  disegnaAgenda();
+  // Orari e scala fotografati all'inizio: durante il trascinamento gli altri blocchi si spostano, i riferimenti no.
+  AG.drag.inv = AG.yInv; AG.drag.t0 = {}; AG.calc.out.forEach((o) => { if (o.k) AG.drag.t0[o.k] = o.t; });
+  agScorri();
 }
 function agMuovi(e) {
   const p = AG.press; if (!p) return;
@@ -2031,11 +2036,15 @@ function agRiordina() {
     const bg = [...A.querySelectorAll('.ag-citta')].find((n) => yC >= n.offsetTop && yC <= n.offsetTop + n.offsetHeight);
     if (bg && bg.dataset.tappa !== me.tappa) { me.tappa = bg.dataset.tappa; if (me.rif && me.rif.tappa !== me.tappa) { delete me.rif; } me.c = null; me.pos = 1e5; D.tappa = me.tappa; }
   }
+  // L'ora sotto il blocco, a scatti di 15 minuti: il blocco comincia non prima di quell'ora (e gli altri si spostano).
+  const tF = Math.round((D.inv || AG.yInv)(top) / 15) * 15;
+  const inizio = (x) => (D.t0 && D.t0[x.id] != null ? D.t0[x.id] : 0);
   const fila = filaCitta(d, D.tappa), altri = fila.filter((x) => x !== me);
-  const centro = (x) => { const n = A.querySelector('[data-k="' + x.id + '"]'); return n ? n.offsetTop + n.offsetHeight / 2 : 0; };
-  const i = altri.filter((x) => centro(x) < yC).length;
+  const i = altri.filter((x) => inizio(x) < tF).length;
   const nuovo = altri.slice(); nuovo.splice(i, 0, me);
-  if (nuovo.some((x, j) => x !== fila[j]) || me.pos === 1e5) { nuovo.forEach((x, j) => { x.pos = (j + 1) * 10; }); disegnaAgenda(); }
+  const cambia = nuovo.some((x, j) => x !== fila[j]) || me.pos === 1e5 || me.nonPrima !== tF;
+  if (cambia) { nuovo.forEach((x, j) => { x.pos = (j + 1) * 10; }); me.nonPrima = tF; disegnaAgenda(); }
+  const sm = el.querySelector('small'); if (sm) sm.textContent = 'inizio ' + hhmm(Math.max(tF, (AG.calc.out.find((q) => q.k === me.id) || {}).t || tF)) + ' · ' + fmtMin(me.dur);
 }
 function agScorri() { if (!AG.drag) return; const m = 90; if (AG.drag.y < m) { window.scrollBy(0, -10); agRiordina(); } else if (AG.drag.y > innerHeight - m - 70) { window.scrollBy(0, 10); agRiordina(); } requestAnimationFrame(agScorri); }
 function agFine(e) {
@@ -2048,9 +2057,10 @@ function agFine(e) {
     const me = loc.b[D.id], vero = agDati(g), orig = vero.b[D.id];
     const fila = filaCitta(loc, me.tappa), i = fila.findIndex((x) => x.id === D.id);
     const prima = fila.slice(0, i).reverse().find((x) => vero.b[x.id]), dopo = fila.slice(i + 1).find((x) => vero.b[x.id]);
-    const cambiaCitta = orig.tappa !== me.tappa, cambiaOrdine = filaCitta(vero, me.tappa).map((x) => x.id).join() !== fila.map((x) => x.id).join();
-    if (orig && (cambiaCitta || cambiaOrdine)) {
-      const patch = { ['b/' + D.id + '/pos']: posTra(prima ? vero.b[prima.id].pos : null, dopo ? vero.b[dopo.id].pos : null) };
+    const cambiaCitta = orig.tappa !== me.tappa, cambiaOrdine = filaCitta(vero, me.tappa).map((x) => x.id).join() !== fila.map((x) => x.id).join(), cambiaOra = (orig.nonPrima || null) !== (me.nonPrima || null);
+    if (orig && (cambiaCitta || cambiaOrdine || cambiaOra)) {
+      const patch = cambiaOrdine || cambiaCitta ? { ['b/' + D.id + '/pos']: posTra(prima ? vero.b[prima.id].pos : null, dopo ? vero.b[dopo.id].pos : null) } : {};
+      if (cambiaOra) patch['b/' + D.id + '/nonPrima'] = me.nonPrima;
       if (cambiaCitta) { patch['b/' + D.id + '/tappa'] = me.tappa; patch['b/' + D.id + '/c'] = null; if (orig.rif && orig.rif.tappa !== me.tappa) patch['b/' + D.id + '/rif'] = null; toast(me.n + ': ora a ' + tappa(me.tappa).nome + '.'); }
       agScrivi(g, patch);
     }
@@ -2090,7 +2100,7 @@ function agApri(id) {
     h += '<p><a class="link" href="#tappa/' + esc(it.tappa) + '">Apri la tappa</a></p>';
   } else {
     h += '<div class="fila"><button class="btn chiaro" data-az="agDur" data-v="-15" aria-label="15 minuti in meno">−15</button><span class="ag-durata">' + fmtMin(it.dur) + '</span><button class="btn chiaro" data-az="agDur" data-v="15" aria-label="15 minuti in più">+15</button></div>';
-    h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button><button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
+    h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button>' + (it.nonPrima && !it.lock ? '<button class="btn chiaro" data-az="agLibera">Non aspettare le ' + hhmm(it.nonPrima) + '</button>' : '') + '<button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
     if (it.t === 'pasto' || it.t === 'pausa') {
       const ref = it.c || [t.lat, t.lon], vic = postiDi(it.tappa, 'm').map((l) => ({ l, k: coordPosto(l) ? distanzaKm(coordPosto(l), ref) : null })).sort((a, b) => (a.k == null ? 99 : a.k) - (b.k == null ? 99 : b.k)).slice(0, 10);
       h += '<p>Dove, a ' + esc(t.nome) + '</p><div class="fila">' + vic.map((v) => btnPosto('agDove', v.l, it.rif && it.rif.id === v.l.id, v.k)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="m" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un posto da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>' + (vic.length ? '' : '<p>A ' + esc(t.nome) + ' non ci sono ancora posti per mangiare: cercalo su Google Maps.</p>');
@@ -2158,6 +2168,7 @@ function azioneAgenda(az, el) {
   const it = d.b[AG.sel]; if (!it) { agChiudi(true); return true; }
   const k = 'b/' + it.id + '/';
   if (az === 'agOra') { agScrivi(g, { [k + 'ora']: it.ora + +el.dataset.v }); agApri(it.id); return true; }
+  if (az === 'agLibera') { agScrivi(g, { [k + 'nonPrima']: null }); agApri(it.id); return true; }
   if (az === 'agDurStima') { agScrivi(g, { [k + 'dur']: +el.dataset.v }); agApri(it.id); return true; }
   if (az === 'agDur') { agScrivi(g, { [k + 'dur']: Math.max(15, it.dur + +el.dataset.v) }); agApri(it.id); return true; }
   if (az === 'agLock') { const x = AG.calc.out.find((o) => o.k === it.id); agScrivi(g, it.lock ? { [k + 'lock']: null, [k + 'ora']: null } : { [k + 'lock']: true, [k + 'ora']: arrot(x.t) }); agApri(it.id); return true; }
