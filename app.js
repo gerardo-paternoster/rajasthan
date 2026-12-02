@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-02.5';
+const VERSIONE = '2026-12-02.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1730,6 +1730,29 @@ function modelloGiorno(g) {
     if (x.alba && i === 0) { const al = aMin(sole(g.data, tx.lat, tx.lon, true)); if (al) { Object.assign(x, { lock: true, ora: arrot(al - 20), perche: 'alba' }); b.partenza.ora = Math.floor((al - 30) / 15) * 15; } }
   });
   const d = { inizio: false, b, citta: {} };
+  // Nei trasferimenti, se si arriva presto, i luoghi della città d'arrivo che finiscono entro il tramonto (molti chiudono lì; stima dei tempi, senza nuovi avvisi).
+  if (trasf) {
+    const fine = (C) => { const v = C.out.filter((o) => o.it && o.it.t === 'visita'); return v.length ? Math.max(...v.map((o) => o.t + o.dur)) : 0; };
+    let C0 = calcolaAgenda(g, d, true);
+    const tramQui = visite.find((x) => x.tram && x.tappa === arrivo.id);
+    vedereBase(arrivo.id).filter((p) => !p.quando && !b[bloccoVisita(p).id]).forEach((p) => {
+      const x = bloccoVisita(p); x.pos = tramQui ? tramQui.pos - 1 - Object.keys(b).length / 100 : (b.cena ? b.cena.pos - 5 + Object.keys(b).length / 100 : (pos += 10));
+      b[x.id] = x;
+      const C = calcolaAgenda(g, d, true);
+      if (C.avv.length > C0.avv.length || fine(C) > (tram || 18 * 60)) delete b[x.id]; else C0 = C;
+    });
+    // Poi, la mattina prima di partire, i luoghi della città dove si è dormito che il giorno prima non c'erano (se non fanno arrivare tardi).
+    const ieri = CONT.giorni[CONT.giorni.indexOf(g) - 1], gia = ieri && ieri.tappe && ieri.tappe.length ? modelloGiorno(ieri) : null;
+    if (g.tappe[0] === prima.id && prima.id !== arrivo.id) {
+      let dopoPart = 0;
+      vedereBase(prima.id).filter((p) => !p.quando && !b[bloccoVisita(p).id] && !(gia && gia.b[bloccoVisita(p).id])).forEach((p) => {
+        const x = bloccoVisita(p); x.pos = b.partenza.pos + (dopoPart += 0.01); b[x.id] = x;
+        const C = calcolaAgenda(g, d, true);
+        if (C.avv.length > C0.avv.length || fine(C) > Math.max(fine(C0), tram || 18 * 60)) delete b[x.id]; else C0 = C;
+      });
+    }
+    Object.values(b).sort((a2, c) => a2.pos - c.pos).forEach((x, i) => { if (x.t !== 'notte') x.pos = (i + 1) * 10; });
+  }
   return d;
 }
 // Si dorme nell'ultima città del giorno, salvo l'ultima sera (il giorno dopo c'è solo il volo).
