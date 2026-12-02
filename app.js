@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-02.7';
+const VERSIONE = '2026-12-03.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1977,7 +1977,7 @@ function disegnaAgenda() {
     const bg = nodo('bg-' + gr.tid, 'ag-citta' + (gr.vuota ? ' vuota' : '')); bg.dataset.tappa = gr.tid;
     Object.assign(bg.style, { top: top + 'px', height: fine - top + 4 + 'px', left: '48px', width: W + 8 + 'px' }); bg.style.setProperty('--citta', t.colore);
     const ultima = gr.tid === C.arrivo.id;
-    const hh = '<div class="ag-citta-t"><b>' + esc(t.nome) + '</b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
+    const hh = '<div class="ag-citta-t"><b><a class="ag-link" href="#tappa/' + esc(gr.tid) + '">' + esc(t.nome) + '</a></b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
       '<button class="ag-piu" data-az="agAggiungi" data-tappa="' + esc(gr.tid) + '" aria-label="Aggiungi a ' + esc(t.nome) + '">' + ICO.piu + '</button></div>';
     if (bg.innerHTML !== hh) bg.innerHTML = hh;
     // Maniglia in fondo alla città: tirandola si resta di più (tempo libero) e il trasferimento dopo scende.
@@ -2000,7 +2000,8 @@ function disegnaAgenda() {
       cls += ' ' + it.t + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
       const ideale = it.tram && C.tram ? ' · tramonto ' + hhmm(C.tram) : it.alba ? ' · alba ' + hhmm(aMin(sole(g.data, tappa(it.tappa).lat, tappa(it.tappa).lon, true))) : '';
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
-      hh = '<b>' + esc(it.n) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
+      const sch = it.rif && postoSosta(it.rif) ? hrefPosto(normSosta(it.rif).tappa, normSosta(it.rif).id) : null;
+      hh = '<b>' + (sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
         (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
@@ -2108,6 +2109,9 @@ function agFine(e) {
     }
     disegnaAgenda(); return;
   }
+  // Il nome di un posto porta alla sua scheda nella tappa; il resto del blocco apre il foglio.
+  const lk = e.target.closest && e.target.closest('.ag-bl .ag-link[data-href]');
+  if (lk && !p.bloccato && e.type === 'pointerup' && Math.abs(e.clientY - p.y0) < 10) { location.hash = lk.dataset.href; return; }
   if (!p.bloccato && e.type === 'pointerup') agApri(p.id);
 }
 // Premendo a lungo il telefono aprirebbe il menu (copia, seleziona…): nell'agenda no.

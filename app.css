@@ -826,3 +826,5 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .ag-tempo b { font-size: 15px; }
 .ag-tempo p { margin: 2px 0 6px; color: var(--inchiostro); }
 .et.tempo { background: color-mix(in srgb, var(--indaco) 10%, var(--foglio)); color: var(--inchiostro); }
+/* Nomi dei posti e delle città nell'agenda: portano alla scheda nella tappa. */
+.ag-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
