@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-02.4';
+const VERSIONE = '2026-12-02.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1964,7 +1964,7 @@ function disegnaAgenda() {
       cls += ' ' + it.t + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
       const ideale = it.tram && C.tram ? ' · tramonto ' + hhmm(C.tram) : it.alba ? ' · alba ' + hhmm(aMin(sole(g.data, tappa(it.tappa).lat, tappa(it.tappa).lon, true))) : '';
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
-      hh = '<b>' + esc(it.n) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + fmtMin(it.dur) : '') + ideale) + '</small>' + motivo +
+      hh = '<b>' + esc(it.n) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
         (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
@@ -1991,6 +1991,12 @@ function disegnaAgenda() {
 }
 
 /* ---------- Tocco: premi a lungo (dito) o trascina (mouse) per spostare, barretta per la durata, tocco breve per il foglio ---------- */
+// Durata del blocco; per le visite anche il tempo di visita stimato del luogo.
+function durTesto(it) {
+  const p = it.t === 'visita' && it.rif && postoSosta(it.rif), st = p ? p.dur || 60 : null;
+  if (!st) return fmtMin(it.dur);
+  return it.dur === st ? fmtMin(it.dur) + ' (stimato)' : fmtMin(it.dur) + ' · stimato ' + fmtMin(st);
+}
 function filaCitta(d, tid) { return Object.values(d.b).filter((x) => x && x.tappa === tid && x.t !== 'partenza' && x.t !== 'notte').sort((a, b) => a.pos - b.pos); }
 function agInizio(e) {
   const A = e.target.closest && e.target.closest('#agenda'); if (!A || e.target.closest('.ag-piu')) return;
@@ -2044,7 +2050,7 @@ function agRiordina() {
   const nuovo = altri.slice(); nuovo.splice(i, 0, me);
   const cambia = nuovo.some((x, j) => x !== fila[j]) || me.pos === 1e5 || me.nonPrima !== tF;
   if (cambia) { nuovo.forEach((x, j) => { x.pos = (j + 1) * 10; }); me.nonPrima = tF; disegnaAgenda(); }
-  const sm = el.querySelector('small'); if (sm) sm.textContent = 'inizio ' + hhmm(Math.max(tF, (AG.calc.out.find((q) => q.k === me.id) || {}).t || tF)) + ' · ' + fmtMin(me.dur);
+  const sm = el.querySelector('small'); if (sm) sm.textContent = 'inizio ' + hhmm(Math.max(tF, (AG.calc.out.find((q) => q.k === me.id) || {}).t || tF)) + ' · ' + durTesto(me);
 }
 function agScorri() { if (!AG.drag) return; const m = 90; if (AG.drag.y < m) { window.scrollBy(0, -10); agRiordina(); } else if (AG.drag.y > innerHeight - m - 70) { window.scrollBy(0, 10); agRiordina(); } requestAnimationFrame(agScorri); }
 function agFine(e) {
