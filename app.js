@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-02.6';
+const VERSIONE = '2026-12-02.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1709,11 +1709,14 @@ function modelloGiorno(g) {
     const tit = (g.titolo || '').toLowerCase();
     ts.forEach((t, i) => { if (i === 0 && t.notte !== false && i !== ts.length - 1) { vedereBase(t.id).filter((p) => tit.indexOf(p.n.toLowerCase()) >= 0).sort((a, b) => (b.quando === 'alba') - (a.quando === 'alba')).forEach((p) => add(bloccoVisita(p))); return; } if (i === ts.length - 1 || (i === 0 && t.notte !== false)) return; vedereBase(t.id).filter((p) => p.quando !== 'sera' && (p.quando !== 'tramonto' || t.notte === false)).forEach((p) => add(bloccoVisita(p))); });
     // All'arrivo il tramonto solo se il luogo è in città (non le dune a 40 km).
-    const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8);
+    // (non quello che il giorno dopo, restando in città, è già in programma)
+    const dom = CONT.giorni[CONT.giorni.indexOf(g) + 1], poiT = dom && dom.tappe && dom.tappe.length && !giornoTrasf(dom) ? modelloGiorno(dom) : null;
+    const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto' && coordPosto(p) && distanzaKm(coordPosto(p), [arrivo.lat, arrivo.lon]) < 8 && !(poiT && poiT.b[bloccoVisita(p).id]));
     if (tp) add(bloccoVisita(tp));
   } else {
     let tot = 0;
-    vedereBase(arrivo.id).filter((p) => !p.quando).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
+    const chiude = (p) => (p.orari && aMin(p.orari[1])) || 24 * 60;
+    vedereBase(arrivo.id).filter((p) => !p.quando).map((p, i) => ({ p, i })).sort((a, c) => (chiude(a.p) <= 13 * 60) === (chiude(c.p) <= 13 * 60) ? a.i - c.i : chiude(a.p) <= 13 * 60 ? -1 : 1).map((x) => x.p).forEach((p) => { if (tot < 330) { add(bloccoVisita(p)); tot += (p.dur || 60) + 15; } });
     const tp = vedereBase(arrivo.id).find((p) => p.quando === 'tramonto');
     if (tp) add(bloccoVisita(tp));
   }
@@ -1729,26 +1732,35 @@ function modelloGiorno(g) {
     if (x.tram && tram) Object.assign(x, { lock: true, ora: arrot(tram - Math.min(Math.round(x.dur * 0.65), 120)), perche: 'tramonto' }); // il tramonto cade a due terzi della visita
     if (x.alba && i === 0) { const al = aMin(sole(g.data, tx.lat, tx.lon, true)); if (al) { Object.assign(x, { lock: true, ora: arrot(al - 20), perche: 'alba' }); b.partenza.ora = Math.floor((al - 30) / 15) * 15; } }
   });
+  // Le visite proposte non cominciano prima dell'apertura.
+  Object.values(b).forEach((x) => { const p = x.t === 'visita' && !x.lock && x.rif && postoSosta(x.rif); if (p && p.orari && aMin(p.orari[0])) x.nonPrima = aMin(p.orari[0]); });
   const d = { inizio: false, b, citta: {} };
-  // Nei trasferimenti, se si arriva presto, i luoghi della città d'arrivo che finiscono entro il tramonto (molti chiudono lì; stima dei tempi, senza nuovi avvisi).
+  // Nei trasferimenti, se si arriva presto, i luoghi della città d'arrivo che ci stanno: i monumenti finiscono entro il tramonto,
+  // le passeggiate all'aperto (aperto: vicoli, mercati, laghi) fino a 45 minuti dopo. Niente avvisi nuovi; un monumento che chiuderebbe
+  // durante la visita si accorcia fino alla chiusura, se resta almeno il 70% del tempo stimato. Calcolo con i tempi stimati.
   if (trasf) {
-    const fine = (C) => { const v = C.out.filter((o) => o.it && o.it.t === 'visita'); return v.length ? Math.max(...v.map((o) => o.t + o.dur)) : 0; };
+    const limite = tram || 18 * 60;
+    const fuori = (C) => C.out.some((o) => o.it && o.it.t === 'visita' && !o.it.lock && o.t + o.dur > limite + (aperto(o.it) ? 45 : 0));
+    const aperto = (x) => { const p = x.rif && postoSosta(x.rif); return !!(p && p.aperto); };
     let C0 = calcolaAgenda(g, d, true);
+    const prova = (x) => {
+      b[x.id] = x; let C = calcolaAgenda(g, d, true);
+      const p = postoSosta(x.rif), o = C.out.find((q) => q.k === x.id), chiude = p && p.orari && aMin(p.orari[1]);
+      if (o && chiude && o.t + x.dur > chiude && chiude - o.t >= x.dur * 0.7) { x.dur = Math.floor((chiude - o.t) / 15) * 15; C = calcolaAgenda(g, d, true); }
+      if (C.avv.length > C0.avv.length || fuori(C)) { delete b[x.id]; return; }
+      C0 = C;
+    };
     const tramQui = visite.find((x) => x.tram && x.tappa === arrivo.id);
-    vedereBase(arrivo.id).filter((p) => !p.quando && !b[bloccoVisita(p).id]).forEach((p) => {
-      const x = bloccoVisita(p); x.pos = tramQui ? tramQui.pos - 1 - Object.keys(b).length / 100 : (b.cena ? b.cena.pos - 5 + Object.keys(b).length / 100 : (pos += 10));
-      b[x.id] = x;
-      const C = calcolaAgenda(g, d, true);
-      if (C.avv.length > C0.avv.length || fine(C) > (tram || 18 * 60)) delete b[x.id]; else C0 = C;
+    // Se il giorno dopo si resta in città, i suoi luoghi restano a quel giorno.
+    const domani = CONT.giorni[CONT.giorni.indexOf(g) + 1], poi = domani && domani.tappe && domani.tappe.length && !giornoTrasf(domani) ? modelloGiorno(domani) : null;
+    vedereBase(arrivo.id).filter((p) => !p.quando && !b[bloccoVisita(p).id] && !(poi && poi.b[bloccoVisita(p).id])).forEach((p, k) => {
+      const x = bloccoVisita(p); x.pos = (tramQui ? tramQui.pos : b.cena ? b.cena.pos : 1e5) - 5 + k / 100; prova(x);
     });
     // Poi, la mattina prima di partire, i luoghi della città dove si è dormito che il giorno prima non c'erano (se non fanno arrivare tardi).
     const ieri = CONT.giorni[CONT.giorni.indexOf(g) - 1], gia = ieri && ieri.tappe && ieri.tappe.length ? modelloGiorno(ieri) : null;
     if (g.tappe[0] === prima.id && prima.id !== arrivo.id) {
-      let dopoPart = 0;
-      vedereBase(prima.id).filter((p) => !p.quando && !b[bloccoVisita(p).id] && !(gia && gia.b[bloccoVisita(p).id])).forEach((p) => {
-        const x = bloccoVisita(p); x.pos = b.partenza.pos + (dopoPart += 0.01); b[x.id] = x;
-        const C = calcolaAgenda(g, d, true);
-        if (C.avv.length > C0.avv.length || fine(C) > Math.max(fine(C0), tram || 18 * 60)) delete b[x.id]; else C0 = C;
+      vedereBase(prima.id).filter((p) => !p.quando && !b[bloccoVisita(p).id] && !(gia && gia.b[bloccoVisita(p).id])).forEach((p, k) => {
+        const x = bloccoVisita(p); x.pos = b.partenza.pos + (k + 1) / 100; prova(x);
       });
     }
     Object.values(b).sort((a2, c) => a2.pos - c.pos).forEach((x, i) => { if (x.t !== 'notte') x.pos = (i + 1) * 10; });
@@ -1793,6 +1805,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     if (fisso != null && t < fisso) { out.push({ k: 'gap-' + it.id, gap: true, t, dur: fisso - t, tappa: it.tappa, prima: it.id }); t = fisso; } // spazio vuoto: toccandolo si aggiunge qualcosa lì
     if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
     const p = it.rif && postoSosta(it.rif);
+    if (p && p.chiuso && p.chiuso.indexOf(new Date(g.data + 'T12:00:00').getDay()) >= 0) avv.push({ id: it.id, txt: it.n + ' il ' + new Date(g.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' }) + ' è chiuso.' });
     if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0] + '.' }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.' }); }
     const alba = it.alba ? aMin(sole(g.data, (tappa(it.tappa) || arrivo).lat, (tappa(it.tappa) || arrivo).lon, true)) : null;
     if (alba && t > alba + 90) avv.push({ id: it.id, txt: it.n + ' rende all\'alba (' + hhmm(alba) + '): ci sei alle ' + hhmm(arrot(t)) + '.' });

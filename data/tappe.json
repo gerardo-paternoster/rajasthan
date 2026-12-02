@@ -307,7 +307,8 @@
       "it": "India Gate",
       "en": "India Gate"
      },
-     "dur": 30
+     "dur": 30,
+     "aperto": true
     },
     {
      "t": "Chandni Chowk",
@@ -346,7 +347,8 @@
       "it": "Chandni Chowk",
       "en": "Chandni Chowk"
      },
-     "dur": 150
+     "dur": 150,
+     "aperto": true
     },
     {
      "t": "Jama Masjid",
@@ -414,7 +416,10 @@
       "it": "Forte Rosso",
       "en": "Red Fort"
      },
-     "dur": 90
+     "dur": 90,
+     "chiuso": [
+      1
+     ]
     }
    ],
    "mangiare": [
@@ -942,7 +947,8 @@
       "it": "Mandawa (India)",
       "en": "Mandawa"
      },
-     "dur": 120
+     "dur": 120,
+     "aperto": true
     },
     {
      "t": "Castello di Mandawa",
@@ -1449,7 +1455,11 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:India_Bikaner_Junagarh_Fort.jpg"
      },
-     "dur": 120
+     "dur": 120,
+     "orari": [
+      "10:00",
+      "16:30"
+     ]
     },
     {
      "t": "Haveli Rampuria",
@@ -1479,7 +1489,8 @@
       28.0145,
       73.3119
      ],
-     "dur": 60
+     "dur": 60,
+     "aperto": true
     },
     {
      "t": "Centro di ricerca sul cammello",
@@ -2211,7 +2222,8 @@
      "w": {
       "en": "Gadisar Lake"
      },
-     "dur": 45
+     "dur": 45,
+     "aperto": true
     },
     {
      "t": "Dune del Thar",
@@ -2842,7 +2854,11 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mehrangarh_Fort_sanhita.jpg"
      },
-     "dur": 210
+     "dur": 210,
+     "orari": [
+      "09:00",
+      "17:00"
+     ]
     },
     {
      "t": "Jaswant Thada",
@@ -2908,7 +2924,8 @@
      "w": {
       "en": "Jodhpur"
      },
-     "dur": 90
+     "dur": 90,
+     "aperto": true
     },
     {
      "t": "Toorji Ka Jhalra",
@@ -2941,7 +2958,8 @@
      "w": {
       "en": "Toorji Ka Jhalra"
      },
-     "dur": 30
+     "dur": 30,
+     "aperto": true
     },
     {
      "t": "Torre dell'orologio e mercato Sardar",
@@ -2974,7 +2992,8 @@
       "licenza": "CC BY 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jodhpur%2C_India%2C_Jodhpur_Clock_Tower_%28Ghanta_Ghar%29.jpg"
      },
-     "dur": 60
+     "dur": 60,
+     "aperto": true
     }
    ],
    "mangiare": [
@@ -4162,7 +4181,11 @@
       "licenza": "CC BY-SA 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Udaipur_City_Palace.jpg"
      },
-     "dur": 150
+     "dur": 150,
+     "orari": [
+      "09:30",
+      "17:30"
+     ]
     },
     {
      "t": "Giro in barca sul lago Pichola",
@@ -5158,7 +5181,8 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Bundi-Cenotaph_on_Naval_Sagar_Lake-20131016.jpg",
       "nota": "Un cenotafio sul lago"
      },
-     "dur": 60
+     "dur": 60,
+     "aperto": true
     }
    ],
    "mangiare": [
@@ -5591,7 +5615,8 @@
       "licenza": "CC BY 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Evening_lights_by_the_Pushkar_Lake%2C_Pushkar.jpg"
      },
-     "dur": 60
+     "dur": 60,
+     "aperto": true
     },
     {
      "t": "Tempio di Brahma",
@@ -6126,7 +6151,11 @@
       "it": "Forte Amber",
       "en": "Amber Fort"
      },
-     "dur": 150
+     "dur": 150,
+     "orari": [
+      "08:00",
+      "17:30"
+     ]
     },
     {
      "t": "Hawa Mahal",
@@ -6294,7 +6323,8 @@
       26.9205,
       75.827
      ],
-     "dur": 90
+     "dur": 90,
+     "aperto": true
     }
    ],
    "mangiare": [
@@ -6747,7 +6777,11 @@
       "it": "Chand Baori",
       "en": "Chand Baori"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "07:30",
+      "18:30"
+     ]
     }
    ],
    "mangiare": [],
@@ -7069,7 +7103,10 @@
      },
      "dur": 150,
      "quando": "alba",
-     "ideale": "All'alba il marmo passa dal rosa al bianco, c'è meno gente e fa più fresco. Apre mezz'ora prima dell'alba (chiuso il venerdì); d'inverno al mattino può esserci nebbia."
+     "ideale": "All'alba il marmo passa dal rosa al bianco, c'è meno gente e fa più fresco. Apre mezz'ora prima dell'alba (chiuso il venerdì); d'inverno al mattino può esserci nebbia.",
+     "chiuso": [
+      5
+     ]
     },
     {
      "t": "Forte di Agra",
