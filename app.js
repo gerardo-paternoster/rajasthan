@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.11';
+const VERSIONE = '2026-12-03.12';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1469,8 +1469,8 @@ function cittaVicina(t) {
 // Piatti di una tappa di passaggio senza piatti suoi: quelli della zona, con link alle schede della città vicina.
 function htmlPiattiZona(t, z) {
   if (!z || !(z.mangiare || []).length) return '<div class="pannello"><p class="tenue" style="padding-top:12px">Nessun piatto particolare per questa sosta.</p></div>';
-  return '<div class="pannello"><p class="tenue" style="padding-top:12px">Qui la cucina è quella della zona di ' + esc(z.nome) + ': nei posti lungo la strada si trovano soprattutto i piatti più semplici.</p><ul class="punti">' +
-    z.mangiare.map((m) => '<li><a class="link-piatto" href="' + esc(hrefPiatto(z.id, m.t)) + '">' + esc(m.t) + '</a>' + (m.d ? ': ' + esc(m.d) : '') + '</li>').join('') + '</ul></div>';
+  // Le stesse schede della città vicina, con etichette e spunta (la spunta è quella della città: un piatto assaggiato vale ovunque).
+  return '<p class="tenue intro-zona">Qui la cucina è quella della zona di <a href="#tappa/' + esc(z.id) + '">' + esc(z.nome) + '</a>: nei posti lungo la strada si trovano soprattutto i piatti più semplici.</p>' + senzaTitolo(htmlSegni(z, z.mangiare, 'm', 'Cosa mangiare', 'Assaggiato'));
 }
 function htmlDoveMangiare(t) {
   T_CORRENTE = t;
