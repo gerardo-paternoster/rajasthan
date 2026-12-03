@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.2';
+const VERSIONE = '2026-12-03.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -858,7 +858,7 @@ function vistaAdmin() {
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
-  if (az === 'admAzzeraAgenda') { if (!confirm('Riportare tutti i giorni al programma proposto dall\'app? Le modifiche di tutti si perdono.')) return true; azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); return true; }
+  if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
   if (az === 'admRiprova') { REC = { fase: '', errore: '' }; disegna(); return true; }
@@ -2127,6 +2127,12 @@ window.addEventListener('pointercancel', (e) => { if (AG.press && !AG.drag && !A
 document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && (AG.press.tira || AG.press.citta))) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', (e) => { const bl = e.target.closest && e.target.closest('#agenda .ag-bl[data-id]'); if (bl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); agApri(bl.dataset.id); } });
 
+// Conferma nel foglio in basso, al posto della finestra del browser (che mostra il titolo del sito).
+let CONFERMA = null;
+function chiediConferma(domanda, spiega, si, fn) {
+  CONFERMA = fn;
+  agFoglio('<h3>' + esc(domanda) + '</h3>' + (spiega ? '<p>' + esc(spiega) + '</p>' : '') + '<div class="fila" style="margin-top:12px"><button class="btn pericolo" data-az="agConfSi">' + esc(si) + '</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>');
+}
 /* ---------- Popup di città e posti (dai programmi del giorno) ---------- */
 // chiave: 'tappa' per la città, 'tappa|id' per un posto. Il popup usa il foglio dei comandi.
 function apriPopup(chiave) {
@@ -2221,6 +2227,8 @@ function agMenuAggiungi(tid) {
 }
 function azioneAgenda(az, el) {
   if (!az.startsWith('ag')) return false;
+  if (az === 'agConfSi') { const fn = CONFERMA; CONFERMA = null; agChiudi(true); if (fn) fn(); return true; }
+  if (az === 'agChiudi' && !agGiorno()) { agChiudi(!!el.dataset.forza); return true; }
   const g = agGiorno(); if (!g) return true;
   if (az === 'agChiudi') { agChiudi(!!el.dataset.forza); return true; }
   if (az === 'agAggiungi') { AG.ins = el.dataset.prima ? { tappa: el.dataset.tappa, prima: el.dataset.prima } : null; agMenuAggiungi(el.dataset.tappa || g.tappe[g.tappe.length - 1]); return true; }
@@ -2235,7 +2243,7 @@ function azioneAgenda(az, el) {
     setTimeout(() => { const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } toast('Cerca il posto: quando lo salvi entra nel programma del ' + fmtBreve.format(dataDa(g.data)) + '.'); }, 400);
     return true;
   }
-  if (az === 'agRipristina') { if (!confirm('Tornare al programma proposto dall\'app per questo giorno? Le modifiche del gruppo su questo giorno si perdono.')) return true; azzeraAgenda(g.data); disegna(); return true; }
+  if (az === 'agRipristina') { chiediConferma('Tornare al programma proposto per questo giorno?', 'Le modifiche del gruppo su questo giorno si perdono.', 'Torna al programma proposto', () => { azzeraAgenda(g.data); disegna(); }); return true; }
   const d = agDati(g);
   if (az === 'agAgg') {
     const tid = el.dataset.tappa, fila = filaCitta(d, tid), ult = fila[fila.length - 1], cena = fila.find((x) => x.id === 'cena');
