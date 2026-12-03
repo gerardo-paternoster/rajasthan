@@ -859,3 +859,6 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .prog-comandi .chip.on { background: var(--citta, var(--indaco)); color: #fff; border-color: transparent; }
 .interruttore { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-weight: 600; cursor: pointer; }
 .interruttore input { width: 22px; height: 22px; accent-color: var(--indaco); }
+/* Programma in sola lettura: niente maniglie, + e spazi da riempire; i blocchi si toccano solo per le informazioni */
+#agenda.sola-lettura .ag-piu, #agenda.sola-lettura .ag-tira, #agenda.sola-lettura .ag-citta-tira, #agenda.sola-lettura .ag-vuoto { display: none; }
+#agenda.sola-lettura .ag-bl { cursor: pointer; touch-action: auto; }

@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.10';
+const VERSIONE = '2026-12-03.11';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1922,7 +1922,7 @@ function vistaDi(g) {
   if (v.startsWith('p:') && !progPubblici(g.data).some((x) => x.k === v)) return 'coord';
   return v;
 }
-function vediProg(data, v) { VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
+function vediProg(data, v) { if (VISTE[data] !== v) AG.edit = false; VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
 function progDi(g, v) { v = v || vistaDi(g); return v === 'coord' ? null : (v.startsWith('m:') ? progMiei(g.data) : progPubblici(g.data)).find((x) => x.k === v) || null; }
 function ciStoAttivo() { return ((gruppo().meta || {}).cisto) !== false; } // interruttore in Amministrazione (acceso se non impostato)
 function ciSto(data) { return (gruppo().cisto || {})[data] || {}; }
@@ -2011,7 +2011,7 @@ function agScrivi(g, patch, annulla) {
     Object.keys(patch).forEach((k) => impostaIn(tutto, k, patch[k]));
     const nome = nomeNuovoProg(g, pr);
     privScrivi({ ['programmi/' + g.data + '/' + id]: Object.assign({ nome, autore: { id: me.id, n: me.n || '' }, ts: Date.now(), base: v }, tutto) });
-    const aperto = AG.sel; vediProg(g.data, 'm:' + id); agChiudi(true); disegna(); if (aperto) setTimeout(() => agApri(aperto), 60); // il foglio si riapre sul blocco, ora del nuovo programma
+    const aperto = AG.sel; vediProg(g.data, 'm:' + id); AG.edit = true; agChiudi(true); disegna(); if (aperto) setTimeout(() => agApri(aperto), 60); // il foglio si riapre sul blocco, ora del nuovo programma
     toast('Creato «' + nome + '»: lo vedi solo tu finché non lo rendi pubblico.');
     return;
   } else {
@@ -2095,10 +2095,10 @@ function vistaItinerari(arg) {
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma del coordinatore non cambia: se tocchi un blocco, lo trascini o aggiungi qualcosa, nasce un tuo programma, che vedi solo tu finché non lo rendi pubblico. Tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Tocca un blocco per vederne le informazioni. Per cambiare il programma tocca "Modifica" (sul programma del coordinatore "Modifica una copia": l\'originale non cambia e la copia la vedi solo tu finché non la rendi pubblica). In modifica: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
-    '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' + '' + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
+    '<div class="ag-barra">' + (AG.edit ? '<button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' : '') + '' + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
     '<div class="agenda" id="agenda"></div>';
   h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi del coordinatore; dove lui non li dà, una stima dell\'app. Tocca un tratto per la mappa e i tempi di Google Maps per quel giorno e quell\'ora.</p>';
   return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
@@ -2116,13 +2116,14 @@ function htmlSchedeProg(g) {
   h += '</nav>';
   const pr = progDi(g), mio = pr && pr.autore && pr.autore.id === me, privato = v.startsWith('m:');
   h += '<div class="prog-comandi">';
-  if (privato) h += '<p class="tenue">Lo vedi solo tu.</p><button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
+  const btnMod = mio ? '<button class="chip' + (AG.edit ? ' on' : '') + '" data-az="agModifica" aria-pressed="' + !!AG.edit + '">' + (AG.edit ? 'Fine modifiche' : 'Modifica') + '</button>' : '<button class="chip" data-az="agModifica">Modifica una copia</button>';
+  if (privato) h += '<p class="tenue">Lo vedi solo tu.</p>' + btnMod + '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
   else {
     const chi = chiCiSta(g.data, v), io_ = (ciSto(g.data) || {})[me] === v;
     if (ciStoAttivo()) h += '<p class="tenue">' + (chi.length ? 'Ci sta' + (chi.length > 1 ? 'nno' : '') + ': ' + esc(chi.map(nomeDi).join(', ')) + '.' : 'Ancora nessuno ha detto "Ci sto".') + '</p>';
     if (ciStoAttivo()) h += '<button class="chip' + (io_ ? ' on' : '') + '" data-az="agCiSto" aria-pressed="' + io_ + '">' + (io_ ? 'Ci sto ✓' : 'Ci sto') + '</button>';
+    h += btnMod;
     if (mio) h += '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPrivato">Rendi privato</button><button class="chip" data-az="agElimina">Elimina</button>';
-    else h += '<button class="chip" data-az="agCopia">Fai una tua copia</button>';
   }
   return h + '</div>';
 }
@@ -2138,6 +2139,15 @@ function azzeraAgenda(data) {
 function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
 // Disegno dell'agenda: i nodi restano gli stessi (chiave = id), così i blocchi si muovono con una transizione.
 let AG_EVID = null;
+// Sola lettura (predefinita): toccare un blocco ne mostra le informazioni; per cambiare il programma serve "Modifica".
+document.addEventListener('click', (e) => {
+  if (AG.edit || !e.target.closest) return;
+  const n = e.target.closest('#agenda .ag-bl[data-id]'); if (!n) return;
+  const g = agGiorno(), it = g && agDati(g).b[n.dataset.id]; if (!it) return;
+  if (it.rif && postoSosta(it.rif)) { const r = normSosta(it.rif); apriPopup(r.tappa + '|' + r.id); return; }
+  const x = (AG.calc ? AG.calc.out : []).find((o) => o.k === it.id) || { t: 0 }, t = tappa(it.tappa);
+  agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+});
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-evid]'); if (a) AG_EVID = a.dataset.evid; });
 function disegnaAgenda() {
   const A = $('#agenda'), g = agGiorno(); if (!A || !g) return;
@@ -2157,6 +2167,7 @@ function disegnaAgenda() {
   const y = (t, incl) => y0(t) + AG_TESTA * sotto(t, incl !== false) + piu(t);
   A.style.height = y(max) + 30 + 'px';
   // Da posizione a ora (per trascinare un blocco a un orario): y cresce col tempo, si cerca per bisezione.
+  A.classList.toggle('sola-lettura', !AG.edit);
   AG.yInv = (py) => { let a = min0, b2 = max + 120; while (b2 - a > 1) { const m = (a + b2) >> 1; if (y(m) <= py) a = m; else b2 = m; } return a; };
   const vivi = new Set();
   const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls + (k === AG.evid && Date.now() < AG.evidFino ? ' ag-evid' : ''); vivi.add(el); return el; };
@@ -2231,6 +2242,7 @@ function durTesto(it) {
 function filaCitta(d, tid) { return Object.values(d.b).filter((x) => x && x.tappa === tid && x.t !== 'partenza' && x.t !== 'notte').sort((a, b) => a.pos - b.pos); }
 function agInizio(e) {
   const A = e.target.closest && e.target.closest('#agenda'); if (!A || e.target.closest('.ag-piu')) return;
+  if (!AG.edit) return; // sola lettura: si tocca e basta (vedi il clic sotto)
   const g = agGiorno(); if (!g) return;
   const tc = e.target.closest('[data-tirac]');
   if (tc) { AG.locale = JSON.parse(JSON.stringify(agDati(g))); AG.locale.citta = AG.locale.citta || {}; const l0 = (AG.locale.citta[tc.dataset.tirac] || {}).libero || 0; AG.press = { citta: tc.dataset.tirac, y0: e.clientY, l0 }; try { tc.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); return; }
@@ -2490,6 +2502,14 @@ function agMenuAggiungi(tid) {
 function azioneAgenda(az, el) {
   if (!az.startsWith('ag')) return false;
   if (az === 'agTrOra') { if (TRATTO) { TRATTO.ora = Math.max(0, Math.min(23 * 60 + 45, TRATTO.ora + Number(el.dataset.v))); calcolaTratto(); disegnaTratto(); } return true; }
+  if (!AG.edit && ['agAggiungi', 'agAnnulla'].indexOf(az) >= 0) return true;
+  if (az === 'agModifica') {
+    const g0 = agGiorno(); if (!g0) return true;
+    const pr = progDi(g0), mio = pr && pr.autore && pr.autore.id === io().id;
+    if (mio) { AG.edit = !AG.edit; disegna(); if (AG.edit) toast('Modifiche attive: trascina, tocca i blocchi, aggiungi con +.'); return true; }
+    if (!chiediAccount('modificare il programma')) return true;
+    AG.edit = true; agScrivi(g0, {}); return true; // sul programma originale (o di un altro) si modifica una copia
+  }
   if (az === 'agVista') { const g0 = agGiorno(); if (g0) { vediProg(g0.data, el.dataset.v); disegna(); } return true; }
   if (az === 'agCiSto') {
     const g0 = agGiorno(); if (!g0 || !ciStoAttivo() || !chiediAccount('dire "Ci sto"')) return true;
