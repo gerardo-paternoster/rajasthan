@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.5';
+const VERSIONE = '2026-12-03.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1325,6 +1325,7 @@ function corpoLuogo(t, x) {
     const righe = (x.x || []).slice(), qt = righe.findIndex((r) => /^quanto/i.test(r[0]));
     if (x.dur) { const stima = 'Circa ' + fmtMin(x.dur) + ', il tempo che usa il programma del giorno.'; if (qt >= 0) righe.splice(qt + 1, 0, ['Tempo stimato', stima]); else righe.unshift(['Tempo di visita', stima]); }
     if (x.ideale) righe.unshift([x.quando === 'alba' ? 'Meglio all\'alba' : 'Meglio al tramonto', x.ideale]);
+    if (x.orari || x.verifica) { const GG = ['la domenica', 'il lunedì', 'il martedì', 'il mercoledì', 'il giovedì', 'il venerdì', 'il sabato']; righe.push(['Orari', (x.orari ? 'Dalle ' + x.orari[0].replace(/^0/, '') + ' alle ' + x.orari[1].replace(/^0/, '') + (x.pausa ? ', chiuso dalle ' + x.pausa[0].replace(/^0/, '') + ' alle ' + x.pausa[1].replace(/^0/, '') : '') + (x.chiuso ? '; chiuso ' + x.chiuso.map((n) => GG[n]).join(' e ') : '') + '.' : '') + (x.verifica ? ' ' + x.verifica : '') + ' Controllati a dicembre 2026: possono cambiare.'].map((q) => q.trim())); }
     const mangia = vicinoA_(t.id, x.id, 'm'), dorme = vicinoA_(t.id, x.id, 'd');
     return htmlFotoVoce(Object.assign({ t: x.n }, x)) +
       (righe.length ? '<dl>' + righe.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') + htmlTestoWiki(x) +
@@ -1744,7 +1745,8 @@ function modelloGiorno(g) {
   if (tLont && b.cena) Object.assign(b.cena, { n: 'Cena vicino a ' + tLont.n, c: tLont.c, lock: false, ora: null, nota: 'Da chiedere al coordinatore' });
   visite.forEach((x, i) => {
     const tx = tappa(x.tappa);
-    if (x.tram && tram) Object.assign(x, { lock: true, ora: arrot(tram - Math.min(Math.round(x.dur * 0.65), 120)), perche: 'tramonto' }); // il tramonto cade a due terzi della visita
+    if (x.tram && tram) { Object.assign(x, { lock: true, ora: arrot(tram - Math.min(Math.round(x.dur * 0.65), 120)), perche: 'tramonto' }); // il tramonto cade a due terzi della visita
+      const po = x.rif && postoSosta(x.rif), ch = po && po.orari && aMin(po.orari[1]); if (ch && x.ora + x.dur > ch) x.ora = arrot(ch - x.dur); } // …ma se chiude prima, si finisce alla chiusura
     if (x.alba && i === 0) { const al = aMin(sole(g.data, tx.lat, tx.lon, true)); if (al) { Object.assign(x, { lock: true, ora: arrot(al - 20), perche: 'alba' }); b.partenza.ora = Math.floor((al - 30) / 15) * 15; } }
   });
   // Le visite proposte non cominciano prima dell'apertura.
@@ -1759,6 +1761,7 @@ function modelloGiorno(g) {
     const aperto = (x) => { const p = x.rif && postoSosta(x.rif); return !!(p && p.aperto); };
     let C0 = calcolaAgenda(g, d, true);
     const prova = (x) => {
+      const po = postoSosta(x.rif); if (po && po.orari && aMin(po.orari[0])) x.nonPrima = aMin(po.orari[0]);
       b[x.id] = x; let C = calcolaAgenda(g, d, true);
       const p = postoSosta(x.rif), o = C.out.find((q) => q.k === x.id), chiude = p && p.orari && aMin(p.orari[1]);
       if (o && chiude && o.t + x.dur > chiude && chiude - o.t >= x.dur * 0.7) { x.dur = Math.floor((chiude - o.t) / 15) * 15; C = calcolaAgenda(g, d, true); }
@@ -1822,6 +1825,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     const p = it.rif && postoSosta(it.rif);
     if (p && p.chiuso && p.chiuso.indexOf(new Date(g.data + 'T12:00:00').getDay()) >= 0) avv.push({ id: it.id, txt: it.n + ' il ' + new Date(g.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' }) + ' è chiuso.' });
     if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0] + '.' }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.' }); }
+    if (p && p.pausa) { const a = aMin(p.pausa[0]), c = aMin(p.pausa[1]); if (t < c - 5 && t + it.dur > a + 5) avv.push({ id: it.id, txt: it.n + ' è chiuso dalle ' + p.pausa[0] + ' alle ' + p.pausa[1] + '.' }); }
     const alba = it.alba ? aMin(sole(g.data, (tappa(it.tappa) || arrivo).lat, (tappa(it.tappa) || arrivo).lon, true)) : null;
     if (alba && t > alba + 90) avv.push({ id: it.id, txt: it.n + ' rende all\'alba (' + hhmm(alba) + '): ci sei alle ' + hhmm(arrot(t)) + '.' });
     if (it.tram && tram && (t > tram + 10 || t + it.dur < tram - 40)) avv.push({ id: it.id, txt: it.n + ' rende al tramonto (' + hhmm(tram) + '): ci sei ' + hhmm(arrot(t)) + '–' + hhmm(arrot(t + it.dur)) + '.' });

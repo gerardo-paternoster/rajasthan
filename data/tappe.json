@@ -382,11 +382,20 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jama_Masjid_-_In_the_Noon.jpg"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "08:00",
+      "17:30"
+     ],
+     "pausa": [
+      "12:00",
+      "13:30"
+     ],
+     "verifica": "Per i turisti stranieri dalle 8 al tramonto; chiusa durante la preghiera di mezzogiorno."
     },
     {
      "t": "Forte Rosso",
-     "d": "La reggia dei Moghul. Il 4 gennaio è lunedì, giorno di chiusura: si vede da fuori.",
+     "d": "La reggia dei Moghul. Dal febbraio 2026 è aperto tutti i giorni, anche il lunedì.",
      "x": [
       [
        "Cos'è",
@@ -398,7 +407,7 @@
       ],
       [
        "Da sapere",
-       "È chiuso il lunedì. Dentro, i padiglioni di marmo sono stati in gran parte spogliati nell'Ottocento."
+       "Aperto tutti i giorni (prima era chiuso il lunedì), dalle 9:30 alle 16:30. Dentro, i padiglioni di marmo sono stati in gran parte spogliati nell'Ottocento."
       ]
      ],
      "f": {
@@ -417,8 +426,9 @@
       "en": "Red Fort"
      },
      "dur": 90,
-     "chiuso": [
-      1
+     "orari": [
+      "09:30",
+      "16:30"
      ]
     }
    ],
@@ -807,7 +817,15 @@
       "it": "Jhunjhunu",
       "en": "Rani Sati Temple"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "05:00",
+      "22:00"
+     ],
+     "pausa": [
+      "13:00",
+      "15:00"
+     ]
     },
     {
      "t": "Khetri Mahal a Jhunjhunu",
@@ -1343,7 +1361,11 @@
       "it": "Tempio di Karni Mata",
       "en": "Karni Mata Temple"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "05:00",
+      "21:00"
+     ]
     }
    ],
    "mangiare": [],
@@ -1523,7 +1545,12 @@
      "w": {
       "en": "National Research Centre on Camels, Bikaner"
      },
-     "dur": 60
+     "dur": 60,
+     "orari": [
+      "14:00",
+      "18:00"
+     ],
+     "verifica": "Le fonti non concordano: alcune dicono dalle 12, altre dalle 14. Aperto ai visitatori solo il pomeriggio."
     }
    ],
    "mangiare": [
@@ -2188,7 +2215,12 @@
      "w": {
       "en": "Patwon Ki Haveli"
      },
-     "dur": 75
+     "dur": 75,
+     "orari": [
+      "09:00",
+      "17:00"
+     ],
+     "verifica": "Alcune fonti indicano fino alle 18."
     },
     {
      "t": "Lago Gadisar",
@@ -2618,7 +2650,11 @@
       "it": "Pokaran",
       "en": "Pokhran"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "09:00",
+      "20:00"
+     ]
     }
    ],
    "mangiare": [],
@@ -2741,7 +2777,11 @@
      "w": {
       "en": "Osian, Rajasthan"
      },
-     "dur": 60
+     "dur": 60,
+     "orari": [
+      "06:00",
+      "19:00"
+     ]
     }
    ],
    "mangiare": [],
@@ -2891,7 +2931,11 @@
      "w": {
       "en": "Jaswant Thada"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "09:00",
+      "17:00"
+     ]
     },
     {
      "t": "Città blu",
@@ -3810,7 +3854,12 @@
       "nota": "Il forte illuminato di sera"
      },
      "dur": 60,
-     "quando": "sera"
+     "quando": "sera",
+     "orari": [
+      "18:45",
+      "19:30"
+     ],
+     "verifica": "In hindi alle 18:45; alcune fonti indicano una replica in inglese più tardi."
     }
    ],
    "mangiare": [
@@ -4221,7 +4270,12 @@
      },
      "dur": 60,
      "quando": "tramonto",
-     "ideale": "Con la luce calda della sera i palazzi bianchi sul lago e il Jag Mandir si colorano e si riflettono nell'acqua."
+     "ideale": "Con la luce calda della sera i palazzi bianchi sul lago e il Jag Mandir si colorano e si riflettono nell'acqua.",
+     "orari": [
+      "09:00",
+      "18:00"
+     ],
+     "verifica": "Il giro del tramonto parte di solito tra le 16:30 e le 17:30: chiedere l'orario alla biglietteria del Rameshwar Ghat."
     },
     {
      "t": "Tempio di Jagdish",
@@ -4254,7 +4308,15 @@
      "w": {
       "en": "Jagdish Temple"
      },
-     "dur": 30
+     "dur": 30,
+     "orari": [
+      "05:00",
+      "20:00"
+     ],
+     "pausa": [
+      "13:00",
+      "17:00"
+     ]
     },
     {
      "t": "Bagore Ki Haveli",
@@ -4287,7 +4349,12 @@
      "w": {
       "en": "Bagore-ki-Haveli"
      },
-     "dur": 75
+     "dur": 75,
+     "orari": [
+      "09:30",
+      "17:30"
+     ],
+     "verifica": "Museo fino alle 17:30 (ultimo ingresso 16:30); lo spettacolo Dharohar è alle 19."
     },
     {
      "t": "Ambrai Ghat",
@@ -4754,7 +4821,11 @@
       "it": "Forte Chittor",
       "en": "Vijaya Stambha"
      },
-     "dur": 40
+     "dur": 40,
+     "orari": [
+      "09:00",
+      "18:00"
+     ]
     },
     {
      "t": "Torre della Fama",
@@ -4780,7 +4851,11 @@
       "it": "Forte Chittor",
       "en": "Kirti Stambha"
      },
-     "dur": 20
+     "dur": 20,
+     "orari": [
+      "09:00",
+      "18:00"
+     ]
     },
     {
      "t": "Palazzo di Rana Kumbha",
@@ -4810,7 +4885,11 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Chittorgarh-Rana_Kumbha_Palace-01-20131014.jpg"
      },
-     "dur": 40
+     "dur": 40,
+     "orari": [
+      "09:00",
+      "18:00"
+     ]
     },
     {
      "t": "Palazzo di Padmini e Gaumukh",
@@ -4840,7 +4919,11 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Padmini_palace%2C_Chittorgarh_fort.jpg"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "09:00",
+      "18:00"
+     ]
     }
    ],
    "mangiare": [
@@ -5089,7 +5172,11 @@
       "it": "Bundi",
       "en": "Taragarh Fort, Bundi"
      },
-     "dur": 90
+     "dur": 90,
+     "orari": [
+      "08:00",
+      "18:00"
+     ]
     },
     {
      "t": "Forte di Taragarh",
@@ -5120,7 +5207,12 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Garh_Palace_and_Taragarh_Fort%2C_Bundi_2011-12-26_EK_II.jpg",
       "nota": "La stessa foto della testata"
      },
-     "dur": 75
+     "dur": 75,
+     "orari": [
+      "08:00",
+      "18:00"
+     ],
+     "verifica": "Orari poco documentati: si sale dal Garh Palace."
     },
     {
      "t": "Raniji ki Baori",
@@ -5150,7 +5242,12 @@
       "it": "Bundi",
       "en": "Raniji ki Baori"
      },
-     "dur": 30
+     "dur": 30,
+     "orari": [
+      "10:00",
+      "17:00"
+     ],
+     "verifica": "Le fonti non concordano (alcune dicono fino alle 16)."
     },
     {
      "t": "Lago Nawal Sagar e città vecchia",
@@ -5459,7 +5556,11 @@
      "w": {
       "en": "Ajmer Sharif Dargah"
      },
-     "dur": 75
+     "dur": 75,
+     "orari": [
+      "05:00",
+      "21:00"
+     ]
     }
    ],
    "mangiare": [
@@ -5649,7 +5750,15 @@
      "w": {
       "en": "Brahma Temple, Pushkar"
      },
-     "dur": 30
+     "dur": 30,
+     "orari": [
+      "06:30",
+      "20:30"
+     ],
+     "pausa": [
+      "13:30",
+      "15:00"
+     ]
     },
     {
      "t": "Tempio di Savitri",
@@ -5684,7 +5793,16 @@
      },
      "dur": 75,
      "quando": "tramonto",
-     "ideale": "Dalla collina si vede il lago di Pushkar col deserto intorno; nel tardo pomeriggio la salita è più fresca e la luce più morbida."
+     "ideale": "Dalla collina si vede il lago di Pushkar col deserto intorno; nel tardo pomeriggio la salita è più fresca e la luce più morbida.",
+     "orari": [
+      "05:00",
+      "21:00"
+     ],
+     "pausa": [
+      "12:00",
+      "16:00"
+     ],
+     "verifica": "La funivia va dalle 8 alle 19 circa; il tempio chiude tra mezzogiorno e le 16."
     },
     {
      "t": "Aarti serale sui ghat",
@@ -6189,7 +6307,11 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg"
      },
-     "dur": 30
+     "dur": 30,
+     "orari": [
+      "09:00",
+      "16:30"
+     ]
     },
     {
      "t": "Jantar Mantar",
@@ -6223,7 +6345,12 @@
       "it": "Jantar Mantar",
       "en": "Jantar Mantar, Jaipur"
      },
-     "dur": 60
+     "dur": 60,
+     "orari": [
+      "09:00",
+      "16:30"
+     ],
+     "verifica": "Alcune fonti indicano fino alle 17."
     },
     {
      "t": "City Palace",
@@ -6257,7 +6384,11 @@
      "w": {
       "en": "City Palace, Jaipur"
      },
-     "dur": 150
+     "dur": 150,
+     "orari": [
+      "09:30",
+      "17:00"
+     ]
     },
     {
      "t": "Nahargarh",
@@ -6292,7 +6423,8 @@
      },
      "dur": 90,
      "quando": "tramonto",
-     "ideale": "Dai bastioni si vede tutta Jaipur, che col sole basso diventa rosa e arancione e poi si accende di luci."
+     "ideale": "Dai bastioni si vede tutta Jaipur, che col sole basso diventa rosa e arancione e poi si accende di luci.",
+     "verifica": "Il palazzo (Madhavendra Bhawan) chiude alle 17:30; i bastioni e il ristorante Padao restano aperti per il tramonto."
     },
     {
      "t": "Bazar della città rosa",
@@ -6872,7 +7004,12 @@
       "it": "Fatehpur Sikri",
       "en": "Fatehpur Sikri"
      },
-     "dur": 90
+     "dur": 90,
+     "orari": [
+      "07:00",
+      "17:30"
+     ],
+     "verifica": "Dall'alba al tramonto."
     },
     {
      "t": "Buland Darwaza",
@@ -6936,7 +7073,12 @@
       "it": "Mausoleo di Salim Chishti",
       "en": "Tomb of Salim Chishti"
      },
-     "dur": 45
+     "dur": 45,
+     "orari": [
+      "07:00",
+      "17:30"
+     ],
+     "verifica": "Dall'alba al tramonto, fuori dagli orari di preghiera."
     }
    ],
    "mangiare": [
@@ -7104,9 +7246,14 @@
      "dur": 150,
      "quando": "alba",
      "ideale": "All'alba il marmo passa dal rosa al bianco, c'è meno gente e fa più fresco. Apre mezz'ora prima dell'alba (chiuso il venerdì); d'inverno al mattino può esserci nebbia.",
+     "orari": [
+      "06:40",
+      "17:05"
+     ],
      "chiuso": [
       5
-     ]
+     ],
+     "verifica": "Da mezz'ora prima dell'alba a mezz'ora prima del tramonto; chiuso il venerdì."
     },
     {
      "t": "Forte di Agra",
@@ -7140,7 +7287,12 @@
       "it": "Forte di Agra",
       "en": "Agra Fort"
      },
-     "dur": 90
+     "dur": 90,
+     "orari": [
+      "07:00",
+      "17:40"
+     ],
+     "verifica": "Dall'alba al tramonto."
     },
     {
      "t": "Mehtab Bagh",
@@ -7176,7 +7328,12 @@
      },
      "dur": 45,
      "quando": "tramonto",
-     "ideale": "Il Taj si vede dall'altra riva dello Yamuna, senza folla, mentre il marmo cambia colore con la luce della sera."
+     "ideale": "Il Taj si vede dall'altra riva dello Yamuna, senza folla, mentre il marmo cambia colore con la luce della sera.",
+     "orari": [
+      "07:00",
+      "17:40"
+     ],
+     "verifica": "Dall'alba al tramonto: la visita finisce col tramonto."
     }
    ],
    "mangiare": [
