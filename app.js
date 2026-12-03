@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.12';
+const VERSIONE = '2026-12-04.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2138,6 +2138,26 @@ function azzeraAgenda(data) {
 }
 function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
 // Disegno dell'agenda: i nodi restano gli stessi (chiave = id), così i blocchi si muovono con una transizione.
+// Programmi: scorrendo col dito a sinistra o a destra si passa al giorno dopo o prima.
+// Non vale sulle strisce che scorrono da sole (giorni, schede, voli), nel foglio in basso e mentre si trascina un blocco.
+let SWIPE = null;
+document.addEventListener('touchstart', (e) => {
+  SWIPE = null;
+  if (rotta.nome !== 'itinerari' || e.touches.length !== 1 || !e.target.closest) return;
+  if (e.target.closest('.striscia, .prog-tabs, .volo-scelta, #agFoglio, #agVelo, input, textarea, .mappa-g, .tr-mappa')) return;
+  if (AG.edit && e.target.closest('#agenda .ag-bl, #agenda [data-tirac]')) return;
+  const t = e.touches[0]; SWIPE = { x: t.clientX, y: t.clientY, ts: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  const s0 = SWIPE; SWIPE = null;
+  if (!s0 || AG.drag || AG.press || rotta.nome !== 'itinerari') return;
+  const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+  if (Date.now() - s0.ts > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const i = CONT.giorni.findIndex((g) => g.data === AG.data), g = CONT.giorni[i + (dx < 0 ? 1 : -1)];
+  if (!g) return;
+  const v = $('#vista'); if (v) { v.classList.remove('swipe-sx', 'swipe-dx'); void v.offsetWidth; v.classList.add(dx < 0 ? 'swipe-sx' : 'swipe-dx'); }
+  location.hash = '#itinerari/' + g.data;
+}, { passive: true });
 let AG_EVID = null;
 // Sola lettura (predefinita): toccare un blocco ne mostra le informazioni; per cambiare il programma serve "Modifica".
 document.addEventListener('click', (e) => {

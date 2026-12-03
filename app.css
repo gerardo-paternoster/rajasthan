@@ -863,3 +863,9 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 #agenda.sola-lettura .ag-piu, #agenda.sola-lettura .ag-tira, #agenda.sola-lettura .ag-citta-tira, #agenda.sola-lettura .ag-vuoto { display: none; }
 #agenda.sola-lettura .ag-bl { cursor: pointer; touch-action: auto; }
 .intro-zona { margin: 4px 4px 10px; }
+/* Cambio giorno con lo swipe: la pagina entra dal lato giusto */
+@keyframes entra-sx { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes entra-dx { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }
+#vista.swipe-sx { animation: entra-sx .22s ease-out; }
+#vista.swipe-dx { animation: entra-dx .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { #vista.swipe-sx, #vista.swipe-dx { animation: none; } }
