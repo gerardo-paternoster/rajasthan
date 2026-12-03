@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-11-28",
+ "aggiornato": "2026-12-03",
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
@@ -11,8 +11,8 @@
    "tappe": [],
    "voli": [
     {
-     "da": "Da Milano",
-     "nota": "Appuntamento alle 03:55 a Malpensa T1, area gruppi al piano partenze, banco Viaggi nel Mondo",
+     "da": "Da Milano via Francoforte",
+     "nota": "In aeroporto alle 04:00",
      "tratte": [
       [
        "Malpensa",
@@ -31,7 +31,28 @@
      ]
     },
     {
-     "da": "Da Roma",
+     "da": "Da Milano via Monaco",
+     "nota": "In aeroporto alle 03:30",
+     "tratte": [
+      [
+       "Malpensa",
+       "Monaco",
+       "Air Dolomiti 1861",
+       "06:30",
+       "07:40"
+      ],
+      [
+       "Monaco",
+       "Delhi",
+       "Lufthansa 762",
+       "12:10",
+       "00:05 del 21"
+      ]
+     ]
+    },
+    {
+     "da": "Da Roma via Istanbul",
+     "nota": "In aeroporto alle 04:00",
      "tratte": [
       [
        "Fiumicino",
@@ -48,8 +69,29 @@
        "05:20 del 21"
       ]
      ]
+    },
+    {
+     "da": "Da Venezia via Istanbul",
+     "nota": "In aeroporto alle 12:00",
+     "tratte": [
+      [
+       "Venezia",
+       "Istanbul",
+       "Turkish Airlines 1872",
+       "14:55",
+       "19:30"
+      ],
+      [
+       "Istanbul",
+       "Delhi",
+       "Turkish Airlines 716",
+       "20:50",
+       "05:20 del 21"
+      ]
+     ]
     }
-   ]
+   ],
+   "nota": "All'arrivo trasferimento in autonomia all'albergo di Delhi Aerocity, vicino all'aeroporto."
   },
   {
    "data": "2026-12-21",
@@ -57,6 +99,41 @@
    "tappe": [
     "jhunjhunu",
     "mandawa"
+   ],
+   "programma": [
+    {
+     "o": "09:00",
+     "k": "p"
+    },
+    {
+     "o": "14:00",
+     "k": "v",
+     "ta": "jhunjhunu",
+     "t": "Tempio di Rani Sati a Jhunjhunu",
+     "d": 30
+    },
+    {
+     "o": "14:30",
+     "k": "v",
+     "ta": "jhunjhunu",
+     "t": "Khetri Mahal a Jhunjhunu",
+     "d": 30
+    },
+    {
+     "o": "16:00",
+     "k": "v",
+     "ta": "mandawa",
+     "t": "Haveli dipinte di Mandawa",
+     "d": 105,
+     "nota": "Le haveli affrescate al tramonto"
+    },
+    {
+     "o": "18:00",
+     "k": "c",
+     "ta": "mandawa",
+     "n": "Cena in hotel",
+     "d": 90
+    }
    ]
   },
   {
@@ -68,7 +145,64 @@
     "deshnok",
     "bikaner"
    ],
-   "nota": "La sera, possibile cena a casa della guida"
+   "nota": "La sera, possibile cena a casa della guida",
+   "programma": [
+    {
+     "o": "07:00",
+     "k": "p"
+    },
+    {
+     "o": "07:00",
+     "k": "v",
+     "ta": "mandawa",
+     "t": "Haveli dipinte di Mandawa",
+     "d": 60,
+     "nota": "Passeggiata fotografica"
+    },
+    {
+     "o": "08:00",
+     "k": "s",
+     "ta": "mandawa",
+     "n": "Colazione in hotel",
+     "d": 60
+    },
+    {
+     "o": "12:30",
+     "k": "v",
+     "ta": "deshnok",
+     "t": "Tempio di Karni Mata a Deshnok",
+     "d": 45
+    },
+    {
+     "o": "13:30",
+     "k": "m",
+     "ta": "deshnok",
+     "n": "Pranzo",
+     "d": 60
+    },
+    {
+     "o": "15:30",
+     "k": "v",
+     "ta": "bikaner",
+     "t": "Forte di Junagarh",
+     "d": 120
+    },
+    {
+     "o": "18:00",
+     "k": "v",
+     "ta": "bikaner",
+     "t": "Haveli Rampuria",
+     "d": 45,
+     "nota": "Old Bikaner"
+    },
+    {
+     "o": "19:00",
+     "k": "c",
+     "ta": "bikaner",
+     "n": "Cena presso una famiglia locale",
+     "d": 120
+    }
+   ]
   },
   {
    "data": "2026-12-23",
@@ -80,7 +214,41 @@
     "bada-bagh",
     "jaisalmer"
    ],
-   "nota": "Lungo trasferimento"
+   "nota": "Lungo trasferimento",
+   "programma": [
+    {
+     "o": "07:30",
+     "k": "p"
+    },
+    {
+     "o": "08:30",
+     "k": "v",
+     "ta": "kolayat",
+     "t": "Kolayat",
+     "d": 60
+    },
+    {
+     "o": "11:30",
+     "k": "v",
+     "ta": "khichan",
+     "t": "Khichan e le gru",
+     "d": 60
+    },
+    {
+     "o": "15:30",
+     "k": "v",
+     "ta": "bada-bagh",
+     "t": "Bada Bagh",
+     "d": 90
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "jaisalmer",
+     "n": "Cena",
+     "d": 75
+    }
+   ]
   },
   {
    "data": "2026-12-24",
@@ -88,7 +256,58 @@
    "tappe": [
     "jaisalmer"
    ],
-   "nota": "Vigilia di Natale"
+   "nota": "Vigilia di Natale",
+   "programma": [
+    {
+     "o": "08:30",
+     "k": "p"
+    },
+    {
+     "o": "08:30",
+     "k": "v",
+     "ta": "jaisalmer",
+     "t": "Forte di Jaisalmer",
+     "d": 180
+    },
+    {
+     "o": "11:30",
+     "k": "v",
+     "ta": "jaisalmer",
+     "t": "Patwon Ki Haveli",
+     "d": 60
+    },
+    {
+     "o": "12:30",
+     "k": "v",
+     "ta": "jaisalmer",
+     "t": "Nathmal Ki Haveli",
+     "d": 30
+    },
+    {
+     "o": "13:00",
+     "k": "m",
+     "ta": "jaisalmer",
+     "n": "Pranzo e relax",
+     "d": 90,
+     "nota": "Da valutare: lago Gadisar o Kuldhara"
+    },
+    {
+     "o": "16:00",
+     "k": "v",
+     "ta": "jaisalmer",
+     "t": "Dune del Thar",
+     "d": 150,
+     "nota": "Dune di Sam o Khuri: safari in jeep o cammello, tramonto alle 17:46"
+    },
+    {
+     "o": "18:30",
+     "k": "c",
+     "ta": "jaisalmer",
+     "n": "Cena nel deserto con musica folk",
+     "d": 150,
+     "nota": "Poi rientro in albergo a Jaisalmer"
+    }
+   ]
   },
   {
    "data": "2026-12-25",
@@ -98,13 +317,112 @@
     "osian",
     "jodhpur"
    ],
-   "nota": "Natale"
+   "nota": "Natale",
+   "programma": [
+    {
+     "o": "08:00",
+     "k": "p"
+    },
+    {
+     "o": "10:00",
+     "k": "v",
+     "ta": "pokhran",
+     "t": "Forte di Pokhran",
+     "d": 60
+    },
+    {
+     "o": "13:00",
+     "k": "m",
+     "ta": "osian",
+     "n": "Pranzo",
+     "d": 60
+    },
+    {
+     "o": "14:00",
+     "k": "v",
+     "ta": "osian",
+     "t": "Templi di Osian",
+     "d": 90,
+     "nota": "Tempio jainista di Mahavira e salita al tempio di Sachiya Mata"
+    },
+    {
+     "o": "17:00",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Mandore Gardens",
+     "d": 60
+    },
+    {
+     "o": "18:30",
+     "k": "c",
+     "ta": "jodhpur",
+     "n": "Cena sul rooftop",
+     "d": 90
+    }
+   ]
   },
   {
    "data": "2026-12-26",
    "titolo": "Jodhpur",
    "tappe": [
     "jodhpur"
+   ],
+   "programma": [
+    {
+     "o": "08:30",
+     "k": "p"
+    },
+    {
+     "o": "08:30",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Forte di Mehrangarh",
+     "d": 180
+    },
+    {
+     "o": "11:30",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Jaswant Thada",
+     "d": 60
+    },
+    {
+     "o": "12:30",
+     "k": "m",
+     "ta": "jodhpur",
+     "n": "Pranzo nel centro storico",
+     "d": 90
+    },
+    {
+     "o": "14:00",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Città blu",
+     "d": 90,
+     "nota": "Quartiere Navchokiya"
+    },
+    {
+     "o": "15:30",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Toorji Ka Jhalra",
+     "d": 45
+    },
+    {
+     "o": "16:30",
+     "k": "v",
+     "ta": "jodhpur",
+     "t": "Torre dell'orologio e mercato Sardar",
+     "d": 120,
+     "nota": "Sardar Market e il tramonto"
+    },
+    {
+     "o": "18:30",
+     "k": "c",
+     "ta": "jodhpur",
+     "n": "Aperitivo, shopping e cena",
+     "d": 120
+    }
    ]
   },
   {
@@ -114,6 +432,49 @@
     "ghanerao",
     "ranakpur",
     "kumbhalgarh"
+   ],
+   "programma": [
+    {
+     "o": "07:30",
+     "k": "p"
+    },
+    {
+     "o": "09:00",
+     "k": "s",
+     "ta": "ghanerao",
+     "n": "Sosta tecnica",
+     "d": 30
+    },
+    {
+     "o": "11:30",
+     "k": "v",
+     "ta": "ghanerao",
+     "t": "Muchhala Mahavir",
+     "d": 30,
+     "nota": "Prima della chiusura delle 12"
+    },
+    {
+     "o": "13:00",
+     "k": "v",
+     "ta": "ranakpur",
+     "t": "Tempio jainista di Adinath",
+     "d": 90,
+     "nota": "Chaturmukha: apre ai visitatori alle 12"
+    },
+    {
+     "o": "14:30",
+     "k": "m",
+     "ta": "ranakpur",
+     "n": "Pranzo",
+     "d": 60
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "kumbhalgarh",
+     "n": "Cena",
+     "d": 75
+    }
    ]
   },
   {
@@ -123,6 +484,49 @@
     "kumbhalgarh",
     "nagda",
     "udaipur"
+   ],
+   "programma": [
+    {
+     "o": "08:30",
+     "k": "p"
+    },
+    {
+     "o": "08:30",
+     "k": "v",
+     "ta": "kumbhalgarh",
+     "t": "Forte di Kumbhalgarh",
+     "d": 150
+    },
+    {
+     "o": "13:00",
+     "k": "m",
+     "ta": "nagda",
+     "n": "Sosta e pranzo",
+     "d": 60,
+     "nota": "Dopo la discesa panoramica sugli Aravalli"
+    },
+    {
+     "o": "14:00",
+     "k": "v",
+     "ta": "nagda",
+     "t": "Templi di Sas-Bahu a Nagda",
+     "d": 60
+    },
+    {
+     "o": "16:00",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "Shilpgram Utsav",
+     "d": 90
+    },
+    {
+     "o": "19:00",
+     "k": "c",
+     "ta": "udaipur",
+     "n": "Cena sul rooftop vista lago",
+     "d": 90,
+     "nota": "In tuk-tuk fino all'albergo"
+    }
    ]
   },
   {
@@ -130,6 +534,61 @@
    "titolo": "Udaipur",
    "tappe": [
     "udaipur"
+   ],
+   "programma": [
+    {
+     "o": "09:00",
+     "k": "p"
+    },
+    {
+     "o": "09:00",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "City Palace",
+     "d": 180
+    },
+    {
+     "o": "12:00",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "Tempio di Jagdish",
+     "d": 45
+    },
+    {
+     "o": "13:00",
+     "k": "m",
+     "ta": "udaipur",
+     "n": "Pranzo vista lago",
+     "d": 90
+    },
+    {
+     "o": "14:30",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "Saheliyon-ki-Bari",
+     "d": 75
+    },
+    {
+     "o": "16:00",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "Giro in barca sul lago Pichola",
+     "d": 120
+    },
+    {
+     "o": "18:00",
+     "k": "v",
+     "ta": "udaipur",
+     "t": "Spettacolo Dharohar",
+     "d": 120
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "udaipur",
+     "n": "Cena",
+     "d": 90
+    }
    ]
   },
   {
@@ -138,6 +597,62 @@
    "tappe": [
     "chittorgarh",
     "bundi"
+   ],
+   "programma": [
+    {
+     "o": "08:00",
+     "k": "p"
+    },
+    {
+     "o": "10:00",
+     "k": "v",
+     "ta": "chittorgarh",
+     "t": "Torre della Vittoria",
+     "d": 45
+    },
+    {
+     "o": "10:45",
+     "k": "v",
+     "ta": "chittorgarh",
+     "t": "Torre della Fama",
+     "d": 30
+    },
+    {
+     "o": "11:15",
+     "k": "v",
+     "ta": "chittorgarh",
+     "t": "Palazzo di Rana Kumbha",
+     "d": 40
+    },
+    {
+     "o": "11:55",
+     "k": "v",
+     "ta": "chittorgarh",
+     "t": "Palazzo di Padmini e Gaumukh",
+     "d": 35
+    },
+    {
+     "o": "12:30",
+     "k": "m",
+     "ta": "chittorgarh",
+     "n": "Pranzo",
+     "d": 60
+    },
+    {
+     "o": "17:00",
+     "k": "v",
+     "ta": "bundi",
+     "t": "Raniji ki Baori",
+     "d": 45
+    },
+    {
+     "o": "18:00",
+     "k": "c",
+     "ta": "bundi",
+     "n": "Cena in un home restaurant",
+     "d": 120,
+     "nota": "Terrazza con vista sul forte"
+    }
    ]
   },
   {
@@ -148,7 +663,50 @@
     "ajmer",
     "pushkar"
    ],
-   "nota": "Capodanno a Pushkar. Giovedì: grande affluenza al Dargah"
+   "nota": "Capodanno a Pushkar. Giovedì: grande affluenza al Dargah",
+   "programma": [
+    {
+     "o": "08:30",
+     "k": "p"
+    },
+    {
+     "o": "08:30",
+     "k": "v",
+     "ta": "bundi",
+     "t": "Garh Palace e Chitrashala",
+     "d": 120,
+     "nota": "Orari da verificare"
+    },
+    {
+     "o": "15:00",
+     "k": "v",
+     "ta": "ajmer",
+     "t": "Dargah Sharif di Ajmer",
+     "d": 90
+    },
+    {
+     "o": "18:00",
+     "k": "v",
+     "ta": "pushkar",
+     "t": "Lago sacro di Pushkar",
+     "d": 60
+    },
+    {
+     "o": "19:00",
+     "k": "v",
+     "ta": "pushkar",
+     "t": "Tempio di Brahma",
+     "d": 45
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "pushkar",
+     "n": "Cena dell'ultimo dell'anno",
+     "d": 180,
+     "nota": "Da verificare. A Pushkar niente alcol, carne né uova: si festeggia all'italiana il giorno dopo"
+    }
+   ]
   },
   {
    "data": "2027-01-01",
@@ -157,6 +715,68 @@
     "pushkar",
     "kishangarh",
     "jaipur"
+   ],
+   "programma": [
+    {
+     "o": "08:30",
+     "k": "p"
+    },
+    {
+     "o": "09:15",
+     "k": "v",
+     "ta": "kishangarh",
+     "t": "Snow Yard di Kishangarh",
+     "d": 30
+    },
+    {
+     "o": "12:30",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Galta Ji",
+     "d": 60
+    },
+    {
+     "o": "13:30",
+     "k": "m",
+     "ta": "jaipur",
+     "n": "Check-in e pranzo",
+     "d": 90
+    },
+    {
+     "o": "15:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Hawa Mahal",
+     "d": 60
+    },
+    {
+     "o": "16:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Albert Hall Museum",
+     "d": 60
+    },
+    {
+     "o": "17:00",
+     "k": "s",
+     "ta": "jaipur",
+     "n": "Massaggio ayurvedico o tramonto con caffè",
+     "d": 60
+    },
+    {
+     "o": "18:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Bazar della città rosa",
+     "d": 90
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "jaipur",
+     "n": "Cena di Capodanno",
+     "d": 120
+    }
    ]
   },
   {
@@ -164,6 +784,69 @@
    "titolo": "Jaipur",
    "tappe": [
     "jaipur"
+   ],
+   "programma": [
+    {
+     "o": "08:00",
+     "k": "p"
+    },
+    {
+     "o": "08:45",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Forte Amber",
+     "d": 135
+    },
+    {
+     "o": "11:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Panna Meena ka Kund",
+     "d": 30
+    },
+    {
+     "o": "12:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Jal Mahal",
+     "d": 30
+    },
+    {
+     "o": "13:00",
+     "k": "m",
+     "ta": "jaipur",
+     "n": "Pranzo",
+     "d": 60
+    },
+    {
+     "o": "14:00",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "City Palace",
+     "d": 75
+    },
+    {
+     "o": "15:15",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Jantar Mantar",
+     "d": 45
+    },
+    {
+     "o": "16:15",
+     "k": "v",
+     "ta": "jaipur",
+     "t": "Nahargarh",
+     "d": 90,
+     "nota": "Al tramonto, in alternativa ai bazar"
+    },
+    {
+     "o": "20:00",
+     "k": "c",
+     "ta": "jaipur",
+     "n": "Cena",
+     "d": 90
+    }
    ]
   },
   {
@@ -173,16 +856,132 @@
     "abhaneri",
     "fatehpur-sikri",
     "agra"
+   ],
+   "programma": [
+    {
+     "o": "07:30",
+     "k": "p"
+    },
+    {
+     "o": "10:00",
+     "k": "v",
+     "ta": "abhaneri",
+     "t": "Chand Baori ad Abhaneri",
+     "d": 60
+    },
+    {
+     "o": "13:30",
+     "k": "v",
+     "ta": "fatehpur-sikri",
+     "t": "Palazzi reali",
+     "d": 75
+    },
+    {
+     "o": "14:45",
+     "k": "v",
+     "ta": "fatehpur-sikri",
+     "t": "Buland Darwaza",
+     "d": 15
+    },
+    {
+     "o": "15:00",
+     "k": "v",
+     "ta": "fatehpur-sikri",
+     "t": "Jama Masjid e tomba di Salim Chishti",
+     "d": 30
+    },
+    {
+     "o": "17:00",
+     "k": "v",
+     "ta": "agra",
+     "t": "Mehtab Bagh",
+     "d": 40
+    },
+    {
+     "o": "19:30",
+     "k": "c",
+     "ta": "agra",
+     "n": "Cena",
+     "d": 90
+    }
    ]
   },
   {
    "data": "2027-01-04",
-   "titolo": "Agra (Taj Mahal e Forte di Agra) – Delhi",
+   "titolo": "Agra (Taj Mahal e Forte di Agra) – Mathura – Vrindavan – Delhi",
    "tappe": [
     "agra",
+    "mathura",
+    "vrindavan",
     "delhi"
    ],
-   "nota": "Taj Mahal e Forte di Agra, cena a Delhi"
+   "nota": "Taj Mahal all'alba, Forte di Agra, Mathura e Vrindavan, Delhi Aerocity in serata",
+   "programma": [
+    {
+     "o": "06:30",
+     "k": "p"
+    },
+    {
+     "o": "06:30",
+     "k": "v",
+     "ta": "agra",
+     "t": "Taj Mahal",
+     "d": 150
+    },
+    {
+     "o": "09:00",
+     "k": "s",
+     "ta": "agra",
+     "n": "Colazione e check-out",
+     "d": 60
+    },
+    {
+     "o": "10:00",
+     "k": "v",
+     "ta": "agra",
+     "t": "Forte di Agra",
+     "d": 120,
+     "nota": "Visita veloce"
+    },
+    {
+     "o": "14:00",
+     "k": "m",
+     "ta": "mathura",
+     "n": "Pranzo",
+     "d": 60,
+     "nota": "Poi telefoni, fotocamere e zaini sul pulmino"
+    },
+    {
+     "o": "15:00",
+     "k": "v",
+     "ta": "mathura",
+     "t": "Shri Krishna Janmasthan",
+     "d": 75
+    },
+    {
+     "o": "17:30",
+     "k": "v",
+     "ta": "vrindavan",
+     "t": "Krishna Balaram Mandir (ISKCON)",
+     "d": 45
+    },
+    {
+     "o": "18:15",
+     "k": "v",
+     "ta": "vrindavan",
+     "t": "Prem Mandir",
+     "d": 45,
+     "nota": "Se non c'è tempo, solo l'esterno"
+    },
+    {
+     "o": "21:00",
+     "k": "c",
+     "ta": "delhi",
+     "n": "Cena lungo la strada",
+     "d": 60,
+     "nota": "Poi Delhi Aerocity verso le 22:30 e l'aeroporto"
+    }
+   ]
   },
   {
    "data": "2027-01-05",
@@ -190,7 +989,8 @@
    "tappe": [],
    "voli": [
     {
-     "da": "Per Milano",
+     "da": "Per Milano via Francoforte",
+     "nota": "In aeroporto alle 00:00",
      "tratte": [
       [
        "Delhi",
@@ -209,7 +1009,28 @@
      ]
     },
     {
-     "da": "Per Roma",
+     "da": "Per Milano via Monaco",
+     "nota": "In aeroporto alle 23:00 del 4",
+     "tratte": [
+      [
+       "Delhi",
+       "Monaco",
+       "Lufthansa 763",
+       "01:55",
+       "06:00"
+      ],
+      [
+       "Monaco",
+       "Malpensa",
+       "Air Dolomiti 1852",
+       "08:00",
+       "09:10"
+      ]
+     ]
+    },
+    {
+     "da": "Per Roma via Istanbul",
+     "nota": "In aeroporto alle 04:00",
      "tratte": [
       [
        "Delhi",
@@ -224,6 +1045,26 @@
        "Turkish Airlines 1863",
        "17:55",
        "18:20"
+      ]
+     ]
+    },
+    {
+     "da": "Per Venezia via Istanbul",
+     "nota": "In aeroporto alle 04:00",
+     "tratte": [
+      [
+       "Delhi",
+       "Istanbul",
+       "Turkish Airlines 717",
+       "07:00",
+       "11:35"
+      ],
+      [
+       "Istanbul",
+       "Venezia",
+       "Turkish Airlines 1871",
+       "13:20",
+       "13:55"
       ]
      ]
     }
@@ -1224,7 +2065,7 @@
    "vedere": [
     {
      "t": "Haveli di Nadine Le Prince a Fatehpur",
-     "d": "Haveli del 1802 restaurata da un'artista francese, oggi centro culturale.",
+     "d": "Haveli restaurata da un'artista francese. Secondo il coordinatore (3/12) risulta chiusa.",
      "x": [
       [
        "Cos'è",
@@ -1251,7 +2092,8 @@
       "it": "Fatehpur (Rajasthan)",
       "en": "Fatehpur, Rajasthan"
      },
-     "dur": 60
+     "dur": 60,
+     "verifica": "Il coordinatore la indica come chiusa."
     }
    ],
    "mangiare": [],
@@ -2292,6 +3134,57 @@
      "dur": 240,
      "quando": "tramonto",
      "ideale": "Col sole basso le creste delle dune si disegnano con ombre lunghe e la sabbia diventa arancione; poi arriva il cielo stellato. Di giorno la luce è piatta."
+    },
+    {
+     "t": "Nathmal Ki Haveli",
+     "d": "Haveli dell'Ottocento costruita da due fratelli, ognuno su un lato.",
+     "x": [
+      [
+       "Cos'è",
+       "Residenza del primo ministro di Jaisalmer, scolpita da due fratelli architetti che lavorarono ciascuno su una metà della facciata: le due metà si somigliano ma non sono uguali."
+      ],
+      [
+       "Cosa guardare",
+       "Gli elefanti di pietra all'ingresso e, tra i decori, una locomotiva e una bicicletta copiate da fotografie."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora; è a pochi passi da Patwon Ki Haveli."
+      ]
+     ],
+     "q": "Nathmal Ki Haveli, Jaisalmer",
+     "c": [
+      26.9159,
+      70.9127
+     ],
+     "dur": 30,
+     "w": {
+      "en": "Nathmal Ki Haveli"
+     },
+     "aperto": true
+    },
+    {
+     "t": "Kuldhara",
+     "d": "Villaggio abbandonato a 18 km dalla città (facoltativo, il 24/12 dopo pranzo).",
+     "x": [
+      [
+       "Cos'è",
+       "Villaggio dei bramini Paliwal, fondato nel Duecento e lasciato all'inizio dell'Ottocento: una leggenda dice in una sola notte. Restano case di pietra e strade vuote."
+      ],
+      [
+       "Quando",
+       "Il coordinatore lo propone in alternativa al lago Gadisar, prima di andare nel deserto."
+      ]
+     ],
+     "q": "Kuldhara, Jaisalmer",
+     "c": [
+      26.8133,
+      70.7956
+     ],
+     "dur": 45,
+     "w": {
+      "en": "Kuldhara"
+     }
     }
    ],
    "mangiare": [
@@ -3038,6 +3931,38 @@
      },
      "dur": 60,
      "aperto": true
+    },
+    {
+     "t": "Mandore Gardens",
+     "d": "Giardini con i cenotafi dei re di Marwar, nella luce del tardo pomeriggio.",
+     "x": [
+      [
+       "Cos'è",
+       "L'antica capitale prima di Jodhpur: giardini con cenotafi e templi in arenaria rossa, alti come case, e la Sala degli Eroi con statue dipinte."
+      ],
+      [
+       "Cosa guardare",
+       "I cenotafi di Ajit Singh e Jaswant Singh; in giro molte scimmie langur."
+      ],
+      [
+       "Quando",
+       "Il 25/12 verso le 17, prima di entrare a Jodhpur (tramonto alle 17:48)."
+      ]
+     ],
+     "q": "Mandore Garden, Jodhpur",
+     "c": [
+      26.3525,
+      73.0353
+     ],
+     "dur": 60,
+     "w": {
+      "en": "Mandore"
+     },
+     "orari": [
+      "08:00",
+      "20:00"
+     ],
+     "pid": "ChIJHzV2VmGSQTkRqPJGdihTtI0"
     }
    ],
    "mangiare": [
@@ -3417,6 +4342,33 @@
       "en": "Ghanerao"
      },
      "dur": 45
+    },
+    {
+     "t": "Muchhala Mahavir",
+     "d": "Tempio jainista tra le colline, con un Mahavira dai baffi.",
+     "x": [
+      [
+       "Cos'è",
+       "Santuario jainista in marmo bianco nel bosco degli Aravalli, vicino a Ghanerao. L'idolo di Mahavira ha i baffi: è l'unico, e una leggenda lo spiega."
+      ],
+      [
+       "Da sapere",
+       "Il coordinatore indica la chiusura \"tassativa\" alle 12 (per i visitatori). Scarpe e oggetti di cuoio fuori."
+      ]
+     ],
+     "q": "Muchhala Mahavir Temple, Ghanerao",
+     "c": [
+      25.1963,
+      73.5597
+     ],
+     "dur": 30,
+     "w": {},
+     "orari": [
+      "06:00",
+      "12:00"
+     ],
+     "verifica": "Il coordinatore indica la chiusura alle 12 per i visitatori.",
+     "pid": "ChIJFw3MAVYhaDkR7Zj2rY6PS5k"
     }
    ],
    "mangiare": [],
@@ -4424,6 +5376,89 @@
      "dur": 90,
      "quando": "tramonto",
      "ideale": "Dall'alto si vedono i laghi e la città che cambiano colore mentre il sole cala, e poi le luci che si accendono."
+    },
+    {
+     "t": "Shilpgram Utsav",
+     "d": "Il festival dell'artigianato di fine anno, nel villaggio-museo di Shilpgram.",
+     "x": [
+      [
+       "Cos'è",
+       "Shilpgram è un villaggio-museo con case tradizionali di Rajasthan, Gujarat, Goa e Maharashtra. A fine dicembre ospita lo Shilpgram Utsav: centinaia di artigiani, danze e musica popolare."
+      ],
+      [
+       "Da sapere",
+       "Di solito dal 21 al 30 dicembre: date da confermare. È a circa 3 km dal lago Fateh Sagar."
+      ]
+     ],
+     "q": "Shilpgram, Udaipur",
+     "c": [
+      24.611,
+      73.6616
+     ],
+     "dur": 90,
+     "w": {
+      "en": "Shilpgram"
+     },
+     "orari": [
+      "11:00",
+      "19:00"
+     ],
+     "pid": "ChIJZ0sUuinlZzkRxGWDuBs_jSI"
+    },
+    {
+     "t": "Saheliyon-ki-Bari",
+     "d": "Il giardino delle damigelle, con fontane di marmo che vanno senza pompe.",
+     "x": [
+      [
+       "Cos'è",
+       "Giardino del Settecento fatto per le dame di corte: vasche di loto, chioschi ed elefanti di marmo."
+      ],
+      [
+       "Cosa guardare",
+       "Le fontane alimentate per gravità dall'acqua del lago Fateh Sagar, senza elettricità."
+      ]
+     ],
+     "q": "Saheliyon ki Bari, Udaipur",
+     "c": [
+      24.603,
+      73.6855
+     ],
+     "dur": 60,
+     "w": {
+      "en": "Saheliyon-ki-Bari"
+     },
+     "orari": [
+      "09:00",
+      "19:00"
+     ],
+     "pid": "ChIJd9K3fdflZzkRQeScJCCgYZ0"
+    },
+    {
+     "t": "Spettacolo Dharohar",
+     "d": "Danze popolari del Rajasthan nel cortile di Bagore-ki-Haveli, la sera.",
+     "x": [
+      [
+       "Cos'è",
+       "Un'ora di danze tradizionali (tra cui la danza con le pentole in equilibrio sulla testa) e marionette, nel cortile della haveli sul Gangaur Ghat."
+      ],
+      [
+       "Da sapere",
+       "Biglietti dalle 18:15; posti non numerati, meglio arrivare presto (il coordinatore indica le 18)."
+      ]
+     ],
+     "q": "Bagore Ki Haveli, Udaipur",
+     "c": [
+      24.5805,
+      73.6822
+     ],
+     "dur": 60,
+     "w": {},
+     "quando": "sera",
+     "orari": [
+      "18:00",
+      "20:00"
+     ],
+     "verifica": "Spettacolo dalle 19 alle 20."
     }
    ],
    "mangiare": [
@@ -5245,9 +6280,9 @@
      "dur": 30,
      "orari": [
       "10:00",
-      "17:00"
+      "18:00"
      ],
-     "verifica": "Le fonti non concordano (alcune dicono fino alle 16)."
+     "verifica": "Il coordinatore indica la chiusura alle 18; alcune fonti dicono 16 o 17."
     },
     {
      "t": "Lago Nawal Sagar e città vecchia",
@@ -6177,6 +7212,32 @@
       "en": "Kishangarh"
      },
      "dur": 45
+    },
+    {
+     "t": "Snow Yard di Kishangarh",
+     "d": "La distesa bianca degli scarti di marmo, che sembra neve.",
+     "x": [
+      [
+       "Cos'è",
+       "La discarica degli scarti delle segherie di marmo: chilometri di polvere bianca con pozze azzurre, diventata un set fotografico."
+      ],
+      [
+       "Da sapere",
+       "L'ingresso alla zona interna si paga; c'è polvere fine di marmo, meglio una mascherina per la fotocamera e per sé."
+      ]
+     ],
+     "q": "Dumping Yard Kishangarh",
+     "c": [
+      26.6208,
+      74.865
+     ],
+     "dur": 30,
+     "w": {},
+     "orari": [
+      "09:00",
+      "20:00"
+     ],
+     "pid": "ChIJr47AgwXxazkRUTGFSurMo14"
     }
    ],
    "mangiare": [],
@@ -6457,6 +7518,109 @@
      ],
      "dur": 90,
      "aperto": true
+    },
+    {
+     "t": "Galta Ji",
+     "d": "Il \"tempio delle scimmie\", tra le rocce a est della città.",
+     "x": [
+      [
+       "Cos'è",
+       "Complesso di templi del Settecento in una gola, con vasche d'acqua sacre dove si bagnano i pellegrini; centinaia di macachi."
+      ],
+      [
+       "Da sapere",
+       "Niente cibo in vista per le scimmie; si sale a piedi dalla porta principale."
+      ]
+     ],
+     "q": "Galta Ji Temple, Jaipur",
+     "c": [
+      26.9172,
+      75.8584
+     ],
+     "dur": 60,
+     "w": {
+      "en": "Galtaji"
+     },
+     "pid": "ChIJ4dpHPSm3bTkRL6697rELJa8"
+    },
+    {
+     "t": "Albert Hall Museum",
+     "d": "Il museo più antico del Rajasthan, in un palazzo indo-saraceno.",
+     "x": [
+      [
+       "Cos'è",
+       "Edificio del 1887 nel Ram Niwas Garden: miniature, tappeti persiani, armi e perfino una mummia egizia."
+      ],
+      [
+       "Quando",
+       "Di sera la facciata è illuminata."
+      ]
+     ],
+     "q": "Albert Hall Museum, Jaipur",
+     "c": [
+      26.9116,
+      75.8194
+     ],
+     "dur": 60,
+     "w": {
+      "en": "Albert Hall Museum"
+     },
+     "orari": [
+      "09:00",
+      "20:00"
+     ],
+     "pid": "ChIJXyn5OrC2bTkRaGk8EzNDuwU"
+    },
+    {
+     "t": "Panna Meena ka Kund",
+     "d": "Il pozzo a gradini dalle scale incrociate, ai piedi di Amber.",
+     "x": [
+      [
+       "Cos'è",
+       "Pozzo a gradini del Cinquecento: otto piani di scalinate a zig-zag che formano un disegno geometrico."
+      ],
+      [
+       "Da sapere",
+       "Ingresso libero; a volte non si può scendere sui gradini. Pochi minuti a piedi dal Forte Amber."
+      ]
+     ],
+     "q": "Panna Meena ka Kund, Amer",
+     "c": [
+      26.9912,
+      75.8512
+     ],
+     "dur": 30,
+     "w": {},
+     "orari": [
+      "07:00",
+      "18:00"
+     ],
+     "pid": "ChIJ94NTG7WxbTkRcBL55cQFS98"
+    },
+    {
+     "t": "Jal Mahal",
+     "d": "Il palazzo sull'acqua del lago Man Sagar, sulla strada di Amber.",
+     "x": [
+      [
+       "Cos'è",
+       "Palazzo del Settecento in mezzo al lago, con quattro piani sommersi. Non si visita: si guarda dalla riva."
+      ],
+      [
+       "Quanto tempo",
+       "Una sosta di mezz'ora per le foto."
+      ]
+     ],
+     "q": "Jal Mahal, Jaipur",
+     "c": [
+      26.9535,
+      75.8461
+     ],
+     "dur": 30,
+     "w": {
+      "en": "Jal Mahal"
+     },
+     "aperto": true,
+     "pid": "ChIJlXJ26RuxbTkR0qsToxFP05c"
     }
    ],
    "mangiare": [
@@ -7650,6 +8814,147 @@
     "en": "Agra"
    },
    "notte": true
+  },
+  {
+   "id": "mathura",
+   "nome": "Mathura",
+   "quando": "4 gennaio, lungo la strada",
+   "clima": {
+    "min": 7,
+    "max": 21,
+    "nota": "Come Agra: nebbia al mattino."
+   },
+   "vedere": [
+    {
+     "t": "Shri Krishna Janmasthan",
+     "d": "Il luogo dove secondo la tradizione nacque Krishna.",
+     "x": [
+      [
+       "Cos'è",
+       "Complesso di templi costruito sopra la \"cella della prigione\" dove la tradizione colloca la nascita di Krishna; accanto il grande tempio di Keshavdeva."
+      ],
+      [
+       "Da sapere",
+       "Niente telefoni, fotocamere, borse ed elettronica: controlli severi. Il coordinatore indica l'apertura alle 15."
+      ]
+     ],
+     "q": "Shri Krishna Janmasthan, Mathura",
+     "c": [
+      27.5046,
+      77.6697
+     ],
+     "dur": 75,
+     "w": {
+      "en": "Krishna Janmasthan Temple Complex"
+     },
+     "orari": [
+      "15:00",
+      "21:00"
+     ],
+     "verifica": "Il pomeriggio apre alle 15 (indicazione del coordinatore).",
+     "pid": "ChIJb2p6mnFxczkREdvYvrZcuHk"
+    }
+   ],
+   "mangiare": [],
+   "consigli": [
+    "Al tempio della nascita di Krishna non si entra con telefoni, fotocamere, zaini e oggetti elettronici: il coordinatore propone di lasciarli sul pulmino."
+   ],
+   "colore": "#d97a2b",
+   "sigla": "Mat",
+   "locali": [],
+   "w": {
+    "it": "Mathura",
+    "en": "Mathura"
+   },
+   "da": [
+    "agra"
+   ],
+   "lat": 27.4924,
+   "lon": 77.6737,
+   "notte": false
+  },
+  {
+   "id": "vrindavan",
+   "nome": "Vrindavan",
+   "quando": "4 gennaio, lungo la strada",
+   "clima": {
+    "min": 7,
+    "max": 21,
+    "nota": "Come Agra: nebbia al mattino."
+   },
+   "vedere": [
+    {
+     "t": "Krishna Balaram Mandir (ISKCON)",
+     "d": "Il tempio degli Hare Krishna, sempre pieno di canti.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio di marmo bianco del 1975, nel quartiere di Raman Reti: canti continui del mantra Hare Krishna, pellegrini da tutto il mondo."
+      ],
+      [
+       "Da sapere",
+       "Chiuso a metà giornata; il pomeriggio riapre alle 16. La sera c'è l'aarti."
+      ]
+     ],
+     "q": "Sri Sri Krishna Balaram Mandir ISKCON Vrindavan",
+     "c": [
+      27.5722,
+      77.6775
+     ],
+     "dur": 45,
+     "w": {
+      "en": "Krishna Balarama Mandir"
+     },
+     "orari": [
+      "16:00",
+      "20:45"
+     ],
+     "pid": "ChIJb2jatCJuczkRoXNiDidzJbE"
+    },
+    {
+     "t": "Prem Mandir",
+     "d": "Tempio di marmo bianco illuminato a colori la sera.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio del 2012 in marmo italiano, con scene della vita di Krishna scolpite e giardini; la sera si illumina e c'è una fontana musicale."
+      ],
+      [
+       "Da sapere",
+       "Il pomeriggio apre verso le 16:30. Il coordinatore scrive \"check tempi, semmai solo esterno veloce\"."
+      ]
+     ],
+     "q": "Prem Mandir, Vrindavan",
+     "c": [
+      27.5721,
+      77.6719
+     ],
+     "dur": 45,
+     "w": {
+      "en": "Prem Mandir"
+     },
+     "orari": [
+      "16:30",
+      "20:30"
+     ],
+     "pid": "ChIJi3HWarRvczkR8_kRBGLH7Vk"
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#6f9a3a",
+   "sigla": "Vri",
+   "locali": [],
+   "w": {
+    "it": "Vrindavan",
+    "en": "Vrindavan"
+   },
+   "da": [
+    "agra"
+   ],
+   "lat": 27.565,
+   "lon": 77.6593,
+   "notte": false
   }
  ],
  "percorsi": [],

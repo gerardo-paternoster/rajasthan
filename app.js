@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.6';
+const VERSIONE = '2026-12-03.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1118,9 +1118,26 @@ function compatta(invio) {
   return out;
 }
 function azzeramentoUnaTantum() {
-  const f = 'rj.agendaAzzerata.20261202'; if (LS.get(f, false)) return;
+  const f = 'rj.agendaAzzerata.20261203'; if (LS.get(f, false)) return;
   if (!codiceGruppo() || !ACC) { azzeraAgenda(); LS.set(f, true); return; }
   if (superadmin() && statoGr.fase === 'ok') { azzeraAgenda(); LS.set(f, true); }
+}
+// Alberghi del programma del coordinatore: stanno nel repository privato (alberghi.json) e non nel sito pubblico.
+// Una volta sola il telefono dell'organizzatore li copia nei posti del gruppo (Firebase, visibili solo agli iscritti),
+// con le notti; il blocco "Notte" di quei giorni li usa da solo.
+async function caricaAlberghi() {
+  const f = 'rj.alberghi.20261203';
+  if (LS.get(f, false) || caricaAlberghi.inCorso || !superadmin() || statoGr.fase !== 'ok' || modoSync() !== 'github' || !navigator.onLine) return;
+  caricaAlberghi.inCorso = true;
+  try {
+    const r = await gh('/contents/alberghi.json?ref=main');
+    if (r.status === 404) { LS.set(f, true); return; }
+    if (!r.ok) return;
+    const j = JSON.parse(testoDaB64((await r.json()).content || '')), me = io(), w = {};
+    (j.alberghi || []).forEach((h) => { if (h.id && h.tappa && h.n) w['posti/' + h.id] = { tappa: h.tappa, tipo: 'd', n: h.n, nG: h.n, pid: h.pid || '', c: h.c || null, notti: h.notti || [], nota: h.nota || '', autore: { id: me.id, n: me.n }, t: Date.now() }; });
+    if (Object.keys(w).length) { grScrivi(w, true); toast('Alberghi del coordinatore aggiunti al gruppo.'); }
+    LS.set(f, true);
+  } catch (e) { /* si riprova alla prossima sincronizzazione */ } finally { caricaAlberghi.inCorso = false; }
 }
 function grUrl(tok) { return FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo()) + '.json?auth=' + encodeURIComponent(tok); }
 async function grSincronizza() {
@@ -1149,6 +1166,7 @@ async function grSincronizza() {
   }
   grInCorso = false;
   azzeramentoUnaTantum();
+  caricaAlberghi();
   if (['giorno', 'itinerari', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
@@ -1714,9 +1732,43 @@ function bloccoVisita(p, extra) {
   const t = tappa(p.tappa) || {}, c = coordPosto(p) || [t.lat, t.lon];
   return Object.assign({ id: 'v-' + p.id, t: 'visita', n: p.n, tappa: p.tappa, rif: { tappa: p.tappa, id: p.id }, c, dur: p.dur || 60, col: t.colore || '' }, p.quando === 'tramonto' ? { tram: true } : p.quando === 'alba' ? { alba: true } : {}, extra || {});
 }
-// Modello di partenza dal programma del coordinatore.
+// Programma del coordinatore (giorni[].programma, PDF del 3/12): soste e orari come li ha scritti lui.
+// Ogni voce comincia non prima della sua ora (nonPrima); gli spostamenti li calcola l'app. Si cambia come il resto.
+function modelloProgramma(g) {
+  const ts = g.tappe.map(tappa).filter(Boolean), arrivo = ts[ts.length - 1], prima = giornoPrima(g) || ts[0], trasf = giornoTrasf(g);
+  const b = {}; let pos = 0, n = 0;
+  const add = (x) => { if (b[x.id]) x.id += '-' + (++n); x.pos = (pos += 10); b[x.id] = x; };
+  g.programma.forEach((q) => {
+    const o = aMin(q.o), t = tappa(q.ta);
+    if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: o });
+    if (q.k === 'v') {
+      const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
+      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; return add(x);
+    }
+    const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
+    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: q.n, tappa: q.ta, c: t ? [t.lat, t.lon] : null, dur: q.d, nonPrima: o, col: t ? t.colore : '' }, q.nota ? { nota: q.nota } : {}));
+  });
+  if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
+  if (dormeQui(g)) { const nt = bloccoNotte(arrivo, g.data); b.notte = nt; }
+  const d = { inizio: false, b, citta: {}, coord: true };
+  // Nel PDF le durate comprendono gli spostamenti: se una voce farebbe partire in ritardo la successiva, si accorcia
+  // (al massimo fino al 60% della durata indicata), così le ore del coordinatore restano dove le ha messe lui.
+  for (let giro = 0; giro < 40; giro++) {
+    const C = calcolaAgenda(g, d, true), voci = C.out.filter((o) => o.it && o.it.t !== 'partenza' && o.it.t !== 'notte');
+    const tardi = voci.find((o, i) => i > 0 && o.it.nonPrima != null && o.t > o.it.nonPrima + 5);
+    if (!tardi) break;
+    const prima = voci[voci.indexOf(tardi) - 1].it, orig = (g.programma.find((q) => q.k === 'v' ? prima.rif && prima.rif.id === 'b-' + q.ta + '-v-' + slug(q.t) : q.n === prima.n) || {}).d || prima.dur;
+    const togli = Math.min(tardi.t - tardi.it.nonPrima, prima.dur - Math.ceil(orig * 0.6 / 5) * 5);
+    if (togli < 5) { tardi.it.nonPrima = null; continue; } // non si può: quella voce comincia quando si arriva
+    prima.dur -= Math.ceil(togli / 5) * 5;
+  }
+  Object.values(b).forEach((x) => { if (x.nonPrima === null) delete x.nonPrima; });
+  return d;
+}
+// Modello di partenza calcolato dall'app (giorni senza programma del coordinatore).
 function modelloGiorno(g) {
   const ts = g.tappe.map(tappa).filter(Boolean); if (!ts.length) return null;
+  if (g.programma) return modelloProgramma(g);
   const arrivo = ts[ts.length - 1], prima = giornoPrima(g) || ts[0], trasf = giornoTrasf(g), tram = tramontoDi(g);
   const b = {}; let pos = 0;
   const add = (x) => { if (b[x.id]) return; x.pos = (pos += 10); b[x.id] = x; };
@@ -1737,7 +1789,7 @@ function modelloGiorno(g) {
     if (tp) add(bloccoVisita(tp));
   }
   add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, lock: true, ora: 20 * 60 });
-  if (dormeQui(g)) add(bloccoNotte(arrivo));
+  if (dormeQui(g)) add(bloccoNotte(arrivo, g.data));
   // Luoghi da tramonto fissati in modo da esserci quando cala il sole; il primo luogo da alba all'alba (si parte prima).
   const visite = Object.values(b).filter((x) => x.t === 'visita').sort((a, c) => a.pos - c.pos);
   // Se il tramonto è lontano dalla città (le dune), la cena è lì vicino, subito dopo, senza orario fisso.
@@ -1787,7 +1839,13 @@ function modelloGiorno(g) {
 }
 // Si dorme nell'ultima città del giorno, salvo l'ultima sera (il giorno dopo c'è solo il volo).
 function dormeQui(g) { const i = CONT.giorni.indexOf(g), dopo = CONT.giorni[i + 1]; return !!(dopo && dopo.tappe.length); }
-function bloccoNotte(t) { return { id: 'notte', t: 'notte', n: 'Notte a ' + t.nome, tappa: t.id, c: null, dur: 0, pos: 1e6 }; }
+function bloccoNotte(t, data) {
+  const x = { id: 'notte', t: 'notte', n: 'Notte a ' + t.nome, tappa: t.id, c: null, dur: 0, pos: 1e6 };
+  // Albergo prenotato dal coordinatore per quella notte (posti del gruppo con il campo notti, caricati dall'organizzatore).
+  const h = data && Object.entries((gruppo() || {}).posti || {}).find(([, p]) => p && p.tipo === 'd' && (p.notti || []).indexOf(data) >= 0);
+  if (h) Object.assign(x, { n: 'Notte da ' + h[1].n, rif: { tappa: h[1].tappa, id: h[0] } });
+  return x;
+}
 function tappaDiBlocco(g, x) {
   if (x.tappa && g.tappe.indexOf(x.tappa) >= 0) return x.tappa;
   if (x.rif && g.tappe.indexOf(x.rif.tappa) >= 0) return x.rif.tappa;
@@ -1801,7 +1859,7 @@ function agDati(g) {
   // Le corsie dell'1/12 non ci sono più: i blocchi tornano in fila; i blocchi vecchi senza tappa la prendono dal luogo.
   const b = {}, daPulire = [];
   Object.values(db.b || {}).forEach((x) => { if (!x || !x.id) return; if (x.t === 'bivio') { daPulire.push(x.id); return; } b[x.id] = Object.assign({}, x, { tappa: x.t === 'partenza' ? (x.tappa || '') : tappaDiBlocco(g, x) }); });
-  if (!b.notte && dormeQui(g)) { const ul = tappa(g.tappe[g.tappe.length - 1]); if (ul) { b.notte = bloccoNotte(ul); b.notte.virtuale = true; } }
+  if (!b.notte && dormeQui(g)) { const ul = tappa(g.tappe[g.tappe.length - 1]); if (ul) { b.notte = bloccoNotte(ul, g.data); b.notte.virtuale = true; } }
   return { inizio: true, b, citta: db.citta || {}, daPulire: daPulire.length || db.cor || db.ci ? daPulire : null };
 }
 // Gruppi della giornata: la partenza, poi le città nell'ordine del programma con i loro blocchi.
@@ -1947,7 +2005,7 @@ function vistaItinerari(arg) {
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma è uno solo e lo cambiano tutti. Ogni città ha i suoi blocchi: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + (g.programma ? 'Proposto: il programma del coordinatore del 3 dicembre (orari indicativi). ' : '') + 'Il programma è uno solo e lo cambiano tutti. Ogni città ha i suoi blocchi: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
     '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' + (giornoModificato(g) ? '<button class="chip" data-az="agRipristina">Torna al programma proposto</button>' : '') + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
@@ -2271,6 +2329,7 @@ function agApri(id) {
   const g = agGiorno(), d = agDati(g), it = d.b[id]; if (!it) return; AG.sel = id;
   const x = (AG.calc ? AG.calc.out : []).find((o) => o.k === id) || { t: 0 }, p = it.rif && postoSosta(it.rif), t = tappa(it.tappa);
   let h = '<h3>' + esc(it.n) + '</h3><p>' + (it.t === 'notte' ? esc(t ? t.nome : '') : (t ? esc(t.nome) + ' · ' : '') + hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '') + (it.lock ? (it.perche ? ' · fissato per ' + (it.perche === 'alba' ? 'l\'alba' : 'il tramonto') : ' · fissato') : '')) + (it.mod && it.mod.n ? ' · ultima modifica di ' + esc(it.mod.u === io().id ? 'te' : it.mod.n) : '') + '</p>';
+  if (it.nota) h += '<p class="tenue">' + esc(it.nota) + '</p>';
   if (it.t === 'partenza') h += '<div class="fila"><button class="btn chiaro" data-az="agOra" data-v="-15">−15 min</button><span class="ag-durata">' + hhmm(it.ora) + '</span><button class="btn chiaro" data-az="agOra" data-v="15">+15 min</button></div><p>Cambiando la partenza si ricalcola tutta la giornata.</p>';
   else if (it.t === 'notte') {
     const alb = postiDi(it.tappa, 'd');
