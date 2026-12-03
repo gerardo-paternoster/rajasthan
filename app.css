@@ -828,3 +828,12 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .et.tempo { background: color-mix(in srgb, var(--indaco) 10%, var(--foglio)); color: var(--inchiostro); }
 /* Nomi dei posti e delle città nell'agenda: portano alla scheda nella tappa. */
 .ag-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
+/* Popup di città e posti nei programmi */
+.pop h4 { margin: 14px 0 4px; font-size: 15px; }
+.pop .pop-foto { width: calc(100% + 32px); margin: -14px -16px 10px; height: 170px; object-fit: cover; display: block; border-radius: 20px 20px 0 0; }
+.pop .pop-lista { margin: 0; padding-left: 18px; }
+.pop .pop-lista li { margin: 4px 0; font-size: 15px; }
+.pop dl { margin: 8px 0; } .pop dt { font-weight: 600; margin-top: 6px; } .pop dd { margin: 0; color: var(--tenue); }
+.pop .foto-voce img { width: 100%; border-radius: 10px; }
+.pop .locali { list-style: none; margin: 0; padding: 0; } .pop .locali .loc-testa b { display: none; }
+.ag-foglio a.btn { text-decoration: none; }

@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.1';
+const VERSIONE = '2026-12-03.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1306,18 +1306,22 @@ function htmlLuoghi(t) {
     h += '<li id="p-' + esc(x.id) + '"><button class="spunta' + (on ? ' on' : '') + '" data-az="segno" data-id="' + esc(sid) + '" aria-pressed="' + on + '" aria-label="' + esc('Visto: ' + x.n) + '"></button>';
     const et = [x.dur ? 'circa ' + fmtMin(x.dur) : '', x.quando === 'tramonto' ? 'al tramonto' : x.quando === 'alba' ? 'all\'alba' : x.quando === 'sera' ? 'di sera' : '', x.base ? '' : 'Aggiunto dal gruppo'].filter(Boolean);
     const testa = '<h3>' + esc(x.n) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + (et.length ? '<span class="etichette">' + et.map((e, i) => '<span class="et' + (i === 0 && x.dur ? ' tempo' : '') + '">' + esc(e) + '</span>').join('') + '</span>' : '');
+    h += '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + corpoLuogo(t, x) + autoreDi(x) + htmlComandi(x) + '</details></li>';
+  });
+  if (!lista.length) h += '<li class="tenue">Ancora nessun luogo.</li>';
+  return h + '</ul>' + htmlAggiungi(t, 'v') + '</div>';
+}
+// Dettagli di un luogo da visitare (nella pagina della tappa e nel popup dei programmi).
+function corpoLuogo(t, x) {
     const righe = (x.x || []).slice(), qt = righe.findIndex((r) => /^quanto/i.test(r[0]));
     if (x.dur) { const stima = 'Circa ' + fmtMin(x.dur) + ', il tempo che usa il programma del giorno.'; if (qt >= 0) righe.splice(qt + 1, 0, ['Tempo stimato', stima]); else righe.unshift(['Tempo di visita', stima]); }
     if (x.ideale) righe.unshift([x.quando === 'alba' ? 'Meglio all\'alba' : 'Meglio al tramonto', x.ideale]);
     const mangia = vicinoA_(t.id, x.id, 'm'), dorme = vicinoA_(t.id, x.id, 'd');
-    h += '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(Object.assign({ t: x.n }, x)) +
+    return htmlFotoVoce(Object.assign({ t: x.n }, x)) +
       (righe.length ? '<dl>' + righe.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') + htmlTestoWiki(x) +
       (x.pid ? '<p class="riga-voto">' + htmlGoogleInfo(x) + '</p>' : '') + (x.nota ? '<p class="tenue nota">' + esc(x.nota) + '</p>' : '') +
       '<p class="riga-mappa">' + linkMappa(x.q || x.n, '', x.pid) + '</p>' + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') +
-      htmlElencoVicini(t, mangia, 'Per mangiare qui vicino') + htmlElencoVicini(t, dorme, 'Per dormire qui vicino') + autoreDi(x) + htmlComandi(x) + '</details></li>';
-  });
-  if (!lista.length) h += '<li class="tenue">Ancora nessun luogo.</li>';
-  return h + '</ul>' + htmlAggiungi(t, 'v') + '</div>';
+      htmlElencoVicini(t, mangia, 'Per mangiare qui vicino') + htmlElencoVicini(t, dorme, 'Per dormire qui vicino');
 }
 function htmlElencoVicini(t, v, titolo) {
   if (!v.length) return '';
@@ -1977,7 +1981,7 @@ function disegnaAgenda() {
     const bg = nodo('bg-' + gr.tid, 'ag-citta' + (gr.vuota ? ' vuota' : '')); bg.dataset.tappa = gr.tid;
     Object.assign(bg.style, { top: top + 'px', height: fine - top + 4 + 'px', left: '48px', width: W + 8 + 'px' }); bg.style.setProperty('--citta', t.colore);
     const ultima = gr.tid === C.arrivo.id;
-    const hh = '<div class="ag-citta-t"><b><a class="ag-link" href="#tappa/' + esc(gr.tid) + '">' + esc(t.nome) + '</a></b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
+    const hh = '<div class="ag-citta-t"><b><a class="ag-link" href="#tappa/' + esc(gr.tid) + '" data-pop="' + esc(gr.tid) + '">' + esc(t.nome) + '</a></b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
       '<button class="ag-piu" data-az="agAggiungi" data-tappa="' + esc(gr.tid) + '" aria-label="Aggiungi a ' + esc(t.nome) + '">' + ICO.piu + '</button></div>';
     if (bg.innerHTML !== hh) bg.innerHTML = hh;
     // Maniglia in fondo alla città: tirandola si resta di più (tempo libero) e il trasferimento dopo scende.
@@ -2001,7 +2005,7 @@ function disegnaAgenda() {
       const ideale = it.tram && C.tram ? ' · tramonto ' + hhmm(C.tram) : it.alba ? ' · alba ' + hhmm(aMin(sole(g.data, tappa(it.tappa).lat, tappa(it.tappa).lon, true))) : '';
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
       const sch = it.rif && postoSosta(it.rif) ? hrefPosto(normSosta(it.rif).tappa, normSosta(it.rif).id) : null;
-      hh = '<b>' + (sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
+      hh = '<b>' + (sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '" data-pop="' + esc(normSosta(it.rif).tappa + '|' + normSosta(it.rif).id) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
         (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
@@ -2111,7 +2115,7 @@ function agFine(e) {
   }
   // Il nome di un posto porta alla sua scheda nella tappa; il resto del blocco apre il foglio.
   const lk = e.target.closest && e.target.closest('.ag-bl .ag-link[data-href]');
-  if (lk && !p.bloccato && e.type === 'pointerup' && Math.abs(e.clientY - p.y0) < 10) { location.hash = lk.dataset.href; return; }
+  if (lk && !p.bloccato && e.type === 'pointerup' && Math.abs(e.clientY - p.y0) < 10) { apriPopup(lk.dataset.pop); return; }
   if (!p.bloccato && e.type === 'pointerup') agApri(p.id);
 }
 // Premendo a lungo il telefono aprirebbe il menu (copia, seleziona…): nell'agenda no.
@@ -2122,6 +2126,38 @@ window.addEventListener('pointerup', agFine);
 window.addEventListener('pointercancel', (e) => { if (AG.press && !AG.drag && !AG.press.tira && !AG.press.citta) { clearTimeout(AG.press.t); AG.press = null; } else agFine(e); });
 document.addEventListener('touchmove', (e) => { if (AG.drag || (AG.press && (AG.press.tira || AG.press.citta))) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', (e) => { const bl = e.target.closest && e.target.closest('#agenda .ag-bl[data-id]'); if (bl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); agApri(bl.dataset.id); } });
+
+/* ---------- Popup di città e posti (dai programmi del giorno) ---------- */
+// chiave: 'tappa' per la città, 'tappa|id' per un posto. Il popup usa il foglio dei comandi.
+function apriPopup(chiave) {
+  const [tid, id] = String(chiave).split('|'), t = tappa(tid); if (!t) return;
+  let h;
+  if (!id) {
+    const v = postiDi(t.id, 'v');
+    h = '<div class="pop" style="--citta:' + esc(t.colore) + '">' + (t.foto && t.foto.url ? '<img class="pop-foto" crossorigin="anonymous" onerror="this.hidden=true" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') +
+      '<h3>' + esc(t.nome) + '</h3><p>' + esc(t.quando) + '</p>' +
+      (t.clima ? '<p class="tenue">' + (t.clima.min != null ? 'Di notte ' + t.clima.min + ' °C, di giorno ' + t.clima.max + ' °C. ' : '') + esc(t.clima.nota || '') + '</p>' : '') +
+      (v.length ? '<h4>Da vedere</h4><ul class="pop-lista">' + v.map((x) => '<li><a href="' + esc(hrefPosto(t.id, x.id)) + '" data-pop="' + esc(t.id + '|' + x.id) + '">' + esc(x.n) + '</a>' + (x.dur ? ' <span class="tenue">circa ' + fmtMin(x.dur) + '</span>' : '') + '</li>').join('') + '</ul>' : '') +
+      ((t.consigli || []).length ? '<h4>Consigli</h4><ul class="pop-lista">' + t.consigli.slice(0, 4).map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul>' : '') +
+      (t.w ? '<p>' + linkWiki(t.w) + '</p>' : '') + '</div>';
+  } else {
+    const p = postoDa(t.id, id); if (!p) return;
+    const tipo = p.tipo || (id.indexOf('-v-') >= 0 ? 'v' : 'm');
+    h = '<div class="pop" style="--citta:' + esc(t.colore) + '"><h3>' + esc(p.n) + '</h3><p class="tenue">' + (tipo === 'v' ? 'Da vedere' : tipo === 'd' ? 'Per dormire' : 'Per mangiare') + ' a <a href="#tappa/' + esc(t.id) + '" data-pop="' + esc(t.id) + '">' + esc(t.nome) + '</a></p>' +
+      (tipo === 'v' ? (p.d ? '<p>' + esc(p.d) + '</p>' : '') + corpoLuogo(t, p) : '<ul class="locali">' + htmlPostoScheda(p).replace(/<p class="comandi">[\s\S]*?<\/p>/, '') + '</ul>') + '</div>';
+  }
+  const dove = id ? hrefPosto(t.id, id) : '#tappa/' + t.id;
+  agFoglio(h + '<div class="fila" style="margin-top:12px"><a class="btn chiaro" href="' + esc(dove) + '" data-esci="1">Apri nella pagina della tappa</a><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+  AG.sel = null; const F = $('#agFoglio'); if (F) F.scrollTop = 0;
+  caricaDatiGoogle();
+}
+// Dentro il popup i link a città e posti aprono un altro popup; gli altri link (piatti, pagina della tappa) chiudono il popup e vanno lì.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('#agFoglio a[href^="#"], #agenda .ag-citta-t a[data-pop]'); if (!a) return;
+  const pop = a.dataset.pop || (() => { const m = /^#tappa\/([^/]+)\/p-(.+)$/.exec(a.getAttribute('href')); return m && !a.dataset.esci ? m[1] + '|' + m[2] : null; })();
+  if (pop) { e.preventDefault(); apriPopup(pop); return; }
+  agChiudi(true);
+});
 
 /* ---------- Foglio dei comandi ---------- */
 let AG_APERTO = 0, AG_RITORNO = null;
