@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.1';
+const VERSIONE = '2026-12-04.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1784,7 +1784,9 @@ function modelloProgramma(g) {
       const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1] }; return add(x);
     }
     const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
-    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: q.n, tappa: q.ta, c: t ? [t.lat, t.lon] : null, dur: q.d, nonPrima: o, col: t ? t.colore : '' }, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
+    // Posto indicato dal coordinatore: un locale dell'app (l) oppure l'albergo di quella notte (alb, dai posti del gruppo).
+    const rif = q.l ? { tappa: q.ta, id: 'b-' + q.ta + '-l-' + q.l } : q.alb ? bloccoNotte(t, g.data).rif : null, pr = rif && postoDa(rif.tappa, rif.id);
+    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
   });
   if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (dormeQui(g)) { const nt = bloccoNotte(arrivo, g.data); b.notte = nt; }
@@ -1795,7 +1797,7 @@ function modelloProgramma(g) {
     const C = calcolaAgenda(g, d, true), voci = C.out.filter((o) => o.it && o.it.t !== 'partenza' && o.it.t !== 'notte');
     const tardi = voci.find((o, i) => i > 0 && o.it.nonPrima != null && o.t > o.it.nonPrima + 5);
     if (!tardi) break;
-    const prima = voci[voci.indexOf(tardi) - 1].it, orig = (g.programma.find((q) => q.k === 'v' ? prima.rif && prima.rif.id === 'b-' + q.ta + '-v-' + slug(q.t) : q.n === prima.n) || {}).d || prima.dur;
+    const prima = voci[voci.indexOf(tardi) - 1].it, orig = (g.programma.find((q) => q.k === 'v' ? prima.rif && prima.rif.id === 'b-' + q.ta + '-v-' + slug(q.t) : q.n && prima.n.indexOf(q.n) === 0) || {}).d || prima.dur;
     const togli = Math.min(tardi.t - tardi.it.nonPrima, prima.dur - Math.ceil(orig * 0.6 / 5) * 5);
     if (togli < 5) { tardi.it.nonPrima = null; continue; } // non si può: quella voce comincia quando si arriva
     prima.dur -= Math.ceil(togli / 5) * 5;
@@ -2164,8 +2166,9 @@ document.addEventListener('click', (e) => {
   if (AG.edit || !e.target.closest) return;
   const n = e.target.closest('#agenda .ag-bl[data-id]'); if (!n) return;
   const g = agGiorno(), it = g && agDati(g).b[n.dataset.id]; if (!it) return;
-  if (it.rif && postoSosta(it.rif)) { const r = normSosta(it.rif); apriPopup(r.tappa + '|' + r.id); return; }
   const x = (AG.calc ? AG.calc.out : []).find((o) => o.k === it.id) || { t: 0 }, t = tappa(it.tappa);
+  // Popup del posto, con in testa l'orario nel programma e la nota del coordinatore.
+  if (it.rif && postoSosta(it.rif)) { const r = normSosta(it.rif); apriPopup(r.tappa + '|' + r.id, '<p class="pop-prog">Nel programma: ' + (it.t === 'notte' ? esc(it.n) : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + (it.nota ? '. ' + esc(it.nota) : '') + '</p>'); return; }
   agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 });
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-evid]'); if (a) AG_EVID = a.dataset.evid; });
@@ -2427,7 +2430,7 @@ async function montaMappaTratto() {
 
 /* ---------- Popup di città e posti (dai programmi del giorno) ---------- */
 // chiave: 'tappa' per la città, 'tappa|id' per un posto. Il popup usa il foglio dei comandi.
-function apriPopup(chiave) {
+function apriPopup(chiave, inTesta) {
   const [tid, id] = String(chiave).split('|'), t = tappa(tid); if (!t) return;
   let h;
   if (!id) {
@@ -2444,6 +2447,7 @@ function apriPopup(chiave) {
     h = '<div class="pop" style="--citta:' + esc(t.colore) + '"><h3>' + esc(p.n) + '</h3><p class="tenue">' + (tipo === 'v' ? 'Da vedere' : tipo === 'd' ? 'Per dormire' : 'Per mangiare') + ' a <a href="#tappa/' + esc(t.id) + '" data-pop="' + esc(t.id) + '">' + esc(t.nome) + '</a></p>' +
       (tipo === 'v' ? (p.d ? '<p>' + esc(p.d) + '</p>' : '') + corpoLuogo(t, p) : '<ul class="locali">' + htmlPostoScheda(p).replace(/<p class="comandi">[\s\S]*?<\/p>/, '') + '</ul>') + '</div>';
   }
+  if (inTesta) h = h.replace('</h3>', '</h3>' + inTesta);
   const dove = id ? hrefPosto(t.id, id) : '#tappa/' + t.id;
   agFoglio(h + '<div class="fila" style="margin-top:12px"><a class="btn chiaro" href="' + esc(dove) + '" data-esci="1">Apri nella pagina della tappa</a><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
   AG.sel = null; const F = $('#agFoglio'); if (F) F.scrollTop = 0;
@@ -3923,7 +3927,7 @@ $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; }
   }
   $('#btnVersione').addEventListener('click', (e) => { e.target.disabled = true; aggiornaApp($('#msgVersione')).then(() => { e.target.disabled = false; }); });
 })();
-window.addEventListener('hashchange', () => { leggiRotta(); window.scrollTo(0, 0); disegna(); }); // prima in cima, poi dopo() può scorrere a una sezione
+window.addEventListener('hashchange', () => { const F = $('#agFoglio'); if (F && F.classList.contains('su')) agChiudi(true); leggiRotta(); window.scrollTo(0, 0); disegna(); }); // prima in cima, poi dopo() può scorrere a una sezione
 window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); mieSincronizza(); });
 window.addEventListener('offline', aggiornaStato);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });

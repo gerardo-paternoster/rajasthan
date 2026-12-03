@@ -165,7 +165,7 @@
      "ta": "mandawa",
      "t": "Haveli dipinte di Mandawa",
      "d": 60,
-     "nota": "Passeggiata fotografica"
+     "nota": "Passeggiata fotografica. Il coordinatore non dice dove: le haveli sono una scelta dell'app."
     },
     {
      "o": "08:00",
@@ -209,7 +209,7 @@
      "ta": "bikaner",
      "t": "Haveli Rampuria",
      "d": 45,
-     "nota": "Old Bikaner"
+     "nota": "Il coordinatore scrive \"old Bikaner\": Rampuria è una scelta dell'app."
     },
     {
      "o": "19:00",
@@ -405,7 +405,8 @@
      "vi": [
       30,
       20
-     ]
+     ],
+     "alb": true
     }
    ]
   },
@@ -469,7 +470,8 @@
      "k": "c",
      "ta": "jodhpur",
      "n": "Aperitivo, shopping e cena",
-     "d": 120
+     "d": 120,
+     "l": "indigo"
     }
    ]
   },
@@ -4425,6 +4427,26 @@
      "pid": "ChIJld8EDqaNQTkRtIBukUG8DL4",
      "nota": "Trovato tra i più votati su Google Maps: da verificare sul posto.",
      "q": "Baari restaurant, Jodhpur"
+    },
+    {
+     "id": "indigo",
+     "n": "Indigo Restaurant",
+     "zona": "Terrazza della Gouri Haveli, quartiere di Gulab Sagar",
+     "vicino": [
+      "Forte di Mehrangarh",
+      "Città blu"
+     ],
+     "pasti": [
+      "cena"
+     ],
+     "tipo": "completo",
+     "cosa": "Ristorante sulla terrazza con vista sul forte illuminato: cucina del Rajasthan e del nord dell'India, anche carne (laal maas).",
+     "prezzo": 2,
+     "veg": false,
+     "nota": "Scelto dal coordinatore per la cena del 26 dicembre.",
+     "q": "Indigo Restaurant, Gouri Haveli, Jodhpur",
+     "pid": "ChIJPz4DRLeNQTkR1cKPQTtZjjA",
+     "piatti": []
     }
    ],
    "w": {

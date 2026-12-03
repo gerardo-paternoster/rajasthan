@@ -869,3 +869,5 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 #vista.swipe-sx { animation: entra-sx .22s ease-out; }
 #vista.swipe-dx { animation: entra-dx .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { #vista.swipe-sx, #vista.swipe-dx { animation: none; } }
+/* Nel popup aperto da un blocco: orario nel programma e nota del coordinatore */
+.pop-prog { margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid var(--citta, currentColor); background: color-mix(in srgb, var(--citta, #888) 10%, transparent); border-radius: 6px; }
