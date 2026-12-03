@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.3';
+const VERSIONE = '2026-12-03.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1297,13 +1297,22 @@ function htmlComandi(p) {
 }
 function htmlTestoWiki(p) { return p.wd ? '<p class="da-wiki">' + esc(p.wd) + ' <span class="tenue">(Wikipedia' + (p.wl === 'en' ? ', in inglese' : '') + ')</span></p>' : ''; }
 
+// In quali programmi del giorno compare ogni posto della tappa: {id del posto: [{data, id del blocco}]}.
+function inProgramma(tid) {
+  const m = {};
+  giorniDi(tid).forEach((g) => { const d = agDati(g); if (!d) return; Object.values(d.b).forEach((x) => { const r = x.rif && normSosta(x.rif); if (r && r.tappa === tid) (m[r.id] = m[r.id] || []).push({ data: g.data, id: x.id }); }); });
+  return m;
+}
+const ICO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 // Luoghi da visitare: con la spunta "Visto" (solo per Gerry si salva), dettagli, mappa, Wikipedia, posti vicini.
 function htmlLuoghi(t) {
-  const lista = postiDi(t.id, 'v');
+  const lista = postiDi(t.id, 'v'), prog = inProgramma(t.id);
   let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Cosa vedere</h2><div class="pannello"><ul class="segni">';
   lista.forEach((x) => {
-    const sid = t.id + '/v/' + slug(x.base ? x.t : x.n), s = voce('segni', sid), on = !!(s && s.fatto);
-    h += '<li id="p-' + esc(x.id) + '"><button class="spunta' + (on ? ' on' : '') + '" data-az="segno" data-id="' + esc(sid) + '" aria-pressed="' + on + '" aria-label="' + esc('Visto: ' + x.n) + '"></button>';
+    const pr = prog[x.id] || [];
+    h += '<li id="p-' + esc(x.id) + '">' + (pr.length
+      ? '<a class="in-prog on" href="#itinerari/' + esc(pr[0].data) + '" data-evid="' + esc(pr[0].id) + '" title="' + esc('Nel programma del ' + pr.map((q) => fmtBreve.format(dataDa(q.data))).join(', ')) + '">' + ICO_CAL + '<span>' + esc(pr.map((q) => q.data.slice(8, 10) + '/' + q.data.slice(5, 7)).join(' ')) + '</span></a>'
+      : '<span class="in-prog" title="Non è in nessun programma del giorno">' + ICO_CAL + '<span>no</span></span>');
     const et = [x.dur ? 'circa ' + fmtMin(x.dur) : '', x.quando === 'tramonto' ? 'al tramonto' : x.quando === 'alba' ? 'all\'alba' : x.quando === 'sera' ? 'di sera' : '', x.base ? '' : 'Aggiunto dal gruppo'].filter(Boolean);
     const testa = '<h3>' + esc(x.n) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + (et.length ? '<span class="etichette">' + et.map((e, i) => '<span class="et' + (i === 0 && x.dur ? ' tempo' : '') + '">' + esc(e) + '</span>').join('') + '</span>' : '');
     h += '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + corpoLuogo(t, x) + autoreDi(x) + htmlComandi(x) + '</details></li>';
@@ -1951,6 +1960,8 @@ function azzeraAgenda(data) {
 }
 function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
 // Disegno dell'agenda: i nodi restano gli stessi (chiave = id), così i blocchi si muovono con una transizione.
+let AG_EVID = null;
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-evid]'); if (a) AG_EVID = a.dataset.evid; });
 function disegnaAgenda() {
   const A = $('#agenda'), g = agGiorno(); if (!A || !g) return;
   const d = AG.locale || agDati(g);
@@ -1971,7 +1982,7 @@ function disegnaAgenda() {
   // Da posizione a ora (per trascinare un blocco a un orario): y cresce col tempo, si cerca per bisezione.
   AG.yInv = (py) => { let a = min0, b2 = max + 120; while (b2 - a > 1) { const m = (a + b2) >> 1; if (y(m) <= py) a = m; else b2 = m; } return a; };
   const vivi = new Set();
-  const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls; vivi.add(el); return el; };
+  const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls + (k === AG.evid && Date.now() < AG.evidFino ? ' ag-evid' : ''); vivi.add(el); return el; };
   for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = y(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = y(ora) + 'px'; }
   if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tra-<br>monto</span>'; }
   const W = A.clientWidth - 62, me = io().id;
@@ -2028,6 +2039,8 @@ function disegnaAgenda() {
   const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');
   const CH = $('#agChi'); if (CH) { const pr = presentiDi(g.data); CH.innerHTML = pr.map((p) => '<span class="ag-av" style="background:' + colorePers(p.u) + '" title="' + esc(p.u === me ? 'Tu' : p.n) + ' sta guardando">' + esc((p.u === me ? 'Tu' : p.n || '?')[0]) + '</span>').join(''); }
   const AN = $('#agAnn'); if (AN) AN.disabled = !AG.storia.some((s) => s.data === g.data);
+  // Arrivando dal "in programma" di un luogo: il suo blocco si vede e si evidenzia per un momento.
+  if (AG_EVID) { const k = AG_EVID, n = A.querySelector('[data-k="' + k + '"]'); AG_EVID = null; if (n) { AG.evid = k; AG.evidFino = Date.now() + 2500; n.classList.add('ag-evid'); setTimeout(() => n.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150); setTimeout(() => { const m = A.querySelector('[data-k="' + k + '"]'); if (m) m.classList.remove('ag-evid'); }, 2600); } }
   const M = $('#agMappa'); if (M) { const u = urlPercorso(C.out.filter((x) => x.it && x.it.rif).map((x) => x.it.rif)); M.innerHTML = u ? '<a class="mappa" href="' + esc(u) + '" target="_blank" rel="noopener">' + ICO.mappa + 'La giornata su Google Maps</a>' : ''; }
 }
 

@@ -837,3 +837,8 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 .pop .foto-voce img { width: 100%; border-radius: 10px; }
 .pop .locali { list-style: none; margin: 0; padding: 0; } .pop .locali .loc-testa b { display: none; }
 .ag-foglio a.btn { text-decoration: none; }
+/* Luoghi da vedere: al posto della spunta, in quale programma del giorno compaiono */
+.in-prog { flex: none; width: 48px; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 11px; border: 1.5px dashed var(--linea); color: var(--tenue); font-size: 11px; line-height: 1.15; text-align: center; text-decoration: none; padding: 4px 2px; }
+.in-prog svg { width: 17px; height: 17px; }
+.in-prog.on { border: 1.5px solid var(--citta, var(--indaco)); color: var(--inchiostro); background: color-mix(in srgb, var(--citta, var(--indaco)) 14%, transparent); font-weight: 600; }
+.ag-evid { box-shadow: 0 0 0 3px var(--calendula, #e8a317) !important; transition: box-shadow .3s; }
