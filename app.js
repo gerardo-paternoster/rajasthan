@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.8';
+const VERSIONE = '2026-12-03.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -538,6 +538,35 @@ async function tokenAcc() {
   ACC = Object.assign({}, ACC, { idToken: j.id_token, refreshToken: j.refresh_token, scad: Date.now() + (+j.expires_in || 3600) * 1000 });
   LS.set('rj.acc', ACC); return ACC.idToken;
 }
+// Ospite: chi apre il link d'invito vede i programmi del gruppo senza nome né PIN (accesso anonimo di Firebase,
+// da attivare nella console). Nome e PIN servono solo per modificare un programma o dire "Ci sto".
+let OSP = LS.get('rj.osp', null);
+function membro() { return !!(ACC && codiceGruppo()); }
+async function diventaOspite() {
+  if (ACC || OSP || !FIREBASE_API_KEY || diventaOspite.inCorso) return;
+  if (Date.now() - LS.get('rj.ospNo', 0) < 6 * 3600000) return; // accesso anonimo non attivo: si riprova più tardi
+  diventaOspite.inCorso = true;
+  try { const j = await chiamaAuth('accounts:signUp', { returnSecureToken: true }); OSP = { uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, scad: Date.now() + (+j.expiresIn || 3600) * 1000 }; LS.set('rj.osp', OSP); grSincronizza(); }
+  catch (e) { LS.set('rj.ospNo', Date.now()); }
+  diventaOspite.inCorso = false;
+}
+async function tokenLettura() {
+  if (ACC) return tokenAcc();
+  if (!OSP) return '';
+  if (OSP.scad - 60000 > Date.now()) return OSP.idToken;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(OSP.refreshToken) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { OSP = null; LS.del('rj.osp'); throw new Error('Accesso ospite scaduto.'); }
+  OSP = Object.assign({}, OSP, { idToken: j.id_token, refreshToken: j.refresh_token, scad: Date.now() + (+j.expires_in || 3600) * 1000 }); LS.set('rj.osp', OSP); return OSP.idToken;
+}
+// Per modificare un programma o dire "Ci sto": se manca, si chiede nome e PIN nel foglio in basso.
+function chiediAccount(perche) {
+  if (membro()) return true;
+  if (!codiceGruppo()) { agFoglio('<h3>Serve il link d\'invito</h3><p>Per ' + esc(perche) + ' apri il link d\'invito del gruppo WhatsApp del viaggio, poi scegli nome e PIN.</p>' + htmlIncollaInvito() + '<div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return false; }
+  const inv = LS.get('rj.invitoT', '');
+  agFoglio('<h3>Scegli nome e PIN</h3>' + htmlEntraConNome(codiceGruppo(), 'Per ' + perche + ' serve un nome: è quello che vedono gli altri. Se sei già iscritto, scrivi il tuo nome e il tuo PIN.', inv) + '<div class="fila" style="margin-top:8px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Non adesso</button></div>');
+  return false;
+}
 function esciAccount() { ACC = null; SMS = null; LS.del('rj.acc'); LS.del('rj.pin'); statoGr = { fase: 'fermo', errore: '', ultima: 0 }; }
 
 // reCAPTCHA invisibile: Firebase lo richiede prima di mandare un SMS. Il bollino di Google è nascosto (c'è la dicitura nel modulo)
@@ -674,6 +703,8 @@ async function entraConNome(codice, nome, pw, invito) {
   await grSincronizza();
   const p = (gruppo().persone || {})[ACC.uid];
   if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
+  OSP = null; LS.del('rj.osp');
+  if (rotta.nome !== 'invito' && rotta.nome !== 'impostazioni') { agChiudi(true); toast('Ora puoi modificare i programmi e dire "Ci sto".'); disegna(); return; }
   if (invito && piattaforma() !== 'installata') { LS.set('rj.benvenuto', true); location.hash = '#installa'; } else location.hash = '#viaggio';
   disegna();
 }
@@ -696,19 +727,23 @@ function vistaInvito(t) {
   } else if (!INVITO.x) h = '<div class="pannello vuoto"><h3>' + (INVITO.err ? 'Non riesco a controllare il link' : 'Link d\'invito non valido') + '</h3><p class="tenue">' + esc(INVITO.err || 'Chiedi un link nuovo all\'organizzatore.') + '</p></div>';
   else {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
+    // Con un link valido si entra subito come ospite: si vedono programmi e posti del gruppo.
+    if (ok && codiceGruppo() !== INVITO.x.g) { LS.set('rj.gruppo', INVITO.x.g); GR = {}; GRV = null; LS.set('rj.gr', GR); setTimeout(grSincronizza, 50); }
+    if (ok) LS.set('rj.invitoT', t);
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, cose da fare prima di partire. Il programma di ogni giorno si sceglie insieme: per ogni parte della giornata tocchi "Ci sto" sull\'opzione che preferisci o ne proponi un\'altra.</p></section>';
-    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : 'Scegli nome e PIN') + '</h2><div class="pannello pieno">';
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Il programma di ogni giorno si sceglie insieme: per ogni parte della giornata tocchi "Ci sto" sull\'opzione che preferisci o ne proponi un\'altra.</p></section>';
+    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : ok ? 'Sei dentro come ospite' : 'Entra con nome e PIN') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
       if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e il tuo PIN.</p>';
-      h += htmlEntraConNome(INVITO.x.g, ok ? 'Il nome è quello con cui ti vedranno gli altri.' : 'Entra con il tuo nome e il tuo PIN.', ok ? t : '');
-      h += '<p class="tenue" style="margin-top:10px">Gli altri vedono il tuo nome, i tuoi voti, le tue proposte, i posti che aggiungi e le cose da fare del gruppo che hai spuntato. Niente email né numero di telefono.</p>';
+      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma o dire "Ci sto".</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
+      else h += htmlEntraConNome(INVITO.x.g, 'Entra con il tuo nome e il tuo PIN.', '');
+      h += '<p class="tenue" style="margin-top:10px">Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici, i tuoi "Ci sto" e i posti che aggiungi. Niente email né numero di telefono.</p>';
     }
     h += '</div>';
-    if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro ? 'Ora installala sul telefono.' : 'Dopo aver scelto nome e PIN.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
-    if (dentro) h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn" href="#viaggio">Vai al viaggio</a></div>';
+    if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro || ok ? 'Ora installala sul telefono.' : 'Dopo essere entrato.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
+    if (dentro || ok) h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn" href="#viaggio">Vai al viaggio</a></div>';
   }
   return { titolo: 'Invito', html: h, indietro: '#viaggio' };
 }
@@ -1141,13 +1176,14 @@ async function caricaAlberghi() {
 }
 function grUrl(tok) { return FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo()) + '.json?auth=' + encodeURIComponent(tok); }
 async function grSincronizza() {
-  if (!FIREBASE_DB || !codiceGruppo() || !ACC || grInCorso || !navigator.onLine) return;
+  if (FIREBASE_DB && codiceGruppo() && !ACC && !OSP) { diventaOspite(); return; }
+  if (!FIREBASE_DB || !codiceGruppo() || !(ACC || OSP) || grInCorso || !navigator.onLine) return;
   grInCorso = true; statoGr.fase = 'sync';
   try {
-    const tok = await tokenAcc();
+    const tok = await tokenLettura();
     // Una spunta su una voce del gruppo cancellata nel frattempo verrebbe rifiutata e bloccherebbe tutte le altre scritture.
     Object.keys(coda).forEach((k) => { const m = /^cose\/([^/]+)\/fatti\//.exec(k); if (m && !/^b-/.test(m[1]) && !((GR.cose || {})[m[1]]) && !coda['cose/' + m[1]]) delete coda[k]; });
-    const invio = Object.assign({}, coda);
+    const invio = ACC ? Object.assign({}, coda) : {}; // l'ospite non scrive nel gruppo
     if (Object.keys(invio).length) {
       const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(compatta(invio)) });
       if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
@@ -1158,7 +1194,7 @@ async function grSincronizza() {
     if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Non hai accesso al gruppo: chiedi all\'organizzatore.' : 'Il database ha risposto con un errore (' + r2.status + ').');
     GR = (await r2.json()) || {}; LS.set('rj.gr', GR); GRV = null;
     statoGr = { fase: 'ok', errore: '', ultima: Date.now() }; LS.set('rj.grUltima', statoGr.ultima);
-    const me = (GR.persone || {})[ACC.uid];
+    const me = ACC && (GR.persone || {})[ACC.uid];
     if (me && Date.now() - (me.v || 0) > 3600000) { coda['persone/' + ACC.uid + '/v'] = Date.now(); LS.set('rj.grCoda', coda); GRV = null; }
   } catch (e) {
     statoGr.fase = 'errore';
@@ -1167,6 +1203,7 @@ async function grSincronizza() {
   grInCorso = false;
   azzeramentoUnaTantum();
   caricaAlberghi();
+  if (ACC) privSincronizza();
   if (['giorno', 'itinerari', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
 function salvaNome(n) {
@@ -1743,10 +1780,10 @@ function modelloProgramma(g) {
     if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: o });
     if (q.k === 'v') {
       const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
-      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; return add(x);
+      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1] }; return add(x);
     }
     const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
-    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: q.n, tappa: q.ta, c: t ? [t.lat, t.lon] : null, dur: q.d, nonPrima: o, col: t ? t.colore : '' }, q.nota ? { nota: q.nota } : {}));
+    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: q.n, tappa: q.ta, c: t ? [t.lat, t.lon] : null, dur: q.d, nonPrima: o, col: t ? t.colore : '' }, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
   });
   if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (dormeQui(g)) { const nt = bloccoNotte(arrivo, g.data); b.notte = nt; }
@@ -1853,14 +1890,50 @@ function tappaDiBlocco(g, x) {
   if (x.c) return g.tappe.map(tappa).filter(Boolean).sort((a, b) => distanzaKm(x.c, [a.lat, a.lon]) - distanzaKm(x.c, [b.lat, b.lon]))[0].id;
   return g.tappe[g.tappe.length - 1];
 }
+/* Programmi del giorno (3/12): il programma del coordinatore non si tocca. Chi modifica lavora su un suo programma:
+   privato (privati/{uid}/programmi/{data}/{id}, lo vede solo lui) finché non lo rende pubblico (g2/{codice}/programmi/{data}/{id}).
+   Programma = {nome, autore {id, n}, ts, base, b, citta}. "Ci sto": g2/{codice}/cisto/{data}/{uid} = 'coord' o id (uno a giorno). */
+let PRIV = LS.get('rj.priv', {}), codaPriv = LS.get('rj.privCoda', {}), PRIVV = null, privInCorso = false, timerPriv = null, VISTE = LS.get('rj.viste', {});
+function priv() { if (!PRIVV) { PRIVV = JSON.parse(JSON.stringify(PRIV || {})); Object.keys(codaPriv).forEach((k) => impostaIn(PRIVV, k, codaPriv[k])); } return PRIVV; }
+function privScrivi(campi) { Object.assign(codaPriv, campi); LS.set('rj.privCoda', codaPriv); PRIVV = null; clearTimeout(timerPriv); timerPriv = setTimeout(privSincronizza, 300); }
+async function privSincronizza() {
+  if (!FIREBASE_DB || !ACC || privInCorso || !navigator.onLine) return;
+  privInCorso = true;
+  try {
+    const tok = await tokenAcc(), u = FB() + '/privati/' + encodeURIComponent(ACC.uid);
+    const invio = Object.assign({}, codaPriv);
+    if (Object.keys(invio).length) {
+      const r = await fetch(u + '.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', body: JSON.stringify(compatta(invio)) });
+      if (!r.ok) throw new Error('I tuoi programmi non si possono salvare adesso (' + r.status + ').');
+      Object.keys(invio).forEach((k) => { if (JSON.stringify(codaPriv[k]) === JSON.stringify(invio[k])) delete codaPriv[k]; }); LS.set('rj.privCoda', codaPriv);
+    }
+    const r2 = await fetch(u + '/programmi.json?auth=' + encodeURIComponent(tok));
+    if (r2.ok) { PRIV = { programmi: (await r2.json()) || {} }; LS.set('rj.priv', PRIV); PRIVV = null; }
+  } catch (e) { /* resta in coda, si riprova */ }
+  privInCorso = false;
+  if (rotta.nome === 'itinerari' && !AG.drag && !AG.press) disegnaSePossibile();
+}
+function progMiei(data) { return Object.entries(((priv().programmi || {})[data]) || {}).filter(([, x]) => x && x.b).map(([id, x]) => Object.assign({}, x, { id, k: 'm:' + id })); }
+function progPubblici(data) { return Object.entries(((gruppo().programmi || {})[data]) || {}).filter(([, x]) => x && x.b).map(([id, x]) => Object.assign({}, x, { id, k: 'p:' + id })).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+function vistaDi(g) {
+  const v = VISTE[g.data] || 'coord';
+  if (v.startsWith('m:') && !progMiei(g.data).some((x) => x.k === v)) return 'coord';
+  if (v.startsWith('p:') && !progPubblici(g.data).some((x) => x.k === v)) return 'coord';
+  return v;
+}
+function vediProg(data, v) { VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
+function progDi(g, v) { v = v || vistaDi(g); return v === 'coord' ? null : (v.startsWith('m:') ? progMiei(g.data) : progPubblici(g.data)).find((x) => x.k === v) || null; }
+function ciSto(data) { return (gruppo().cisto || {})[data] || {}; }
+function chiCiSta(data, v) { return Object.entries(ciSto(data)).filter(([, x]) => x === v).map(([u]) => u); }
 function agDati(g) {
-  const db = ((gruppo().agenda || {})[g.data]);
-  if (!(db && db.inizio)) return modelloGiorno(g);
+  const pr = progDi(g);
+  if (!pr) return modelloGiorno(g);
+  const db = pr;
   // Le corsie dell'1/12 non ci sono più: i blocchi tornano in fila; i blocchi vecchi senza tappa la prendono dal luogo.
   const b = {}, daPulire = [];
   Object.values(db.b || {}).forEach((x) => { if (!x || !x.id) return; if (x.t === 'bivio') { daPulire.push(x.id); return; } b[x.id] = Object.assign({}, x, { tappa: x.t === 'partenza' ? (x.tappa || '') : tappaDiBlocco(g, x) }); });
   if (!b.notte && dormeQui(g)) { const ul = tappa(g.tappe[g.tappe.length - 1]); if (ul) { b.notte = bloccoNotte(ul, g.data); b.notte.virtuale = true; } }
-  return { inizio: true, b, citta: db.citta || {}, daPulire: daPulire.length || db.cor || db.ci ? daPulire : null };
+  return { inizio: true, b, citta: db.citta || {}, prog: pr };
 }
 // Gruppi della giornata: la partenza, poi le città nell'ordine del programma con i loro blocchi.
 function gruppiDi(g, d) {
@@ -1871,12 +1944,13 @@ function gruppiDi(g, d) {
 function calcolaAgenda(g, d, senzaGoogle) {
   const out = [], avv = [], gruppi = [], tram = tramontoDi(g), arrivo = tappa(g.tappe[g.tappe.length - 1]);
   let t = 510, pos = null, guida = 0, strada = 0, finePulmino = null;
-  const spost = (a, b, quando) => senzaGoogle ? tratto(a, b) : trattoStrada(a, b, g.data, quando);
+  // Nel programma: i tempi del coordinatore dove ci sono, altrimenti la stima dell'app. Google Maps solo nel popup del tratto.
+  const spost = (a, b) => tratto(a, b);
   const G = gruppiDi(g, d);
-  const viaggio = (c) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = spost(pos, c, t); if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min, da: pos, a: c }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
+  const viaggio = (c, it) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = it && it.via ? { tipo: 'pulmino', min: it.via.min, km: it.via.km, co: true } : spost(pos, c, t); if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min, da: pos, a: c }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
   const metti = (it) => {
     if (it.t === 'notte') { if (t < 24 * 60) out.push({ k: 'gap-notte', gap: true, t, dur: 24 * 60 - t, tappa: it.tappa, prima: 'notte' }); t = Math.max(t, 24 * 60); out.push({ k: it.id, it, t, dur: 0 }); return; }
-    if (it.c) viaggio(it.c);
+    if (it.c) viaggio(it.c, it);
     const fisso = it.lock ? it.ora : it.nonPrima;
     if (fisso != null && t < fisso) { out.push({ k: 'gap-' + it.id, gap: true, t, dur: fisso - t, tappa: it.tappa, prima: it.id }); t = fisso; } // spazio vuoto: toccandolo si aggiunge qualcosa lì
     if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
@@ -1896,7 +1970,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     const primo = gr.items.find((x) => x.c && x.t !== 'notte');
     const vuota = !gr.items.some((x) => x.t !== 'notte'), qui = G.partenza && G.partenza.tappa === gr.tid;
     // Se si parte dalla stessa città, lo spostamento verso il primo posto sta dentro la città.
-    if (!qui) { if (primo) viaggio(primo.c); else if (!vuota || gr.tid === arrivo.id) viaggio([gr.t.lat, gr.t.lon]); }
+    if (!qui) { if (primo) viaggio(primo.c, primo); else if (!vuota || gr.tid === arrivo.id) viaggio([gr.t.lat, gr.t.lon]); }
     if (vuota && G.partenza && G.partenza.tappa === gr.tid && gr.tid !== arrivo.id) return;
     const g0 = { tid: gr.tid, t0: t, vuota }, libero = ((d.citta || {})[gr.tid] || {}).libero || 0;
     out.push({ k: 'gr-' + gr.tid, gruppo: g0, t });
@@ -1917,21 +1991,27 @@ function riassuntoGiornata(g) {
   const c = calcolaAgenda(g, d), p = d.b.partenza, ga = c.gruppi.find((x) => x.tid === c.arrivo.id);
   return (c.trasf ? 'Partenza ' : 'Si esce alle ') + (p ? hhmm(p.ora) : '8:30') + (c.trasf && ga ? ', arrivo a ' + c.arrivo.nome + ' verso le ' + hhmm(arrot(ga.t0)) : '') + (c.guida > 30 ? ', circa ' + fmtMin(arrot(c.guida)) + ' di pulmino' : '');
 }
-function giornoModificato(g) { const x = (gruppo().agenda || {})[g.data]; return !!(x && x.inizio); }
+function giornoModificato(g) { return progMiei(g.data).length > 0 || progPubblici(g.data).length > 0; }
 
 /* ---------- Scritture: ogni modifica tocca solo i campi cambiati, con l'inversa per "Annulla" ---------- */
 let AG = { data: '', locale: null, drag: null, sel: null, storia: [], press: null };
 function agLeggi(d, k) { const p = k.split('/'); let x = d; for (const s of p) { if (x == null) return null; x = x[s]; } return x == null ? null : JSON.parse(JSON.stringify(x)); }
 function agScrivi(g, patch, annulla) {
-  const d = agDati(g), me = io(), pre = 'agenda/' + g.data + '/', inv = {}, mod = { u: me.id, n: me.n || '', ts: Date.now() }, campi = {};
+  if (!membro()) { AG.locale = null; disegnaAgenda(); setTimeout(() => chiediAccount('modificare il programma'), 40); return; }
+  const d = agDati(g), me = io(), v = vistaDi(g), pr = d.prog, mio = pr && pr.autore && pr.autore.id === me.id;
+  const pubblico = v.startsWith('p:'), pre = 'programmi/' + g.data + '/' + (pr ? pr.id : '') + '/', inv = {}, mod = { u: me.id, n: me.n || '', ts: Date.now() }, campi = {};
+  const scrivi = (c) => (pubblico ? grScrivi(c, true) : privScrivi(c));
   Object.keys(patch).forEach((k) => { inv[k] = agLeggi(d, k); });
-  const pulito = (x) => { const y = Object.assign({}, x); delete y.virtuale; return y; };
-  if (!d.inizio) {
-    // Prima modifica del giorno: il modello va nel database con la modifica già applicata (niente percorsi sovrapposti).
-    const tutto = { b: {}, citta: JSON.parse(JSON.stringify(d.citta || {})) }; Object.values(d.b).forEach((x) => { tutto.b[x.id] = pulito(x); });
+  const pulito = (x) => { const y = Object.assign({}, x); delete y.virtuale; delete y.prog; return y; };
+  if (!pr || !mio) {
+    // Il programma del coordinatore (o quello di un altro) non si tocca: si crea un programma proprio, privato, con la modifica.
+    const id = nuovoId(), tutto = { b: {}, citta: JSON.parse(JSON.stringify(d.citta || {})) }; Object.values(d.b).forEach((x) => { tutto.b[x.id] = pulito(x); });
     Object.keys(patch).forEach((k) => impostaIn(tutto, k, patch[k]));
-    Object.keys(patch).forEach((k) => { const m = /^b\/([^/]+)/.exec(k); if (m && tutto.b[m[1]] && !annulla) tutto.b[m[1]].mod = mod; });
-    campi[pre.slice(0, -1)] = Object.assign({ inizio: true }, tutto);
+    const nome = nomeNuovoProg(g, pr);
+    privScrivi({ ['programmi/' + g.data + '/' + id]: Object.assign({ nome, autore: { id: me.id, n: me.n || '' }, ts: Date.now(), base: v }, tutto) });
+    const aperto = AG.sel; vediProg(g.data, 'm:' + id); agChiudi(true); disegna(); if (aperto) setTimeout(() => agApri(aperto), 60); // il foglio si riapre sul blocco, ora del nuovo programma
+    toast('Creato «' + nome + '»: lo vedi solo tu finché non lo rendi pubblico.');
+    return;
   } else {
     const interi = {};
     Object.keys(patch).forEach((k) => {
@@ -1943,10 +2023,16 @@ function agScrivi(g, patch, annulla) {
       if (m && m[2] && !annulla && d.b[m[1]]) campi[pre + 'b/' + m[1] + '/mod'] = mod;
     });
     Object.keys(interi).forEach((id) => { campi[pre + 'b/' + id] = Object.assign(interi[id], annulla ? {} : { mod }); });
-    if (d.daPulire) { d.daPulire.forEach((id) => { campi[pre + 'b/' + id] = null; }); campi[pre + 'cor'] = null; campi[pre + 'ci'] = null; Object.values(d.b).forEach((x) => { if (!x.virtuale && !patch['b/' + x.id]) campi[pre + 'b/' + x.id + '/tappa'] = x.tappa; }); }
+    if (false) { d.daPulire.forEach((id) => { campi[pre + 'b/' + id] = null; }); campi[pre + 'cor'] = null; campi[pre + 'ci'] = null; Object.values(d.b).forEach((x) => { if (!x.virtuale && !patch['b/' + x.id]) campi[pre + 'b/' + x.id + '/tappa'] = x.tappa; }); }
   }
+  campi[pre + 'ts'] = Date.now();
   if (!annulla) { AG.storia.push({ data: g.data, inv }); if (AG.storia.length > 30) AG.storia.shift(); }
-  grScrivi(campi, true);
+  scrivi(campi);
+}
+function nomeNuovoProg(g, pr) {
+  const me = io(), base = pr ? 'Copia di «' + pr.nome + '»' : 'Programma di ' + (me.n || 'me');
+  const nomi = progMiei(g.data).concat(progPubblici(g.data)).map((x) => x.nome); let n = base, i = 2; while (nomi.indexOf(n) >= 0) n = base + ' ' + (i++);
+  return n;
 }
 function agAnnulla() {
   const x = AG.storia.pop(); if (!x) return; const g = CONT.giorni.find((y) => y.data === x.data); if (!g) return;
@@ -1956,11 +2042,11 @@ function posTra(a, b) { return a == null && b == null ? 10 : a == null ? b - 10 
 
 /* ---------- Dal vivo: flusso di Firebase sul giorno aperto e presenza ---------- */
 let AG_ES = [], AG_ES_D = '', AG_PRES = null;
-function agSmetti() { AG_ES.forEach((e) => e.close()); AG_ES = []; if (AG_ES_D && ACC && codiceGruppo()) grScrivi({ ['presenza/' + AG_ES_D + '/' + io().id]: null }); AG_ES_D = ''; clearInterval(AG_PRES); AG_PRES = null; }
+function agSmetti() { AG_ES.forEach((e) => e.close()); AG_ES = []; if (AG_ES_D && membro()) grScrivi({ ['presenza/' + AG_ES_D + '/' + io().id]: null }); AG_ES_D = ''; clearInterval(AG_PRES); AG_PRES = null; }
 async function agAscolta(data) {
-  if (AG_ES_D === data || !FIREBASE_DB || !codiceGruppo() || !ACC || !window.EventSource || !navigator.onLine) return;
+  if (AG_ES_D === data || !FIREBASE_DB || !codiceGruppo() || !(ACC || OSP) || !window.EventSource || !navigator.onLine) return;
   agSmetti(); AG_ES_D = data;
-  let tok; try { tok = await tokenAcc(); } catch (e) { return; }
+  let tok; try { tok = await tokenLettura(); } catch (e) { return; }
   if (AG_ES_D !== data) return;
   const base = FIREBASE_DB.replace(/\/$/, '') + '/g2/' + encodeURIComponent(codiceGruppo());
   const apri = (ramo) => {
@@ -1980,7 +2066,8 @@ async function agAscolta(data) {
     es.onerror = () => {};
     AG_ES.push(es);
   };
-  apri('agenda'); apri('presenza');
+  apri('programmi'); apri('cisto'); apri('presenza');
+  if (!ACC) return; // l'ospite guarda senza farsi vedere
   const ci = () => { const me = io(); grScrivi({ ['presenza/' + data + '/' + me.id]: { n: me.n || '', ts: Date.now() } }); };
   ci(); AG_PRES = setInterval(ci, 60000);
 }
@@ -2005,13 +2092,37 @@ function vistaItinerari(arg) {
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
-  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + (g.programma ? 'Proposto: il programma del coordinatore del 3 dicembre (orari indicativi). ' : '') + 'Il programma è uno solo e lo cambiano tutti. Ogni città ha i suoi blocchi: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
+  h += htmlSchedeProg(g);
+  h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Il programma del coordinatore non cambia: se tocchi un blocco, lo trascini o aggiungi qualcosa, nasce un tuo programma, che vedi solo tu finché non lo rendi pubblico. Tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo() + htmlNome();
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
-    '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' + (giornoModificato(g) ? '<button class="chip" data-az="agRipristina">Torna al programma proposto</button>' : '') + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
+    '<div class="ag-barra"><button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' + '' + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
     '<div class="agenda" id="agenda"></div>';
-  h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi di Google Maps per quel giorno e quell\'ora (traffico tipico); senza rete una stima in linea d\'aria. Visite coi tempi totali stimati delle schede. Il coordinatore può cambiare tutto.</p>';
+  h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi del coordinatore; dove lui non li dà, una stima dell\'app. Tocca un tratto per la mappa e i tempi di Google Maps per quel giorno e quell\'ora.</p>';
   return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
+}
+// Schede dei programmi del giorno: coordinatore, i miei (privati o pubblici), quelli pubblici degli altri. Sotto, i comandi.
+function htmlSchedeProg(g) {
+  const me = io().id, v = vistaDi(g), miei = progMiei(g.data), pub = progPubblici(g.data), mieiPub = pub.filter((x) => x.autore && x.autore.id === me), altri = pub.filter((x) => !(x.autore && x.autore.id === me));
+  const n = (k) => chiCiSta(g.data, k).length;
+  const scheda = (k, nome, sotto) => '<button class="prog-tab' + (k === v ? ' qui' : '') + '" data-az="agVista" data-v="' + esc(k) + '"' + (k === v ? ' aria-current="true"' : '') + '><b>' + esc(nome) + '</b><small>' + sotto + '</small></button>';
+  const ci = (k) => n(k) ? ' · ' + n(k) + ' ci sta' + (n(k) > 1 ? 'nno' : '') : '';
+  let h = '<nav class="prog-tabs" aria-label="Programmi del giorno">' + scheda('coord', g.programma ? 'Coordinatore' : 'Proposto dall\'app', (g.programma ? 'originale' : 'calcolato') + ci('coord'));
+  miei.forEach((x) => { h += scheda(x.k, x.nome, 'tuo, solo tu'); });
+  mieiPub.forEach((x) => { h += scheda(x.k, x.nome, 'tuo, pubblico' + ci(x.k)); });
+  altri.forEach((x) => { h += scheda(x.k, x.nome, 'di ' + esc((x.autore && x.autore.n) || 'qualcuno') + ci(x.k)); });
+  h += '</nav>';
+  const pr = progDi(g), mio = pr && pr.autore && pr.autore.id === me, privato = v.startsWith('m:');
+  h += '<div class="prog-comandi">';
+  if (privato) h += '<p class="tenue">Lo vedi solo tu.</p><button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
+  else {
+    const chi = chiCiSta(g.data, v), io_ = (ciSto(g.data) || {})[me] === v;
+    h += '<p class="tenue">' + (chi.length ? 'Ci sta' + (chi.length > 1 ? 'nno' : '') + ': ' + esc(chi.map(nomeDi).join(', ')) + '.' : 'Ancora nessuno ha detto "Ci sto".') + '</p>';
+    h += '<button class="chip' + (io_ ? ' on' : '') + '" data-az="agCiSto" aria-pressed="' + io_ + '">' + (io_ ? 'Ci sto ✓' : 'Ci sto') + '</button>';
+    if (mio) h += '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPrivato">Rendi privato</button><button class="chip" data-az="agElimina">Elimina</button>';
+    else h += '<button class="chip" data-az="agCopia">Fai una tua copia</button>';
+  }
+  return h + '</div>';
 }
 // Azzera i programmi: nel gruppo (solo l'organizzatore) e sul telefono.
 function azzeraAgenda(data) {
@@ -2072,7 +2183,7 @@ function disegnaAgenda() {
       return;
     }
     let cls = 'ag-bl', hh = '';
-    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.g ? '' : ' · stima') + '</span>'; }
+    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.co ? ' · coordinatore' : x.sp.g ? '' : ' · stima') + '</span>'; }
     else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
       const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000, segno = it.t === 'partenza' || it.t === 'notte';
@@ -2100,7 +2211,7 @@ function disegnaAgenda() {
   if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + '</span></div>' +
     '<div><b>' + (C.trasf && ga ? hhmm(arrot(ga.t0)) : hhmm(arrot(ga && ga.fine != null ? ga.fine : C.fine))) + '</b><span>' + (C.trasf && ga ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine della cena') + '</span></div>' +
     '<div><b>' + fmtMin(arrot(C.guida)) + '</b><span>di pulmino' + (C.strada ? ', ' + Math.round(C.strada) + ' km' : '') + '</span></div>';
-  const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('') + (ROTTE_ERR && C.out.some((o) => o.sp && o.sp.tipo === 'pulmino' && !o.sp.g) ? '<li class="tenue">Tempi in pulmino stimati: ' + esc(ROTTE_ERR) + '</li>' : '');
+  const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');
   const CH = $('#agChi'); if (CH) { const pr = presentiDi(g.data); CH.innerHTML = pr.map((p) => '<span class="ag-av" style="background:' + colorePers(p.u) + '" title="' + esc(p.u === me ? 'Tu' : p.n) + ' sta guardando">' + esc((p.u === me ? 'Tu' : p.n || '?')[0]) + '</span>').join(''); }
   const AN = $('#agAnn'); if (AN) AN.disabled = !AG.storia.some((s) => s.data === g.data);
   // Arrivando dal "in programma" di un luogo: il suo blocco si vede e si evidenzia per un momento.
@@ -2228,7 +2339,8 @@ function disegnaTratto() {
   agFoglio('<div class="pop"><h3>' + esc(T.nDa) + ' → ' + esc(T.nA) + '</h3><p class="tenue">' + (T.tipo === 'piedi' ? 'A piedi' : 'In pulmino') + ' · ' + esc(quando) + '</p>' +
     '<div id="trMappa" class="tr-mappa"><p class="tenue">Carico la mappa…</p></div>' +
     '<div class="tr-tempi">' + (r && r.min ? '<p><b>Circa ' + fmtMin(Math.round(r.min / 5) * 5) + '</b> · ' + fmtDist(r.km) + ' <span class="tenue">(Google Maps' + (r.traffico ? ', col traffico previsto' : '') + ')</span></p>' + (r.senza && Math.abs(r.senza - r.min) >= 5 ? '<p class="tenue">Senza traffico circa ' + fmtMin(Math.round(r.senza / 5) * 5) + '.</p>' : '')
-      : T.err ? '<p>' + esc(T.err) + '</p><p class="tenue">Stima dell\'app: circa ' + fmtMin(T.stima.min) + ', ' + fmtDist(T.stima.km) + '.</p>' : '<p class="tenue">Chiedo a Google Maps i tempi per questo giorno e quest\'ora… Stima dell\'app: circa ' + fmtMin(T.stima.min) + '.</p>') + '</div>' +
+      : T.err ? '<p>' + esc(T.err) + '</p>' : '<p class="tenue">Chiedo a Google Maps i tempi per questo giorno e quest\'ora…</p>') +
+    (T.stima.co ? '<p class="tenue">Nel programma: <b>' + fmtMin(T.stima.min) + '</b> · ' + fmtDist(T.stima.km) + ', il tempo del coordinatore (comprende le soste lungo la strada).</p>' : '<p class="tenue">Nel programma: circa ' + fmtMin(T.stima.min) + ', ' + fmtDist(T.stima.km) + ' (stima dell\'app).</p>') + '</div>' +
     '<div class="fila"><button class="btn chiaro" data-az="agTrOra" data-v="-60">−1 h</button><button class="btn chiaro" data-az="agTrOra" data-v="-15">−15</button><button class="btn chiaro" data-az="agTrOra" data-v="15">+15</button><button class="btn chiaro" data-az="agTrOra" data-v="60">+1 h</button></div>' +
     (T.ora !== T.ora0 ? '<p class="tenue">Prova a un\'altra ora: il programma non cambia (parte alle ' + hhmm(T.ora0) + ').</p>' : '') +
     '<div class="fila" style="margin-top:10px"><a class="btn chiaro" href="' + esc(url) + '" target="_blank" rel="noopener">Apri in Google Maps</a><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div></div>');
@@ -2255,7 +2367,6 @@ async function calcolaTratto() {
     else {
       T.ris = { min: parseInt(ro.duration, 10) / 60, senza: ro.staticDuration ? parseInt(ro.staticDuration, 10) / 60 : null, km: (ro.distanceMeters || 0) / 1000, traffico, linea: ro.polyline && ro.polyline.encodedPolyline };
       // Il tempo vale anche per il programma, se è l'ora prevista
-      if (auto && T.ora === T.ora0) { gpSalva(chiaveRotta(T.da, T.a, T.g.data, T.ora), { min: T.ris.min, km: T.ris.km }); disegnaAgenda(); }
     }
   } catch (e) { if (TRATTO === T) T.err = 'Google Maps non ha risposto: ' + e.message; }
   if (TRATTO === T) disegnaTratto();
@@ -2377,6 +2488,39 @@ function agMenuAggiungi(tid) {
 function azioneAgenda(az, el) {
   if (!az.startsWith('ag')) return false;
   if (az === 'agTrOra') { if (TRATTO) { TRATTO.ora = Math.max(0, Math.min(23 * 60 + 45, TRATTO.ora + Number(el.dataset.v))); calcolaTratto(); disegnaTratto(); } return true; }
+  if (az === 'agVista') { const g0 = agGiorno(); if (g0) { vediProg(g0.data, el.dataset.v); disegna(); } return true; }
+  if (az === 'agCiSto') {
+    const g0 = agGiorno(); if (!g0 || !chiediAccount('dire "Ci sto"')) return true;
+    const v = vistaDi(g0), me = io().id, gia = ciSto(g0.data)[me] === v;
+    grScrivi({ ['cisto/' + g0.data + '/' + me]: gia ? null : v }, true); disegna(); return true;
+  }
+  if (az === 'agCopia') { const g0 = agGiorno(); if (!g0 || !chiediAccount('fare una tua copia')) return true; agScrivi(g0, {}); return true; }
+  if (az === 'agRinomina') {
+    const g0 = agGiorno(), pr = g0 && progDi(g0); if (!pr) return true;
+    agFoglio('<h3>Nome del programma</h3><label>Nome<input id="fNomeProg" maxlength="60" value="' + esc(pr.nome || '') + '"></label><div class="fila" style="margin-top:12px"><button class="btn" data-az="agRinominaSi">Salva</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>');
+    setTimeout(() => { const i = $('#fNomeProg'); if (i) i.focus(); }, 50); return true;
+  }
+  if (az === 'agRinominaSi') {
+    const g0 = agGiorno(), pr = g0 && progDi(g0), n = (($('#fNomeProg') || {}).value || '').trim().slice(0, 60); if (!pr || !n) return true;
+    const k = 'programmi/' + g0.data + '/' + pr.id + '/nome'; if (pr.k.startsWith('p:')) grScrivi({ [k]: n }, true); else privScrivi({ [k]: n });
+    agChiudi(true); disegna(); return true;
+  }
+  if (az === 'agPubblica' || az === 'agPrivato') {
+    const g0 = agGiorno(), pr = g0 && progDi(g0); if (!pr || !chiediAccount('rendere pubblico un programma')) return true;
+    const dati = Object.assign({}, pr); ['id', 'k'].forEach((x) => delete dati[x]); dati.ts = Date.now();
+    const k = 'programmi/' + g0.data + '/' + pr.id;
+    if (az === 'agPubblica') { grScrivi({ [k]: dati }, true); privScrivi({ [k]: null }); vediProg(g0.data, 'p:' + pr.id); toast('Ora lo vedono tutti: possono dire "Ci sto".'); }
+    else { privScrivi({ [k]: dati }); grScrivi({ [k]: null }, true); vediProg(g0.data, 'm:' + pr.id); toast('Ora lo vedi solo tu.'); }
+    disegna(); return true;
+  }
+  if (az === 'agElimina') {
+    const g0 = agGiorno(), pr = g0 && progDi(g0); if (!pr) return true;
+    chiediConferma('Eliminare «' + pr.nome + '»?', 'Il programma del coordinatore resta com\'è.', 'Elimina', () => {
+      const k = 'programmi/' + g0.data + '/' + pr.id; if (pr.k.startsWith('p:')) grScrivi({ [k]: null }, true); else privScrivi({ [k]: null });
+      vediProg(g0.data, 'coord'); disegna();
+    });
+    return true;
+  }
   if (az === 'agConfSi') { const fn = CONFERMA; CONFERMA = null; agChiudi(true); if (fn) fn(); return true; }
   if (az === 'agChiudi' && !agGiorno()) { agChiudi(!!el.dataset.forza); return true; }
   const g = agGiorno(); if (!g) return true;
@@ -2741,7 +2885,7 @@ async function azioneGruppo(az, el) {
   }
   if (az === 'esciAccount') { esciAccount(); disegna(); return true; }
   if (az === 'entraNome') {
-    const err = $('#errGruppo'), n = $('#fNome').value.trim(), pw = $('#fPw').value;
+    const box = el.closest('.accesso') || document, err = box.querySelector('#errGruppo'), n = box.querySelector('#fNome').value.trim(), pw = box.querySelector('#fPw').value;
     if (!navigator.onLine) { err.textContent = 'Serve la rete per entrare.'; err.hidden = false; return true; }
     el.disabled = true;
     try { await entraConNome(el.dataset.codice, n, pw, el.dataset.invito || ''); } catch (e) { err.textContent = e.message; err.hidden = false; el.disabled = false; }
@@ -2881,15 +3025,8 @@ async function azioneDaFare(az, el) {
   }
   return false;
 }
-// Le pagine vecchie in cache non hanno la scheda "Da fare": la crea lo script.
-document.addEventListener('change', (e) => { if (e.target.name === 'dfDove') document.querySelectorAll('input[name="dfDove"]').forEach((x) => x.parentNode.classList.toggle('on', x.checked)); });
-function aggiungiSchedaDaFare() {
-  const vecchia = document.querySelector('.tab [data-tab="diario"]'); if (vecchia) vecchia.remove();
-  const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="dafare"]')) return;
-  const a = document.createElement('a'); a.href = '#dafare'; a.dataset.tab = 'dafare';
-  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.3 2.3 4.7-5"/></svg>Da fare';
-  const dopo = nav.querySelector('[data-tab="tappe"]'); nav.insertBefore(a, dopo ? dopo.nextSibling : null);
-}
+// La scheda "Da fare" è stata tolta (3/12): se una pagina vecchia in cache ce l'ha ancora, la toglie lo script.
+function aggiungiSchedaDaFare() { document.querySelectorAll('.tab [data-tab="dafare"], .tab [data-tab="diario"]').forEach((a) => a.remove()); }
 
 let rotta = { nome: 'viaggio', arg: '' };
 let disegnoRimandato = false;
@@ -2910,7 +3047,7 @@ function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaDaFare, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
@@ -3679,7 +3816,7 @@ $('#vista').addEventListener('change', (e) => {
   }
 });
 // Il foglio dei comandi dell'agenda sta fuori da #vista.
-document.addEventListener('click', (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (el) azioneAgenda(el.dataset.az, el); });
+document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;

@@ -110,7 +110,11 @@
      "k": "v",
      "ta": "jhunjhunu",
      "t": "Tempio di Rani Sati a Jhunjhunu",
-     "d": 30
+     "d": 30,
+     "vi": [
+      300,
+      250
+     ]
     },
     {
      "o": "14:30",
@@ -125,7 +129,11 @@
      "ta": "mandawa",
      "t": "Haveli dipinte di Mandawa",
      "d": 105,
-     "nota": "Le haveli affrescate al tramonto"
+     "nota": "Le haveli affrescate al tramonto",
+     "vi": [
+      60,
+      30
+     ]
     },
     {
      "o": "18:00",
@@ -171,7 +179,11 @@
      "k": "v",
      "ta": "deshnok",
      "t": "Tempio di Karni Mata a Deshnok",
-     "d": 45
+     "d": 45,
+     "vi": [
+      210,
+      220
+     ]
     },
     {
      "o": "13:30",
@@ -185,7 +197,11 @@
      "k": "v",
      "ta": "bikaner",
      "t": "Forte di Junagarh",
-     "d": 120
+     "d": 120,
+     "vi": [
+      60,
+      30
+     ]
     },
     {
      "o": "18:00",
@@ -225,28 +241,44 @@
      "k": "v",
      "ta": "kolayat",
      "t": "Kolayat",
-     "d": 60
+     "d": 60,
+     "vi": [
+      60,
+      60
+     ]
     },
     {
      "o": "11:30",
      "k": "v",
      "ta": "khichan",
      "t": "Khichan e le gru",
-     "d": 60
+     "d": 60,
+     "vi": [
+      120,
+      120
+     ]
     },
     {
      "o": "15:30",
      "k": "v",
      "ta": "bada-bagh",
      "t": "Bada Bagh",
-     "d": 90
+     "d": 90,
+     "vi": [
+      180,
+      180
+     ]
     },
     {
      "o": "20:00",
      "k": "c",
      "ta": "jaisalmer",
      "n": "Cena",
-     "d": 75
+     "d": 75,
+     "vi": [
+      30,
+      20
+     ]
     }
    ]
   },
@@ -328,14 +360,22 @@
      "k": "v",
      "ta": "pokhran",
      "t": "Forte di Pokhran",
-     "d": 60
+     "d": 60,
+     "vi": [
+      120,
+      110
+     ]
     },
     {
      "o": "13:00",
      "k": "m",
      "ta": "osian",
      "n": "Pranzo",
-     "d": 60
+     "d": 60,
+     "vi": [
+      120,
+      120
+     ]
     },
     {
      "o": "14:00",
@@ -350,14 +390,22 @@
      "k": "v",
      "ta": "jodhpur",
      "t": "Mandore Gardens",
-     "d": 60
+     "d": 60,
+     "vi": [
+      90,
+      60
+     ]
     },
     {
      "o": "18:30",
      "k": "c",
      "ta": "jodhpur",
      "n": "Cena sul rooftop",
-     "d": 90
+     "d": 90,
+     "vi": [
+      30,
+      20
+     ]
     }
    ]
   },
@@ -443,7 +491,11 @@
      "k": "s",
      "ta": "ghanerao",
      "n": "Sosta tecnica",
-     "d": 30
+     "d": 30,
+     "vi": [
+      90,
+      75
+     ]
     },
     {
      "o": "11:30",
@@ -451,7 +503,11 @@
      "ta": "ghanerao",
      "t": "Muchhala Mahavir",
      "d": 30,
-     "nota": "Prima della chiusura delle 12"
+     "nota": "Prima della chiusura delle 12",
+     "vi": [
+      120,
+      100
+     ]
     },
     {
      "o": "13:00",
@@ -459,7 +515,11 @@
      "ta": "ranakpur",
      "t": "Tempio jainista di Adinath",
      "d": 90,
-     "nota": "Chaturmukha: apre ai visitatori alle 12"
+     "nota": "Chaturmukha: apre ai visitatori alle 12",
+     "vi": [
+      30,
+      25
+     ]
     },
     {
      "o": "14:30",
@@ -473,7 +533,11 @@
      "k": "c",
      "ta": "kumbhalgarh",
      "n": "Cena",
-     "d": 75
+     "d": 75,
+     "vi": [
+      90,
+      40
+     ]
     }
    ]
   },
@@ -503,7 +567,11 @@
      "ta": "nagda",
      "n": "Sosta e pranzo",
      "d": 60,
-     "nota": "Dopo la discesa panoramica sugli Aravalli"
+     "nota": "Dopo la discesa panoramica sugli Aravalli",
+     "vi": [
+      120,
+      80
+     ]
     },
     {
      "o": "14:00",
@@ -517,7 +585,11 @@
      "k": "v",
      "ta": "udaipur",
      "t": "Shilpgram Utsav",
-     "d": 90
+     "d": 90,
+     "vi": [
+      60,
+      25
+     ]
     },
     {
      "o": "19:00",
@@ -608,7 +680,11 @@
      "k": "v",
      "ta": "chittorgarh",
      "t": "Torre della Vittoria",
-     "d": 45
+     "d": 45,
+     "vi": [
+      120,
+      120
+     ]
     },
     {
      "o": "10:45",
@@ -643,7 +719,11 @@
      "k": "v",
      "ta": "bundi",
      "t": "Raniji ki Baori",
-     "d": 45
+     "d": 45,
+     "vi": [
+      210,
+      155
+     ]
     },
     {
      "o": "18:00",
@@ -682,14 +762,22 @@
      "k": "v",
      "ta": "ajmer",
      "t": "Dargah Sharif di Ajmer",
-     "d": 90
+     "d": 90,
+     "vi": [
+      270,
+      170
+     ]
     },
     {
      "o": "18:00",
      "k": "v",
      "ta": "pushkar",
      "t": "Lago sacro di Pushkar",
-     "d": 60
+     "d": 60,
+     "vi": [
+      60,
+      20
+     ]
     },
     {
      "o": "19:00",
@@ -726,14 +814,22 @@
      "k": "v",
      "ta": "kishangarh",
      "t": "Snow Yard di Kishangarh",
-     "d": 30
+     "d": 30,
+     "vi": [
+      45,
+      40
+     ]
     },
     {
      "o": "12:30",
      "k": "v",
      "ta": "jaipur",
      "t": "Galta Ji",
-     "d": 60
+     "d": 60,
+     "vi": [
+      165,
+      120
+     ]
     },
     {
      "o": "13:30",
@@ -795,7 +891,11 @@
      "k": "v",
      "ta": "jaipur",
      "t": "Forte Amber",
-     "d": 135
+     "d": 135,
+     "vi": [
+      45,
+      10
+     ]
     },
     {
      "o": "11:00",
@@ -867,14 +967,22 @@
      "k": "v",
      "ta": "abhaneri",
      "t": "Chand Baori ad Abhaneri",
-     "d": 60
+     "d": 60,
+     "vi": [
+      150,
+      100
+     ]
     },
     {
      "o": "13:30",
      "k": "v",
      "ta": "fatehpur-sikri",
      "t": "Palazzi reali",
-     "d": 75
+     "d": 75,
+     "vi": [
+      150,
+      130
+     ]
     },
     {
      "o": "14:45",
@@ -895,7 +1003,11 @@
      "k": "v",
      "ta": "agra",
      "t": "Mehtab Bagh",
-     "d": 40
+     "d": 40,
+     "vi": [
+      90,
+      40
+     ]
     },
     {
      "o": "19:30",
@@ -949,7 +1061,11 @@
      "ta": "mathura",
      "n": "Pranzo",
      "d": 60,
-     "nota": "Poi telefoni, fotocamere e zaini sul pulmino"
+     "nota": "Poi telefoni, fotocamere e zaini sul pulmino",
+     "vi": [
+      90,
+      60
+     ]
     },
     {
      "o": "15:00",
@@ -963,7 +1079,11 @@
      "k": "v",
      "ta": "vrindavan",
      "t": "Krishna Balaram Mandir (ISKCON)",
-     "d": 45
+     "d": 45,
+     "vi": [
+      60,
+      15
+     ]
     },
     {
      "o": "18:15",
@@ -979,7 +1099,11 @@
      "ta": "delhi",
      "n": "Cena lungo la strada",
      "d": 60,
-     "nota": "Poi Delhi Aerocity verso le 22:30 e l'aeroporto"
+     "nota": "Poi Delhi Aerocity verso le 22:30 e l'aeroporto",
+     "vi": [
+      180,
+      160
+     ]
     }
    ]
   },
