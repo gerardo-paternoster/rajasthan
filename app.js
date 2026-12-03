@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.9';
+const VERSIONE = '2026-12-03.10';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -885,14 +885,15 @@ function vistaAdmin() {
         '<button class="link-btn" data-az="admBlocca" data-uid="' + esc(uid) + '">' + (bl ? 'Sblocca' : 'Blocca') + '</button><button class="link-btn pericolo-t" data-az="admRimuovi" data-uid="' + esc(uid) + '">Rimuovi</button>') + '</p></li>';
   });
   h += '</ul><ul class="punti tenue nota"><li><b>PIN dimenticato</b>: il nome torna libero; la persona rientra dal link con lo stesso nome e un PIN nuovo, poi qui "Unisci a…" passa voti e proposte dal vecchio al nuovo.</li><li><b>Rimuovi</b>: toglie la persona e i suoi voti; proposte e posti restano.</li><li><b>Blocca</b>: non può più vedere né scrivere.</li></ul></section>';
-  const nAg = Object.values(g.agenda || {}).filter((x) => x && x.inizio).length;
-  h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (nAg ? nAg + (nAg === 1 ? ' giorno modificato' : ' giorni modificati') + ' dal gruppo.' : 'Tutti i giorni hanno il programma proposto dall\'app.') + '</p>' +
-    (nAg ? '<div class="azioni"><button class="btn pericolo" data-az="admAzzeraAgenda">Riporta tutti i giorni al programma proposto</button></div>' : '') + '</section>';
+  const on = ciStoAttivo(), np = Object.values(g.programmi || {}).reduce((n, d) => n + Object.keys(d || {}).length, 0);
+  h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (np ? np + (np === 1 ? ' programma pubblico' : ' programmi pubblici') + ' del gruppo.' : 'Nessun programma pubblico: tutti vedono quello del coordinatore.') + '</p>' +
+    '<label class="interruttore"><input type="checkbox" data-az="admCiSto"' + (on ? ' checked' : '') + '><span>"Ci sto" sui programmi</span></label><p class="tenue">' + (on ? 'Attivo: sotto ogni programma pubblico e quello del coordinatore si può dire "Ci sto" e si vede chi ci sta.' : 'Spento: niente pulsante "Ci sto" né conteggi; i "Ci sto" già dati restano salvati e ricompaiono se lo riattivi.') + '</p></section>';
   return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
 }
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
+  if (az === 'admCiSto') { grScrivi({ 'meta/cisto': !ciStoAttivo() }, true); toast(ciStoAttivo() ? '"Ci sto" attivo per tutti.' : '"Ci sto" spento per tutti.'); disegna(); return true; }
   if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
@@ -1923,6 +1924,7 @@ function vistaDi(g) {
 }
 function vediProg(data, v) { VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
 function progDi(g, v) { v = v || vistaDi(g); return v === 'coord' ? null : (v.startsWith('m:') ? progMiei(g.data) : progPubblici(g.data)).find((x) => x.k === v) || null; }
+function ciStoAttivo() { return ((gruppo().meta || {}).cisto) !== false; } // interruttore in Amministrazione (acceso se non impostato)
 function ciSto(data) { return (gruppo().cisto || {})[data] || {}; }
 function chiCiSta(data, v) { return Object.entries(ciSto(data)).filter(([, x]) => x === v).map(([u]) => u); }
 function agDati(g) {
@@ -2106,7 +2108,7 @@ function htmlSchedeProg(g) {
   const me = io().id, v = vistaDi(g), miei = progMiei(g.data), pub = progPubblici(g.data), mieiPub = pub.filter((x) => x.autore && x.autore.id === me), altri = pub.filter((x) => !(x.autore && x.autore.id === me));
   const n = (k) => chiCiSta(g.data, k).length;
   const scheda = (k, nome, sotto) => '<button class="prog-tab' + (k === v ? ' qui' : '') + '" data-az="agVista" data-v="' + esc(k) + '"' + (k === v ? ' aria-current="true"' : '') + '><b>' + esc(nome) + '</b><small>' + sotto + '</small></button>';
-  const ci = (k) => n(k) ? ' · ' + n(k) + ' ci sta' + (n(k) > 1 ? 'nno' : '') : '';
+  const ci = (k) => ciStoAttivo() && n(k) ? ' · ' + n(k) + ' ci sta' + (n(k) > 1 ? 'nno' : '') : '';
   let h = '<nav class="prog-tabs" aria-label="Programmi del giorno">' + scheda('coord', g.programma ? 'Coordinatore' : 'Proposto dall\'app', (g.programma ? 'originale' : 'calcolato') + ci('coord'));
   miei.forEach((x) => { h += scheda(x.k, x.nome, 'tuo, solo tu'); });
   mieiPub.forEach((x) => { h += scheda(x.k, x.nome, 'tuo, pubblico' + ci(x.k)); });
@@ -2117,8 +2119,8 @@ function htmlSchedeProg(g) {
   if (privato) h += '<p class="tenue">Lo vedi solo tu.</p><button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
   else {
     const chi = chiCiSta(g.data, v), io_ = (ciSto(g.data) || {})[me] === v;
-    h += '<p class="tenue">' + (chi.length ? 'Ci sta' + (chi.length > 1 ? 'nno' : '') + ': ' + esc(chi.map(nomeDi).join(', ')) + '.' : 'Ancora nessuno ha detto "Ci sto".') + '</p>';
-    h += '<button class="chip' + (io_ ? ' on' : '') + '" data-az="agCiSto" aria-pressed="' + io_ + '">' + (io_ ? 'Ci sto ✓' : 'Ci sto') + '</button>';
+    if (ciStoAttivo()) h += '<p class="tenue">' + (chi.length ? 'Ci sta' + (chi.length > 1 ? 'nno' : '') + ': ' + esc(chi.map(nomeDi).join(', ')) + '.' : 'Ancora nessuno ha detto "Ci sto".') + '</p>';
+    if (ciStoAttivo()) h += '<button class="chip' + (io_ ? ' on' : '') + '" data-az="agCiSto" aria-pressed="' + io_ + '">' + (io_ ? 'Ci sto ✓' : 'Ci sto') + '</button>';
     if (mio) h += '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPrivato">Rendi privato</button><button class="chip" data-az="agElimina">Elimina</button>';
     else h += '<button class="chip" data-az="agCopia">Fai una tua copia</button>';
   }
@@ -2490,7 +2492,7 @@ function azioneAgenda(az, el) {
   if (az === 'agTrOra') { if (TRATTO) { TRATTO.ora = Math.max(0, Math.min(23 * 60 + 45, TRATTO.ora + Number(el.dataset.v))); calcolaTratto(); disegnaTratto(); } return true; }
   if (az === 'agVista') { const g0 = agGiorno(); if (g0) { vediProg(g0.data, el.dataset.v); disegna(); } return true; }
   if (az === 'agCiSto') {
-    const g0 = agGiorno(); if (!g0 || !chiediAccount('dire "Ci sto"')) return true;
+    const g0 = agGiorno(); if (!g0 || !ciStoAttivo() || !chiediAccount('dire "Ci sto"')) return true;
     const v = vistaDi(g0), me = io().id, gia = ciSto(g0.data)[me] === v;
     grScrivi({ ['cisto/' + g0.data + '/' + me]: gia ? null : v }, true); disegna(); return true;
   }
@@ -3140,9 +3142,10 @@ function htmlEtichette(x) {
 // Tratte: [da, a, volo, partenza, arrivo]; "01:35 del 21" = arrivo il giorno dopo.
 function oraVolo(x) { const m = /(\d{1,2}):(\d{2})(.*)$/.exec(String(x)) || []; return { hm: m[1] ? m[1].padStart(2, '0') + ':' + m[2] : String(x), min: m[1] ? +m[1] * 60 + +m[2] : 0, dopo: !!(m[3] && /del/.test(m[3])) }; }
 function htmlVoli(voli) {
-  const scelto = Math.min(voli.length - 1, Math.max(0, voli.findIndex((v) => v.da.split(' ').pop() === LS.get('rj.volo', ''))));
+  const chiave = (v) => v.da.split(' ').slice(1).join(' '); // "Milano via Francoforte": uguale all'andata e al ritorno
+  const scelto = Math.min(voli.length - 1, Math.max(0, voli.findIndex((v) => chiave(v) === LS.get('rj.volo', ''))));
   let h = '<div class="voli">';
-  if (voli.length > 1) h += '<div class="volo-scelta" role="group" aria-label="Città">' + voli.map((v, i) => '<button class="' + (i === scelto ? 'on' : '') + '" data-az="volo" data-v="' + esc(v.da.split(' ').pop()) + '" aria-pressed="' + (i === scelto) + '">' + esc(v.da) + '</button>').join('') + '</div>';
+  if (voli.length > 1) h += '<div class="volo-scelta" role="group" aria-label="Città">' + voli.map((v, i) => '<button class="' + (i === scelto ? 'on' : '') + '" data-az="volo" data-v="' + esc(chiave(v)) + '" aria-pressed="' + (i === scelto) + '">' + esc(v.da) + '</button>').join('') + '</div>';
   const v = voli[scelto];
   h += '<div class="volo-gr">';
   if (v.nota) h += '<p class="volo-nota">' + esc(v.nota) + '</p>';
