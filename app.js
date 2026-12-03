@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.7';
+const VERSIONE = '2026-12-03.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3743,7 +3743,7 @@ $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; }
   }
   $('#btnVersione').addEventListener('click', (e) => { e.target.disabled = true; aggiornaApp($('#msgVersione')).then(() => { e.target.disabled = false; }); });
 })();
-window.addEventListener('hashchange', () => { leggiRotta(); disegna(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { leggiRotta(); window.scrollTo(0, 0); disegna(); }); // prima in cima, poi dopo() può scorrere a una sezione
 window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); mieSincronizza(); });
 window.addEventListener('offline', aggiornaStato);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });
