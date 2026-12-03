@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-03.4';
+const VERSIONE = '2026-12-03.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1601,6 +1601,7 @@ function tratto(a, b) {
 const ROTTE_IN_CORSO = {};
 let ROTTE_CHIEDI = false;
 function chiaveRotta(a, b, data, min) { return 'r:' + a[0].toFixed(3) + ',' + a[1].toFixed(3) + '>' + b[0].toFixed(3) + ',' + b[1].toFixed(3) + '@' + data + 'T' + String(Math.floor(min / 60)).padStart(2, '0'); }
+let ROTTE_ERR = '';
 function trattoStrada(a, b, data, min) {
   const t = tratto(a, b); if (!t || t.tipo !== 'pulmino' || t.km < 3 || !data) return t;
   const k = chiaveRotta(a, b, data, min), x = gp(k);
@@ -1618,9 +1619,10 @@ async function chiediRotta(k, a, b, data, min) {
       body: JSON.stringify(Object.assign({ origin: punto(a), destination: punto(b), travelMode: 'DRIVE', languageCode: 'it' }, conOra && new Date(quando) > new Date() ? { routingPreference: 'TRAFFIC_AWARE', departureTime: quando } : {}))
     });
     const j = await r.json(); const ro = r.ok && j.routes && j.routes[0];
+    if (!r.ok) ROTTE_ERR = 'Google Maps: ' + ((j.error && (j.error.status + ' ' + (j.error.message || ''))) || r.status); else if (!ro) ROTTE_ERR = 'Google Maps non ha trovato una strada.'; else ROTTE_ERR = '';
     return ro && ro.duration ? { min: parseInt(ro.duration, 10) / 60, km: (ro.distanceMeters || 0) / 1000 } : null;
   };
-  try { const x = (await prova(true)) || (await prova(false)); if (x) { gpSalva(k, x); disegnaSePossibile(); } } catch (e) {}
+  try { const x = (await prova(true)) || (await prova(false)); if (x) { gpSalva(k, x); disegnaSePossibile(); } else disegnaSePossibile(); } catch (e) { ROTTE_ERR = 'Google Maps non risponde (' + (e.message || 'rete') + ').'; disegnaSePossibile(); }
   setTimeout(() => { delete ROTTE_IN_CORSO[k]; }, 60000);
 }
 function htmlTratto(t) {
@@ -1810,7 +1812,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
   let t = 510, pos = null, guida = 0, strada = 0, finePulmino = null;
   const spost = (a, b, quando) => senzaGoogle ? tratto(a, b) : trattoStrada(a, b, g.data, quando);
   const G = gruppiDi(g, d);
-  const viaggio = (c) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = spost(pos, c, t); if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
+  const viaggio = (c) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = spost(pos, c, t); if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min, da: pos, a: c }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
   const metti = (it) => {
     if (it.t === 'notte') { if (t < 24 * 60) out.push({ k: 'gap-notte', gap: true, t, dur: 24 * 60 - t, tappa: it.tappa, prima: 'notte' }); t = Math.max(t, 24 * 60); out.push({ k: it.id, it, t, dur: 0 }); return; }
     if (it.c) viaggio(it.c);
@@ -2008,7 +2010,7 @@ function disegnaAgenda() {
       return;
     }
     let cls = 'ag-bl', hh = '';
-    if (x.sp) { cls += ' sp'; hh = '<span>' + (x.sp.tipo === 'piedi' ? 'A piedi' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.g ? '' : ' · stima') + '</span>'; }
+    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.g ? '' : ' · stima') + '</span>'; }
     else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
       const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000, segno = it.t === 'partenza' || it.t === 'notte';
@@ -2036,7 +2038,7 @@ function disegnaAgenda() {
   if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + '</span></div>' +
     '<div><b>' + (C.trasf && ga ? hhmm(arrot(ga.t0)) : hhmm(arrot(ga && ga.fine != null ? ga.fine : C.fine))) + '</b><span>' + (C.trasf && ga ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine della cena') + '</span></div>' +
     '<div><b>' + fmtMin(arrot(C.guida)) + '</b><span>di pulmino' + (C.strada ? ', ' + Math.round(C.strada) + ' km' : '') + '</span></div>';
-  const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');
+  const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('') + (ROTTE_ERR && C.out.some((o) => o.sp && o.sp.tipo === 'pulmino' && !o.sp.g) ? '<li class="tenue">Tempi in pulmino stimati: ' + esc(ROTTE_ERR) + '</li>' : '');
   const CH = $('#agChi'); if (CH) { const pr = presentiDi(g.data); CH.innerHTML = pr.map((p) => '<span class="ag-av" style="background:' + colorePers(p.u) + '" title="' + esc(p.u === me ? 'Tu' : p.n) + ' sta guardando">' + esc((p.u === me ? 'Tu' : p.n || '?')[0]) + '</span>').join(''); }
   const AN = $('#agAnn'); if (AN) AN.disabled = !AG.storia.some((s) => s.data === g.data);
   // Arrivando dal "in programma" di un luogo: il suo blocco si vede e si evidenzia per un momento.
@@ -2146,6 +2148,76 @@ function chiediConferma(domanda, spiega, si, fn) {
   CONFERMA = fn;
   agFoglio('<h3>' + esc(domanda) + '</h3>' + (spiega ? '<p>' + esc(spiega) + '</p>' : '') + '<div class="fila" style="margin-top:12px"><button class="btn pericolo" data-az="agConfSi">' + esc(si) + '</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>');
 }
+/* ---------- Tratto in pulmino o a piedi: mappa del solo tratto e tempi di Google per quel giorno e quell'ora ---------- */
+document.addEventListener('click', (e) => { const n = e.target.closest && e.target.closest('#agenda .sp[data-k]'); if (n && !AG.drag) apriTratto(n.dataset.k); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const n = e.target.closest && e.target.closest('#agenda .sp[data-k]'); if (n) apriTratto(n.dataset.k); });
+let TRATTO = null;
+function nomeVicino(out, i, passo) { for (let j = i + passo; j >= 0 && j < out.length; j += passo) { const o = out[j]; if (o.it) return o.it.t === 'partenza' ? (tappa(o.it.tappa) || {}).nome || 'partenza' : o.it.n; } return ''; }
+function apriTratto(k) {
+  const g = agGiorno(), C = AG.calc; if (!g || !C) return;
+  const i = C.out.findIndex((o) => o.k === k), o = C.out[i]; if (!o || !o.da || !o.a) return;
+  TRATTO = { g, da: o.da, a: o.a, ora: Math.floor(o.t / 15) * 15, ora0: Math.floor(o.t / 15) * 15, tipo: o.sp.tipo, nDa: nomeVicino(C.out, i, -1), nA: nomeVicino(C.out, i, 1), stima: o.sp };
+  disegnaTratto(); calcolaTratto();
+}
+function disegnaTratto() {
+  const T = TRATTO; if (!T) return;
+  const r = T.ris, quando = fmtBreve.format(dataDa(T.g.data)) + ', partenza alle ' + hhmm(T.ora);
+  const url = 'https://www.google.com/maps/dir/?api=1&origin=' + T.da.join(',') + '&destination=' + T.a.join(',') + '&travelmode=' + (T.tipo === 'piedi' ? 'walking' : 'driving');
+  agFoglio('<div class="pop"><h3>' + esc(T.nDa) + ' → ' + esc(T.nA) + '</h3><p class="tenue">' + (T.tipo === 'piedi' ? 'A piedi' : 'In pulmino') + ' · ' + esc(quando) + '</p>' +
+    '<div id="trMappa" class="tr-mappa"><p class="tenue">Carico la mappa…</p></div>' +
+    '<div class="tr-tempi">' + (r && r.min ? '<p><b>Circa ' + fmtMin(Math.round(r.min / 5) * 5) + '</b> · ' + fmtDist(r.km) + ' <span class="tenue">(Google Maps' + (r.traffico ? ', col traffico previsto' : '') + ')</span></p>' + (r.senza && Math.abs(r.senza - r.min) >= 5 ? '<p class="tenue">Senza traffico circa ' + fmtMin(Math.round(r.senza / 5) * 5) + '.</p>' : '')
+      : T.err ? '<p>' + esc(T.err) + '</p><p class="tenue">Stima dell\'app: circa ' + fmtMin(T.stima.min) + ', ' + fmtDist(T.stima.km) + '.</p>' : '<p class="tenue">Chiedo a Google Maps i tempi per questo giorno e quest\'ora… Stima dell\'app: circa ' + fmtMin(T.stima.min) + '.</p>') + '</div>' +
+    '<div class="fila"><button class="btn chiaro" data-az="agTrOra" data-v="-60">−1 h</button><button class="btn chiaro" data-az="agTrOra" data-v="-15">−15</button><button class="btn chiaro" data-az="agTrOra" data-v="15">+15</button><button class="btn chiaro" data-az="agTrOra" data-v="60">+1 h</button></div>' +
+    (T.ora !== T.ora0 ? '<p class="tenue">Prova a un\'altra ora: il programma non cambia (parte alle ' + hhmm(T.ora0) + ').</p>' : '') +
+    '<div class="fila" style="margin-top:10px"><a class="btn chiaro" href="' + esc(url) + '" target="_blank" rel="noopener">Apri in Google Maps</a><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div></div>');
+  montaMappaTratto();
+}
+async function calcolaTratto() {
+  const T = TRATTO; if (!T) return; T.ris = null; T.err = '';
+  if (!PLACES_KEY || !navigator.onLine) { T.err = 'Senza rete non posso chiedere i tempi a Google Maps.'; disegnaTratto(); return; }
+  const punto = (c) => ({ location: { latLng: { latitude: c[0], longitude: c[1] } } });
+  const quando = T.g.data + 'T' + hhmm(T.ora).padStart(5, '0') + ':00+05:30', futuro = new Date(quando) > new Date(), auto = T.tipo !== 'piedi';
+  const chiedi = async (conTraffico) => {
+    const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': PLACES_KEY, 'X-Goog-FieldMask': 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline' },
+      body: JSON.stringify(Object.assign({ origin: punto(T.da), destination: punto(T.a), travelMode: auto ? 'DRIVE' : 'WALK', languageCode: 'it' }, conTraffico ? { routingPreference: 'TRAFFIC_AWARE', departureTime: quando } : {})) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && (j.error.status + ': ' + (j.error.message || ''))) || ('errore ' + r.status));
+    return j.routes && j.routes[0];
+  };
+  try {
+    let ro = null, traffico = false, errT = null;
+    if (auto && futuro) { try { ro = await chiedi(true); traffico = true; } catch (e) { errT = e; } }
+    if (!ro) ro = await chiedi(false);
+    if (TRATTO !== T) return;
+    if (!ro || !ro.duration) { T.err = 'Google Maps non ha trovato una strada.'; }
+    else {
+      T.ris = { min: parseInt(ro.duration, 10) / 60, senza: ro.staticDuration ? parseInt(ro.staticDuration, 10) / 60 : null, km: (ro.distanceMeters || 0) / 1000, traffico, linea: ro.polyline && ro.polyline.encodedPolyline };
+      // Il tempo vale anche per il programma, se è l'ora prevista
+      if (auto && T.ora === T.ora0) { gpSalva(chiaveRotta(T.da, T.a, T.g.data, T.ora), { min: T.ris.min, km: T.ris.km }); disegnaAgenda(); }
+    }
+  } catch (e) { if (TRATTO === T) T.err = 'Google Maps non ha risposto: ' + e.message; }
+  if (TRATTO === T) disegnaTratto();
+}
+// Polilinea codificata di Google → [[lat, lng], …]
+function decodificaLinea(s) {
+  const pts = []; let i = 0, lat = 0, lng = 0;
+  while (i < s.length) { for (const c of [0, 1]) { let r = 0, sh = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (c) lng += d; else lat += d; } pts.push({ lat: lat / 1e5, lng: lng / 1e5 }); }
+  return pts;
+}
+async function montaMappaTratto() {
+  const box = $('#trMappa'), T = TRATTO; if (!box || !T) return;
+  try { await caricaMaps(); } catch (e) { box.innerHTML = '<p class="tenue">La mappa non si è caricata (serve la rete).</p>'; return; }
+  if (!document.body.contains(box)) return;
+  box.innerHTML = '';
+  const m = new google.maps.Map(box, { disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false });
+  const pA = { lat: T.da[0], lng: T.da[1] }, pB = { lat: T.a[0], lng: T.a[1] };
+  const pts = T.ris && T.ris.linea ? decodificaLinea(T.ris.linea) : [pA, pB];
+  new google.maps.Polyline({ map: m, path: pts, strokeColor: '#24306b', strokeOpacity: T.ris ? 0.9 : 0.5, strokeWeight: 5, icons: T.ris ? [] : [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 }, offset: '0', repeat: '14px' }] });
+  new google.maps.Marker({ map: m, position: pA, label: { text: 'A', color: '#fff' } });
+  new google.maps.Marker({ map: m, position: pB, label: { text: 'B', color: '#fff' } });
+  const bb = new google.maps.LatLngBounds(); pts.forEach((p) => bb.extend(p)); m.fitBounds(bb, 30);
+}
+
 /* ---------- Popup di città e posti (dai programmi del giorno) ---------- */
 // chiave: 'tappa' per la città, 'tappa|id' per un posto. Il popup usa il foglio dei comandi.
 function apriPopup(chiave) {
@@ -2186,6 +2258,7 @@ function agFoglio(html) {
   F.innerHTML = html; F.classList.add('su'); V.classList.add('su'); AG_APERTO = Date.now();
 }
 function agChiudi(forza) {
+  TRATTO = null;
   if (!forza && Date.now() - AG_APERTO < 450) return;
   const F = $('#agFoglio'), V = $('#agVelo'); if (F) F.classList.remove('su'); if (V) V.classList.remove('su'); AG.sel = null; if (!AG_RITORNO) AG.ins = null; disegnaAgenda();
 }
@@ -2240,6 +2313,7 @@ function agMenuAggiungi(tid) {
 }
 function azioneAgenda(az, el) {
   if (!az.startsWith('ag')) return false;
+  if (az === 'agTrOra') { if (TRATTO) { TRATTO.ora = Math.max(0, Math.min(23 * 60 + 45, TRATTO.ora + Number(el.dataset.v))); calcolaTratto(); disegnaTratto(); } return true; }
   if (az === 'agConfSi') { const fn = CONFERMA; CONFERMA = null; agChiudi(true); if (fn) fn(); return true; }
   if (az === 'agChiudi' && !agGiorno()) { agChiudi(!!el.dataset.forza); return true; }
   const g = agGiorno(); if (!g) return true;
