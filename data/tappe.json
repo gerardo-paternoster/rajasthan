@@ -161,11 +161,10 @@
     },
     {
      "o": "07:00",
-     "k": "v",
+     "k": "s",
      "ta": "mandawa",
-     "t": "Haveli dipinte di Mandawa",
-     "d": 60,
-     "nota": "Passeggiata fotografica. Il coordinatore non dice dove: le haveli sono una scelta dell'app."
+     "n": "Passeggiata fotografica",
+     "d": 60
     },
     {
      "o": "08:00",
@@ -205,11 +204,11 @@
     },
     {
      "o": "18:00",
-     "k": "v",
+     "k": "s",
      "ta": "bikaner",
-     "t": "Haveli Rampuria",
+     "n": "Old Bikaner",
      "d": 45,
-     "nota": "Il coordinatore scrive \"old Bikaner\": Rampuria è una scelta dell'app."
+     "nota": "Dopo il check-in"
     },
     {
      "o": "19:00",
@@ -679,35 +678,15 @@
     },
     {
      "o": "10:00",
-     "k": "v",
+     "k": "s",
      "ta": "chittorgarh",
-     "t": "Torre della Vittoria",
-     "d": 45,
+     "n": "Chittorgarh",
+     "d": 150,
+     "nota": "In minibus",
      "vi": [
       120,
       120
      ]
-    },
-    {
-     "o": "10:45",
-     "k": "v",
-     "ta": "chittorgarh",
-     "t": "Torre della Fama",
-     "d": 30
-    },
-    {
-     "o": "11:15",
-     "k": "v",
-     "ta": "chittorgarh",
-     "t": "Palazzo di Rana Kumbha",
-     "d": 40
-    },
-    {
-     "o": "11:55",
-     "k": "v",
-     "ta": "chittorgarh",
-     "t": "Palazzo di Padmini e Gaumukh",
-     "d": 35
     },
     {
      "o": "12:30",
@@ -977,28 +956,14 @@
     },
     {
      "o": "13:30",
-     "k": "v",
+     "k": "s",
      "ta": "fatehpur-sikri",
-     "t": "Palazzi reali",
-     "d": 75,
+     "n": "Fatehpur Sikri",
+     "d": 120,
      "vi": [
       150,
       130
      ]
-    },
-    {
-     "o": "14:45",
-     "k": "v",
-     "ta": "fatehpur-sikri",
-     "t": "Buland Darwaza",
-     "d": 15
-    },
-    {
-     "o": "15:00",
-     "k": "v",
-     "ta": "fatehpur-sikri",
-     "t": "Jama Masjid e tomba di Salim Chishti",
-     "d": 30
     },
     {
      "o": "17:00",
