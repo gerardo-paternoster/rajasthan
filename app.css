@@ -871,3 +871,9 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 @media (prefers-reduced-motion: reduce) { #vista.swipe-sx, #vista.swipe-dx { animation: none; } }
 /* Nel popup aperto da un blocco: orario nel programma e nota del coordinatore */
 .pop-prog { margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid var(--citta, currentColor); background: color-mix(in srgb, var(--citta, #888) 10%, transparent); border-radius: 6px; }
+/* Barra del giorno con le frecce: resta in alto sotto l'intestazione mentre si scorre il programma */
+.giorno-nav { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 6; background: var(--calce); margin: 0 -16px 10px; padding: 8px 16px; box-shadow: 0 1px 0 var(--linea); }
+/* Foglio dal basso: il titolo resta in cima mentre si scorre */
+.ag-foglio > h3:first-child, .ag-foglio > .pop > h3 { position: sticky; top: -14px; z-index: 2; background: var(--foglio); margin-left: -16px; margin-right: -16px; padding: 14px 16px 8px; box-shadow: 0 1px 0 var(--linea); }
+.ag-foglio > h3:first-child { margin-top: -14px; }
+.ag-foglio > .pop > img + h3 { margin-top: 0; padding-top: 10px; }
