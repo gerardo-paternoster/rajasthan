@@ -140,7 +140,8 @@
      "k": "c",
      "ta": "mandawa",
      "n": "Cena in hotel",
-     "d": 90
+     "d": 90,
+     "alb": true
     }
    ]
   },
@@ -171,7 +172,8 @@
      "k": "s",
      "ta": "mandawa",
      "n": "Colazione in hotel",
-     "d": 60
+     "d": 60,
+     "alb": "prima"
     },
     {
      "o": "12:30",
@@ -817,7 +819,8 @@
      "k": "m",
      "ta": "jaipur",
      "n": "Check-in e pranzo",
-     "d": 90
+     "d": 90,
+     "alb": true
     },
     {
      "o": "15:00",
@@ -1012,7 +1015,8 @@
      "k": "s",
      "ta": "agra",
      "n": "Colazione e check-out",
-     "d": 60
+     "d": 60,
+     "alb": "prima"
     },
     {
      "o": "10:00",

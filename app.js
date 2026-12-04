@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.4';
+const VERSIONE = '2026-12-04.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1611,6 +1611,13 @@ function salvaPosto() {
   AGG = null; sessioneCerca = ''; disegna();
 }
 // Un posto appena aggiunto da Google Maps entra nel programma del giorno da cui si era partiti.
+// Il posto scelto per un blocco: il nome parte da quello originale del blocco (nb), così cambiando posto non si accumula.
+// "Cena" e "Pranzo" diventano "Cena da …"; un luogo da visitare in un segnaposto: "Old Bikaner: Haveli Rampuria".
+function patchLuogo(it, p) {
+  const k = 'b/' + it.id + '/', base = it.nb || it.n, vis = p.tipo === 'v' || p.id.indexOf('-v-') >= 0;
+  const nome = it.t === 'notte' ? 'Notte da ' + p.n : /^(cena|pranzo)$/i.test(base) ? base + ' da ' + p.n : vis ? base + ': ' + p.n : base.replace(/ in hotel$/i, '') + ' da ' + p.n;
+  return Object.assign({ [k + 'rif']: { tappa: p.tappa, id: p.id }, [k + 'n']: nome, [k + 'c']: coordPosto(p) || it.c || null }, it.t === 'notte' || it.nb ? {} : { [k + 'nb']: base });
+}
 function nelProgramma(r, id) {
   const g = CONT.giorni.find((x) => x.data === r.data), p = postoDa(r.tappa, id);
   if (!g || !p) { location.hash = '#itinerari/' + r.data; return; }
@@ -1618,7 +1625,7 @@ function nelProgramma(r, id) {
   AG.ins = r.ins || null;
   const d = agDati(g), pos = posInserimento(d, r.tappa), bid = 'u' + nuovoId(); AG.ins = null;
   const blo = r.blocco && d.b[r.blocco];
-  if (blo && blo.t !== 'notte') { const k = 'b/' + blo.id + '/'; agScrivi(g, { [k + 'rif']: { tappa: p.tappa, id: p.id }, [k + 'n']: (blo.id === 'cena' ? 'Cena da ' : blo.id === 'pranzo' ? 'Pranzo da ' : blo.t === 'pasto' ? '' : blo.n + ' da ') + p.n, [k + 'c']: coordPosto(p) || blo.c || null }); }
+  if (blo && blo.t !== 'notte') { agScrivi(g, patchLuogo(blo, p)); }
   else if (r.tipo === 'd') { if (d.b.notte) agScrivi(g, { 'b/notte/rif': { tappa: p.tappa, id: p.id }, 'b/notte/n': 'Notte da ' + p.n, 'b/notte/c': coordPosto(p) || null }); }
   else if (r.tipo === 'm') agScrivi(g, { ['b/' + bid]: Object.assign({ id: bid, t: 'pasto', n: p.n, tappa: r.tappa, rif: { tappa: p.tappa, id: p.id }, dur: 60, pos }, coordPosto(p) ? { c: coordPosto(p) } : {}) });
   else { const it = bloccoVisita(p); it.id = bid; it.tappa = r.tappa; it.pos = pos; agScrivi(g, { ['b/' + bid]: it }); }
@@ -1785,11 +1792,13 @@ function modelloProgramma(g) {
     }
     const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
     // Posto indicato dal coordinatore: un locale dell'app (l) oppure l'albergo di quella notte (alb, dai posti del gruppo).
-    const rif = q.l ? { tappa: q.ta, id: 'b-' + q.ta + '-l-' + q.l } : q.alb ? bloccoNotte(t, g.data).rif : null, pr = rif && postoDa(rif.tappa, rif.id);
-    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
+    const alb = q.alb && albergoNotte(q.alb === 'prima' ? dataPrima(g.data) : g.data);
+    const rif = q.l ? { tappa: q.ta, id: 'b-' + q.ta + '-l-' + q.l } : alb ? { tappa: alb.tappa, id: alb.id } : null, pr = rif && postoDa(rif.tappa, rif.id);
+    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n.replace(/ in hotel$/i, '') + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif, nb: q.n } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
   });
   if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (dormeQui(g)) { const nt = bloccoNotte(arrivo, g.data); b.notte = nt; }
+  albergoNelModello(g, b, arrivo, trasf);
   const d = { inizio: false, b, citta: {}, coord: true };
   // Nel PDF le durate comprendono gli spostamenti: se una voce farebbe partire in ritardo la successiva, si accorcia
   // (al massimo fino al 60% della durata indicata), così le ore del coordinatore restano dove le ha messe lui.
@@ -1830,6 +1839,7 @@ function modelloGiorno(g) {
   }
   add({ id: 'cena', t: 'pasto', n: 'Cena', tappa: arrivo.id, c: [arrivo.lat, arrivo.lon], dur: 75, lock: true, ora: 20 * 60 });
   if (dormeQui(g)) add(bloccoNotte(arrivo, g.data));
+  albergoNelModello(g, b, arrivo, trasf);
   // Luoghi da tramonto fissati in modo da esserci quando cala il sole; il primo luogo da alba all'alba (si parte prima).
   const visite = Object.values(b).filter((x) => x.t === 'visita').sort((a, c) => a.pos - c.pos);
   // Se il tramonto è lontano dalla città (le dune), la cena è lì vicino, subito dopo, senza orario fisso.
@@ -1879,12 +1889,24 @@ function modelloGiorno(g) {
 }
 // Si dorme nell'ultima città del giorno, salvo l'ultima sera (il giorno dopo c'è solo il volo).
 function dormeQui(g) { const i = CONT.giorni.indexOf(g), dopo = CONT.giorni[i + 1]; return !!(dopo && dopo.tappe.length); }
+// Albergo prenotato dal coordinatore per una notte (posti del gruppo con il campo notti, caricati dall'organizzatore).
+function albergoNotte(data) {
+  const h = data && Object.entries((gruppo() || {}).posti || {}).find(([, p]) => p && p.tipo === 'd' && (p.notti || []).indexOf(data) >= 0);
+  return h ? { id: h[0], tappa: h[1].tappa, n: h[1].n } : null;
+}
+function progMio(g) { const pr = progDi(g); return !!(pr && pr.autore && pr.autore.id === io().id); }
+function dataPrima(data) { const i = CONT.giorni.findIndex((x) => x.data === data); return i > 0 ? CONT.giorni[i - 1].data : null; }
 function bloccoNotte(t, data) {
   const x = { id: 'notte', t: 'notte', n: 'Notte a ' + t.nome, tappa: t.id, c: null, dur: 0, pos: 1e6 };
-  // Albergo prenotato dal coordinatore per quella notte (posti del gruppo con il campo notti, caricati dall'organizzatore).
-  const h = data && Object.entries((gruppo() || {}).posti || {}).find(([, p]) => p && p.tipo === 'd' && (p.notti || []).indexOf(data) >= 0);
-  if (h) Object.assign(x, { n: 'Notte da ' + h[1].n, rif: { tappa: h[1].tappa, id: h[0] } });
+  const h = albergoNotte(data);
+  if (h) Object.assign(x, { n: 'Notte da ' + h.n, rif: { tappa: h.tappa, id: h.id } });
   return x;
+}
+// La partenza del mattino è dall'albergo della notte prima; l'ultimo giorno, se c'è un albergo (Delhi Aerocity), compare prima dell'aeroporto.
+function albergoNelModello(g, b, arrivo, trasf) {
+  const h = albergoNotte(dataPrima(g.data));
+  if (b.partenza && h) Object.assign(b.partenza, { n: (trasf ? 'Partenza da ' : 'Si esce da ') + h.n, rif: { tappa: h.tappa, id: h.id } });
+  if (!b.notte && !dormeQui(g) && albergoNotte(g.data)) { const nt = bloccoNotte(arrivo, g.data); nt.n = nt.n.replace(/^Notte da /, '') + ', poi l\'aeroporto'; b.notte = nt; }
 }
 function tappaDiBlocco(g, x) {
   if (x.tappa && g.tappe.indexOf(x.tappa) >= 0) return x.tappa;
@@ -2169,7 +2191,7 @@ document.addEventListener('click', (e) => {
   const x = (AG.calc ? AG.calc.out : []).find((o) => o.k === it.id) || { t: 0 }, t = tappa(it.tappa);
   // Popup del posto, con in testa l'orario nel programma e la nota del coordinatore.
   if (it.rif && postoSosta(it.rif)) { const r = normSosta(it.rif); apriPopup(r.tappa + '|' + r.id, '<p class="pop-prog">Nel programma: ' + (it.t === 'notte' ? esc(it.n) : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + (it.nota ? '. ' + esc(it.nota) : '') + '</p>'); return; }
-  agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+  agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + ((it.t === 'pasto' || it.t === 'pausa') ? '<p class="tenue">Il luogo non è indicato: puoi sceglierlo tu' + (progMio(g) ? '' : ' in una tua copia (l\'originale non cambia)') + '.</p>' : '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p>') + '<div class="fila" style="margin-top:12px">' + ((it.t === 'pasto' || it.t === 'pausa') ? '<button class="btn" data-az="agLuogo" data-id="' + esc(it.id) + '">' + ICO.piu + 'Aggiungi il luogo</button>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 });
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-evid]'); if (a) AG_EVID = a.dataset.evid; });
 function disegnaAgenda() {
@@ -2489,7 +2511,9 @@ function agApri(id) {
     h += '<div class="fila"><button class="btn chiaro" data-az="agLock">' + (it.lock ? 'Sblocca l\'orario' : 'Fissa alle ' + hhmm(arrot(x.t))) + '</button>' + (it.nonPrima && !it.lock ? '<button class="btn chiaro" data-az="agLibera">Non aspettare le ' + hhmm(it.nonPrima) + '</button>' : '') + '<button class="btn chiaro" data-az="agSposta" data-v="-1">Prima</button><button class="btn chiaro" data-az="agSposta" data-v="1">Dopo</button><button class="btn chiaro" data-az="agTogli">Togli</button></div>';
     if (it.t === 'pasto' || it.t === 'pausa') {
       const ref = it.c || [t.lat, t.lon], vic = postiDi(it.tappa, 'm').map((l) => ({ l, k: coordPosto(l) ? distanzaKm(coordPosto(l), ref) : null })).sort((a, b) => (a.k == null ? 99 : a.k) - (b.k == null ? 99 : b.k)).slice(0, 10);
-      h += '<p>Dove, a ' + esc(t.nome) + '</p><div class="fila">' + vic.map((v) => btnPosto('agDove', v.l, it.rif && it.rif.id === v.l.id, v.k)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="m" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un posto da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>' + (vic.length ? '' : '<p>A ' + esc(t.nome) + ' non ci sono ancora posti per mangiare: cercalo su Google Maps.</p>');
+      const vis = it.t === 'pausa' ? postiDi(it.tappa, 'v') : [];
+      if (vis.length) h += '<p>Da visitare, a ' + esc(t.nome) + '</p><div class="fila">' + vis.map((v) => btnPosto('agDove', v, it.rif && it.rif.id === v.id)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="v" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un luogo da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>';
+      h += '<p>' + (vis.length ? 'Per mangiare' : 'Dove') + ', a ' + esc(t.nome) + '</p><div class="fila">' + vic.map((v) => btnPosto('agDove', v.l, it.rif && it.rif.id === v.l.id, v.k)).join('') + (PLACES_KEY ? '<button class="btn chiaro" data-az="agGoogle" data-tappa="' + esc(it.tappa) + '" data-tipo="m" data-blocco="' + esc(it.id) + '" aria-label="Aggiungi un posto da Google Maps">' + ICO.piu + 'Da Google Maps</button>' : '') + '</div>' + (vic.length ? '' : '<p>A ' + esc(t.nome) + ' non ci sono ancora posti per mangiare: cercalo su Google Maps.</p>');
       if (g.tappe.length > 1) h += '<p>In un\'altra città</p><div class="fila">' + g.tappe.filter((x) => x !== it.tappa).map((x) => '<button class="btn chiaro" data-az="agCitta" data-t="' + esc(x) + '">' + esc(tappa(x).nome) + '</button>').join('') + '</div>';
     }
     if (it.t === 'visita' && p) {
@@ -2539,6 +2563,12 @@ function azioneAgenda(az, el) {
     const g0 = agGiorno(); if (!g0 || !ciStoAttivo() || !chiediAccount('dire "Ci sto"')) return true;
     const v = vistaDi(g0), me = io().id, gia = ciSto(g0.data)[me] === v;
     grScrivi({ ['cisto/' + g0.data + '/' + me]: gia ? null : v }, true); disegna(); return true;
+  }
+  if (az === 'agLuogo') { // dal foglio in sola lettura: si passa in modifica (o in una copia) e si riapre il blocco con le scelte del luogo
+    const g0 = agGiorno(); if (!g0) return true;
+    if (progMio(g0)) { AG.edit = true; agChiudi(true); disegna(); setTimeout(() => agApri(el.dataset.id), 60); return true; }
+    if (!chiediAccount('scegliere il luogo')) return true;
+    AG.sel = el.dataset.id; AG.edit = true; agScrivi(g0, {}); return true;
   }
   if (az === 'agCopia') { const g0 = agGiorno(); if (!g0 || !chiediAccount('fare una tua copia')) return true; agScrivi(g0, {}); return true; }
   if (az === 'agRinomina') {
@@ -2604,8 +2634,7 @@ function azioneAgenda(az, el) {
   if (az === 'agLock') { const x = AG.calc.out.find((o) => o.k === it.id); agScrivi(g, it.lock ? { [k + 'lock']: null, [k + 'ora']: null } : { [k + 'lock']: true, [k + 'ora']: arrot(x.t) }); agApri(it.id); return true; }
   if (az === 'agDove') {
     const p = postoDa(el.dataset.t, el.dataset.i); if (!p) return true;
-    const nome = it.t === 'notte' ? 'Notte da ' + p.n : it.t === 'pasto' ? (it.id === 'cena' ? 'Cena da ' : it.id === 'pranzo' ? 'Pranzo da ' : '') + p.n : it.n + ' da ' + p.n;
-    agScrivi(g, { [k + 'rif']: { tappa: p.tappa, id: p.id }, [k + 'n']: nome, [k + 'c']: coordPosto(p) || it.c || null }); agApri(it.id); return true;
+    agScrivi(g, patchLuogo(it, p)); agApri(it.id); return true;
   }
   if (az === 'agCitta') { const tid = el.dataset.t, f = filaCitta(d, tid), cena = f.find((x) => x.id === 'cena'), i = cena ? f.indexOf(cena) : f.length; agScrivi(g, { [k + 'tappa']: tid, [k + 'c']: null, [k + 'rif']: null, [k + 'pos']: posTra(f[i - 1] ? f[i - 1].pos : null, cena ? cena.pos : null) }); toast(it.n + ': ora a ' + tappa(tid).nome + '.'); agApri(it.id); return true; }
   if (az === 'agSposta') {
