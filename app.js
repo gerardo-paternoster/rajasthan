@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.5';
+const VERSIONE = '2026-12-04.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -89,6 +89,7 @@ const ICO = {
   dx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   piedi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M11 21l2-6-2.5-2.5 1-5L15 9l2.5 3"/><path d="M11.5 7.5L8 9.5 7 13"/><path d="M13 15l2 6"/></svg>',
   pulmino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V7.5A2 2 0 015 5.5h10.5l4.5 5v6h-1.5"/><path d="M3 16.5h1.5M9.5 16.5h5"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 10.5h17M8.5 5.5v5M13.5 5.5v5"/></svg>',
+  letto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>',
   aereo: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 00-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" transform="rotate(90 12 12)"/></svg>',
   giu: '<svg class="giu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   freccia: '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
@@ -2477,7 +2478,7 @@ function apriPopup(chiave, inTesta) {
 }
 // Dentro il popup i link a città e posti aprono un altro popup; gli altri link (piatti, pagina della tappa) chiudono il popup e vanno lì.
 document.addEventListener('click', (e) => {
-  const a = e.target.closest && e.target.closest('#agFoglio a[href^="#"], #agenda .ag-citta-t a[data-pop]'); if (!a) return;
+  const a = e.target.closest && e.target.closest('#agFoglio a[href^="#"], #agenda .ag-citta-t a[data-pop], .voli a[data-pop]'); if (!a) return;
   const pop = a.dataset.pop || (() => { const m = /^#tappa\/([^/]+)\/p-(.+)$/.exec(a.getAttribute('href')); return m && !a.dataset.esci ? m[1] + '|' + m[2] : null; })();
   if (pop) { e.preventDefault(); apriPopup(pop); return; }
   agChiudi(true);
@@ -3233,6 +3234,11 @@ function htmlVoli(voli) {
       '<div class="t-ora dx"><b>' + esc(R.hm) + (R.dopo ? '<sup>+1</sup>' : '') + '</b><span>' + esc(b) + '</span></div>' +
       '<p class="t-volo">' + esc(n) + (R.dopo ? ', arrivo il giorno dopo' : '') + '</p></div>';
   });
+  // Chi arriva da Milano dorme a Delhi Aerocity già la notte dell'arrivo (albergo dai posti del gruppo, nome solo per chi è nel gruppo).
+  if (v.albergo) {
+    const a = albergoNotte(v.albergo);
+    h += '<p class="volo-alb">' + ICO.letto + '<span>Poi, in autonomia, ' + (a ? 'all\'<a class="ag-link" href="' + esc(hrefPosto(a.tappa, a.id)) + '" data-pop="' + esc(a.tappa + '|' + a.id) + '">' + esc(a.n) + '</a>' : 'all\'albergo di Delhi Aerocity') + ', vicino all\'aeroporto.</span></p>';
+  }
   return h + '</div></div>';
 }
 function htmlFotoVoce(x) {
