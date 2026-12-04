@@ -611,7 +611,8 @@
      "ta": "udaipur",
      "n": "Cena sul rooftop vista lago",
      "d": 90,
-     "nota": "In tuk-tuk fino all'albergo"
+     "nota": "In tuk-tuk fino all'albergo.",
+     "mz": "tuk"
     }
    ]
   },
@@ -632,35 +633,40 @@
      "ta": "udaipur",
      "t": "City Palace",
      "d": 150,
-     "nota": "Apre alle 9:30. Dall'albergo forse in tuk-tuk."
+     "nota": "Apre alle 9:30. Dall'albergo forse in tuk-tuk.",
+     "mz": "tuk"
     },
     {
      "o": "12:00",
      "k": "v",
      "ta": "udaipur",
      "t": "Tempio di Jagdish",
-     "d": 45
+     "d": 45,
+     "mz": "tuk"
     },
     {
      "o": "13:00",
      "k": "m",
      "ta": "udaipur",
      "n": "Pranzo vista lago",
-     "d": 90
+     "d": 90,
+     "mz": "tuk"
     },
     {
      "o": "14:30",
      "k": "v",
      "ta": "udaipur",
      "t": "Saheliyon-ki-Bari",
-     "d": 75
+     "d": 75,
+     "mz": "tuk"
     },
     {
      "o": "16:00",
      "k": "v",
      "ta": "udaipur",
      "t": "Giro in barca sul lago Pichola",
-     "d": 120
+     "d": 120,
+     "mz": "tuk"
     },
     {
      "o": "18:00",
@@ -668,14 +674,16 @@
      "ta": "udaipur",
      "t": "Spettacolo Dharohar",
      "d": 120,
-     "nota": "Facoltativo. Biglietto da comprare in anticipo."
+     "nota": "Facoltativo. Biglietto da comprare in anticipo.",
+     "mz": "tuk"
     },
     {
      "o": "20:00",
      "k": "c",
      "ta": "udaipur",
      "n": "Cena",
-     "d": 90
+     "d": 90,
+     "mz": "tuk"
     }
    ],
    "nc": [
