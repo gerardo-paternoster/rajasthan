@@ -192,11 +192,20 @@
      "k": "v",
      "ta": "bikaner",
      "t": "Forte di Junagarh",
-     "d": 120,
+     "d": 60,
      "vi": [
       60,
       30
-     ]
+     ],
+     "nota": "Si entra alle 15:30, forse prima: il forte chiude alle 16:30."
+    },
+    {
+     "o": "16:30",
+     "k": "s",
+     "ta": "bikaner",
+     "n": "Il forte dall'esterno al tramonto",
+     "d": 70,
+     "nota": "Il tramonto è alle 17:40: la bellezza del forte è anche da fuori."
     },
     {
      "o": "18:00",
@@ -211,8 +220,13 @@
      "k": "c",
      "ta": "bikaner",
      "n": "Cena presso una famiglia locale",
-     "d": 120
+     "d": 120,
+     "nota": "Forse a casa della guida locale di Bikaner (da confermare)."
     }
+   ],
+   "nc": [
+    "La partenza da Mandawa verrà anticipata per sicurezza (orario da definire).",
+    "A Bikaner, e forse dal giorno prima fino a Jodhpur, dovremmo avere una guida locale che parla italiano (da confermare)."
    ]
   },
   {
@@ -389,7 +403,8 @@
      "vi": [
       90,
       60
-     ]
+     ],
+     "nota": "Al tramonto, per apprezzare i cenotafi."
     },
     {
      "o": "18:30",
@@ -403,7 +418,8 @@
      ],
      "alb": true
     }
-   ]
+   ],
+   "buio": "voluto: Mandore al tramonto, Jodhpur è a due passi."
   },
   {
    "data": "2026-12-26",
@@ -552,11 +568,12 @@
      "k": "p"
     },
     {
-     "o": "08:30",
+     "o": "09:00",
      "k": "v",
      "ta": "kumbhalgarh",
      "t": "Forte di Kumbhalgarh",
-     "d": 150
+     "d": 120,
+     "nota": "Partenza alle 8:30, ai cancelli verso le 8:45: biglietti con calma e ingresso alle 9, prima dei pullman da Udaipur."
     },
     {
      "o": "13:00",
@@ -610,11 +627,12 @@
      "k": "p"
     },
     {
-     "o": "09:00",
+     "o": "09:30",
      "k": "v",
      "ta": "udaipur",
      "t": "City Palace",
-     "d": 180
+     "d": 150,
+     "nota": "Apre alle 9:30. Dall'albergo forse in tuk-tuk."
     },
     {
      "o": "12:00",
@@ -649,7 +667,8 @@
      "k": "v",
      "ta": "udaipur",
      "t": "Spettacolo Dharohar",
-     "d": 120
+     "d": 120,
+     "nota": "Facoltativo. Biglietto da comprare in anticipo."
     },
     {
      "o": "20:00",
@@ -658,6 +677,9 @@
      "n": "Cena",
      "d": 90
     }
+   ],
+   "nc": [
+    "Per tutta la giornata il coordinatore vorrebbe una brava guida locale che parla italiano, che aiuti anche con i biglietti (da confermare)."
    ]
   },
   {
@@ -700,7 +722,8 @@
      "vi": [
       210,
       155
-     ]
+     ],
+     "cn": "vero, chiude alle 17: correggerà il programma e valuterà di anticipare, magari con una passeggiata in centro prima."
     },
     {
      "o": "18:00",
@@ -727,12 +750,12 @@
      "k": "p"
     },
     {
-     "o": "08:30",
+     "o": "09:00",
      "k": "v",
      "ta": "bundi",
      "t": "Garh Palace e Chitrashala",
-     "d": 120,
-     "nota": "Orari da verificare"
+     "d": 90,
+     "nota": "Partenza dalla haveli alle 8:30 per essere i primi all'apertura delle 9 (orario invernale). Non ci sarà tempo per tutto: si punta alla Chitrashala, il gioiello del palazzo, per non perdere le tappe successive e il tramonto sul lago."
     },
     {
      "o": "15:00",
@@ -851,6 +874,9 @@
      "n": "Cena di Capodanno",
      "d": 120
     }
+   ],
+   "nc": [
+    "Per la sera (massaggio ayurvedico, passeggiata nei bazar, cena con spettacolo) e per il 2 gennaio il coordinatore vorrebbe il supporto di una guida (da confermare)."
    ]
   },
   {
@@ -865,15 +891,16 @@
      "k": "p"
     },
     {
-     "o": "08:45",
+     "o": "09:00",
      "k": "v",
      "ta": "jaipur",
      "t": "Forte Amber",
-     "d": 135,
+     "d": 120,
      "vi": [
       45,
       10
-     ]
+     ],
+     "nota": "Apre alle 9, ma è fuori città: si parte presto per evitare il traffico."
     },
     {
      "o": "11:00",
@@ -925,6 +952,9 @@
      "n": "Cena",
      "d": 90
     }
+   ],
+   "nc": [
+    "Anche per oggi il coordinatore vorrebbe il supporto di una guida (da confermare)."
    ]
   },
   {
@@ -1070,7 +1100,8 @@
       160
      ]
     }
-   ]
+   ],
+   "buio": "voluto, è la sera delle ripartenze. Delhi è evitata (in mezza giornata si vedrebbe solo dal pulmino nel traffico) per aggiungere Mathura, il luogo della nascita di Krishna, e la vicina Vrindavan, \"ma vedremo\"."
   },
   {
    "data": "2027-01-05",
@@ -6627,7 +6658,7 @@
       "09:00",
       "18:00"
      ],
-     "verifica": "La Chitrashala chiude alle 17; alcune guide indicano l'apertura alle 8. Il coordinatore: \"check apertura e tempi\".",
+     "verifica": "D'inverno apre alle 9 (confermato dal coordinatore il 4/12). La Chitrashala chiude alle 17.",
      "fonti": [
       [
        "Incredible India",
@@ -6638,11 +6669,14 @@
        "https://www.incredibleindia.gov.in/en/rajasthan/bundi/chitrashala"
       ],
       [
+       "Coordinatore (4/12)",
+       null
+      ],
+      [
        "Google Maps",
        null
       ]
-     ],
-     "discordi": true
+     ]
     },
     {
      "t": "Forte di Taragarh",
@@ -6721,7 +6755,7 @@
       "09:00",
       "17:00"
      ],
-     "verifica": "Il coordinatore indica la chiusura alle 18; Incredible India e Google Maps alle 17 (Google apre alle 9:45).",
+     "verifica": "Chiude alle 17 (confermato dal coordinatore il 4/12; Google Maps apre alle 9:45).",
      "fonti": [
       [
        "Incredible India",
@@ -6732,11 +6766,10 @@
        null
       ],
       [
-       "Coordinatore (programma del 3/12)",
+       "Coordinatore (4/12)",
        null
       ]
-     ],
-     "discordi": true
+     ]
     },
     {
      "t": "Lago Nawal Sagar e città vecchia",
@@ -7821,11 +7854,15 @@
       "09:00",
       "18:00"
      ],
-     "verifica": "Google Maps indica 7–21 e alcune guide dalle 8: da chiedere al coordinatore. La sera c'è lo spettacolo di luci (19:30 in inglese).",
+     "verifica": "Apre alle 9 (confermato dal coordinatore il 4/12; Google Maps indica 7–21). La sera c'è lo spettacolo di luci (19:30 in inglese).",
      "fonti": [
       [
        "Incredible India",
        "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/amber-fort"
+      ],
+      [
+       "Coordinatore (4/12)",
+       null
       ],
       [
        "Google Maps",

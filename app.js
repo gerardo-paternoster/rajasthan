@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.10';
+const VERSIONE = '2026-12-04.11';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1804,7 +1804,7 @@ function modelloProgramma(g) {
     if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: o });
     if (q.k === 'v') {
       const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
-      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1] }; return add(x);
+      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.cn) x.cn = q.cn; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1] }; return add(x);
     }
     const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
     // Posto indicato dal coordinatore: un locale dell'app (l) oppure l'albergo di quella notte (alb, dai posti del gruppo).
@@ -1998,7 +1998,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
     const p = it.rif && postoSosta(it.rif);
     if (p && p.chiuso && p.chiuso.indexOf(new Date(g.data + 'T12:00:00').getDay()) >= 0) avv.push({ id: it.id, txt: it.n + ' il ' + new Date(g.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' }) + ' è chiuso.' });
-    if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); const disc = p.discordi ? ' Le fonti non concordano: vedi la scheda.' : ''; if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0].replace(/^0/, '') + ': nel programma ci sei alle ' + hhmm(arrot(t)).replace(/^0/, '') + '.' + disc }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1].replace(/^0/, '') + ': nel programma la visita va dalle ' + hhmm(arrot(t)).replace(/^0/, '') + ' alle ' + hhmm(arrot(t + it.dur)).replace(/^0/, '') + '.' + disc }); }
+    if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); const disc = (p.discordi ? ' Le fonti non concordano: vedi la scheda.' : '') + (it.cn ? ' Il coordinatore: ' + it.cn : ''); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0].replace(/^0/, '') + ': nel programma ci sei alle ' + hhmm(arrot(t)).replace(/^0/, '') + '.' + disc }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1].replace(/^0/, '') + ': nel programma la visita va dalle ' + hhmm(arrot(t)).replace(/^0/, '') + ' alle ' + hhmm(arrot(t + it.dur)).replace(/^0/, '') + '.' + disc }); }
     if (p && p.pausa) { const a = aMin(p.pausa[0]), c = aMin(p.pausa[1]); if (t < c - 5 && t + it.dur > a + 5) avv.push({ id: it.id, txt: it.n + ' è chiuso dalle ' + p.pausa[0].replace(/^0/, '') + ' alle ' + p.pausa[1].replace(/^0/, '') + ': nel programma ci sei dalle ' + hhmm(arrot(t)).replace(/^0/, '') + ' alle ' + hhmm(arrot(t + it.dur)).replace(/^0/, '') + '.' + (p.discordi ? ' Le fonti non concordano: vedi la scheda.' : '') }); }
     const alba = it.alba ? aMin(sole(g.data, (tappa(it.tappa) || arrivo).lat, (tappa(it.tappa) || arrivo).lon, true)) : null;
     if (alba && t > alba + 90) avv.push({ id: it.id, txt: it.n + ' rende all\'alba (' + hhmm(alba) + '): ci sei alle ' + hhmm(arrot(t)) + '.' });
@@ -2024,7 +2024,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     g0.t1 = t; gruppi.push(g0);
   });
   const trasf = giornoTrasf(g);
-  if (trasf && finePulmino && tram && finePulmino > tram + 30) avv.push({ txt: 'Ultimo tratto in pulmino col buio: si arriva verso le ' + hhmm(arrot(finePulmino)) + '.' });
+  if (trasf && finePulmino && tram && finePulmino > tram + 30) avv.push({ txt: 'Ultimo tratto in pulmino col buio: si arriva verso le ' + hhmm(arrot(finePulmino)) + '.' + (g.buio ? ' Il coordinatore: ' + g.buio : '') });
   if (guida > 7 * 60) avv.push({ txt: 'Circa ' + fmtMin(arrot(guida)) + ' di pulmino: giornata pesante.' });
   return { out, avv, gruppi, guida, strada, fine: t, tram, arrivo, finePulmino, trasf, G };
 }
@@ -2135,6 +2135,7 @@ function vistaItinerari(arg) {
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
+  if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore (4 dicembre)</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Tocca un blocco per vederne le informazioni. Per cambiare il programma tocca "Modifica" (sul programma del coordinatore "Modifica una copia": l\'originale non cambia e la copia la vedi solo tu finché non la rendi pubblica). In modifica: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
   h += htmlAvvisoGruppo(); // niente più casella del nome: il nome si sceglie con il PIN solo quando serve
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
@@ -3191,7 +3192,7 @@ function vistaViaggio() {
   const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
   if (ps) h += '<a class="prossima" href="#liste/scadenze">' + ICO.campana + '<div><b>' + esc(ps.titolo) + '</b><span>' + (ps.data ? esc(fmtBreve.format(dataDa(ps.data))) + ', ' + esc(quantoManca(ps.data)) : 'Prossima cosa da fare') + '</span></div></a>';
   h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
-  h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma del coordinatore del 25 novembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
+  h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 3 dicembre, con le sue note del 4: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
     const cl = g.data === oggi ? ' class="oggi"' : (g.data < oggi ? ' class="passato"' : '');
