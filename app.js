@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.7';
+const VERSIONE = '2026-12-04.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -670,7 +670,7 @@ function htmlEntraConNome(codice, titolo, invito) {
   return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
     '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="username"></label>' +
     '<label>PIN di 4 cifre<input id="fPw" class="pin" type="' + (invito ? 'text' : 'password') + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="' + pin + '" autocomplete="' + (invito ? 'new-password' : 'current-password') + '"></label>' +
-    (invito ? '<p class="tenue">Ti proponiamo questo PIN: puoi cambiarlo. Segnatelo: serve solo se entri da un altro telefono o dopo essere uscito, e lo ritrovi in Impostazioni. Sei già iscritto? Scrivi qui il tuo PIN.</p>' : '<p class="tenue">Il PIN che hai scelto quando ti sei iscritto. Se non lo ricordi, chiedi all\'organizzatore.</p>') +
+    (invito ? '<p class="tenue">Ti proponiamo questo PIN: puoi cambiarlo. Segnatelo: serve solo se entri da un altro telefono o dopo essere uscito, e lo ritrovi in Impostazioni. Sei già iscritto? Scrivi qui il tuo PIN.</p>' : '<p class="tenue">Il PIN che hai scelto quando ti sei iscritto. Se non lo ricordi, chiedi all\'app admin.</p>') +
     '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '" data-invito="' + esc(invito || '') + '">Entra</button></div></div>';
 }
 // PIN di 4 cifre: Firebase vuole password di almeno 6 caratteri, quindi il PIN si allunga sempre allo stesso modo.
@@ -690,7 +690,7 @@ async function entraConNome(codice, nome, pw, invito) {
     j = await chiamaAuth('accounts:signInWithPassword', { email: emailNome(s, reg.e), password: pwDaPin(pw), returnSecureToken: true });
   } else {
     if (!invito) throw new Error('Nome non trovato: controlla come l\'avevi scritto. Per iscriverti serve un link d\'invito valido.');
-    if (!invitoValido(await leggiInvito(invito))) throw new Error('Il link d\'invito è scaduto o disattivato: chiedine uno nuovo all\'organizzatore.');
+    if (!invitoValido(await leggiInvito(invito))) throw new Error('Il link d\'invito è scaduto o disattivato: chiedine uno nuovo all\'app admin.');
     if (!pinValido(pw)) throw new Error(ERR_ACC.WEAK_PASSWORD);
     e = Math.random().toString(36).slice(2, 8);
     j = await chiamaAuth('accounts:signUp', { email: emailNome(s, e), password: pwDaPin(pw), returnSecureToken: true });
@@ -705,7 +705,7 @@ async function entraConNome(codice, nome, pw, invito) {
   const p = (gruppo().persone || {})[ACC.uid];
   if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
   OSP = null; LS.del('rj.osp');
-  if (rotta.nome !== 'invito' && rotta.nome !== 'impostazioni') { agChiudi(true); toast('Ora puoi modificare i programmi e dire "Ci sto".'); disegna(); return; }
+  if (rotta.nome !== 'invito' && rotta.nome !== 'impostazioni') { agChiudi(true); toast('Ora puoi modificare i programmi' + (ciStoAttivo() ? ' e dire "Ci sto"' : '') + '.'); disegna(); return; }
   if (invito && piattaforma() !== 'installata') { LS.set('rj.benvenuto', true); location.hash = '#installa'; } else location.hash = '#viaggio';
   disegna();
 }
@@ -721,11 +721,11 @@ function invitoValido(x) { return !!(x && x.attivo && (!x.scade || x.scade > Dat
 let INVITO = null; // { t, x } invito aperto
 function vistaInvito(t) {
   let h;
-  if (!/^[a-z2-9]{12,40}$/.test(t || '')) h = '<div class="pannello vuoto"><h3>Link d\'invito non valido</h3><p class="tenue">Chiedi un link nuovo all\'organizzatore.</p></div>';
+  if (!/^[a-z2-9]{12,40}$/.test(t || '')) h = '<div class="pannello vuoto"><h3>Link d\'invito non valido</h3><p class="tenue">Chiedi un link nuovo all\'app admin.</p></div>';
   else if (!INVITO || INVITO.t !== t) {
     h = '<div class="pannello vuoto"><p class="tenue">Controllo il link…</p></div>';
     leggiInvito(t).then((x) => { INVITO = { t, x: x || null }; disegnaSePossibile(); }).catch((e) => { INVITO = { t, x: null, err: e.message }; disegnaSePossibile(); });
-  } else if (!INVITO.x) h = '<div class="pannello vuoto"><h3>' + (INVITO.err ? 'Non riesco a controllare il link' : 'Link d\'invito non valido') + '</h3><p class="tenue">' + esc(INVITO.err || 'Chiedi un link nuovo all\'organizzatore.') + '</p></div>';
+  } else if (!INVITO.x) h = '<div class="pannello vuoto"><h3>' + (INVITO.err ? 'Non riesco a controllare il link' : 'Link d\'invito non valido') + '</h3><p class="tenue">' + esc(INVITO.err || 'Chiedi un link nuovo all\'app admin.') + '</p></div>';
   else {
     const dentro = !!(ACC && codiceGruppo() === INVITO.x.g), ok = invitoValido(INVITO.x), inst = piattaforma() === 'installata';
     // Con un link valido si entra subito come ospite: si vedono programmi e posti del gruppo.
@@ -733,14 +733,14 @@ function vistaInvito(t) {
     if (ok) LS.set('rj.invitoT', t);
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Il programma di ogni giorno si sceglie insieme: per ogni parte della giornata tocchi "Ci sto" sull\'opzione che preferisci o ne proponi un\'altra.</p></section>';
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore: chi vuole ne fa una sua versione e la rende pubblica' + (ciStoAttivo() ? ', e gli altri possono dire "Ci sto"' : '') + '.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : ok ? 'Sei dentro come ospite' : 'Entra con nome e PIN') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
       if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e il tuo PIN.</p>';
-      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma o dire "Ci sto".</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
+      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma' + (ciStoAttivo() ? ' o dire "Ci sto"' : '') + '.</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
       else h += htmlEntraConNome(INVITO.x.g, 'Entra con il tuo nome e il tuo PIN.', '');
-      h += '<p class="tenue" style="margin-top:10px">Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici, i tuoi "Ci sto" e i posti che aggiungi. Niente email né numero di telefono.</p>';
+      h += '<p class="tenue" style="margin-top:10px">Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici' + (ciStoAttivo() ? ', i tuoi "Ci sto" e ' : ' e ') + 'i posti che aggiungi. Niente email né numero di telefono.</p>';
     }
     h += '</div>';
     if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro || ok ? 'Ora installala sul telefono.' : 'Dopo essere entrato.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
@@ -845,7 +845,7 @@ async function codiceAdmin() {
   try {
     const tok = await tokenAcc(), u = FB() + '/admin/gruppo.json?auth=' + encodeURIComponent(tok);
     const r = await fetch(u);
-    if (!r.ok) throw new Error('Il database non lascia leggere il gruppo all\'organizzatore (errore ' + r.status + '): nelle regole di Firebase va aggiunto il ramo "admin", leggibile e scrivibile solo dal tuo account.');
+    if (!r.ok) throw new Error('Il database non lascia leggere il gruppo all\'app admin (errore ' + r.status + '): nelle regole di Firebase va aggiunto il ramo "admin", leggibile e scrivibile solo dal tuo account.');
     let c = await r.json();
     if (!c) {
       c = codiceGruppo() || nuovoCodice();
@@ -865,7 +865,7 @@ function htmlSenzaGruppo() {
 /* ---------- Amministrazione del gruppo (solo superadmin) ---------- */
 let ADM = { rinomina: '', unisci: '' };
 function vistaAdmin() {
-  if (!superadmin()) return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><h3>Solo per l\'organizzatore</h3><p class="tenue">Questa sezione la vede solo chi gestisce il gruppo.</p></div>', indietro: '#impostazioni' };
+  if (!superadmin()) return { titolo: 'Amministrazione', html: '<div class="pannello vuoto"><h3>Solo per l\'app admin</h3><p class="tenue">Questa sezione la vede solo chi gestisce il gruppo.</p></div>', indietro: '#impostazioni' };
   const g = gruppo(), pers = g.persone || {}, nomi = g.nomi || {}, voti = g.voti || {}, prop = g.proposte || {}, posti = g.posti || {}, blocc = (g.meta && g.meta.bloccati) || {};
   if (!codiceGruppo()) return { titolo: 'Amministrazione', html: htmlSenzaGruppo(), indietro: '#impostazioni' };
   let h = htmlInviti(g);
@@ -1188,12 +1188,12 @@ async function grSincronizza() {
     const invio = ACC ? Object.assign({}, coda) : {}; // l'ospite non scrive nel gruppo
     if (Object.keys(invio).length) {
       const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(compatta(invio)) });
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'app admin.' : 'Il database ha risposto con un errore (' + r.status + ').');
       Object.keys(invio).forEach((k) => { if (JSON.stringify(coda[k]) === JSON.stringify(invio[k])) delete coda[k]; });
       LS.set('rj.grCoda', coda);
     }
     const r2 = await fetch(grUrl(tok));
-    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Non hai accesso al gruppo: chiedi all\'organizzatore.' : 'Il database ha risposto con un errore (' + r2.status + ').');
+    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Non hai accesso al gruppo: chiedi all\'app admin.' : 'Il database ha risposto con un errore (' + r2.status + ').');
     GR = (await r2.json()) || {}; LS.set('rj.gr', GR); GRV = null;
     statoGr = { fase: 'ok', errore: '', ultima: Date.now() }; LS.set('rj.grUltima', statoGr.ultima);
     const me = ACC && (GR.persone || {})[ACC.uid];
@@ -2121,7 +2121,7 @@ function vistaItinerari(arg) {
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
   h += '<p class="tenue intro-giorno">' + (g.nota ? esc(g.nota) + '.<br>' : '') + 'Tocca un blocco per vederne le informazioni. Per cambiare il programma tocca "Modifica" (sul programma del coordinatore "Modifica una copia": l\'originale non cambia e la copia la vedi solo tu finché non la rendi pubblica). In modifica: tieni premuto un blocco e trascinalo, tira la barretta per la durata, toccalo per le altre scelte; con + aggiungi visite, posti per mangiare e pause.' + (giornoModificato(g) ? '' : ' Per ora è quello proposto dall\'app.') + '</p>';
-  h += htmlAvvisoGruppo() + htmlNome();
+  h += htmlAvvisoGruppo(); // niente più casella del nome: il nome si sceglie con il PIN solo quando serve
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
     '<div class="ag-barra">' + (AG.edit ? '<button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' : '') + '' + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
     '<div class="agenda" id="agenda"></div>';
@@ -2588,7 +2588,7 @@ function azioneAgenda(az, el) {
     const g0 = agGiorno(), pr = g0 && progDi(g0); if (!pr || !chiediAccount('rendere pubblico un programma')) return true;
     const dati = Object.assign({}, pr); ['id', 'k'].forEach((x) => delete dati[x]); dati.ts = Date.now();
     const k = 'programmi/' + g0.data + '/' + pr.id;
-    if (az === 'agPubblica') { grScrivi({ [k]: dati }, true); privScrivi({ [k]: null }); vediProg(g0.data, 'p:' + pr.id); toast('Ora lo vedono tutti: possono dire "Ci sto".'); }
+    if (az === 'agPubblica') { grScrivi({ [k]: dati }, true); privScrivi({ [k]: null }); vediProg(g0.data, 'p:' + pr.id); toast(ciStoAttivo() ? 'Ora lo vedono tutti: possono dire "Ci sto".' : 'Ora lo vedono tutti.'); }
     else { privScrivi({ [k]: dati }); grScrivi({ [k]: null }, true); vediProg(g0.data, 'm:' + pr.id); toast('Ora lo vedi solo tu.'); }
     disegna(); return true;
   }
@@ -2875,7 +2875,7 @@ function htmlImpostazioniGruppo() {
   if (!FIREBASE_DB) return h + '<p class="tenue" style="margin-top:14px">Il voto con i compagni non è ancora attivo.</p></section>';
   if (ACC) {
     h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
-    h += '<p class="tenue" style="margin-top:12px">' + (ACC.metodo === 'nome' ? 'Entri col nome <b>' + esc(ACC.nome || io().n) + '</b> e il tuo PIN' + (LS.get('rj.pin', '') ? ': <b class="pin-vedi">' + esc(LS.get('rj.pin')) + '</b>' : '') + '.' : 'Entri come organizzatore' + (ACC.tel ? ', col numero ' + esc(ACC.tel) : '') + '.') + '</p>';
+    h += '<p class="tenue" style="margin-top:12px">' + (ACC.metodo === 'nome' ? 'Entri col nome <b>' + esc(ACC.nome || io().n) + '</b> e il tuo PIN' + (LS.get('rj.pin', '') ? ': <b class="pin-vedi">' + esc(LS.get('rj.pin')) + '</b>' : '') + '.' : 'Entri come app admin' + (ACC.tel ? ', col numero ' + esc(ACC.tel) : '') + '.') + '</p>';
     if (ACC.metodo === 'nome') h += '<details class="piega"><summary>Cambia il PIN</summary><label>Nuovo PIN di 4 cifre<input id="fPwNuova" class="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password"></label><p class="err" id="errPw" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="cambiaPw">Salva il PIN</button></div></details>';
     if (codiceGruppo()) {
       h += '<p style="margin-top:10px">' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + (Object.keys(coda).length ? ' Modifiche in attesa di invio.' : '') + '</p>';
@@ -2888,14 +2888,14 @@ function htmlImpostazioniGruppo() {
   }
   if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e il tuo PIN.', '') + '</div>';
   else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>' + htmlIncollaInvito();
-  h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'organizzatore?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
+  h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'app admin?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return h + '</section>';
 }
 function vistaGruppo(codice) {
   let h;
-  if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link non valido</h3><p class="tenue">Chiedi un link d\'invito all\'organizzatore.</p></div>';
+  if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link non valido</h3><p class="tenue">Chiedi un link d\'invito all\'app admin.</p></div>';
   else if (codice === codiceGruppo() && ACC) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
-  else h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p class="tenue">Questo link serve solo a chi è già iscritto. Per iscriverti chiedi un link d\'invito all\'organizzatore.</p>' + htmlEntraConNome(codice, 'Entra con il tuo nome e il tuo PIN.', '') + '</div>';
+  else h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p class="tenue">Questo link serve solo a chi è già iscritto. Per iscriverti chiedi un link d\'invito all\'app admin.</p>' + htmlEntraConNome(codice, 'Entra con il tuo nome e il tuo PIN.', '') + '</div>';
   return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
 }
 async function entraNelGruppo(codice, nome) {
@@ -3013,12 +3013,12 @@ async function mieSincronizza() {
     const invio = Object.assign({}, codaMie);
     if (Object.keys(invio).length) {
       const r = await fetch(u, { method: 'PATCH', body: JSON.stringify(invio) });
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Le tue voci non si possono salvare adesso: avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r.status + ').');
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Le tue voci non si possono salvare adesso: avvisa l\'app admin.' : 'Il database ha risposto con un errore (' + r.status + ').');
       Object.keys(invio).forEach((k) => { if (JSON.stringify(codaMie[k]) === JSON.stringify(invio[k])) delete codaMie[k]; });
       LS.set('rj.mieCoda', codaMie);
     }
     const r2 = await fetch(u);
-    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Le tue voci non si possono caricare adesso: avvisa l\'organizzatore.' : 'Il database ha risposto con un errore (' + r2.status + ').');
+    if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? 'Le tue voci non si possono caricare adesso: avvisa l\'app admin.' : 'Il database ha risposto con un errore (' + r2.status + ').');
     MIE = (await r2.json()) || {}; LS.set('rj.mie', MIE); statoMie.errore = '';
   } catch (e) { statoMie.errore = /fetch|Network|Load failed/i.test(e.message) ? '' : e.message; }
   mieInCorso = false;
@@ -3189,7 +3189,7 @@ function vistaViaggio() {
     h += '</div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.<br>Senza nome e PIN vedi tutto ma non modifichi niente. Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici, i tuoi "Ci sto" e i posti che aggiungi; i programmi che non rendi pubblici li vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.<br>Senza nome e PIN vedi tutto ma non modifichi niente. Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici' + (ciStoAttivo() ? ', i tuoi "Ci sto" e ' : ' e ') + 'i posti che aggiungi; i programmi che non rendi pubblici li vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
