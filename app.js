@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.6';
+const VERSIONE = '2026-12-04.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -669,12 +669,12 @@ function htmlEntraConNome(codice, titolo, invito) {
   const pin = invito ? pinCasuale() : '';
   return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
     '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="username"></label>' +
-    '<label>PIN di 4 cifre<input id="fPw" class="pin" type="' + (invito ? 'text' : 'password') + '" inputmode="numeric" maxlength="64" value="' + pin + '" autocomplete="' + (invito ? 'new-password' : 'current-password') + '"></label>' +
+    '<label>PIN di 4 cifre<input id="fPw" class="pin" type="' + (invito ? 'text' : 'password') + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="' + pin + '" autocomplete="' + (invito ? 'new-password' : 'current-password') + '"></label>' +
     (invito ? '<p class="tenue">Ti proponiamo questo PIN: puoi cambiarlo. Segnatelo: serve solo se entri da un altro telefono o dopo essere uscito, e lo ritrovi in Impostazioni. Sei già iscritto? Scrivi qui il tuo PIN.</p>' : '<p class="tenue">Il PIN che hai scelto quando ti sei iscritto. Se non lo ricordi, chiedi all\'organizzatore.</p>') +
     '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '" data-invito="' + esc(invito || '') + '">Entra</button></div></div>';
 }
 // PIN di 4 cifre: Firebase vuole password di almeno 6 caratteri, quindi il PIN si allunga sempre allo stesso modo.
-// Chi si era iscritto con una password vera (prima del 29/11) la può ancora usare nello stesso campo.
+// Il campo accetta solo 4 cifre (dal 4/12): le vecchie password di prova non si possono più scrivere.
 const pinValido = (x) => /^\d{4}$/.test(x);
 const pwDaPin = (x) => pinValido(x) ? 'rjpin-' + x + '-rajasthan' : x;
 function pinCasuale() {
@@ -2165,6 +2165,8 @@ function agGiorno() { return CONT.giorni.find((x) => x.data === AG.data); }
 // Disegno dell'agenda: i nodi restano gli stessi (chiave = id), così i blocchi si muovono con una transizione.
 // Programmi: scorrendo col dito a sinistra o a destra si passa al giorno dopo o prima.
 // Non vale sulle strisce che scorrono da sole (giorni, schede, voli), nel foglio in basso e mentre si trascina un blocco.
+// Campi del PIN: solo cifre, al massimo 4 (anche incollando).
+document.addEventListener('input', (e) => { const i = e.target; if (i.classList && i.classList.contains('pin')) { const v = i.value.replace(/\D/g, '').slice(0, 4); if (v !== i.value) i.value = v; } });
 let SWIPE = null;
 document.addEventListener('touchstart', (e) => {
   SWIPE = null;
@@ -2874,7 +2876,7 @@ function htmlImpostazioniGruppo() {
   if (ACC) {
     h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
     h += '<p class="tenue" style="margin-top:12px">' + (ACC.metodo === 'nome' ? 'Entri col nome <b>' + esc(ACC.nome || io().n) + '</b> e il tuo PIN' + (LS.get('rj.pin', '') ? ': <b class="pin-vedi">' + esc(LS.get('rj.pin')) + '</b>' : '') + '.' : 'Entri come organizzatore' + (ACC.tel ? ', col numero ' + esc(ACC.tel) : '') + '.') + '</p>';
-    if (ACC.metodo === 'nome') h += '<details class="piega"><summary>Cambia il PIN</summary><label>Nuovo PIN di 4 cifre<input id="fPwNuova" class="pin" type="text" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><p class="err" id="errPw" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="cambiaPw">Salva il PIN</button></div></details>';
+    if (ACC.metodo === 'nome') h += '<details class="piega"><summary>Cambia il PIN</summary><label>Nuovo PIN di 4 cifre<input id="fPwNuova" class="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password"></label><p class="err" id="errPw" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="cambiaPw">Salva il PIN</button></div></details>';
     if (codiceGruppo()) {
       h += '<p style="margin-top:10px">' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + (Object.keys(coda).length ? ' Modifiche in attesa di invio.' : '') + '</p>';
       h += '<div class="azioni"><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button></div>';
@@ -3187,7 +3189,7 @@ function vistaViaggio() {
     h += '</div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è un\'app gratuita per il viaggio: calendario, tappe, meteo e programmi del giorno da votare, anche senza rete.<br>Gli altri vedono il tuo nome, i voti, le proposte, i posti che aggiungi e le cose da fare del gruppo che spunti. Il resto lo vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.<br>Senza nome e PIN vedi tutto ma non modifichi niente. Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici, i tuoi "Ci sto" e i posti che aggiungi; i programmi che non rendi pubblici li vedi solo tu.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
