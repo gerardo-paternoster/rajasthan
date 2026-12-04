@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.8';
+const VERSIONE = '2026-12-04.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -780,6 +780,15 @@ function htmlIstruzioniInstalla() {
   const blocco = (k, aperto) => '<details class="piega istr"' + (aperto ? ' open' : '') + '><summary>' + esc(ISTR[k][0]) + '</summary><ol class="passi">' + ISTR[k][1].map((x) => '<li><div><p>' + esc(x) + '</p></div></li>').join('') + '</ol></details>';
   h += blocco(prima, true) + Object.keys(ISTR).filter((k) => k !== prima).map((k) => blocco(k, false)).join('');
   return h + '<p class="tenue" style="margin-top:10px">Installata, l\'app si apre a tutto schermo, funziona senza rete e il telefono non cancella i suoi dati.</p>';
+}
+// Porta d'ingresso (4/12): senza invito, accesso o ruolo di app admin l'app mostra solo questa pagina.
+// I file restano pubblici su GitHub Pages: la porta tiene fuori dall'app, non nasconde i contenuti comuni.
+function ammesso() { return !!(proprietario() || ACC || OSP || codiceGruppo()); }
+const ROTTE_LIBERE = ['invito', 'gruppo', 'installa'];
+function vistaPorta() {
+  const h = '<div class="pannello pieno porta"><h3>Serve un invito</h3><p>Quest\'app è per chi partecipa al viaggio in Rajasthan del 20 dicembre. Per entrare apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio, oppure chiedilo all\'app admin.</p>' + htmlIncollaInvito() + '</div>' +
+    '<details class="piega" style="margin-top:14px"><summary>Sei l\'app admin?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare.') + '</details>';
+  return { titolo: 'Tutto Rajasthan', html: h };
 }
 function htmlIncollaInvito() {
   return '<label>Hai un link d\'invito? Incollalo qui<input id="fLinkInvito" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…#invito/…"></label><p class="err" id="errLink" hidden></p><div class="azioni"><button class="btn chiaro piccolo" data-az="apriInvito">Apri l\'invito</button></div>';
@@ -3127,6 +3136,8 @@ function disegna(sfondo) {
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
   const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
   aggiornaModoOspite();
+  const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
+  if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
   if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
   if (rotta.nome !== 'itinerari' && AG_ES_D) agSmetti();

@@ -880,3 +880,6 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 /* Voli: albergo dopo l'arrivo */
 .volo-alb { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
 .volo-alb svg { width: 20px; height: 20px; flex: none; margin-top: 2px; opacity: .75; }
+/* Porta d'ingresso: fuori dall'app niente barra delle sezioni né scorciatoie */
+body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], body.fuori #stato { display: none; }
+.porta h3 { margin-top: 0; }
