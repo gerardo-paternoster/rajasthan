@@ -108,21 +108,14 @@
     },
     {
      "o": "14:00",
-     "k": "v",
+     "k": "s",
      "ta": "jhunjhunu",
-     "t": "Tempio di Rani Sati a Jhunjhunu",
-     "d": 30,
+     "n": "Jhunjhunu, capitale dello Shekhawati",
+     "d": 60,
      "vi": [
       300,
       250
      ]
-    },
-    {
-     "o": "14:30",
-     "k": "v",
-     "ta": "jhunjhunu",
-     "t": "Khetri Mahal a Jhunjhunu",
-     "d": 30
     },
     {
      "o": "16:00",
@@ -1755,13 +1748,20 @@
       "en": "Rani Sati Temple"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
-      "05:00",
-      "22:00"
+      "04:00",
+      "23:00"
      ],
      "pausa": [
       "13:00",
       "15:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -1792,7 +1792,18 @@
       "it": "Jhunjhunu",
       "en": "Khetri Mahal"
      },
-     "dur": 40
+     "dur": 40,
+     "fontiData": "2026-12-04",
+     "orari": [
+      "10:00",
+      "17:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     }
    ],
    "mangiare": [],
@@ -2300,9 +2311,20 @@
       "en": "Karni Mata Temple"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
-      "05:00",
-      "21:00"
+      "04:00",
+      "22:00"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bikaner/karni-mata-mandir"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     }
    ],
@@ -2416,9 +2438,20 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:India_Bikaner_Junagarh_Fort.jpg"
      },
      "dur": 120,
+     "fontiData": "2026-12-04",
      "orari": [
       "10:00",
       "16:30"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bikaner/junagarh-fort"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -2484,11 +2517,21 @@
       "en": "National Research Centre on Camels, Bikaner"
      },
      "dur": 60,
+     "fontiData": "2026-12-04",
      "orari": [
       "14:00",
       "18:00"
      ],
-     "verifica": "Le fonti non concordano: alcune dicono dalle 12, altre dalle 14. Aperto ai visitatori solo il pomeriggio."
+     "chiuso": [
+      0
+     ],
+     "verifica": "Chiuso la domenica e nei giorni festivi.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bikaner/national-camel-research-centre"
+      ]
+     ]
     }
    ],
    "mangiare": [
@@ -3083,7 +3126,15 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jaisalmer_forteresse.jpg"
      },
-     "dur": 180
+     "dur": 180,
+     "fontiData": "2026-12-04",
+     "verifica": "Il forte è abitato e sempre aperto; il museo del palazzo apre alle 10 e chiude alle 17 secondo Google Maps.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Templi jainisti nel forte",
@@ -3117,9 +3168,16 @@
       "en": "Jaisalmer Fort Jain temples"
      },
      "dur": 60,
+     "fontiData": "2026-12-04",
      "orari": [
       "08:00",
       "12:00"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/jain-temples-of-jaisalmer"
+      ]
      ]
     },
     {
@@ -3154,11 +3212,23 @@
       "en": "Patwon Ki Haveli"
      },
      "dur": 75,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "17:00"
      ],
-     "verifica": "Alcune fonti indicano fino alle 18."
+     "verifica": "Google Maps indica fino alle 18:30.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/patwon-ki-haveli"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Lago Gadisar",
@@ -3257,7 +3327,18 @@
      "w": {
       "en": "Nathmal Ki Haveli"
      },
-     "aperto": true
+     "aperto": true,
+     "fontiData": "2026-12-04",
+     "orari": [
+      "10:00",
+      "21:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Kuldhara",
@@ -3640,10 +3721,23 @@
       "en": "Pokhran"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "20:00"
-     ]
+     ],
+     "verifica": "Google Maps indica fino alle 19.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/pokhran"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     }
    ],
    "mangiare": [],
@@ -3767,9 +3861,20 @@
       "en": "Osian, Rajasthan"
      },
      "dur": 60,
+     "fontiData": "2026-12-04",
      "orari": [
       "06:00",
-      "19:00"
+      "19:15"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/osian"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     }
    ],
@@ -3884,9 +3989,20 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Mehrangarh_Fort_sanhita.jpg"
      },
      "dur": 210,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "17:00"
+     ],
+     "fonti": [
+      [
+       "mehrangarh.org",
+       "https://www.mehrangarh.org/visit/"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -3921,9 +4037,20 @@
       "en": "Jaswant Thada"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "17:00"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jodhpur/jaswant-thada"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -4054,11 +4181,24 @@
      "w": {
       "en": "Mandore"
      },
+     "pid": "ChIJHzV2VmGSQTkRqPJGdihTtI0",
+     "fontiData": "2026-12-04",
      "orari": [
       "08:00",
       "20:00"
      ],
-     "pid": "ChIJHzV2VmGSQTkRqPJGdihTtI0"
+     "verifica": "Incredible India indica 9–17 per Mandore (forse il museo); il giardino resta aperto la sera.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ],
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jodhpur/mandore"
+      ]
+     ],
+     "discordi": true
     }
    ],
    "mangiare": [
@@ -4479,12 +4619,24 @@
      ],
      "dur": 30,
      "w": {},
+     "pid": "ChIJFw3MAVYhaDkR7Zj2rY6PS5k",
+     "fontiData": "2026-12-04",
      "orari": [
       "06:00",
       "12:00"
      ],
-     "verifica": "Il coordinatore indica la chiusura alle 12 per i visitatori.",
-     "pid": "ChIJFw3MAVYhaDkR7Zj2rY6PS5k"
+     "verifica": "Il coordinatore indica la chiusura tassativa alle 12 per i visitatori; Google Maps indica 6–20:30 (orari per la preghiera).",
+     "fonti": [
+      [
+       "Coordinatore (programma del 3/12)",
+       null
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     }
    ],
    "mangiare": [],
@@ -4569,9 +4721,21 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Jain_Temple_Ranakpur.jpg"
      },
      "dur": 90,
+     "fontiData": "2026-12-04",
      "orari": [
       "12:00",
       "17:00"
+     ],
+     "verifica": "Ai turisti dalle 12 alle 17; la mattina è aperto solo per la preghiera.",
+     "fonti": [
+      [
+       "Wikivoyage",
+       "https://en.wikivoyage.org/wiki/Ranakpur"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -4604,9 +4768,16 @@
       "nota": "Una scultura di Parshvanath a Ranakpur"
      },
      "dur": 30,
+     "fontiData": "2026-12-04",
      "orari": [
       "12:00",
       "17:00"
+     ],
+     "fonti": [
+      [
+       "Wikivoyage",
+       "https://en.wikivoyage.org/wiki/Ranakpur"
+      ]
      ]
     }
    ],
@@ -4856,9 +5027,20 @@
       "en": "Kumbhalgarh"
      },
      "dur": 150,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/kumbhalgarh-fort"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -5192,7 +5374,24 @@
       "it": "Udaipur (Rajasthan)",
       "en": "Sahasra Bahu Temples"
      },
-     "dur": 40
+     "dur": 40,
+     "fontiData": "2026-12-04",
+     "orari": [
+      "07:30",
+      "17:30"
+     ],
+     "verifica": "Incredible India indica 5–12 e 16–21, orari da tempio in uso; il sito è un monumento protetto e Google Maps lo dà aperto tutto il giorno.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ],
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/sas-bahu-temples"
+      ]
+     ],
+     "discordi": true
     }
    ],
    "mangiare": [],
@@ -5299,10 +5498,27 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Udaipur_City_Palace.jpg"
      },
      "dur": 150,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:30",
       "17:30"
-     ]
+     ],
+     "verifica": "Biglietteria fino alle 16:45. Google Maps indica fino alle 21 (visite serali).",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/city-palace"
+      ],
+      [
+       "City Palace Museum",
+       "https://shop.museumsofindia.org/index.php/node/799"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Giro in barca sul lago Pichola",
@@ -5339,11 +5555,18 @@
      "dur": 60,
      "quando": "tramonto",
      "ideale": "Con la luce calda della sera i palazzi bianchi sul lago e il Jag Mandir si colorano e si riflettono nell'acqua.",
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
      ],
-     "verifica": "Il giro del tramonto parte di solito tra le 16:30 e le 17:30: chiedere l'orario alla biglietteria del Rameshwar Ghat."
+     "verifica": "Barche più o meno ogni ora dal Rameshwar Ghat (dentro il City Palace); il giro del tramonto parte di solito tra le 16:30 e le 17:30: chiedere alla biglietteria.",
+     "fonti": [
+      [
+       "Lonely Planet",
+       "https://www.lonelyplanet.com/points-of-interest/lake-pichola/1287351"
+      ]
+     ]
     },
     {
      "t": "Tempio di Jagdish",
@@ -5377,13 +5600,20 @@
       "en": "Jagdish Temple"
      },
      "dur": 30,
+     "fontiData": "2026-12-04",
      "orari": [
-      "05:00",
+      "04:30",
       "20:00"
      ],
      "pausa": [
       "13:00",
       "17:00"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/jagdish-temple"
+      ]
      ]
     },
     {
@@ -5418,11 +5648,22 @@
       "en": "Bagore-ki-Haveli"
      },
      "dur": 75,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:30",
       "17:30"
      ],
-     "verifica": "Museo fino alle 17:30 (ultimo ingresso 16:30); lo spettacolo Dharohar è alle 19."
+     "verifica": "Museo fino alle 17:30; lo spettacolo Dharohar è alle 19.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/bagore-ki-haveli"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Ambrai Ghat",
@@ -5515,11 +5756,18 @@
      "w": {
       "en": "Shilpgram"
      },
+     "pid": "ChIJZ0sUuinlZzkRxGWDuBs_jSI",
+     "fontiData": "2026-12-04",
      "orari": [
       "11:00",
       "19:00"
      ],
-     "pid": "ChIJZ0sUuinlZzkRxGWDuBs_jSI"
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Saheliyon-ki-Bari",
@@ -5543,11 +5791,22 @@
      "w": {
       "en": "Saheliyon-ki-Bari"
      },
+     "pid": "ChIJd9K3fdflZzkRQeScJCCgYZ0",
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "19:00"
      ],
-     "pid": "ChIJd9K3fdflZzkRQeScJCCgYZ0"
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/saheliyon-ki-bari"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Spettacolo Dharohar",
@@ -5570,11 +5829,22 @@
      "dur": 60,
      "w": {},
      "quando": "sera",
+     "fontiData": "2026-12-04",
      "orari": [
       "18:00",
-      "20:00"
+      "20:15"
      ],
-     "verifica": "Spettacolo dalle 19 alle 20."
+     "verifica": "Biglietteria dalle 18, spettacolo alle 19 (circa un'ora); i posti non sono numerati: in coda verso le 18:30.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/udaipur/25-places-to-visit-in-udaipur"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     }
    ],
    "mangiare": [
@@ -5973,9 +6243,16 @@
       "en": "Vijaya Stambha"
      },
      "dur": 40,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -6003,9 +6280,16 @@
       "en": "Kirti Stambha"
      },
      "dur": 20,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -6037,9 +6321,16 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Chittorgarh-Rana_Kumbha_Palace-01-20131014.jpg"
      },
      "dur": 40,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -6071,9 +6362,16 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Padmini_palace%2C_Chittorgarh_fort.jpg"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "18:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
      ]
     }
    ],
@@ -6324,10 +6622,27 @@
       "en": "Taragarh Fort, Bundi"
      },
      "dur": 90,
+     "fontiData": "2026-12-04",
      "orari": [
-      "08:00",
+      "09:00",
       "18:00"
-     ]
+     ],
+     "verifica": "La Chitrashala chiude alle 17; alcune guide indicano l'apertura alle 8. Il coordinatore: \"check apertura e tempi\".",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bundi/bundi-palace"
+      ],
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bundi/chitrashala"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Forte di Taragarh",
@@ -6359,11 +6674,18 @@
       "nota": "La stessa foto della testata"
      },
      "dur": 75,
+     "fontiData": "2026-12-04",
      "orari": [
-      "08:00",
-      "18:00"
+      "10:00",
+      "17:30"
      ],
-     "verifica": "Orari poco documentati: si sale dal Garh Palace."
+     "verifica": "Si sale dal Garh Palace.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Raniji ki Baori",
@@ -6394,11 +6716,27 @@
       "en": "Raniji ki Baori"
      },
      "dur": 30,
+     "fontiData": "2026-12-04",
      "orari": [
-      "10:00",
-      "18:00"
+      "09:00",
+      "17:00"
      ],
-     "verifica": "Il coordinatore indica la chiusura alle 18; alcune fonti dicono 16 o 17."
+     "verifica": "Il coordinatore indica la chiusura alle 18; Incredible India e Google Maps alle 17 (Google apre alle 9:45).",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/bundi/rani-ji-ki-baori"
+      ],
+      [
+       "Google Maps",
+       null
+      ],
+      [
+       "Coordinatore (programma del 3/12)",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Lago Nawal Sagar e città vecchia",
@@ -6708,9 +7046,21 @@
       "en": "Ajmer Sharif Dargah"
      },
      "dur": 75,
+     "fontiData": "2026-12-04",
      "orari": [
       "05:00",
       "21:00"
+     ],
+     "verifica": "Orario invernale (d'estate 4–22).",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/ajmer/ajmer-sharif"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     }
    ],
@@ -6902,13 +7252,25 @@
       "en": "Brahma Temple, Pushkar"
      },
      "dur": 30,
+     "fontiData": "2026-12-04",
      "orari": [
-      "06:30",
+      "06:00",
       "20:30"
      ],
      "pausa": [
       "13:30",
       "15:00"
+     ],
+     "verifica": "Orario invernale (d'estate 5–21).",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/ajmer/brahma-temple"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -7349,11 +7711,18 @@
      ],
      "dur": 30,
      "w": {},
+     "pid": "ChIJr47AgwXxazkRUTGFSurMo14",
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
-      "20:00"
+      "18:00"
      ],
-     "pid": "ChIJr47AgwXxazkRUTGFSurMo14"
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     }
    ],
    "mangiare": [],
@@ -7447,10 +7816,23 @@
       "en": "Amber Fort"
      },
      "dur": 150,
+     "fontiData": "2026-12-04",
      "orari": [
-      "08:00",
-      "17:30"
-     ]
+      "09:00",
+      "18:00"
+     ],
+     "verifica": "Google Maps indica 7–21 e alcune guide dalle 8: da chiedere al coordinatore. La sera c'è lo spettacolo di luci (19:30 in inglese).",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/amber-fort"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Hawa Mahal",
@@ -7485,10 +7867,23 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg"
      },
      "dur": 30,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
       "16:30"
-     ]
+     ],
+     "verifica": "Google Maps indica fino alle 18:30.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "Jantar Mantar",
@@ -7523,11 +7918,23 @@
       "en": "Jantar Mantar, Jaipur"
      },
      "dur": 60,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
-      "16:30"
+      "17:00"
      ],
-     "verifica": "Alcune fonti indicano fino alle 17."
+     "verifica": "Google Maps indica fino alle 18:30.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/jantar-mantar"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
     },
     {
      "t": "City Palace",
@@ -7562,9 +7969,21 @@
       "en": "City Palace, Jaipur"
      },
      "dur": 150,
+     "fontiData": "2026-12-04",
      "orari": [
       "09:30",
       "17:00"
+     ],
+     "verifica": "Visita serale a parte, dalle 19 alle 22.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/maharaja-sawai-man-singh-ii-museum"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
      ]
     },
     {
@@ -7601,7 +8020,14 @@
      "dur": 90,
      "quando": "tramonto",
      "ideale": "Dai bastioni si vede tutta Jaipur, che col sole basso diventa rosa e arancione e poi si accende di luci.",
-     "verifica": "Il palazzo (Madhavendra Bhawan) chiude alle 17:30; i bastioni e il ristorante Padao restano aperti per il tramonto."
+     "fontiData": "2026-12-04",
+     "verifica": "Il palazzo chiude alle 17:30 (Google Maps: 10–17:30); i bastioni e il ristorante Padao restano aperti per il tramonto.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Bazar della città rosa",
@@ -7657,7 +8083,18 @@
      "w": {
       "en": "Galtaji"
      },
-     "pid": "ChIJ4dpHPSm3bTkRL6697rELJa8"
+     "pid": "ChIJ4dpHPSm3bTkRL6697rELJa8",
+     "fontiData": "2026-12-04",
+     "orari": [
+      "04:00",
+      "21:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Albert Hall Museum",
@@ -7681,11 +8118,23 @@
      "w": {
       "en": "Albert Hall Museum"
      },
+     "pid": "ChIJXyn5OrC2bTkRaGk8EzNDuwU",
+     "fontiData": "2026-12-04",
      "orari": [
       "09:00",
-      "20:00"
+      "17:00"
      ],
-     "pid": "ChIJXyn5OrC2bTkRaGk8EzNDuwU"
+     "verifica": "Riapre la sera dalle 19 alle 21:30.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/albert-hall-museum"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Panna Meena ka Kund",
@@ -7707,11 +8156,23 @@
      ],
      "dur": 30,
      "w": {},
+     "pid": "ChIJ94NTG7WxbTkRcBL55cQFS98",
+     "fontiData": "2026-12-04",
      "orari": [
       "07:00",
       "18:00"
      ],
-     "pid": "ChIJ94NTG7WxbTkRcBL55cQFS98"
+     "verifica": "Incredible India: dall'alba al tramonto.",
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ],
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/panna-meena-ka-kund"
+      ]
+     ]
     },
     {
      "t": "Jal Mahal",
@@ -8190,9 +8651,16 @@
       "en": "Chand Baori"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
       "07:30",
       "18:30"
+     ],
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/chand-baori"
+      ]
      ]
     }
    ],
@@ -8285,11 +8753,18 @@
       "en": "Fatehpur Sikri"
      },
      "dur": 90,
+     "fontiData": "2026-12-04",
      "orari": [
       "07:00",
       "17:30"
      ],
-     "verifica": "Dall'alba al tramonto."
+     "verifica": "Dall'alba al tramonto.",
+     "fonti": [
+      [
+       "tajmahal.gov.in",
+       "https://tajmahal.gov.in/faqs.aspx"
+      ]
+     ]
     },
     {
      "t": "Buland Darwaza",
@@ -8354,11 +8829,18 @@
       "en": "Tomb of Salim Chishti"
      },
      "dur": 45,
+     "fontiData": "2026-12-04",
      "orari": [
       "07:00",
       "17:30"
      ],
-     "verifica": "Dall'alba al tramonto, fuori dagli orari di preghiera."
+     "verifica": "Dall'alba al tramonto, fuori dagli orari di preghiera.",
+     "fonti": [
+      [
+       "tajmahal.gov.in",
+       "https://tajmahal.gov.in/faqs.aspx"
+      ]
+     ]
     }
    ],
    "mangiare": [
@@ -8526,6 +9008,7 @@
      "dur": 150,
      "quando": "alba",
      "ideale": "All'alba il marmo passa dal rosa al bianco, c'è meno gente e fa più fresco. Apre mezz'ora prima dell'alba (chiuso il venerdì); d'inverno al mattino può esserci nebbia.",
+     "fontiData": "2026-12-04",
      "orari": [
       "06:40",
       "17:05"
@@ -8533,7 +9016,17 @@
      "chiuso": [
       5
      ],
-     "verifica": "Da mezz'ora prima dell'alba a mezz'ora prima del tramonto; chiuso il venerdì."
+     "verifica": "Da mezz'ora prima dell'alba a mezz'ora prima del tramonto; chiuso il venerdì.",
+     "fonti": [
+      [
+       "tajmahal.gov.in",
+       "https://tajmahal.gov.in/visiting-hours.aspx"
+      ],
+      [
+       "agra.nic.in",
+       "https://agra.nic.in/tourist-place/tajmahal/"
+      ]
+     ]
     },
     {
      "t": "Forte di Agra",
@@ -8568,11 +9061,18 @@
       "en": "Agra Fort"
      },
      "dur": 90,
+     "fontiData": "2026-12-04",
      "orari": [
       "07:00",
       "17:40"
      ],
-     "verifica": "Dall'alba al tramonto."
+     "verifica": "Dall'alba al tramonto.",
+     "fonti": [
+      [
+       "tajmahal.gov.in",
+       "https://tajmahal.gov.in/faqs.aspx"
+      ]
+     ]
     },
     {
      "t": "Mehtab Bagh",
@@ -8609,11 +9109,22 @@
      "dur": 45,
      "quando": "tramonto",
      "ideale": "Il Taj si vede dall'altra riva dello Yamuna, senza folla, mentre il marmo cambia colore con la luce della sera.",
+     "fontiData": "2026-12-04",
      "orari": [
       "07:00",
       "17:40"
      ],
-     "verifica": "Dall'alba al tramonto: la visita finisce col tramonto."
+     "verifica": "Dall'alba al tramonto: la visita finisce col tramonto.",
+     "fonti": [
+      [
+       "agra.nic.in",
+       "https://agra.nic.in/tourist-place/mehtab-bagh/"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     }
    ],
    "mangiare": [
@@ -8963,12 +9474,32 @@
      "w": {
       "en": "Krishna Janmasthan Temple Complex"
      },
+     "pid": "ChIJb2p6mnFxczkREdvYvrZcuHk",
+     "fontiData": "2026-12-04",
      "orari": [
-      "15:00",
-      "21:00"
+      "05:30",
+      "20:30"
      ],
-     "verifica": "Il pomeriggio apre alle 15 (indicazione del coordinatore).",
-     "pid": "ChIJb2p6mnFxczkREdvYvrZcuHk"
+     "pausa": [
+      "12:00",
+      "15:00"
+     ],
+     "verifica": "Orario invernale secondo le guide; Google Maps indica 6:30–21 senza pausa. Il coordinatore: apre alle 15.",
+     "fonti": [
+      [
+       "Sri Mandir",
+       "https://www.srimandir.com/articles/temple/shri-krishna-janmasthan-temple-mathura?lang=en"
+      ],
+      [
+       "Google Maps",
+       null
+      ],
+      [
+       "Coordinatore (programma del 3/12)",
+       null
+      ]
+     ],
+     "discordi": true
     }
    ],
    "mangiare": [],
@@ -9021,11 +9552,22 @@
      "w": {
       "en": "Krishna Balarama Mandir"
      },
+     "pid": "ChIJb2jatCJuczkRoXNiDidzJbE",
+     "fontiData": "2026-12-04",
      "orari": [
-      "16:00",
+      "04:10",
       "20:45"
      ],
-     "pid": "ChIJb2jatCJuczkRoXNiDidzJbE"
+     "pausa": [
+      "12:45",
+      "16:00"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     },
     {
      "t": "Prem Mandir",
@@ -9049,11 +9591,22 @@
      "w": {
       "en": "Prem Mandir"
      },
+     "pid": "ChIJi3HWarRvczkR8_kRBGLH7Vk",
+     "fontiData": "2026-12-04",
      "orari": [
-      "16:30",
+      "08:30",
       "20:30"
      ],
-     "pid": "ChIJi3HWarRvczkR8_kRBGLH7Vk"
+     "pausa": [
+      "12:00",
+      "16:30"
+     ],
+     "fonti": [
+      [
+       "Google Maps",
+       null
+      ]
+     ]
     }
    ],
    "mangiare": [],

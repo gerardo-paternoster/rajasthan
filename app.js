@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.9';
+const VERSIONE = '2026-12-04.10';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1386,15 +1386,21 @@ function htmlLuoghi(t) {
   if (!lista.length) h += '<li class="tenue">Ancora nessun luogo.</li>';
   return h + '</ul>' + htmlAggiungi(t, 'v') + '</div>';
 }
+// Fonti degli orari (4/12): link a ogni fonte; "Google Maps" apre la scheda del luogo.
+function htmlFonti(x) {
+  if (!x.fonti || !x.fonti.length) return '';
+  const l = x.fonti.map(([n, u]) => { const url = u || (n === 'Google Maps' ? urlMappa(x.q || x.n + ', India', x.pid) : ''); return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(n) + '</a>' : esc(n); });
+  return ' <span class="fonti">Fonti: ' + l.join(', ') + '.</span>';
+}
 // Dettagli di un luogo da visitare (nella pagina della tappa e nel popup dei programmi).
 function corpoLuogo(t, x) {
     const righe = (x.x || []).slice(), qt = righe.findIndex((r) => /^quanto/i.test(r[0]));
     if (x.dur) { const stima = 'Circa ' + fmtMin(x.dur) + ', il tempo che usa il programma del giorno.'; if (qt >= 0) righe.splice(qt + 1, 0, ['Tempo stimato', stima]); else righe.unshift(['Tempo di visita', stima]); }
     if (x.ideale) righe.unshift([x.quando === 'alba' ? 'Meglio all\'alba' : 'Meglio al tramonto', x.ideale]);
-    if (x.orari || x.verifica) { const GG = ['la domenica', 'il lunedì', 'il martedì', 'il mercoledì', 'il giovedì', 'il venerdì', 'il sabato']; righe.push(['Orari', (x.orari ? 'Dalle ' + x.orari[0].replace(/^0/, '') + ' alle ' + x.orari[1].replace(/^0/, '') + (x.pausa ? ', chiuso dalle ' + x.pausa[0].replace(/^0/, '') + ' alle ' + x.pausa[1].replace(/^0/, '') : '') + (x.chiuso ? '; chiuso ' + x.chiuso.map((n) => GG[n]).join(' e ') : '') + '.' : '') + (x.verifica ? ' ' + x.verifica : '') + ' Controllati a dicembre 2026: possono cambiare.'].map((q) => q.trim())); }
+    if (x.orari || x.verifica) { const GG = ['la domenica', 'il lunedì', 'il martedì', 'il mercoledì', 'il giovedì', 'il venerdì', 'il sabato']; righe.push(['Orari', (x.orari ? 'Dalle ' + x.orari[0].replace(/^0/, '') + ' alle ' + x.orari[1].replace(/^0/, '') + (x.pausa ? ', chiuso dalle ' + x.pausa[0].replace(/^0/, '') + ' alle ' + x.pausa[1].replace(/^0/, '') : '') + (x.chiuso ? '; chiuso ' + x.chiuso.map((n) => GG[n]).join(' e ') : '') + '.' : '') + (x.verifica ? ' ' + x.verifica : '') + (x.fontiData ? ' Controllati il ' + fmtBreve.format(dataDa(x.fontiData)) + ': possono cambiare.' : ' Controllati a dicembre 2026: possono cambiare.')].map((q) => q.trim()).concat([htmlFonti(x)])); }
     const mangia = vicinoA_(t.id, x.id, 'm'), dorme = vicinoA_(t.id, x.id, 'd');
     return htmlFotoVoce(Object.assign({ t: x.n }, x)) +
-      (righe.length ? '<dl>' + righe.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') + htmlTestoWiki(x) +
+      (righe.length ? '<dl>' + righe.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[2] || '') + '</dd>').join('') + '</dl>' : '') + htmlTestoWiki(x) +
       (x.pid ? '<p class="riga-voto">' + htmlGoogleInfo(x) + '</p>' : '') + (x.nota ? '<p class="tenue nota">' + esc(x.nota) + '</p>' : '') +
       '<p class="riga-mappa">' + linkMappa(x.q || x.n, '', x.pid) + '</p>' + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') +
       htmlElencoVicini(t, mangia, 'Per mangiare qui vicino') + htmlElencoVicini(t, dorme, 'Per dormire qui vicino');
@@ -1992,8 +1998,8 @@ function calcolaAgenda(g, d, senzaGoogle) {
     if (it.lock && t > it.ora + 5) avv.push({ id: it.id, txt: it.n + ' è fissato alle ' + hhmm(it.ora) + ': si arriva alle ' + hhmm(arrot(t)) + '.' });
     const p = it.rif && postoSosta(it.rif);
     if (p && p.chiuso && p.chiuso.indexOf(new Date(g.data + 'T12:00:00').getDay()) >= 0) avv.push({ id: it.id, txt: it.n + ' il ' + new Date(g.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' }) + ' è chiuso.' });
-    if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0] + '.' }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1] + ': si arriva tardi.' }); }
-    if (p && p.pausa) { const a = aMin(p.pausa[0]), c = aMin(p.pausa[1]); if (t < c - 5 && t + it.dur > a + 5) avv.push({ id: it.id, txt: it.n + ' è chiuso dalle ' + p.pausa[0] + ' alle ' + p.pausa[1] + '.' }); }
+    if (p && p.orari) { const a = aMin(p.orari[0]), c = aMin(p.orari[1]); const disc = p.discordi ? ' Le fonti non concordano: vedi la scheda.' : ''; if (a && t < a - 5) avv.push({ id: it.id, txt: it.n + ' apre alle ' + p.orari[0].replace(/^0/, '') + ': nel programma ci sei alle ' + hhmm(arrot(t)).replace(/^0/, '') + '.' + disc }); if (c && t + it.dur > c + 5) avv.push({ id: it.id, txt: it.n + ' chiude alle ' + p.orari[1].replace(/^0/, '') + ': nel programma la visita va dalle ' + hhmm(arrot(t)).replace(/^0/, '') + ' alle ' + hhmm(arrot(t + it.dur)).replace(/^0/, '') + '.' + disc }); }
+    if (p && p.pausa) { const a = aMin(p.pausa[0]), c = aMin(p.pausa[1]); if (t < c - 5 && t + it.dur > a + 5) avv.push({ id: it.id, txt: it.n + ' è chiuso dalle ' + p.pausa[0].replace(/^0/, '') + ' alle ' + p.pausa[1].replace(/^0/, '') + ': nel programma ci sei dalle ' + hhmm(arrot(t)).replace(/^0/, '') + ' alle ' + hhmm(arrot(t + it.dur)).replace(/^0/, '') + '.' + (p.discordi ? ' Le fonti non concordano: vedi la scheda.' : '') }); }
     const alba = it.alba ? aMin(sole(g.data, (tappa(it.tappa) || arrivo).lat, (tappa(it.tappa) || arrivo).lon, true)) : null;
     if (alba && t > alba + 90) avv.push({ id: it.id, txt: it.n + ' rende all\'alba (' + hhmm(alba) + '): ci sei alle ' + hhmm(arrot(t)) + '.' });
     if (it.tram && tram && (t > tram + 10 || t + it.dur < tram - 40)) avv.push({ id: it.id, txt: it.n + ' rende al tramonto (' + hhmm(tram) + '): ci sei ' + hhmm(arrot(t)) + '–' + hhmm(arrot(t + it.dur)) + '.' });
