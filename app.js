@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.3';
+const VERSIONE = '2026-12-05.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1804,13 +1804,13 @@ function modelloProgramma(g) {
     if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: o });
     if (q.k === 'v') {
       const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
-      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.cn) x.cn = q.cn; if (q.mz) x.mz = q.mz; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1] }; return add(x);
+      const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.cn) x.cn = q.cn; if (q.mz) x.mz = q.mz; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 }; return add(x);
     }
     const id = q.k === 'c' ? 'cena' : q.k === 'm' ? 'pranzo' : 'sosta-' + slug(q.n).slice(0, 20);
     // Posto indicato dal coordinatore: un locale dell'app (l) oppure l'albergo di quella notte (alb, dai posti del gruppo).
     const alb = q.alb && albergoNotte(q.alb === 'prima' ? dataPrima(g.data) : g.data);
     const rif = q.l ? { tappa: q.ta, id: 'b-' + q.ta + '-l-' + q.l } : alb ? { tappa: alb.tappa, id: alb.id } : null, pr = rif && postoDa(rif.tappa, rif.id);
-    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n.replace(/ in hotel$/i, '') + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif, nb: q.n } : {}, q.mz ? { mz: q.mz } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1] } } : {}));
+    add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n.replace(/ in hotel$/i, '') + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif, nb: q.n } : {}, q.mz ? { mz: q.mz } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 } } : {}));
   });
   if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
   if (dormeQui(g)) { const nt = bloccoNotte(arrivo, g.data); b.notte = nt; }
@@ -1989,7 +1989,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
   // Nel programma: i tempi del coordinatore dove ci sono, altrimenti la stima dell'app. Google Maps solo nel popup del tratto.
   const spost = (a, b) => tratto(a, b);
   const G = gruppiDi(g, d);
-  const viaggio = (c, it) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = it && it.via ? { tipo: 'pulmino', min: it.via.min, km: it.via.km, co: true } : spost(pos, c, t); if (tr && it && it.mz === 'tuk' && tr.tipo !== 'piedi') tr.tuk = true; if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min, da: pos, a: c }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
+  const viaggio = (c, it) => { if (!pos || !c) return; if (distanzaKm(pos, c) < 0.15) { pos = c; return; } const tr = it && it.via ? { tipo: 'pulmino', min: it.via.min, km: it.via.km, co: true, sosta: it.via.sosta || 0 } : spost(pos, c, t); if (tr && it && it.mz === 'tuk' && tr.tipo !== 'piedi') tr.tuk = true; if (tr) { out.push({ k: 'sp-' + out.length, sp: tr, t, dur: tr.min, da: pos, a: c }); t += tr.min; if (tr.tipo === 'pulmino') { guida += tr.min; strada += tr.km; if (tr.min >= 30) finePulmino = t; } } pos = c; };
   const metti = (it) => {
     if (it.t === 'notte') { if (t < 24 * 60) out.push({ k: 'gap-notte', gap: true, t, dur: 24 * 60 - t, tappa: it.tappa, prima: 'notte' }); t = Math.max(t, 24 * 60); out.push({ k: it.id, it, t, dur: 0 }); return; }
     if (it.c) viaggio(it.c, it);
@@ -2261,7 +2261,7 @@ function disegnaAgenda() {
       return;
     }
     let cls = 'ag-bl', hh = '';
-    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : x.sp.tuk ? 'Tuk-tuk' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.co ? ' · coordinatore' : x.sp.g ? '' : ' · stima') + '</span>'; }
+    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : x.sp.tuk ? 'Tuk-tuk' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.sosta ? ' · con una sosta di ' + fmtMin(x.sp.sosta) : '') + (x.sp.co ? ' · coordinatore' : x.sp.g ? '' : ' · stima') + '</span>'; }
     else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
       const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000, segno = it.t === 'partenza' || it.t === 'notte';

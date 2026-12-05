@@ -386,7 +386,6 @@
    "data": "2026-12-25",
    "titolo": "Jaisalmer – Osian – Jodhpur",
    "tappe": [
-    "pokhran",
     "osian",
     "jodhpur"
    ],
@@ -397,26 +396,15 @@
      "k": "p"
     },
     {
-     "o": "10:00",
-     "k": "s",
-     "ta": "pokhran",
-     "n": "Sosta tecnica",
-     "d": 30,
-     "vi": [
-      120,
-      110
-     ],
-     "nota": "Dopo circa 110 km da Jaisalmer."
-    },
-    {
      "o": "12:30",
      "k": "m",
      "ta": "osian",
      "n": "Pranzo",
      "d": 60,
      "vi": [
-      120,
-      120
+      270,
+      230,
+      30
      ]
     },
     {
@@ -532,17 +520,6 @@
      "k": "p"
     },
     {
-     "o": "09:00",
-     "k": "s",
-     "ta": "ghanerao",
-     "n": "Sosta tecnica",
-     "d": 30,
-     "vi": [
-      90,
-      75
-     ]
-    },
-    {
      "o": "11:30",
      "k": "v",
      "ta": "ghanerao",
@@ -550,8 +527,9 @@
      "d": 30,
      "nota": "Prima della chiusura delle 12",
      "vi": [
-      120,
-      100
+      240,
+      175,
+      30
      ]
     },
     {
@@ -608,24 +586,17 @@
      "nota": "Partenza alle 8:30, ai cancelli verso le 8:45: biglietti con calma e ingresso alle 9, prima dei pullman da Udaipur."
     },
     {
-     "o": "13:00",
-     "k": "m",
-     "ta": "nagda",
-     "n": "Sosta e pranzo",
-     "d": 60,
-     "nota": "Dopo la discesa panoramica sugli Aravalli",
-     "vi": [
-      120,
-      80
-     ]
-    },
-    {
      "o": "14:00",
      "k": "v",
      "ta": "nagda",
      "t": "Templi di Sas-Bahu a Nagda",
      "d": 60,
-     "nota": "Incontro con la guida, che ci accompagna anche il giorno dopo."
+     "nota": "Prima, discesa panoramica sugli Aravalli verso la valle di Udaipur, con una sosta. Incontro con la guida, che ci accompagna anche il giorno dopo.",
+     "vi": [
+      180,
+      80,
+      60
+     ]
     },
     {
      "o": "16:00",
