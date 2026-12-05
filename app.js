@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.6';
+const VERSIONE = '2026-12-05.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2238,6 +2238,9 @@ function disegnaAgenda() {
   const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls + (k === AG.evid && Date.now() < AG.evidFino ? ' ag-evid' : ''); vivi.add(el); return el; };
   for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = y(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = y(ora) + 'px'; }
   if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tra-<br>monto</span>'; }
+  // Alba nella città da cui si parte (la mattina), se cade dentro la scala del giorno.
+  { const tA = tappa((part && part.tappa) || g.tappe[0]), alba = tA ? aMin(sole(g.data, tA.lat, tA.lon, true)) : null;
+    if (alba && alba >= min0 && alba <= max) { const al = nodo('alba', 'ag-tram ag-alba'); al.style.top = y(alba) + 'px'; al.innerHTML = '<span>alba</span>'; } }
   const W = A.clientWidth - 62, me = io().id;
   // Sfondo e intestazione di ogni città.
   C.gruppi.forEach((gr) => {

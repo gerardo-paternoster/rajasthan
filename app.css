@@ -925,3 +925,8 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 }
 :root[data-tema="scuro"] .ag-bl.sp { background: repeating-linear-gradient(135deg, #252b5a 0 8px, #2d3468 8px 16px); color: #e4e6f6; border: 1px solid #4a5290; }
 :root[data-tema="scuro"] .ag-bl.sp.male { box-shadow: 0 0 0 3px var(--robbia); }
+/* Alba nel programma: come il tramonto, in arancio rosato */
+.ag-tram.ag-alba { border-top-color: #e8835a; }
+.ag-tram.ag-alba span { color: #b4532d; top: -8px; }
+:root[data-tema="scuro"] .ag-tram.ag-alba span { color: #f4a27f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .ag-tram.ag-alba span { color: #f4a27f; } }
