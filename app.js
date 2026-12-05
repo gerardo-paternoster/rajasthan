@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.5';
+const VERSIONE = '2026-12-05.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2261,7 +2261,7 @@ function disegnaAgenda() {
       return;
     }
     let cls = 'ag-bl', hh = '';
-    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : x.sp.tuk ? 'Tuk-tuk' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.sosta ? ' · con una sosta di ' + fmtMin(x.sp.sosta) : '') + (x.sp.co ? ' · coordinatore' : x.sp.g ? '' : ' · stima') + '</span>'; }
+    if (x.sp) { cls += ' sp'; hh = '<span role="button" tabindex="0" aria-label="Vedi il tratto sulla mappa">' + (x.sp.tipo === 'piedi' ? 'A piedi' : x.sp.tuk ? 'Tuk-tuk' : 'Pulmino') + ' · ' + fmtMin(x.dur) + ' · ' + fmtDist(x.sp.km) + (x.sp.sosta ? ' · con una sosta di ' + fmtMin(x.sp.sosta) : '') + (x.sp.co ? ' · da programma' : x.sp.g ? '' : ' · stima') + '</span>'; }
     else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
       const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000, segno = it.t === 'partenza' || it.t === 'notte';
@@ -2419,7 +2419,7 @@ function disegnaTratto() {
     '<div id="trMappa" class="tr-mappa"><p class="tenue">Carico la mappa…</p></div>' +
     '<div class="tr-tempi">' + (r && r.min ? '<p><b>Circa ' + fmtMin(Math.round(r.min / 5) * 5) + '</b> · ' + fmtDist(r.km) + ' <span class="tenue">(Google Maps' + (r.traffico ? ', col traffico previsto' : '') + ')</span></p>' + (r.senza && Math.abs(r.senza - r.min) >= 5 ? '<p class="tenue">Senza traffico circa ' + fmtMin(Math.round(r.senza / 5) * 5) + '.</p>' : '')
       : T.err ? '<p>' + esc(T.err) + '</p>' : '<p class="tenue">Chiedo a Google Maps i tempi per questo giorno e quest\'ora…</p>') +
-    (T.stima.co ? '<p class="tenue">Nel programma: <b>' + fmtMin(T.stima.min) + '</b> · ' + fmtDist(T.stima.km) + ', il tempo del coordinatore (comprende le soste lungo la strada).</p>' : '<p class="tenue">Nel programma: circa ' + fmtMin(T.stima.min) + ', ' + fmtDist(T.stima.km) + ' (stima dell\'app).</p>') + '</div>' +
+    (T.stima.co ? '<p class="tenue">Nel programma: <b>' + fmtMin(T.stima.min) + '</b> · ' + fmtDist(T.stima.km) + ', il tempo da programma (comprende le soste lungo la strada).</p>' : '<p class="tenue">Nel programma: circa ' + fmtMin(T.stima.min) + ', ' + fmtDist(T.stima.km) + ' (stima dell\'app).</p>') + '</div>' +
     '<div class="fila"><button class="btn chiaro" data-az="agTrOra" data-v="-60">−1 h</button><button class="btn chiaro" data-az="agTrOra" data-v="-15">−15</button><button class="btn chiaro" data-az="agTrOra" data-v="15">+15</button><button class="btn chiaro" data-az="agTrOra" data-v="60">+1 h</button></div>' +
     (T.ora !== T.ora0 ? '<p class="tenue">Prova a un\'altra ora: il programma non cambia (parte alle ' + hhmm(T.ora0) + ').</p>' : '') +
     '<div class="fila" style="margin-top:10px"><a class="btn chiaro" href="' + esc(url) + '" target="_blank" rel="noopener">Apri in Google Maps</a><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div></div>');
