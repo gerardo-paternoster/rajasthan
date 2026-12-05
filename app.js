@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-04.13';
+const VERSIONE = '2026-12-05.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2136,7 +2136,7 @@ function vistaItinerari(arg) {
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
-  if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore (4 dicembre)</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+  if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (g.nota) h += '<p class="tenue intro-giorno">' + esc(g.nota) + '.</p>';
   h += htmlAvvisoGruppo(); // niente più casella del nome: il nome si sceglie con il PIN solo quando serve
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
@@ -3206,7 +3206,7 @@ function vistaViaggio() {
   const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
   if (ps) h += '<a class="prossima" href="#liste/scadenze">' + ICO.campana + '<div><b>' + esc(ps.titolo) + '</b><span>' + (ps.data ? esc(fmtBreve.format(dataDa(ps.data))) + ', ' + esc(quantoManca(ps.data)) : 'Prossima cosa da fare') + '</span></div></a>';
   h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
-  h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 3 dicembre, con le sue note del 4: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
+  h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
     const cl = g.data === oggi ? ' class="oggi"' : (g.data < oggi ? ' class="passato"' : '');

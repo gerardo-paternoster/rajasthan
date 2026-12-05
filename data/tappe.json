@@ -1,9 +1,9 @@
 {
- "aggiornato": "2026-12-04",
+ "aggiornato": "2026-12-05",
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
- "avviso": "Calendario e programmi dal programma dettagliato del coordinatore del 3 dicembre: il foglio notizie definitivo può cambiare qualcosa. Gli orari di apertura sono stati controllati a dicembre 2026, ma possono cambiare. Regole e locali vengono da guide di viaggio e da Google Maps: i locali sono indicazioni, non provati sul posto. Le posizioni sulle mappe sono indicative. Il clima è la media del periodo, non una previsione.",
+ "avviso": "Calendario e programmi dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa. Gli orari di apertura sono stati controllati a dicembre 2026, ma possono cambiare. Regole e locali vengono da guide di viaggio e da Google Maps: i locali sono indicazioni, non provati sul posto. Le posizioni sulle mappe sono indicative. Il clima è la media del periodo, non una previsione.",
  "giorni": [
   {
    "data": "2026-12-20",
@@ -70,7 +70,8 @@
        "20:50",
        "05:20 del 21"
       ]
-     ]
+     ],
+     "albergo": "2026-12-20"
     },
     {
      "da": "Da Venezia via Istanbul",
@@ -90,7 +91,8 @@
        "20:50",
        "05:20 del 21"
       ]
-     ]
+     ],
+     "albergo": "2026-12-20"
     }
    ]
   },
@@ -123,7 +125,7 @@
      "ta": "mandawa",
      "t": "Haveli dipinte di Mandawa",
      "d": 105,
-     "nota": "Le haveli affrescate al tramonto",
+     "nota": "Le haveli affrescate al tramonto: Shri Pushkar Thalia, Chokhani, Saraf e altre.",
      "vi": [
       60,
       30
@@ -151,72 +153,81 @@
    "nota": "La sera, possibile cena a casa della guida",
    "programma": [
     {
-     "o": "07:00",
+     "o": "06:30",
      "k": "p"
     },
     {
-     "o": "07:00",
+     "o": "06:30",
      "k": "s",
      "ta": "mandawa",
      "n": "Passeggiata fotografica",
-     "d": 60
+     "d": 75,
+     "nota": "Il sole a Mandawa sorge alle 7:18."
     },
     {
-     "o": "08:00",
+     "o": "07:45",
      "k": "s",
      "ta": "mandawa",
      "n": "Colazione in hotel",
-     "d": 60,
+     "d": 45,
      "alb": "prima"
     },
     {
-     "o": "12:30",
+     "o": "12:00",
      "k": "v",
      "ta": "deshnok",
      "t": "Tempio di Karni Mata a Deshnok",
-     "d": 45,
+     "d": 60,
      "vi": [
       210,
       220
-     ]
+     ],
+     "nota": "Partenza da Mandawa alle 8:30."
     },
     {
-     "o": "13:30",
+     "o": "13:00",
      "k": "m",
      "ta": "deshnok",
      "n": "Pranzo",
      "d": 60
     },
     {
-     "o": "15:30",
+     "o": "15:00",
      "k": "v",
      "ta": "bikaner",
      "t": "Forte di Junagarh",
-     "d": 60,
+     "d": 90,
      "vi": [
       60,
       30
      ],
-     "nota": "Si entra alle 15:30, forse prima: il forte chiude alle 16:30."
+     "nota": "Chiude alle 16:30, ultimo biglietto alle 16."
     },
     {
      "o": "16:30",
      "k": "s",
      "ta": "bikaner",
-     "n": "Il forte dall'esterno al tramonto",
-     "d": 70,
+     "n": "Il forte dall'esterno",
+     "d": 30,
      "nota": "Il tramonto è alle 17:40: la bellezza del forte è anche da fuori."
+    },
+    {
+     "o": "17:00",
+     "k": "s",
+     "ta": "bikaner",
+     "n": "Check-in",
+     "d": 60,
+     "alb": true
     },
     {
      "o": "18:00",
      "k": "s",
      "ta": "bikaner",
      "n": "Old Bikaner",
-     "d": 45,
-     "nota": "Dopo il check-in"
+     "d": 45
     },
     {
-     "o": "19:00",
+     "o": "18:00",
      "k": "c",
      "ta": "bikaner",
      "n": "Cena presso una famiglia locale",
@@ -225,17 +236,17 @@
     }
    ],
    "nc": [
-    "La partenza da Mandawa verrà anticipata per sicurezza (orario da definire).",
     "A Bikaner, e forse dal giorno prima fino a Jodhpur, dovremmo avere una guida locale che parla italiano (da confermare)."
    ]
   },
   {
    "data": "2026-12-23",
-   "titolo": "Bikaner – Kolayat – Khichan – Bada Bagh – Jaisalmer",
+   "titolo": "Bikaner – Kolayat – Khichan – Pokhran – Bada Bagh – Jaisalmer",
    "tappe": [
     "bikaner",
     "kolayat",
     "khichan",
+    "pokhran",
     "bada-bagh",
     "jaisalmer"
    ],
@@ -261,21 +272,41 @@
      "k": "v",
      "ta": "khichan",
      "t": "Khichan e le gru",
-     "d": 60,
+     "d": 45,
      "vi": [
       120,
       120
-     ]
+     ],
+     "nota": "Il santuario delle gru damigella."
     },
     {
-     "o": "15:30",
+     "o": "13:00",
+     "k": "v",
+     "ta": "pokhran",
+     "t": "Forte di Pokhran",
+     "d": 45,
+     "vi": [
+      45,
+      40
+     ],
+     "nota": "Il forte rosso."
+    },
+    {
+     "o": "13:45",
+     "k": "m",
+     "ta": "pokhran",
+     "n": "Pranzo",
+     "d": 45
+    },
+    {
+     "o": "16:30",
      "k": "v",
      "ta": "bada-bagh",
      "t": "Bada Bagh",
      "d": 90,
      "vi": [
-      180,
-      180
+      120,
+      140
      ]
     },
     {
@@ -287,7 +318,8 @@
      "vi": [
       30,
       20
-     ]
+     ],
+     "nota": "Arrivo a Jaisalmer verso le 18:30."
     }
    ]
   },
@@ -328,9 +360,9 @@
      "o": "13:00",
      "k": "m",
      "ta": "jaisalmer",
-     "n": "Pranzo e relax",
+     "n": "Pranzo al lago Gadisar e relax",
      "d": 90,
-     "nota": "Da valutare: lago Gadisar o Kuldhara"
+     "nota": "Prima di partire per il deserto; Kuldhara."
     },
     {
      "o": "16:00",
@@ -352,7 +384,7 @@
   },
   {
    "data": "2026-12-25",
-   "titolo": "Jaisalmer – Pokhran – Osian – Jodhpur",
+   "titolo": "Jaisalmer – Osian – Jodhpur",
    "tappe": [
     "pokhran",
     "osian",
@@ -366,17 +398,18 @@
     },
     {
      "o": "10:00",
-     "k": "v",
+     "k": "s",
      "ta": "pokhran",
-     "t": "Forte di Pokhran",
-     "d": 60,
+     "n": "Sosta tecnica",
+     "d": 30,
      "vi": [
       120,
       110
-     ]
+     ],
+     "nota": "Dopo circa 110 km da Jaisalmer."
     },
     {
-     "o": "13:00",
+     "o": "12:30",
      "k": "m",
      "ta": "osian",
      "n": "Pranzo",
@@ -387,15 +420,15 @@
      ]
     },
     {
-     "o": "14:00",
+     "o": "13:30",
      "k": "v",
      "ta": "osian",
      "t": "Templi di Osian",
      "d": 90,
-     "nota": "Tempio jainista di Mahavira e salita al tempio di Sachiya Mata"
+     "nota": "La \"Khajuraho del Rajasthan\": tempio jainista di Mahavira e salita al tempio di Sachiya Mata."
     },
     {
-     "o": "17:00",
+     "o": "16:30",
      "k": "v",
      "ta": "jodhpur",
      "t": "Mandore Gardens",
@@ -404,13 +437,13 @@
       90,
       60
      ],
-     "nota": "Al tramonto, per apprezzare i cenotafi."
+     "nota": "Cenotafi reali con la luce dorata del tardo pomeriggio (tramonto alle 17:48)."
     },
     {
-     "o": "18:30",
+     "o": "18:00",
      "k": "c",
      "ta": "jodhpur",
-     "n": "Cena sul rooftop",
+     "n": "Check-in e cena sul rooftop",
      "d": 90,
      "vi": [
       30,
@@ -481,8 +514,7 @@
      "k": "c",
      "ta": "jodhpur",
      "n": "Aperitivo, shopping e cena",
-     "d": 120,
-     "l": "indigo"
+     "d": 120
     }
    ]
   },
@@ -592,7 +624,8 @@
      "k": "v",
      "ta": "nagda",
      "t": "Templi di Sas-Bahu a Nagda",
-     "d": 60
+     "d": 60,
+     "nota": "Incontro con la guida, che ci accompagna anche il giorno dopo."
     },
     {
      "o": "16:00",
@@ -609,11 +642,15 @@
      "o": "19:00",
      "k": "c",
      "ta": "udaipur",
-     "n": "Cena sul rooftop vista lago",
+     "n": "Check-in e cena sul rooftop vista lago",
      "d": 90,
-     "nota": "In tuk-tuk fino all'albergo.",
-     "mz": "tuk"
+     "nota": "Verso le 17:30 breve spostamento fino a Chandpole, poi i tuk-tuk dell'albergo.",
+     "mz": "tuk",
+     "alb": true
     }
+   ],
+   "nc": [
+    "A Nagda incontro con la guida, che ci accompagna anche il 29."
    ]
   },
   {
@@ -674,7 +711,7 @@
      "ta": "udaipur",
      "t": "Spettacolo Dharohar",
      "d": 120,
-     "nota": "Facoltativo. Biglietto da comprare in anticipo.",
+     "nota": "Facoltativo: biglietto da prenotare per chi vuole.",
      "mz": "tuk"
     },
     {
@@ -687,7 +724,7 @@
     }
    ],
    "nc": [
-    "Per tutta la giornata il coordinatore vorrebbe una brava guida locale che parla italiano, che aiuti anche con i biglietti (da confermare)."
+    "Per tutta la giornata con la guida incontrata il 28 a Nagda, che aiuta anche con i biglietti."
    ]
   },
   {
@@ -731,15 +768,16 @@
       210,
       155
      ],
-     "cn": "vero, chiude alle 17: correggerà il programma e valuterà di anticipare, magari con una passeggiata in centro prima."
+     "nota": "Solo se riusciamo ad anticipare: chiude alle 17.",
+     "cn": "la visita è prevista solo se si riesce ad anticipare."
     },
     {
-     "o": "18:00",
+     "o": "17:00",
      "k": "c",
      "ta": "bundi",
      "n": "Cena in un home restaurant",
      "d": 120,
-     "nota": "Terrazza con vista sul forte"
+     "nota": "Sulla terrazza con vista sul forte."
     }
    ]
   },
@@ -770,7 +808,7 @@
      "k": "v",
      "ta": "ajmer",
      "t": "Dargah Sharif di Ajmer",
-     "d": 90,
+     "d": 120,
      "vi": [
       270,
       170
@@ -792,7 +830,7 @@
      "k": "v",
      "ta": "pushkar",
      "t": "Tempio di Brahma",
-     "d": 45
+     "d": 60
     },
     {
      "o": "20:00",
@@ -958,7 +996,8 @@
      "k": "c",
      "ta": "jaipur",
      "n": "Cena",
-     "d": 90
+     "d": 90,
+     "nota": "Check-in online per il volo di ritorno."
     }
    ],
    "nc": [
@@ -9911,5 +9950,6 @@
    "b-ajmer-pushkar-l-raju-terrace": "b-pushkar-l-raju-terrace",
    "b-ajmer-pushkar-l-highway-king": "b-kishangarh-l-highway-king"
   }
- }
+ },
+ "programma5dic": true
 }
