@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.1';
+const VERSIONE = '2026-12-05.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -741,7 +741,6 @@ function vistaInvito(t) {
       if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e il tuo PIN.</p>';
       if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma' + (ciStoAttivo() ? ' o dire "Ci sto"' : '') + '.</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
       else h += htmlEntraConNome(INVITO.x.g, 'Entra con il tuo nome e il tuo PIN.', '');
-      h += '<p class="tenue" style="margin-top:10px">Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici' + (ciStoAttivo() ? ', i tuoi "Ci sto" e ' : ' e ') + 'i posti che aggiungi. Niente email né numero di telefono.</p>';
     }
     h += '</div>';
     if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro || ok ? 'Ora installala sul telefono.' : 'Dopo essere entrato.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
@@ -3221,7 +3220,7 @@ function vistaViaggio() {
     h += '</div>';
     h += '</li>';
   });
-  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.<br>Senza nome e PIN vedi tutto ma non modifichi niente. Con nome e PIN gli altri vedono il tuo nome, i programmi che rendi pubblici' + (ciStoAttivo() ? ', i tuoi "Ci sto" e ' : ' e ') + 'i posti che aggiungi; i programmi che non rendi pubblici li vedi solo tu.</p>';
+  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
