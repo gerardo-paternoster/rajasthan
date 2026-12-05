@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.7';
+const VERSIONE = '2026-12-05.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2230,13 +2230,18 @@ function disegnaAgenda() {
   const extra = C.out.filter((x) => minimo(x) && !x.gap).map((x) => ({ fine: x.t + x.dur, px: Math.max(0, minimo(x) - x.dur * AG_PPM), stretto: !x.dur })).filter((e) => e.px > 0);
   const piu = (t) => extra.reduce((s, e) => s + ((e.stretto ? t > e.fine : t >= e.fine) ? e.px : 0), 0);
   const y = (t, incl) => y0(t) + AG_TESTA * sotto(t, incl !== false) + piu(t);
+  // Un blocco che comincia alla stessa ora della partenza va sotto di lei (la partenza dura zero ma ha la sua altezza).
+  const yDopo = (t) => y(t) + extra.reduce((s, e) => s + (e.stretto && e.fine === t ? e.px : 0), 0);
   A.style.height = y(max) + 30 + 'px';
   // Da posizione a ora (per trascinare un blocco a un orario): y cresce col tempo, si cerca per bisezione.
   A.classList.toggle('sola-lettura', !AG.edit);
   AG.yInv = (py) => { let a = min0, b2 = max + 120; while (b2 - a > 1) { const m = (a + b2) >> 1; if (y(m) <= py) a = m; else b2 = m; } return a; };
   const vivi = new Set();
   const nodo = (k, cls) => { let el = A.querySelector('[data-k="' + k + '"]'); if (!el) { el = document.createElement('div'); el.dataset.k = k; A.appendChild(el); } el.className = cls + (k === AG.evid && Date.now() < AG.evidFino ? ' ag-evid' : ''); vivi.add(el); return el; };
-  for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = y(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = y(ora) + 'px'; }
+  for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = yDopo(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = yDopo(ora) + 'px'; }
+  // Righe ogni quarto d'ora (e l'etichetta delle mezz'ore): la scala si allarga dove ci sono intestazioni e blocchi corti,
+  // così si legge l'ora giusta anche a metà di un'ora.
+  for (let q = min0 + 15; q < max; q += 15) { if (q % 60 === 0) continue; nodo('r' + q, 'ag-riga q' + (q % 30 === 0 ? ' mezza' : '')).style.top = yDopo(q) + 'px'; if (q % 30 === 0) { const o = nodo('h' + q, 'ag-ora mezza'); o.style.top = yDopo(q) + 'px'; o.textContent = ':30'; } }
   if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tra-<br>monto</span>'; }
   // Alba nella città da cui si parte (la mattina), se cade dentro la scala del giorno.
   { const tA = tappa((part && part.tappa) || g.tappe[0]), alba = tA ? aMin(sole(g.data, tA.lat, tA.lon, true)) : null;
@@ -2280,9 +2285,12 @@ function disegnaAgenda() {
     }
     const el = nodo(x.k, cls);
     if (x.it) { el.dataset.id = x.it.id; el.dataset.tappa = x.it.tappa || ''; el.style.setProperty('--c', x.it.col || (tappa(x.it.tappa) || {}).colore || 'var(--indaco)'); el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', x.it.n + (x.it.t === 'notte' ? '' : ', ' + hhmm(arrot(x.t)))); }
-    const alto = x.it && (x.it.t === 'partenza' || x.it.t === 'notte') ? 34 : Math.max(x.dur * AG_PPM - 3, minimo(x) - 3);
     // Gli spostamenti tra una città e l'altra stanno fuori dagli sfondi: non scendono con l'intestazione che li segue.
-    const top = x.sp ? (x.t === tp ? y(x.t, true) + 38 : y(x.t, false)) : y(x.t);
+    const fisso = x.it && (x.it.t === 'partenza' || x.it.t === 'notte');
+    const top = x.sp ? (x.t === tp ? y(x.t, true) + 38 : y(x.t, false)) : fisso ? y(x.t) : yDopo(x.t);
+    // L'altezza segue la stessa scala degli orari a sinistra (che si allarga per intestazioni e blocchi corti):
+    // così un blocco finisce all'altezza della sua ora di fine.
+    const alto = fisso ? 34 : Math.max(y(x.t + x.dur, false) - top - 3, minimo(x) - 3);
     if (!(AG.drag && x.it && AG.drag.id === x.it.id)) el.style.top = top + 'px';
     Object.assign(el.style, { left: (x.sp ? 52 : 56) + 'px', width: (x.sp ? W : W - 8) + 'px', height: alto + 'px' });
     if (el.innerHTML !== hh) el.innerHTML = hh;
