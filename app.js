@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.8';
+const VERSIONE = '2026-12-05.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -84,6 +84,7 @@ function testoAParagrafi(t) { return esc(t).replace(/\n/g, '<br>'); }
 function quantoManca(iso) { const g = giorniTra(oggiIso(), iso); return g === 0 ? 'oggi' : g === 1 ? 'domani' : g > 1 ? 'tra ' + g + ' giorni' : 'scaduta'; }
 
 const ICO = {
+  foto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
   telefono: '<svg class="tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.5v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 011.1 3.7 2 2 0 013.1 1.5h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L7 9.4a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.8 2z"/></svg>',
   sx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -2226,7 +2227,7 @@ function disegnaAgenda() {
   // I blocchi corti hanno un'altezza minima per leggersi: quello che viene dopo scende di quanto serve.
   // I luoghi da alba o tramonto mostrano anche il perché: serve più spazio.
   const conMotivo = (x) => x.it && (x.it.tram || x.it.alba) && x.it.rif && (postoSosta(x.it.rif) || {}).ideale;
-  const minimo = (x) => x.it && (x.it.t === 'partenza' || x.it.t === 'notte') ? 38 : x.sp ? 26 : conMotivo(x) ? 92 : x.it ? 44 : 0;
+  const minimo = (x) => x.it && (x.it.t === 'partenza' || x.it.t === 'notte') ? 38 : x.sp ? 26 : conMotivo(x) ? 92 : x.it ? 52 : 0;
   const extra = C.out.filter((x) => minimo(x) && !x.gap).map((x) => ({ fine: x.t + x.dur, px: Math.max(0, minimo(x) - x.dur * AG_PPM), stretto: !x.dur })).filter((e) => e.px > 0);
   const piu = (t) => extra.reduce((s, e) => s + ((e.stretto ? t > e.fine : t >= e.fine) ? e.px : 0), 0);
   const y = (t, incl) => y0(t) + AG_TESTA * sotto(t, incl !== false) + piu(t);
@@ -2241,30 +2242,48 @@ function disegnaAgenda() {
   for (let ora = min0; ora <= max; ora += 60) { const o = nodo('h' + ora, 'ag-ora'); o.style.top = yDopo(ora) + 'px'; o.textContent = hhmm(ora); nodo('r' + ora, 'ag-riga').style.top = yDopo(ora) + 'px'; }
   // Righe ogni quarto d'ora (e l'etichetta delle mezz'ore): la scala si allarga dove ci sono intestazioni e blocchi corti,
   // così si legge l'ora giusta anche a metà di un'ora.
-  for (let q = min0 + 15; q < max; q += 15) { if (q % 60 === 0) continue; nodo('r' + q, 'ag-riga q' + (q % 30 === 0 ? ' mezza' : '')).style.top = yDopo(q) + 'px'; if (q % 30 === 0) { const o = nodo('h' + q, 'ag-ora mezza'); o.style.top = yDopo(q) + 'px'; o.textContent = ':30'; } }
-  if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tra-<br>monto</span>'; }
+  for (let q = min0 + 15; q < max; q += 15) { if (q % 60 === 0) continue; nodo('r' + q, 'ag-riga q' + (q % 30 === 0 ? ' mezza' : '')).style.top = yDopo(q) + 'px'; if (q % 30 === 0) { const o = nodo('h' + q, 'ag-ora mezza'); o.style.top = yDopo(q) + 'px'; o.textContent = hhmm(q); } }
+  if (C.tram) { const tl = nodo('tram', 'ag-tram'); tl.style.top = y(C.tram) + 'px'; tl.innerHTML = '<span>tramonto</span>'; }
   // Alba nella città da cui si parte (la mattina), se cade dentro la scala del giorno.
   { const tA = tappa((part && part.tappa) || g.tappe[0]), alba = tA ? aMin(sole(g.data, tA.lat, tA.lon, true)) : null;
     if (alba && alba >= min0 && alba <= max) { const al = nodo('alba', 'ag-tram ag-alba'); al.style.top = y(alba) + 'px'; al.innerHTML = '<span>alba</span>'; } }
-  const W = A.clientWidth - 62, me = io().id;
+  // Colonne: scala delle ore (0–58), città da AG_X0, blocchi più dentro la città; a destra la colonna delle luci per le foto.
+  const FOTO = 30, X_CITTA = 64, X_BLOCCO = X_CITTA + 14, X_TRATTO = X_CITTA + 4;
+  const W = A.clientWidth - X_BLOCCO - FOTO - 10, me = io().id;
+  // Colonna a destra: le luci per fotografare (alba, ora d'oro, ora blu) della città di partenza la mattina e d'arrivo la sera.
+  { const tM = tappa((part && part.tappa) || g.tappe[0]), tS = tappa(C.arrivo.id) || tM, fM = tM && finestre(tM, g.data), fS = tS && finestre(tS, g.data);
+    const fasce = [];
+    if (fM) fasce.push(['alba', 'alba', fM.alba], ['oro', 'oro', fM.oro1]);
+    if (fS) fasce.push(['oro2', 'oro', fS.oro2], ['blu', 'blu', fS.blu]);
+    const NOMI = { alba: 'Alba', oro: 'Ora d\'oro', blu: 'Ora blu' };
+    fasce.forEach(([k, tipo, [a, b]]) => {
+      const da = Math.max(a, min0), a2 = Math.min(b, max); if (a2 - da < 5) return;
+      const el = nodo('foto-' + k, 'ag-foto ' + tipo); const top = y(da), alto = Math.max(y(a2) - top, 16);
+      Object.assign(el.style, { top: top + 'px', height: alto + 'px', width: FOTO - 6 + 'px' });
+      el.title = NOMI[tipo] + ' ' + hhmm(Math.round(a)) + '–' + hhmm(Math.round(b));
+      el.dataset.az = 'agFoto'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', el.title);
+      const hh = '<span>' + tipo + ' ' + hhmm(Math.round(a)) + (alto >= 100 ? '–' + hhmm(Math.round(b)) : '') + '</span>'; if (el.innerHTML !== hh) el.innerHTML = hh;
+    });
+    const ti = nodo('foto-t', 'ag-foto-t'); ti.style.width = FOTO + 'px'; ti.title = 'Le luci migliori per le foto'; if (!ti.innerHTML) ti.innerHTML = ICO.foto;
+  }
   // Sfondo e intestazione di ogni città.
   C.gruppi.forEach((gr) => {
     const t = tappa(gr.tid), top = y(gr.t0) - AG_TESTA, fine = Math.max(y(gr.t1, false), top + AG_TESTA + 6) + (gr.tid === C.arrivo.id ? 40 : 0);
     const bg = nodo('bg-' + gr.tid, 'ag-citta' + (gr.vuota ? ' vuota' : '')); bg.dataset.tappa = gr.tid;
-    Object.assign(bg.style, { top: top + 'px', height: fine - top + 4 + 'px', left: '48px', width: W + 8 + 'px' }); bg.style.setProperty('--citta', t.colore);
+    Object.assign(bg.style, { top: top + 'px', height: fine - top + 4 + 'px', left: X_CITTA + 'px', width: W + (X_BLOCCO - X_CITTA) + 8 + 'px' }); bg.style.setProperty('--citta', t.colore);
     const ultima = gr.tid === C.arrivo.id;
     const hh = '<div class="ag-citta-t"><b><a class="ag-link" href="#tappa/' + esc(gr.tid) + '" data-pop="' + esc(gr.tid) + '">' + esc(t.nome) + '</a></b><span>' + (gr.vuota && !ultima ? 'di passaggio' : hhmm(arrot(gr.t0)) + (gr.fine > gr.t0 ? '–' + hhmm(arrot(gr.fine)) : '')) + '</span>' +
       '<button class="ag-piu" data-az="agAggiungi" data-tappa="' + esc(gr.tid) + '" aria-label="Aggiungi a ' + esc(t.nome) + '">' + ICO.piu + '</button></div>';
     if (bg.innerHTML !== hh) bg.innerHTML = hh;
     // Maniglia in fondo alla città: tirandola si resta di più (tempo libero) e il trasferimento dopo scende.
-    if (!(gr.vuota && !ultima)) { const m = nodo('tc-' + gr.tid, 'ag-citta-tira'); m.dataset.tirac = gr.tid; m.title = 'Tira per restare di più a ' + t.nome; m.style.setProperty('--citta', t.colore); Object.assign(m.style, { top: top + (fine - top) - 7 + 'px', left: '48px', width: W + 8 + 'px' }); if (!m.innerHTML) m.innerHTML = '<i></i>'; }
+    if (!(gr.vuota && !ultima)) { const m = nodo('tc-' + gr.tid, 'ag-citta-tira'); m.dataset.tirac = gr.tid; m.title = 'Tira per restare di più a ' + t.nome; m.style.setProperty('--citta', t.colore); Object.assign(m.style, { top: top + (fine - top) - 7 + 'px', left: X_CITTA + 'px', width: W + (X_BLOCCO - X_CITTA) + 8 + 'px' }); if (!m.innerHTML) m.innerHTML = '<i></i>'; }
   });
   C.out.forEach((x) => {
     if (x.gruppo) return;
     if (x.gap) {
       if (x.dur < 20) return;
       const v = nodo(x.k, 'ag-vuoto'); v.dataset.az = 'agAggiungi'; v.dataset.tappa = x.tappa; v.dataset.prima = x.prima; v.setAttribute('role', 'button'); v.setAttribute('aria-label', 'Aggiungi qualcosa alle ' + hhmm(arrot(x.t)));
-      Object.assign(v.style, { top: y(x.t) + 2 + 'px', height: Math.max(y(x.t + x.dur, false) - y(x.t) - 4, 18) + 'px', left: '56px', width: W - 8 + 'px' });
+      Object.assign(v.style, { top: y(x.t) + 2 + 'px', height: Math.max(y(x.t + x.dur, false) - y(x.t) - 4, 18) + 'px', left: X_BLOCCO + 'px', width: W + 'px' });
       const vh = '<span>' + ICO.piu + 'Libero ' + fmtMin(arrot(x.dur)) + ': aggiungi qui</span>'; if (v.innerHTML !== vh) v.innerHTML = vh;
       return;
     }
@@ -2292,7 +2311,7 @@ function disegnaAgenda() {
     // così un blocco finisce all'altezza della sua ora di fine.
     const alto = fisso ? 34 : Math.max(y(x.t + x.dur, false) - top - 3, minimo(x) - 3);
     if (!(AG.drag && x.it && AG.drag.id === x.it.id)) el.style.top = top + 'px';
-    Object.assign(el.style, { left: (x.sp ? 52 : 56) + 'px', width: (x.sp ? W : W - 8) + 'px', height: alto + 'px' });
+    Object.assign(el.style, { left: (x.sp ? X_TRATTO : X_BLOCCO) + 'px', width: (x.sp ? W + (X_BLOCCO - X_TRATTO) + 4 : W) + 'px', height: alto + 'px' });
     if (el.innerHTML !== hh) el.innerHTML = hh;
   });
   A.querySelectorAll('[data-k]').forEach((el) => { if (!vivi.has(el)) el.remove(); });
@@ -2595,6 +2614,12 @@ function azioneAgenda(az, el) {
     const v = vistaDi(g0), me = io().id, gia = ciSto(g0.data)[me] === v;
     grScrivi({ ['cisto/' + g0.data + '/' + me]: gia ? null : v }, true); disegna(); return true;
   }
+  if (az === 'agFoto') { // fascia di luce nella colonna delle foto
+    const SP = { alba: 'Luce morbida e colori caldi prima e subito dopo il sorgere del sole.', oro: 'Sole basso: luce calda e radente, ombre lunghe.', blu: 'Dopo il tramonto il cielo diventa blu intenso: bello con le luci accese.' };
+    const tipo = ['alba', 'oro', 'blu'].find((c) => el.classList.contains(c));
+    agFoglio('<h3>' + esc(el.title) + '</h3><p>' + SP[tipo] + '</p><p class="tenue">Calcolata per la città di partenza la mattina e per quella d\'arrivo la sera.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+    return true;
+  }
   if (az === 'agInfo') { // istruzioni dei programmi, nel foglio dal basso
     agFoglio('<h3>Come funzionano i programmi</h3><ul class="info-lista">' +
       '<li><b>Guardare:</b> tocca un blocco per vederne le informazioni; tocca un tratto in pulmino per la mappa e i tempi di Google. Scorri a destra o a sinistra per cambiare giorno.</li>' +
@@ -2603,6 +2628,7 @@ function azioneAgenda(az, el) {
       '<li><b>In modifica:</b> tieni premuto un blocco e trascinalo a un altro orario (scatti di 15 minuti); tira la barretta in basso per la durata; toccalo per le altre scelte (durata, orario fisso, dove, togli).</li>' +
       '<li><b>Aggiungere:</b> con + accanto a una città aggiungi visite, posti per mangiare e pause, anche da Google Maps; tocca uno spazio libero per aggiungere proprio lì. Tira giù la maniglia in fondo a una città per darle più tempo.</li>' +
       (ciStoAttivo() ? '<li><b>Ci sto:</b> sui programmi pubblici e su quello del coordinatore dici a quale partecipi, uno al giorno.</li>' : '') +
+      '<li><b>Luci per le foto:</b> la colonna a destra mostra alba, ora d\'oro e ora blu; tocca una fascia per gli orari.</li>' +
       '<li><b>Avvisi:</b> in rosso sopra l\'agenda gli orari che non tornano (luoghi chiusi, buio, troppe ore di pulmino).</li>' +
       '</ul><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
     return true;

@@ -934,3 +934,19 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 .ag-riga.q { opacity: .35; border-top-style: dotted; }
 .ag-riga.q.mezza { opacity: .6; }
 .ag-ora.mezza { font-size: 11px; font-weight: 600; opacity: .8; }
+/* Colonne del programma (5/12): scala più larga (ci sta "tramonto"), città staccate, colonna delle luci per le foto a destra */
+.ag-ora { width: 56px; }
+.ag-riga { left: 62px; }
+.ag-tram { left: 62px; }
+.ag-tram span { left: -62px; width: 58px; top: -8px; line-height: 1; white-space: nowrap; }
+.ag-foto { position: absolute; right: 2px; z-index: 3; border-radius: 6px; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; pointer-events: auto; }
+.ag-foto span { writing-mode: vertical-rl; font-size: 10px; font-weight: 700; padding: 4px 0; white-space: nowrap; letter-spacing: .02em; }
+.ag-foto.alba { background: #f7cbd6; color: #7a2e46; }
+.ag-foto.oro { background: #f6cf6a; color: #5c3b00; }
+.ag-foto.blu { background: #6585d8; color: #fff; }
+.ag-foto-t { position: absolute; top: -2px; right: 0; display: grid; place-items: center; color: var(--tenue); }
+.ag-foto-t svg { width: 16px; height: 16px; }
+:root[data-tema="scuro"] .ag-foto.alba { background: #8a4a5c; color: #fde3ea; }
+:root[data-tema="scuro"] .ag-foto.oro { background: #9a7420; color: #fff4d6; }
+:root[data-tema="scuro"] .ag-foto.blu { background: #3a55a6; color: #e8eeff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .ag-foto.alba { background: #8a4a5c; color: #fde3ea; } :root:not([data-tema="chiaro"]) .ag-foto.oro { background: #9a7420; color: #fff4d6; } :root:not([data-tema="chiaro"]) .ag-foto.blu { background: #3a55a6; color: #e8eeff; } }
