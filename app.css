@@ -895,3 +895,25 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 .chip.info-prog svg { width: 18px; height: 18px; }
 .info-lista { padding-left: 18px; margin: 0; }
 .info-lista li { margin-bottom: 8px; }
+
+/* Tema scuro nei programmi (5/12): blocchi delle visite scuri con bordo del colore della città, testo chiaro; partenza, città, tramonto e orari più leggibili */
+@media (prefers-color-scheme: dark) {
+:root:not([data-tema="chiaro"]) .ag-bl.visita { background: color-mix(in srgb, var(--c) 34%, var(--foglio)); color: var(--inchiostro); box-shadow: inset 4px 0 0 var(--c); }
+:root:not([data-tema="chiaro"]) .ag-bl.partenza { background: #2a3170; color: #eeece4; }
+:root:not([data-tema="chiaro"]) .ag-citta-t b { color: color-mix(in srgb, var(--citta) 55%, #ffffff); }
+:root:not([data-tema="chiaro"]) .ag-citta { background: color-mix(in srgb, var(--citta) 14%, var(--foglio)); }
+:root:not([data-tema="chiaro"]) .ag-tram span { color: var(--calendula); }
+:root:not([data-tema="chiaro"]) .ag-bl.sp { color: #c3c7de; }
+:root:not([data-tema="chiaro"]) .ag-ora { color: #b7bbd4; }
+:root:not([data-tema="chiaro"]) .ag-bl.premuto { box-shadow: 0 0 0 3px var(--calendula), inset 4px 0 0 var(--c); }
+:root:not([data-tema="chiaro"]) .ag-bl.male { box-shadow: 0 0 0 3px var(--robbia), inset 4px 0 0 var(--c); }
+}
+:root[data-tema="scuro"] .ag-bl.visita { background: color-mix(in srgb, var(--c) 34%, var(--foglio)); color: var(--inchiostro); box-shadow: inset 4px 0 0 var(--c); }
+:root[data-tema="scuro"] .ag-bl.partenza { background: #2a3170; color: #eeece4; }
+:root[data-tema="scuro"] .ag-citta-t b { color: color-mix(in srgb, var(--citta) 55%, #ffffff); }
+:root[data-tema="scuro"] .ag-citta { background: color-mix(in srgb, var(--citta) 14%, var(--foglio)); }
+:root[data-tema="scuro"] .ag-tram span { color: var(--calendula); }
+:root[data-tema="scuro"] .ag-bl.sp { color: #c3c7de; }
+:root[data-tema="scuro"] .ag-ora { color: #b7bbd4; }
+:root[data-tema="scuro"] .ag-bl.premuto { box-shadow: 0 0 0 3px var(--calendula), inset 4px 0 0 var(--c); }
+:root[data-tema="scuro"] .ag-bl.male { box-shadow: 0 0 0 3px var(--robbia), inset 4px 0 0 var(--c); }
