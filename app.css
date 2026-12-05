@@ -917,3 +917,11 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 :root[data-tema="scuro"] .ag-ora { color: #b7bbd4; }
 :root[data-tema="scuro"] .ag-bl.premuto { box-shadow: 0 0 0 3px var(--calendula), inset 4px 0 0 var(--c); }
 :root[data-tema="scuro"] .ag-bl.male { box-shadow: 0 0 0 3px var(--robbia), inset 4px 0 0 var(--c); }
+
+/* Tema scuro: spostamenti (tratti) ben visibili, anche fuori dalle città */
+@media (prefers-color-scheme: dark) {
+:root:not([data-tema="chiaro"]) .ag-bl.sp { background: repeating-linear-gradient(135deg, #252b5a 0 8px, #2d3468 8px 16px); color: #e4e6f6; border: 1px solid #4a5290; }
+:root:not([data-tema="chiaro"]) .ag-bl.sp.male { box-shadow: 0 0 0 3px var(--robbia); }
+}
+:root[data-tema="scuro"] .ag-bl.sp { background: repeating-linear-gradient(135deg, #252b5a 0 8px, #2d3468 8px 16px); color: #e4e6f6; border: 1px solid #4a5290; }
+:root[data-tema="scuro"] .ag-bl.sp.male { box-shadow: 0 0 0 3px var(--robbia); }
