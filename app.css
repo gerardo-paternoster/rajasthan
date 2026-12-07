@@ -494,7 +494,7 @@ dialog h2 { font: 400 26px/1.2 var(--display); }
 .vicini li { display: block; font-size: 15px; padding: 5px 0; line-height: 1.4; }
 
 /* ---------- Ospiti: solo Viaggio e Tappe ---------- */
-body.ospite .tab a[data-tab="liste"], body.ospite .tab a[data-tab="foto"] { display: none; }
+body.ospite .tab a[data-tab="liste"], body.ospite:not(.foto-si) .tab a[data-tab="foto"] { display: none; }
 
 /* ---------- Accesso ---------- */
 .accesso > p:first-child { margin-bottom: 12px; }

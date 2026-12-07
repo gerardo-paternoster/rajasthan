@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-05.9';
+const VERSIONE = '2026-12-07.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -899,11 +899,14 @@ function vistaAdmin() {
   const on = ciStoAttivo(), np = Object.values(g.programmi || {}).reduce((n, d) => n + Object.keys(d || {}).length, 0);
   h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (np ? np + (np === 1 ? ' programma pubblico' : ' programmi pubblici') + ' del gruppo.' : 'Nessun programma pubblico: tutti vedono quello del coordinatore.') + '</p>' +
     '<label class="interruttore"><input type="checkbox" data-az="admCiSto"' + (on ? ' checked' : '') + '><span>"Ci sto" sui programmi</span></label><p class="tenue">' + (on ? 'Attivo: sotto ogni programma pubblico e quello del coordinatore si può dire "Ci sto" e si vede chi ci sta.' : 'Spento: niente pulsante "Ci sto" né conteggi; i "Ci sto" già dati restano salvati e ricompaiono se lo riattivi.') + '</p></section>';
+  const fo = fotoAttiva();
+  h += '<h2 class="sez">Fotografia</h2><section class="pannello pieno"><label class="interruttore"><input type="checkbox" data-az="admFoto"' + (fo ? ' checked' : '') + '><span>Fotografia per tutti</span></label><p class="tenue">' + (fo ? 'Attiva: tutti vedono la scheda Foto con i consigli generici (luce, situazioni, scatti nelle tappe, regole nei luoghi). Impostazioni X100VI, ricette e note restano solo tue.' : 'Spenta: la scheda Foto la vedi solo tu.') + '</p></section>';
   return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
 }
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
+  if (az === 'admFoto') { grScrivi({ 'meta/foto': !fotoAttiva() }, true); toast(fotoAttiva() ? 'Fotografia visibile a tutti.' : 'Fotografia di nuovo solo per te.'); disegna(); return true; }
   if (az === 'admCiSto') { grScrivi({ 'meta/cisto': !ciStoAttivo() }, true); toast(ciStoAttivo() ? '"Ci sto" attivo per tutti.' : '"Ci sto" spento per tutti.'); disegna(); return true; }
   if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
   const g = gruppo(), uid = el.dataset.uid;
@@ -970,6 +973,7 @@ function aggiornaModoOspite() {
   const p = proprietario();
   if (p && !LS.get('rj.proprietario', false)) LS.set('rj.proprietario', true);
   document.body.classList.toggle('ospite', !p);
+  document.body.classList.toggle('foto-si', !!(CONT && fotoAperta()));
 }
 
 /* ---------- Google Places (API New, via REST): valutazioni, posizioni, ricerca dei posti ---------- */
@@ -3195,7 +3199,7 @@ function disegna(sfondo) {
   aggiornaModoOspite();
   const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
   if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
-  if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0) rotta = { nome: 'viaggio', arg: '' };
+  if (!proprietario() && SEZ_PERSONALI.indexOf(rotta.nome) >= 0 && !(rotta.nome === 'foto' && fotoAperta())) rotta = { nome: 'viaggio', arg: '' };
   const f = viste[rotta.nome] || vistaViaggio;
   if (rotta.nome !== 'itinerari' && AG_ES_D) agSmetti();
   const r = f(rotta.arg), qui = rotta.nome + '/' + (rotta.arg || '');
@@ -3405,9 +3409,9 @@ function vistaTappa(arg) {
   if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
   if (t.consigli && t.consigli.length) info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
-  const sit = voci('foto').filter((v) => v.tipo === 'situazione' && (v.dove || []).indexOf(t.id) >= 0).sort(perOrdine);
-  const scT = proprietario() ? scattiPer(t, '') : [];
-  if ((sit.length || scT.length) && proprietario()) {
+  const sit = fotoAperta() ? fotoDi('situazione').filter((v) => (v.dove || []).indexOf(t.id) >= 0) : [];
+  const scT = fotoAperta() ? scattiPer(t, '') : [];
+  if (sit.length || scT.length) {
     const g0 = giorniDi(t.id)[0], vivo = momentoVivo(t);
     info += '<h2 class="sez">' + arco(t.colore, 18) + 'Fotografia qui</h2>';
     info += '<a class="prossima" href="#foto/adesso/' + esc(t.id) + '">' + ICO.bussola + '<div><b>' + (vivo ? 'Cosa fotografare adesso' : 'Consigli per luce e meteo') + '</b><span>' + (vivo ? esc(FASI[vivo.fase]) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') : 'Scegli il momento e il cielo') + '</span></div></a>';
@@ -3738,14 +3742,14 @@ function orariFase(t, iso, fase) {
 function htmlSituazioneBreve(v, prima) {
   const r = v.ricetta && ricettaPerChiave(v.ricetta);
   let h = '<article class="consiglio' + (prima ? ' primo' : '') + '"><h3><a href="#foto/s/' + esc(v.id) + '">' + esc(v.titolo) + '</a></h3><p>' + esc(v.perche || '') + '</p>';
-  if (prima) {
+  if (prima && proprietario()) {
     h += '<ul class="imp corta">' + (v.imp || []).slice(0, 3).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span></li>').join('') + '</ul>';
     if (r) h += '<p class="tenue">Ricetta: <span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</p>';
   }
   return h + '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(v.id) + '">Scheda completa</a></p></article>';
 }
 function htmlScatto(s, t, iso) {
-  const sit = voce('foto', s.sit);
+  const sit = s.sit && fotoVoce(s.sit);
   return '<li><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(FASI[s.fase] || '') + (iso ? ', ' + esc(orariFase(t, iso, s.fase)) : '') + ' · ' + esc(s.dove || '') + '</p><p>' + esc(s.consiglio || '') + '</p>' +
     (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : '') + '</li>';
 }
@@ -3787,20 +3791,34 @@ document.addEventListener('change', (e) => { if (e.target.id === 'momTappa') loc
 // In automatico la vista si aggiorna da sola ogni minuto (cambio di luce) e chiede il meteo se è vecchio.
 setInterval(() => { if (rotta.nome === 'foto' && /^adesso/.test(rotta.arg || LS.get('rj.foto', '')) && (!MOM.fase || !MOM.meteo) && document.visibilityState === 'visible') { aggiornaMeteo(false); disegnaSePossibile(); } }, 60000);
 
-function fotoDi(tipo) { return voci('foto').filter((v) => v.tipo === tipo).sort(perOrdine); }
-function ricettaPerChiave(k) { return voci('foto').find((v) => v.tipo === 'ricetta' && v.chiave === k); }
+// Fotografia: consigli generici per tutti in tappe.json ("fotografia"); il file privato foto.json aggiunge, solo per il proprietario,
+// le parti X100VI (imp, ricetta, extra), le note, le ricette, le schede della fotocamera e i trucchi specifici.
+function fotoTutte() {
+  const m = {};
+  (CONT.fotografia || []).forEach((v) => { m[v.id] = Object.assign({}, v); });
+  if (proprietario()) voci('foto').forEach((v) => {
+    if (!v.tipo && !m[v.id]) return;
+    m[v.id] = m[v.id] ? Object.assign(m[v.id], { imp: v.imp, ricetta: v.ricetta, extra: v.extra, testo: v.testo, fatto: v.fatto }) : v;
+  });
+  return Object.values(m);
+}
+function fotoVoce(id) { return fotoTutte().find((v) => v.id === id) || null; }
+function fotoDi(tipo) { return fotoTutte().filter((v) => v.tipo === tipo).sort(perOrdine); }
+function fotoAttiva() { return ((gruppo().meta || {}).foto) === true; } // interruttore in Amministrazione (spento se non impostato)
+function fotoAperta() { return proprietario() || fotoAttiva(); }
+function ricettaPerChiave(k) { return !proprietario() ? null : voci('foto').find((v) => v.tipo === 'ricetta' && v.chiave === k); }
 function htmlNote(v) {
   return '<h2 class="sez">Le mie note</h2><textarea data-campo="foto|' + esc(v.id) + '" rows="3" placeholder="Cosa ha funzionato, cosa cambierei">' + esc(v.testo || '') + '</textarea>';
 }
 function vistaFoto(arg) {
-  const tutte = voci('foto');
-  if (!tutte.length) return { titolo: 'Fotografia', html: '<div class="pannello vuoto">' + arco('currentColor', 44) + '<h3>Sezione personale</h3><p class="tenue">Qui compaiono le schede di fotografia quando la sincronizzazione è attiva.</p></div>' };
+  const prop = proprietario();
+  if (!fotoAperta()) return { titolo: 'Fotografia', html: '<div class="pannello vuoto">' + arco('currentColor', 44) + '<h3>Sezione personale</h3><p class="tenue">Qui compaiono le schede di fotografia quando la sincronizzazione è attiva.</p></div>' };
   if (arg.indexOf('s/') === 0) {
-    const v = voce('foto', arg.slice(2)); if (!v || v.tipo !== 'situazione') return vistaFoto('situazioni');
+    const v = fotoVoce(arg.slice(2)); if (!v || v.tipo !== 'situazione') return vistaFoto('situazioni');
     const r = v.ricetta && ricettaPerChiave(v.ricetta);
     let h = '<h2 class="titolone">' + esc(v.titolo) + '</h2><p class="tenue">' + esc(v.sotto || '') + '</p><p class="intro-foto">' + esc(v.perche || '') + '</p>';
     if ((v.fasi || []).length) h += '<p class="tenue">Rende con: ' + esc(v.fasi.map((k) => FASI[k]).filter(Boolean).join(', ').toLowerCase()) + ((v.meteo || []).length ? '; cielo ' + esc(v.meteo.map((k) => METEI[k]).join(' o ').toLowerCase()) : '') + '.</p>';
-    h += '<h2 class="sez">Impostazioni</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<details class="perche"><summary>Perché</summary><p>' + esc(x[3]) + '</p></details>' : '') + '</li>').join('') + '</ul></div>';
+    if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<details class="perche"><summary>Perché</summary><p>' + esc(x[3]) + '</p></details>' : '') + '</li>').join('') + '</ul></div>';
     if (r) h += '<div class="pannello rimandi"><a href="#foto/r/' + esc(r.id) + '"><div><span class="k piccolo">Ricetta consigliata</span><h3><span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</h3></div>' + ICO.freccia + '</a></div>';
     h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
     const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
@@ -3808,11 +3826,12 @@ function vistaFoto(arg) {
     if ((v.errori || []).length) h += '<h2 class="sez">Errori tipici</h2><div class="pannello"><ul class="errori">' + v.errori.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     const dove = (v.dove || []).map(tappa).filter(Boolean);
     if (dove.length) h += '<h2 class="sez">Dove</h2><div class="azioni">' + dove.map((t) => '<a class="chip citta" href="#tappa/' + esc(t.id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>').join('') + '</div>';
-    h += htmlNote(v);
+    if (prop && (v.extra || []).length) h += '<h2 class="sez">Sulla X100VI</h2><div class="pannello"><ul class="punti">' + v.extra.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    if (prop) h += htmlNote(v);
     return { titolo: 'Situazione', html: h, indietro: '#foto/situazioni' };
   }
   if (arg.indexOf('r/') === 0) {
-    const v = voce('foto', arg.slice(2)); if (!v || v.tipo !== 'ricetta') return vistaFoto('ricette');
+    const v = prop && voce('foto', arg.slice(2)); if (!v || v.tipo !== 'ricetta') return vistaFoto(prop ? 'ricette' : 'situazioni');
     let h = '<h2 class="titolone"><span class="slot">' + esc(v.slot) + '</span>' + esc(v.titolo) + '</h2><p class="tenue">Simulazione ' + esc(v.sim) + '</p><p class="intro-foto">' + esc(v.quando || '') + '</p>';
     h += '<div class="pannello"><ul class="voci-testo"><li><h3>Quando rende</h3><p>' + esc(v.generale || '') + '</p></li><li><h3>Attenzione</h3><p>' + esc(v.nota || '') + '</p></li></ul></div>';
     h += '<h2 class="sez">Impostazioni</h2><div class="pannello"><dl class="coppie"><dt>Simulazione</dt><dd>' + esc(v.sim) + '</dd>' + Object.keys(v.s || {}).map((k) => '<dt>' + esc(k) + '</dt><dd>' + esc(v.s[k]) + '</dd>').join('') + '</dl></div>';
@@ -3823,11 +3842,13 @@ function vistaFoto(arg) {
     return { titolo: 'Ricetta', html: h, indietro: '#foto/ricette' };
   }
   const [sez0, argT] = String(arg).split('/');
-  const sez = FOTO[sez0] ? sez0 : (FOTO[LS.get('rj.foto', '')] ? LS.get('rj.foto') : 'adesso');
+  const SEZ = prop ? Object.keys(FOTO) : ['adesso', 'situazioni', 'trucchi'];
+  const sez = SEZ.indexOf(sez0) >= 0 ? sez0 : (SEZ.indexOf(LS.get('rj.foto', '')) >= 0 ? LS.get('rj.foto') : 'adesso');
   LS.set('rj.foto', sez);
-  let h = '<div class="sotto">' + Object.keys(FOTO).map((k) => '<a href="#foto/' + k + '"' + (k === sez ? ' class="qui" aria-current="true"' : '') + '>' + esc(FOTO[k]) + '</a>').join('') + '</div>';
+  let h = '<div class="sotto">' + SEZ.map((k) => '<a href="#foto/' + k + '"' + (k === sez ? ' class="qui" aria-current="true"' : '') + '>' + esc(FOTO[k]) + '</a>').join('') + '</div>';
   if (sez === 'adesso') h += vistaAdesso(argT);
   else if (sez === 'situazioni') {
+    if (!prop) h += '<p class="tenue" style="margin-bottom:12px">Consigli per le situazioni di luce del viaggio, validi con qualunque fotocamera o telefono.</p>';
     h += '<div class="pannello"><ul class="schede-foto">' + fotoDi('situazione').map((v) => { const r = v.ricetta && ricettaPerChiave(v.ricetta); return '<li><a href="#foto/s/' + esc(v.id) + '"><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.sotto || '') + (r ? '<br><span class="slot" style="margin-top:6px">' + esc(r.slot) + '</span>' + esc(r.titolo) : '') + '</p>' + ICO.freccia + '</a></li>'; }).join('') + '</ul></div>';
   } else if (sez === 'ricette') {
     h += '<p class="tenue" style="margin-bottom:12px">Le sette ricette salvate in fotocamera, con l\'uso consigliato per questo viaggio.</p><div class="pannello"><ul class="schede-foto">' + fotoDi('ricetta').map((v) => '<li><a href="#foto/r/' + esc(v.id) + '"><h3><span class="slot">' + esc(v.slot) + '</span>' + esc(v.titolo) + '</h3><p>' + esc(v.quando || '') + '</p>' + ICO.freccia + '</a></li>').join('') + '</ul></div>';

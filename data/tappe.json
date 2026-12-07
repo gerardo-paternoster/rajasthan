@@ -9921,5 +9921,1258 @@
    "b-ajmer-pushkar-l-highway-king": "b-kishangarh-l-highway-king"
   }
  },
- "programma5dic": true
+ "programma5dic": true,
+ "fotografia": [
+  {
+   "id": "f-sit-oro",
+   "tipo": "situazione",
+   "ord": 10,
+   "titolo": "Pietra in luce calda",
+   "sotto": "Forti, haveli e mura con il sole basso",
+   "perche": "L'arenaria gialla e rossa dà il meglio con il sole basso e di lato: colore caldo e ombre dentro gli intagli. Nel programma: Mandawa al tramonto del 21, il forte di Bikaner il 22, Bada Bagh il 23, Mandore il 25, Nahargarh il 2 gennaio.",
+   "passi": [
+    [
+     "Mettiti con il sole di lato rispetto al muro.",
+     "La luce laterale scava gli intagli e dà volume; quella alle spalle appiattisce tutto."
+    ],
+    [
+     "Il colore migliore arriva negli ultimi venti minuti prima del tramonto: resta fino alla fine.",
+     "La pietra passa dal giallo all'arancio e poi al rosa in pochi minuti."
+    ],
+    [
+     "Se la pietra al sole diventa bianca, scurisci un po'. Sul telefono tocca il punto più chiaro e abbassa il cursore della luminosità.",
+     "Le parti bruciate non si recuperano; le ombre un po' sì."
+    ],
+    [
+     "Lascia entrare una persona, piccola, nell'inquadratura.",
+     "Dà la scala: senza, un bastione alto trenta metri sembra un muretto."
+    ]
+   ],
+   "errori": [
+    "Fotografare il forte intero a mezzogiorno: tienilo per quando il sole è basso.",
+    "Orizzonte storto sui bastioni: accendi la griglia."
+   ],
+   "fasi": [
+    "oro"
+   ],
+   "meteo": [
+    "sereno"
+   ],
+   "dove": [
+    "mandawa",
+    "bikaner",
+    "bada-bagh",
+    "jaisalmer",
+    "jodhpur",
+    "kumbhalgarh",
+    "chittorgarh",
+    "jaipur"
+   ],
+   "prio": 10
+  },
+  {
+   "id": "f-sit-foschia",
+   "tipo": "situazione",
+   "ord": 20,
+   "titolo": "Foschia, nebbia e smog",
+   "sotto": "Le mattine al nord, Agra, il Taj velato",
+   "perche": "In questa stagione le mattine possono essere velate, soprattutto ad Agra e nello Shekhawati. La foschia toglie colore ma crea piani: vicino scuro, lontano chiaro. La foto riesce se c'è un primo piano deciso e se la tieni più chiara del normale.",
+   "passi": [
+    [
+     "Cerca un primo piano scuro: una persona, un albero, una barca, un arco.",
+     "Senza un elemento scuro vicino la foto è solo grigio."
+    ],
+    [
+     "Componi a strati: vicino scuro, medio grigio, lontano chiaro.",
+     "È la foschia stessa a creare i piani: sfruttala invece di combatterla."
+    ],
+    [
+     "Schiarisci: la nebbia deve uscire chiara, non grigia. Sul telefono alza un po' il cursore della luminosità.",
+     "Fotocamere e telefoni scuriscono le scene chiare: va corretto a mano."
+    ],
+    [
+     "Se il colore è spento, prova il bianco e nero.",
+     "Con così poco colore contano solo le forme."
+    ],
+    [
+     "Al Taj, il 4 gennaio, la visita finisce alle 9: se la nebbia si apre, gli ultimi minuti sono i migliori.",
+     "Spesso la foschia si alza tra le 9 e le 10."
+    ]
+   ],
+   "errori": [
+    "Lasciare l'esposizione normale: tutte le foto escono grigie.",
+    "Lente appannata scendendo dal pulmino caldo: asciugala con un panno prima di scattare."
+   ],
+   "fasi": [
+    "alba",
+    "oro",
+    "giorno"
+   ],
+   "meteo": [
+    "foschia"
+   ],
+   "dove": [
+    "agra",
+    "mandawa",
+    "bikaner",
+    "jaipur"
+   ],
+   "prio": 20
+  },
+  {
+   "id": "f-sit-controluce",
+   "tipo": "situazione",
+   "ord": 30,
+   "titolo": "Controluce e sagome",
+   "sotto": "Dune, cenotafi, la barca sul Pichola, il Taj da Mehtab Bagh",
+   "perche": "Con il sole davanti a te il cielo si colora e i soggetti diventano sagome nere. Funziona quando le forme sono pulite e separate: un cammello di profilo, una barca, una cupola.",
+   "passi": [
+    [
+     "Abbassati finché la sagoma si staglia contro il cielo e non contro le dune o gli edifici.",
+     "Una sagoma funziona solo su uno sfondo chiaro e pulito."
+    ],
+    [
+     "Esponi per il cielo: sul telefono tocca il cielo vicino al sole e la sagoma diventa nera.",
+     "Se esponi per il soggetto il cielo diventa bianco."
+    ],
+    [
+     "Scatta quando le figure sono separate e di profilo.",
+     "Due cammelli sovrapposti diventano una macchia; di profilo si riconoscono zampe e collo."
+    ],
+    [
+     "Nascondi il sole dietro il soggetto o tienilo sul bordo dell'inquadratura.",
+     "Così il cielo resta colorato senza un buco bianco."
+    ],
+    [
+     "Dopo il tramonto resta altri venti minuti.",
+     "Il cielo dà spesso i colori più intensi quando il sole è già sotto l'orizzonte."
+    ]
+   ],
+   "errori": [
+    "Esporre per il soggetto: il cielo diventa bianco e la sagoma grigia.",
+    "Fissare il sole a lungo nel mirino o con lo zoom del telefono."
+   ],
+   "fasi": [
+    "oro",
+    "blu"
+   ],
+   "meteo": [
+    "sereno"
+   ],
+   "dove": [
+    "jaisalmer",
+    "bada-bagh",
+    "udaipur",
+    "agra",
+    "bundi"
+   ],
+   "prio": 15
+  },
+  {
+   "id": "f-sit-interni",
+   "tipo": "situazione",
+   "ord": 40,
+   "titolo": "Interni bui",
+   "sotto": "Templi, palazzi e haveli",
+   "perche": "Dentro la luce è poca e arriva da finestre e grate: le foto belle nascono dove quella luce cade. Utile a ogni ora e quando fuori il sole è troppo duro: Karni Mata, Junagarh, Ranakpur, il City Palace di Udaipur, la Chitrashala di Bundi.",
+   "passi": [
+    [
+     "Appoggiati a una colonna o a uno stipite e scatta mentre espiri.",
+     "Guadagni nitidezza senza alzare la sensibilità."
+    ],
+    [
+     "Fotografa dove cade la luce delle finestre a grata.",
+     "Un raggio su un pavimento o su una colonna fa la foto; il resto può restare in ombra."
+    ],
+    [
+     "Sul telefono la modalità notte aiuta: tienilo fermo finché ha finito.",
+     "Unisce più scatti: se ti muovi, esce impastata."
+    ],
+    [
+     "A Ranakpur alza lo sguardo: colonne e cupole dal basso.",
+     "Il soffitto intagliato è il soggetto più forte del tempio."
+    ],
+    [
+     "Prima di scattare guarda i cartelli e chiedi.",
+     "In molti templi le statue nel santuario non si fotografano; a volte serve un biglietto per la fotocamera."
+    ]
+   ],
+   "errori": [
+    "Flash in un tempio: vietato quasi ovunque, e appiattisce gli intagli.",
+    "Finestre e sala buia nella stessa foto: le finestre bruciano. Scegli tu se mostrare la sala o la vista fuori."
+   ],
+   "fasi": [
+    "alba",
+    "oro",
+    "giorno",
+    "mezzogiorno",
+    "blu"
+   ],
+   "meteo": [],
+   "dove": [
+    "deshnok",
+    "bikaner",
+    "mandawa",
+    "ranakpur",
+    "udaipur",
+    "bundi",
+    "jaipur"
+   ],
+   "prio": 50
+  },
+  {
+   "id": "f-sit-marmo",
+   "tipo": "situazione",
+   "ord": 50,
+   "titolo": "Marmo bianco",
+   "sotto": "Taj Mahal, Jaswant Thada, Snow Yard di Kishangarh",
+   "perche": "Il bianco inganna l'esposimetro di ogni fotocamera e telefono, che lo rende grigio. Tenendo la foto più chiara torna bianco, con il dettaglio degli intarsi.",
+   "passi": [
+    [
+     "Schiarisci finché il marmo è bianco ma ha ancora dettaglio.",
+     "Sul telefono alza il cursore della luminosità; se compaiono zone senza nessun disegno, hai esagerato."
+    ],
+    [
+     "Al Taj, dalla vasca centrale fai la foto classica con la griglia accesa.",
+     "È perfettamente simmetrico: un grado storto si vede subito."
+    ],
+    [
+     "Poi esci dall'asse: incornicia il Taj negli archi della moschea laterale.",
+     "La cornice scura dà profondità ed è meno vista."
+    ],
+    [
+     "Aspetta un colore: un sari, un turbante contro il bianco.",
+     "Un punto di colore dà vita a una foto tutta bianca."
+    ],
+    [
+     "Allo Snow Yard tieni nell'inquadratura una persona o un camion.",
+     "Senza un riferimento sembra neve e non si capisce la scala."
+    ]
+   ],
+   "errori": [
+    "Esposizione normale: il marmo esce grigio.",
+    "Esagerare: intere superfici bianche senza dettaglio."
+   ],
+   "fasi": [
+    "alba",
+    "oro",
+    "giorno",
+    "mezzogiorno"
+   ],
+   "meteo": [
+    "sereno"
+   ],
+   "dove": [
+    "agra",
+    "jodhpur",
+    "kishangarh",
+    "fatehpur-sikri",
+    "ranakpur"
+   ],
+   "prio": 30
+  },
+  {
+   "id": "f-sit-strada",
+   "tipo": "situazione",
+   "ord": 60,
+   "titolo": "Mercati e strada",
+   "sotto": "Città blu, mercato Sardar, bazar di Jaipur, vicoli di Jaisalmer",
+   "perche": "Nella strada la foto dura un attimo: scegli prima lo sfondo, il soggetto arriva da solo. Tieni la fotocamera o il telefono già acceso e pronto.",
+   "passi": [
+    [
+     "Scegli prima lo sfondo: una porta colorata, un muro blu, una bottega. Poi aspetta che qualcuno ci passi.",
+     "La foto riesce quando sfondo e persona si incontrano."
+    ],
+    [
+     "Resta a due o tre metri.",
+     "Più lontano le persone diventano piccole; più vicino serve il loro permesso."
+    ],
+    [
+     "Quando una scena funziona, scatta cinque o dieci volte (sul telefono tieni premuto per la raffica).",
+     "Tra gesti, sguardi e passanti, una sola sarà quella giusta."
+    ],
+    [
+     "Se qualcuno ti guarda, sorridi e mostragli la foto.",
+     "Di solito apre una conversazione, e spesso un ritratto."
+    ]
+   ],
+   "errori": [
+    "Inseguire i soggetti: la composizione si perde. Meglio fermarsi davanti a uno sfondo.",
+    "Risciò e moto mossi: servono tempi veloci, o la raffica."
+   ],
+   "fasi": [
+    "oro",
+    "giorno",
+    "mezzogiorno"
+   ],
+   "meteo": [],
+   "dove": [
+    "jodhpur",
+    "jaipur",
+    "bikaner",
+    "jaisalmer",
+    "mandawa",
+    "pushkar",
+    "udaipur"
+   ],
+   "prio": 40
+  },
+  {
+   "id": "f-sit-ritratti",
+   "tipo": "situazione",
+   "ord": 70,
+   "titolo": "Ritratti, con rispetto",
+   "sotto": "Persone incontrate lungo il viaggio, Shilpgram",
+   "perche": "Il ritratto riesce con luce morbida sul volto e sfondo pulito. Il cielo coperto e l'ombra aperta danno la luce migliore; il sole diretto sul viso quasi mai.",
+   "passi": [
+    [
+     "Chiedi sempre: basta un gesto verso la fotocamera e un sorriso.",
+     "Il permesso cambia l'espressione: la foto diventa un incontro."
+    ],
+    [
+     "Sposta la persona in ombra aperta: la soglia di una porta, il lato in ombra di un muro.",
+     "La luce morbida toglie le ombre dure sotto gli occhi."
+    ],
+    [
+     "Metti a fuoco sull'occhio più vicino e scatta tre volte.",
+     "Con lo sfondo sfocato basta un piccolo movimento per perdere il fuoco. Sul telefono va bene la modalità ritratto."
+    ],
+    [
+     "Mostra la foto e ringrazia.",
+     "Se ti chiedono una mancia per la foto, decidi prima di scattare."
+    ]
+   ],
+   "errori": [
+    "Sole in faccia: occhi stretti e ombre nette.",
+    "Sfondo affollato dietro la testa: spostati di un passo per pulirlo."
+   ],
+   "fasi": [
+    "oro",
+    "giorno",
+    "mezzogiorno"
+   ],
+   "meteo": [],
+   "dove": [
+    "mandawa",
+    "jaisalmer",
+    "jodhpur",
+    "udaipur",
+    "pushkar",
+    "jaipur"
+   ],
+   "prio": 45
+  },
+  {
+   "id": "f-sit-notte",
+   "tipo": "situazione",
+   "ord": 80,
+   "titolo": "Sera e notte",
+   "sotto": "Ora blu, città illuminate, spettacoli, templi",
+   "perche": "La sera ha due momenti: l'ora blu, i venti minuti dopo il tramonto in cui cielo e luci si equilibrano, e la notte vera, in cui contano le luci calde. Nel programma: la torre dell'orologio a Jodhpur, il Pichola e il Dharohar a Udaipur, il lago di Pushkar, i bazar di Jaipur, il Prem Mandir.",
+   "passi": [
+    [
+     "Nei venti minuti dopo il tramonto fotografa città, palazzi e laghi illuminati.",
+     "Il cielo è ancora blu e le luci accese: è il momento più bello della sera."
+    ],
+    [
+     "Davanti a fuochi e lampade esponi per le parti illuminate.",
+     "Lo sfondo può andare nel nero: è la sua atmosfera."
+    ],
+    [
+     "Per le danze: un tempo veloce ferma il gesto, uno lento fa girare le gonne in una scia.",
+     "Sono due foto diverse, belle tutte e due. Sul telefono la seconda si fa con la foto animata e l'effetto lunga esposizione."
+    ],
+    [
+     "Appoggia fotocamera o telefono a un muretto e usa l'autoscatto.",
+     "Il dito sul pulsante basta a muovere la foto."
+    ],
+    [
+     "Tieni una batteria o un powerbank nella tasca interna.",
+     "Il freddo della notte scarica le batterie in fretta."
+    ]
+   ],
+   "errori": [
+    "Esporre per il cielo nero: le luci bruciano e la foto è piatta.",
+    "Aspettare il buio completo per la città: il cielo diventa nero e senza dettaglio."
+   ],
+   "fasi": [
+    "blu",
+    "notte"
+   ],
+   "meteo": [],
+   "dove": [
+    "jodhpur",
+    "udaipur",
+    "pushkar",
+    "jaipur",
+    "vrindavan",
+    "bikaner",
+    "jaisalmer"
+   ],
+   "prio": 20
+  },
+  {
+   "id": "f-sit-stelle",
+   "tipo": "situazione",
+   "ord": 90,
+   "titolo": "Notte nel deserto con la luna piena",
+   "sotto": "La cena sulle dune del 24 dicembre",
+   "perche": "La sera del 24 la luna è piena o quasi: sorge a est verso il tramonto e illumina le dune, mentre le stelle si vedono poco. È una notte per i paesaggi lunari e per le luci del campo, non per la Via Lattea.",
+   "passi": [
+    [
+     "Nell'ora blu cerca la luna bassa sopra le dune, a est, opposta al tramonto.",
+     "È l'unico momento in cui luna e paesaggio hanno una luce simile."
+    ],
+    [
+     "Più tardi fotografa le dune illuminate dalla luna, con la fotocamera o il telefono appoggiati.",
+     "Con qualche secondo di posa le dune sembrano in pieno giorno, ma con il cielo scuro."
+    ],
+    [
+     "Allontanati di qualche decina di metri dalle luci del campo.",
+     "Anche una sola lampadina schiarisce il cielo e appiattisce le dune."
+    ],
+    [
+     "Davanti al fuoco e ai musicisti, esponi per i volti.",
+     "Il resto va nel nero, ed è giusto così."
+    ]
+   ],
+   "errori": [
+    "Cercare la Via Lattea: con la luna piena non si vede.",
+    "Fotografare la luna alta da sola: diventa un puntino bianco bruciato."
+   ],
+   "fasi": [
+    "blu",
+    "notte"
+   ],
+   "meteo": [],
+   "dove": [
+    "jaisalmer"
+   ],
+   "prio": 25,
+   "solo": [
+    "jaisalmer"
+   ]
+  },
+  {
+   "id": "f-sit-mezzogiorno",
+   "tipo": "situazione",
+   "ord": 100,
+   "titolo": "Sole duro di mezzogiorno",
+   "sotto": "Le ore centrali, quasi ogni giorno",
+   "perche": "A mezzogiorno i panorami vengono piatti, ma colori forti e ombre nette diventano il soggetto: porte dipinte, tessuti, spezie, grate, intagli. È anche il momento per gli interni.",
+   "passi": [
+    [
+     "Lascia i panorami e cerca i colori: porte dipinte, tessuti, mucchi di spezie, muri blu.",
+     "Con il sole alto i colori sono saturi e i dettagli nitidi."
+    ],
+    [
+     "Usa le ombre nette come forme: archi, grate, persone che passano dal sole all'ombra.",
+     "Il contrasto forte diventa grafica."
+    ],
+    [
+     "Per le persone cerca l'ombra aperta.",
+     "Il sole a picco fa occhi scuri e fronte bruciata."
+    ],
+    [
+     "Quando il contrasto è estremo, prova il bianco e nero.",
+     "Senza colore il contrasto diventa un pregio."
+    ]
+   ],
+   "errori": [
+    "Fotografare il forte intero a mezzogiorno: tienilo per il sole basso.",
+    "Esporre per le ombre: il cielo e la pietra bruciano."
+   ],
+   "fasi": [
+    "mezzogiorno",
+    "giorno"
+   ],
+   "meteo": [
+    "sereno"
+   ],
+   "dove": [
+    "deshnok",
+    "pokhran",
+    "jaisalmer",
+    "osian",
+    "jodhpur",
+    "nagda",
+    "chittorgarh",
+    "jaipur",
+    "fatehpur-sikri",
+    "agra"
+   ],
+   "prio": 35
+  },
+  {
+   "id": "f-sit-baori",
+   "tipo": "situazione",
+   "ord": 110,
+   "titolo": "Pozzi a gradini",
+   "sotto": "Toorji ka Jhalra, Raniji ki Baori, Panna Meena, Chand Baori",
+   "perche": "Nel programma ci sono quattro pozzi a gradini. Sono geometria pura: la foto riesce se l'inquadratura è dritta e se il sole di lato disegna i gradini con le ombre.",
+   "passi": [
+    [
+     "Mettiti al centro di un lato e tieni la fotocamera dritta, con la griglia accesa.",
+     "I gradini sono linee: un grado storto si vede subito."
+    ],
+    [
+     "Cerca il sole di lato: metà dei gradini in luce, metà in ombra.",
+     "Le ombre fanno il disegno; con luce piatta il pozzo diventa un muro."
+    ],
+    [
+     "Fai una foto dall'alto e una scendendo qualche gradino, dove è permesso.",
+     "Dall'alto la geometria, da dentro la profondità."
+    ],
+    [
+     "Una persona sui gradini dà la scala.",
+     "Senza, non si capisce quanto è profondo."
+    ]
+   ],
+   "errori": [
+    "Esporre per il fondo in ombra quando la parte alta è al sole: il cielo e i bordi bruciano. A Raniji, alle 17, scegli la parte in luce.",
+    "Inquadrare storto per metterci tutto: meglio una parte dritta che tutto in diagonale."
+   ],
+   "fasi": [
+    "oro",
+    "giorno",
+    "mezzogiorno"
+   ],
+   "meteo": [],
+   "dove": [
+    "jodhpur",
+    "bundi",
+    "jaipur",
+    "abhaneri"
+   ],
+   "prio": 30
+  },
+  {
+   "id": "f-sit-animali",
+   "tipo": "situazione",
+   "ord": 120,
+   "titolo": "Animali",
+   "sotto": "Gru di Khichan, topi di Karni Mata, cammelli, scimmie di Galta Ji",
+   "perche": "Gli animali del viaggio sono quasi tutti vicini, tranne le gru di Khichan. Con un obiettivo fisso o con il telefono le gru lontane diventano puntini: meglio raccontare lo stormo e il villaggio che il singolo uccello.",
+   "passi": [
+    [
+     "A Khichan fotografa lo stormo intero contro il cielo o la scena con la gente del villaggio.",
+     "Il singolo uccello è troppo lontano senza un teleobiettivo; lo zoom del telefono oltre il 2x impasta i dettagli."
+    ],
+    [
+     "A Karni Mata abbassati all'altezza dei topi, con la fotocamera e non con le mani a terra.",
+     "Dal basso diventano protagonisti; dall'alto sono macchie sul pavimento."
+    ],
+    [
+     "Con i cammelli cerca il profilo, la testa contro il cielo o le dune.",
+     "Il muso dal basso viene deformato e buffo, se è quello che vuoi."
+    ],
+    [
+     "A Galta Ji tieni la borsa chiusa e niente cibo in mano.",
+     "Le scimmie strappano tutto quello che sembra mangiabile, compreso il telefono."
+    ]
+   ],
+   "errori": [
+    "Zoomare al massimo sul telefono: viene una foto impastata. Avvicinati o allarga.",
+    "Inseguire un animale: aspetta che venga nella tua inquadratura."
+   ],
+   "fasi": [
+    "alba",
+    "oro",
+    "giorno",
+    "mezzogiorno"
+   ],
+   "meteo": [],
+   "dove": [
+    "khichan",
+    "deshnok",
+    "jaisalmer",
+    "jaipur"
+   ],
+   "prio": 40
+  },
+  {
+   "id": "f-sc2-01",
+   "tipo": "scatto",
+   "ord": 2010,
+   "tappa": "mandawa",
+   "titolo": "Facciate dipinte",
+   "dove": "Haveli di Mandawa, 21 dicembre dalle 16",
+   "fase": "giorno",
+   "consiglio": "Gli affreschi rendono meglio in ombra: luce morbida, colori senza riflessi. Avvicinati ai dettagli: elefanti, treni, figure.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-02",
+   "tipo": "scatto",
+   "ord": 2020,
+   "tappa": "mandawa",
+   "titolo": "Tetti al tramonto",
+   "dove": "Terrazza del castello o di una haveli, verso le 17:15",
+   "fase": "oro",
+   "consiglio": "Dai tetti la cittadina diventa un mosaico di cupolette e terrazze. Tieni il sole di lato.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-03",
+   "tipo": "scatto",
+   "ord": 2030,
+   "tappa": "mandawa",
+   "titolo": "Passeggiata all'alba",
+   "dove": "Vie di Mandawa, 22 dicembre dalle 6:30",
+   "fase": "alba",
+   "consiglio": "Si parte col buio: strade vuote, botteghe che aprono, chai e spesso foschia. Le facciate prendono il sole solo dopo le 7:20: prima cerca le luci delle botteghe e i fuochi.",
+   "sit": "f-sit-foschia"
+  },
+  {
+   "id": "f-sc2-04",
+   "tipo": "scatto",
+   "ord": 2040,
+   "tappa": "deshnok",
+   "titolo": "Karni Mata",
+   "dove": "Tempio di Deshnok, verso mezzogiorno",
+   "fase": "mezzogiorno",
+   "consiglio": "Si entra scalzi. Il portale di marmo e le porte d'argento al sole di mezzogiorno; dentro, i topi sacri all'altezza del pavimento.",
+   "sit": "f-sit-animali"
+  },
+  {
+   "id": "f-sc2-05",
+   "tipo": "scatto",
+   "ord": 2050,
+   "tappa": "bikaner",
+   "titolo": "Junagarh, sale dipinte",
+   "dove": "Interni del forte, dalle 15",
+   "fase": "giorno",
+   "consiglio": "Rosso, oro e specchi: cerca la luce delle finestre e appoggiati alle colonne. Mettiti al centro delle sale per la simmetria.",
+   "sit": "f-sit-interni"
+  },
+  {
+   "id": "f-sc2-06",
+   "tipo": "scatto",
+   "ord": 2060,
+   "tappa": "bikaner",
+   "titolo": "Il forte dall'esterno",
+   "dove": "Mura e fossato di Junagarh, dalle 16:30",
+   "fase": "oro",
+   "consiglio": "L'arenaria rossa con il sole basso: inquadra i bastioni in diagonale e lascia una persona piccola davanti alle mura.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-07",
+   "tipo": "scatto",
+   "ord": 2070,
+   "tappa": "bikaner",
+   "titolo": "Old Bikaner di sera",
+   "dove": "Vicoli della città vecchia, dalle 18",
+   "fase": "notte",
+   "consiglio": "Haveli di arenaria rossa al buio, con le luci delle botteghe: foto d'atmosfera. Appoggiati per non avere il mosso.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-sc2-08",
+   "tipo": "scatto",
+   "ord": 2080,
+   "tappa": "kolayat",
+   "titolo": "Ghat di Kolayat al mattino",
+   "dove": "Lago e templi, verso le 8:30",
+   "fase": "oro",
+   "consiglio": "La luce è ancora bassa: templi e gradini si riflettono sull'acqua ferma. Fotografa il lago e i templi, non chi fa il bagno.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-09",
+   "tipo": "scatto",
+   "ord": 2090,
+   "tappa": "khichan",
+   "titolo": "Le gru demoiselle",
+   "dove": "Area dove le nutrono, verso le 11:30",
+   "fase": "giorno",
+   "consiglio": "Le gru mangiano soprattutto al mattino: a fine mattinata potrebbero essere già sulle pozze fuori paese. Racconta lo stormo e il villaggio, non il singolo uccello.",
+   "sit": "f-sit-animali"
+  },
+  {
+   "id": "f-sc2-10",
+   "tipo": "scatto",
+   "ord": 2100,
+   "tappa": "pokhran",
+   "titolo": "Forte di Pokhran",
+   "dove": "Cortili e terrazze, verso le 13",
+   "fase": "mezzogiorno",
+   "consiglio": "Arenaria rossa con il sole a picco: dettagli, porte, grate. Il panorama dalle terrazze viene piatto.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-11",
+   "tipo": "scatto",
+   "ord": 2110,
+   "tappa": "bada-bagh",
+   "titolo": "Cenotafi al tramonto",
+   "dove": "Bada Bagh, dalle 16:30",
+   "fase": "oro",
+   "consiglio": "I chhatri in fila sulla collina, con le pale eoliche dietro. Prima con il sole alle spalle per il colore, poi in controluce con le cupole in sagoma.",
+   "sit": "f-sit-controluce"
+  },
+  {
+   "id": "f-sc2-12",
+   "tipo": "scatto",
+   "ord": 2120,
+   "tappa": "jaisalmer",
+   "titolo": "Dentro il forte",
+   "dove": "Vicoli e mura, dalle 8:30",
+   "fase": "oro",
+   "consiglio": "Fino alle 9 la luce è ancora morbida: porte, finestre e la città sotto dalle mura. Più tardi lavora nei vicoli in ombra.",
+   "sit": "f-sit-strada"
+  },
+  {
+   "id": "f-sc2-13",
+   "tipo": "scatto",
+   "ord": 2130,
+   "tappa": "jaisalmer",
+   "titolo": "Patwon e Nathmal ki Haveli",
+   "dove": "Facciate intagliate, tra le 11:30 e le 13",
+   "fase": "mezzogiorno",
+   "consiglio": "Le facciate traforate in ombra di vicolo rendono meglio dei dettagli al sole. Alza la fotocamera e inquadra una sola finestra.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-14",
+   "tipo": "scatto",
+   "ord": 2140,
+   "tappa": "jaisalmer",
+   "titolo": "Lago Gadisar",
+   "dove": "Rive e Tilon ki Pol, all'ora di pranzo",
+   "fase": "mezzogiorno",
+   "consiglio": "A mezzogiorno il riflesso è duro: usa l'arco della porta come cornice scura e cerca i chhatri contro il cielo.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-15",
+   "tipo": "scatto",
+   "ord": 2150,
+   "tappa": "jaisalmer",
+   "titolo": "Dune e cammelli",
+   "dove": "Dune del Thar, dalle 16",
+   "fase": "oro",
+   "consiglio": "Abbassati e metti i cammelli contro il cielo, in controluce. Il tramonto è alle 17:46: resta per i colori dopo.",
+   "sit": "f-sit-controluce"
+  },
+  {
+   "id": "f-sc2-16",
+   "tipo": "scatto",
+   "ord": 2160,
+   "tappa": "jaisalmer",
+   "titolo": "Luna piena sulle dune",
+   "dove": "Cena nel deserto, dalle 18:30",
+   "fase": "blu",
+   "consiglio": "La luna sorge a est verso il tramonto: nell'ora blu cercala bassa sopra le dune. Poi fuoco, musicisti e dune illuminate dalla luna.",
+   "sit": "f-sit-stelle"
+  },
+  {
+   "id": "f-sc2-17",
+   "tipo": "scatto",
+   "ord": 2170,
+   "tappa": "osian",
+   "titolo": "Templi di Osian",
+   "dove": "Templi jainisti e indù, dalle 13:30",
+   "fase": "mezzogiorno",
+   "consiglio": "Intagli fitti su arenaria: cerca il lato dei templi dove il sole arriva di traverso e fotografa i dettagli.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-18",
+   "tipo": "scatto",
+   "ord": 2180,
+   "tappa": "jodhpur",
+   "titolo": "Mandore al tramonto",
+   "dove": "Cenotafi dei giardini, dalle 16:30",
+   "fase": "oro",
+   "consiglio": "Cenotafi di arenaria rossa con la luce bassa. Attenzione alle scimmie langur: belle da fotografare, meno da avvicinare.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-19",
+   "tipo": "scatto",
+   "ord": 2190,
+   "tappa": "jodhpur",
+   "titolo": "La città blu dai bastioni",
+   "dove": "Mura del Mehrangarh, dalle 8:30",
+   "fase": "oro",
+   "consiglio": "Al mattino il sole basso dà volume ai cubi delle case blu. Prima delle 10 la luce è migliore: comincia dalle mura.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-20",
+   "tipo": "scatto",
+   "ord": 2200,
+   "tappa": "jodhpur",
+   "titolo": "Jaswant Thada col forte dietro",
+   "dove": "Giardino del cenotafio, verso le 11:30",
+   "fase": "mezzogiorno",
+   "consiglio": "Il marmo bianco con il Mehrangarh sullo sfondo: schiarisci per tenerlo bianco.",
+   "sit": "f-sit-marmo"
+  },
+  {
+   "id": "f-sc2-21",
+   "tipo": "scatto",
+   "ord": 2210,
+   "tappa": "jodhpur",
+   "titolo": "Vicoli blu",
+   "dove": "Quartiere sotto il forte, dalle 14",
+   "fase": "giorno",
+   "consiglio": "Muro blu come sfondo, aspetta una persona con un colore caldo. Cerca i tratti in ombra.",
+   "sit": "f-sit-strada"
+  },
+  {
+   "id": "f-sc2-22",
+   "tipo": "scatto",
+   "ord": 2220,
+   "tappa": "jodhpur",
+   "titolo": "Toorji ka Jhalra",
+   "dove": "Pozzo a gradini, verso le 15:30",
+   "fase": "giorno",
+   "consiglio": "Il sole del pomeriggio è basso e di lato: metà gradini in luce, metà in ombra.",
+   "sit": "f-sit-baori"
+  },
+  {
+   "id": "f-sc2-23",
+   "tipo": "scatto",
+   "ord": 2230,
+   "tappa": "jodhpur",
+   "titolo": "Torre dell'orologio",
+   "dove": "Mercato Sardar e terrazze intorno, dalle 16:30",
+   "fase": "blu",
+   "consiglio": "Dal tramonto all'ora blu la torre si illumina; da una terrazza vedi insieme torre e forte illuminato.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-sc2-24",
+   "tipo": "scatto",
+   "ord": 2240,
+   "tappa": "ranakpur",
+   "titolo": "Foresta di colonne",
+   "dove": "Tempio di Adinath, dalle 13",
+   "fase": "giorno",
+   "consiglio": "Colonne in fuga e soffitti intagliati: alza lo sguardo e cerca la luce dalle aperture. Rispetta i divieti sulle statue.",
+   "sit": "f-sit-interni"
+  },
+  {
+   "id": "f-sc2-25",
+   "tipo": "scatto",
+   "ord": 2250,
+   "tappa": "kumbhalgarh",
+   "titolo": "Le mura sulle colline",
+   "dove": "Camminamenti della fortezza, dalle 9",
+   "fase": "giorno",
+   "consiglio": "Alle 9 il sole è ancora basso a sud-est: inquadra le mura in diagonale con le ombre lunghe. Prima delle 10 è meglio.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-26",
+   "tipo": "scatto",
+   "ord": 2260,
+   "tappa": "nagda",
+   "titolo": "Templi di Sas-Bahu",
+   "dove": "Intagli esterni, verso le 14",
+   "fase": "giorno",
+   "consiglio": "Pietra chiara con intagli fitti: cerca il lato dove il sole arriva di traverso.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-27",
+   "tipo": "scatto",
+   "ord": 2270,
+   "tappa": "udaipur",
+   "titolo": "Shilpgram Utsav",
+   "dove": "Fiera dell'artigianato, dalle 16",
+   "fase": "oro",
+   "consiglio": "Artigiani al lavoro, musicisti e danze nella luce bassa: ritratti, sempre chiedendo.",
+   "sit": "f-sit-ritratti"
+  },
+  {
+   "id": "f-sc2-28",
+   "tipo": "scatto",
+   "ord": 2280,
+   "tappa": "udaipur",
+   "titolo": "City Palace, cortili e mosaici",
+   "dove": "Dentro il palazzo, dalle 9:30",
+   "fase": "giorno",
+   "consiglio": "Mosaici di pavoni, vetri colorati, finestre sul lago: fotografa i dettagli dove entra la luce.",
+   "sit": "f-sit-interni"
+  },
+  {
+   "id": "f-sc2-29",
+   "tipo": "scatto",
+   "ord": 2290,
+   "tappa": "udaipur",
+   "titolo": "Il Pichola dalla barca",
+   "dove": "Giro in barca, dalle 16",
+   "fase": "oro",
+   "consiglio": "Il City Palace si accende di arancio, Jag Mandir in controluce, poi le luci nell'ora blu. La barca dondola: scatta più volte.",
+   "sit": "f-sit-controluce"
+  },
+  {
+   "id": "f-sc2-30",
+   "tipo": "scatto",
+   "ord": 2300,
+   "tappa": "udaipur",
+   "titolo": "Dharohar",
+   "dove": "Spettacolo di danze, dalle 18",
+   "fase": "notte",
+   "consiglio": "Luci di scena e costumi: tempo veloce per i gesti, lento per le gonne che girano. Verifica se serve un biglietto per fotografare.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-sc2-31",
+   "tipo": "scatto",
+   "ord": 2310,
+   "tappa": "chittorgarh",
+   "titolo": "Torre della Vittoria",
+   "dove": "Ai piedi della torre, verso le 10",
+   "fase": "giorno",
+   "consiglio": "Il sole è ancora basso a sud-est: il lato in luce mostra gli intagli. Una persona alla base dà la scala.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-32",
+   "tipo": "scatto",
+   "ord": 2320,
+   "tappa": "chittorgarh",
+   "titolo": "Palazzo di Padmini sull'acqua",
+   "dove": "Bordo della vasca",
+   "fase": "giorno",
+   "consiglio": "Il padiglione si riflette nell'acqua: griglia accesa e simmetria.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-33",
+   "tipo": "scatto",
+   "ord": 2330,
+   "tappa": "bundi",
+   "titolo": "Raniji ki Baori",
+   "dove": "Bordo del pozzo, verso le 17",
+   "fase": "oro",
+   "consiglio": "Alle 17 il sole illumina solo la parte alta: esponi per quella e lascia il fondo in ombra. Gli archi intagliati vengono bene in controluce.",
+   "sit": "f-sit-baori"
+  },
+  {
+   "id": "f-sc2-34",
+   "tipo": "scatto",
+   "ord": 2340,
+   "tappa": "bundi",
+   "titolo": "Garh Palace e Chitrashala",
+   "dove": "Sale dipinte e terrazze, dalle 9",
+   "fase": "giorno",
+   "consiglio": "Dipinti blu e verdi in sale poco illuminate: appoggiati. Dalle terrazze la città blu sotto, con la luce del mattino.",
+   "sit": "f-sit-interni"
+  },
+  {
+   "id": "f-sc2-35",
+   "tipo": "scatto",
+   "ord": 2350,
+   "tappa": "pushkar",
+   "titolo": "Il lago all'ora blu",
+   "dove": "Ghat del lago sacro, dalle 18",
+   "fase": "blu",
+   "consiglio": "Si arriva verso il tramonto: ghat e templi con le prime luci, la cerimonia serale. Fotografa il lago e l'atmosfera, non chi si bagna.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-sc2-36",
+   "tipo": "scatto",
+   "ord": 2360,
+   "tappa": "kishangarh",
+   "titolo": "Snow Yard",
+   "dove": "Discarica di polvere di marmo, verso le 9:15",
+   "fase": "giorno",
+   "consiglio": "Un paesaggio bianco che sembra neve: schiarisci la foto e tieni nell'inquadratura una persona o un camion per la scala.",
+   "sit": "f-sit-marmo"
+  },
+  {
+   "id": "f-sc2-37",
+   "tipo": "scatto",
+   "ord": 2370,
+   "tappa": "jaipur",
+   "titolo": "Galta Ji",
+   "dove": "Tempio delle scimmie, verso le 12:30",
+   "fase": "mezzogiorno",
+   "consiglio": "Vasche e templi nella gola, scimmie ovunque: borsa chiusa, niente cibo in mano.",
+   "sit": "f-sit-animali"
+  },
+  {
+   "id": "f-sc2-38",
+   "tipo": "scatto",
+   "ord": 2380,
+   "tappa": "jaipur",
+   "titolo": "Hawa Mahal",
+   "dove": "Dalle terrazze dei caffè di fronte, verso le 15",
+   "fase": "giorno",
+   "consiglio": "La facciata guarda a est: nel pomeriggio è in ombra, con luce uniforme. Dall'alto, di fronte, eviti auto e fili.",
+   "sit": "f-sit-strada"
+  },
+  {
+   "id": "f-sc2-39",
+   "tipo": "scatto",
+   "ord": 2390,
+   "tappa": "jaipur",
+   "titolo": "Albert Hall",
+   "dove": "Dal viale davanti, dalle 16",
+   "fase": "blu",
+   "consiglio": "Di giorno è un museo, ma la foto è all'ora blu, quando si illumina. Se il programma lo permette, ripassa dopo il tramonto.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-sc2-40",
+   "tipo": "scatto",
+   "ord": 2400,
+   "tappa": "jaipur",
+   "titolo": "Bazar della città rosa",
+   "dove": "Bazar del centro, dalle 18",
+   "fase": "notte",
+   "consiglio": "Botteghe illuminate e folla: fermati davanti a una vetrina e aspetta chi passa.",
+   "sit": "f-sit-strada"
+  },
+  {
+   "id": "f-sc2-41",
+   "tipo": "scatto",
+   "ord": 2410,
+   "tappa": "jaipur",
+   "titolo": "Forte Amber",
+   "dove": "Cortili e lago Maota, dalle 9",
+   "fase": "oro",
+   "consiglio": "Al mattino la luce è morbida sulle mura gialle; dentro, la sala degli specchi brilla con poca luce.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-42",
+   "tipo": "scatto",
+   "ord": 2420,
+   "tappa": "jaipur",
+   "titolo": "Panna Meena ka Kund",
+   "dove": "Pozzo a gradini, verso le 11",
+   "fase": "giorno",
+   "consiglio": "Gradini incrociati con il sole alto di lato: inquadra dritto dal centro di un lato.",
+   "sit": "f-sit-baori"
+  },
+  {
+   "id": "f-sc2-43",
+   "tipo": "scatto",
+   "ord": 2430,
+   "tappa": "jaipur",
+   "titolo": "Jal Mahal",
+   "dove": "Dal lungolago, verso mezzogiorno",
+   "fase": "mezzogiorno",
+   "consiglio": "Luce piatta e spesso foschia: usa la balaustra o una barca come primo piano.",
+   "sit": "f-sit-foschia"
+  },
+  {
+   "id": "f-sc2-44",
+   "tipo": "scatto",
+   "ord": 2440,
+   "tappa": "jaipur",
+   "titolo": "Jantar Mantar",
+   "dove": "Tra gli strumenti, dalle 15:15",
+   "fase": "giorno",
+   "consiglio": "Il sole del pomeriggio fa ombre lunghe: forme geometriche, scale e linee.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-45",
+   "tipo": "scatto",
+   "ord": 2450,
+   "tappa": "jaipur",
+   "titolo": "Tramonto da Nahargarh",
+   "dove": "Terrazze del forte, dalle 16:15",
+   "fase": "oro",
+   "consiglio": "Jaipur sotto, il sole alle spalle: luce calda sulla città, poi le luci nell'ora blu.",
+   "sit": "f-sit-oro"
+  },
+  {
+   "id": "f-sc2-46",
+   "tipo": "scatto",
+   "ord": 2460,
+   "tappa": "abhaneri",
+   "titolo": "Chand Baori",
+   "dove": "Bordo del pozzo, verso le 10",
+   "fase": "giorno",
+   "consiglio": "Triangoli di gradini all'infinito: inquadra dritto, con il sole di lato per le ombre.",
+   "sit": "f-sit-baori"
+  },
+  {
+   "id": "f-sc2-47",
+   "tipo": "scatto",
+   "ord": 2470,
+   "tappa": "fatehpur-sikri",
+   "titolo": "Buland Darwaza dal basso",
+   "dove": "Scalinata della porta, dalle 13:30",
+   "fase": "giorno",
+   "consiglio": "Mettiti vicino e inquadra dal basso, con persone sui gradini per la scala.",
+   "sit": "f-sit-mezzogiorno"
+  },
+  {
+   "id": "f-sc2-48",
+   "tipo": "scatto",
+   "ord": 2480,
+   "tappa": "fatehpur-sikri",
+   "titolo": "Grate di Salim Chishti",
+   "dove": "Cortile della moschea",
+   "fase": "giorno",
+   "consiglio": "Il marmo traforato contro l'arenaria rossa: avvicinati alle grate e schiarisci per il bianco.",
+   "sit": "f-sit-marmo"
+  },
+  {
+   "id": "f-sc2-49",
+   "tipo": "scatto",
+   "ord": 2490,
+   "tappa": "agra",
+   "titolo": "Il Taj da Mehtab Bagh",
+   "dove": "Giardino sull'altra riva, dalle 17",
+   "fase": "oro",
+   "consiglio": "Dall'altra parte del fiume il Taj si colora al tramonto, senza la folla. Il giardino chiude al tramonto.",
+   "sit": "f-sit-controluce"
+  },
+  {
+   "id": "f-sc2-50",
+   "tipo": "scatto",
+   "ord": 2500,
+   "tappa": "agra",
+   "titolo": "Taj Mahal all'alba",
+   "dove": "Dall'ingresso alla vasca centrale, dalle 6:30",
+   "fase": "alba",
+   "consiglio": "Luce morbida, poca gente, marmo che passa dal grigio al rosa. Se c'è foschia, cerca un primo piano scuro.",
+   "sit": "f-sit-marmo"
+  },
+  {
+   "id": "f-sc2-51",
+   "tipo": "scatto",
+   "ord": 2510,
+   "tappa": "agra",
+   "titolo": "Il Taj dal Forte di Agra",
+   "dove": "Logge del forte verso il fiume, dalle 10",
+   "fase": "giorno",
+   "consiglio": "Incornicia il Taj lontano negli archi di marmo del forte; con la foschia esce chiaro e velato.",
+   "sit": "f-sit-foschia"
+  },
+  {
+   "id": "f-sc2-52",
+   "tipo": "scatto",
+   "ord": 2520,
+   "tappa": "vrindavan",
+   "titolo": "Prem Mandir illuminato",
+   "dove": "Giardini del tempio, dalle 18:15",
+   "fase": "notte",
+   "consiglio": "Le luci cambiano colore ogni pochi minuti: tieni la stessa inquadratura e scatta a ogni cambio.",
+   "sit": "f-sit-notte"
+  },
+  {
+   "id": "f-tr2-luce",
+   "tipo": "trucco",
+   "ord": 600,
+   "gruppo": "Trucchi",
+   "titolo": "Guarda prima la luce",
+   "testo": "Nel programma, la colonna a destra segna alba, ore d'oro e ora blu di ogni giorno: tocca un blocco per gli orari. Le foto migliori sono quasi tutte lì."
+  },
+  {
+   "id": "f-tr2-polvere",
+   "tipo": "trucco",
+   "ord": 610,
+   "gruppo": "Trucchi",
+   "titolo": "Polvere e sabbia",
+   "testo": "Sulle dune non cambiare scheda né obiettivo. Tieni fotocamera e telefono in un sacchetto quando non scatti e non appoggiarli sulla sabbia."
+  },
+  {
+   "id": "f-tr2-lente",
+   "tipo": "trucco",
+   "ord": 620,
+   "gruppo": "Trucchi",
+   "titolo": "Pulisci l'obiettivo",
+   "testo": "Polvere e smog velano le foto senza che te ne accorga, soprattutto sul telefono. Un panno in microfibra in tasca, e una passata prima di ogni visita."
+  },
+  {
+   "id": "f-tr2-condensa",
+   "tipo": "trucco",
+   "ord": 630,
+   "gruppo": "Trucchi",
+   "titolo": "Dal caldo al freddo",
+   "testo": "Passando dal pulmino caldo all'aria fredda del mattino la lente si appanna: tira fuori la fotocamera qualche minuto prima."
+  },
+  {
+   "id": "f-tr2-batterie",
+   "tipo": "trucco",
+   "ord": 640,
+   "gruppo": "Trucchi",
+   "titolo": "Batterie e freddo",
+   "testo": "Le notti a pochi gradi scaricano le batterie: tienile, e il telefono, nella tasca interna. Carica tutto ogni sera."
+  },
+  {
+   "id": "f-tr2-copia",
+   "tipo": "trucco",
+   "ord": 650,
+   "gruppo": "Trucchi",
+   "titolo": "Copia le foto ogni sera",
+   "testo": "Fai un backup delle migliori (sul telefono o nel cloud quando c'è rete). Una scheda persa o un telefono rotto non devono portarsi via il viaggio."
+  },
+  {
+   "id": "f-rg2-generale",
+   "tipo": "regola",
+   "ord": 800,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Templi in generale",
+   "testo": "Chiedi prima e guarda i cartelli: spesso il santuario non si fotografa, a volte serve un biglietto per la fotocamera o per il telefono. Si entra scalzi."
+  },
+  {
+   "id": "f-rg2-karni",
+   "tipo": "regola",
+   "ord": 810,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Karni Mata a Deshnok",
+   "testo": "Fotografare è consentito; si entra scalzi."
+  },
+  {
+   "id": "f-rg2-ranakpur",
+   "tipo": "regola",
+   "ord": 820,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Ranakpur",
+   "testo": "Biglietto a parte per fotocamere e telefoni. Non si fotografano le statue delle divinità."
+  },
+  {
+   "id": "f-rg2-pushkar",
+   "tipo": "regola",
+   "ord": 830,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Ghat di Pushkar",
+   "testo": "Mai fotografare chi fa il bagno rituale. Attenzione a chi offre fiori per la puja e poi chiede soldi."
+  },
+  {
+   "id": "f-rg2-brahma",
+   "tipo": "regola",
+   "ord": 840,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Tempio di Brahma a Pushkar",
+   "testo": "Non si fotografa all'interno."
+  },
+  {
+   "id": "f-rg2-ajmer",
+   "tipo": "regola",
+   "ord": 850,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Dargah di Ajmer",
+   "testo": "Le fotocamere non entrano: lasciale sul pulmino."
+  },
+  {
+   "id": "f-rg2-taj",
+   "tipo": "regola",
+   "ord": 860,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Taj Mahal",
+   "testo": "Niente treppiedi né droni. Non si fotografa dentro il mausoleo. Caricabatterie e powerbank non entrano: batterie cariche prima di uscire."
+  },
+  {
+   "id": "f-rg2-mathura",
+   "tipo": "regola",
+   "ord": 870,
+   "gruppo": "Regole nei luoghi",
+   "titolo": "Shri Krishna Janmasthan a Mathura",
+   "testo": "Telefoni, fotocamere e zaini restano sul pulmino, come indicato nel programma."
+  }
+ ]
 }
