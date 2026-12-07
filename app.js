@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-07.1';
+const VERSIONE = '2026-12-07.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -735,12 +735,12 @@ function vistaInvito(t) {
     if (ok) LS.set('rj.invitoT', t);
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore: chi vuole ne fa una sua versione e la rende pubblica' + (ciStoAttivo() ? ', e gli altri possono dire "Ci sto"' : '') + '.</p></section>';
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore: chi vuole ne fa una sua versione e la rende pubblica' + (ciStoNoto() ? ', e gli altri possono dire "Ci sto"' : '') + '.</p></section>';
     h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : ok ? 'Sei dentro come ospite' : 'Entra con nome e PIN') + '</h2><div class="pannello pieno">';
     if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
     else {
       if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e il tuo PIN.</p>';
-      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma' + (ciStoAttivo() ? ' o dire "Ci sto"' : '') + '.</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
+      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma' + (ciStoNoto() ? ' o dire "Ci sto"' : '') + '.</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
       else h += htmlEntraConNome(INVITO.x.g, 'Entra con il tuo nome e il tuo PIN.', '');
     }
     h += '</div>';
@@ -1969,6 +1969,8 @@ function vistaDi(g) {
 }
 function vediProg(data, v) { if (VISTE[data] !== v) AG.edit = false; VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
 function progDi(g, v) { v = v || vistaDi(g); return v === 'coord' ? null : (v.startsWith('m:') ? progMiei(g.data) : progPubblici(g.data)).find((x) => x.k === v) || null; }
+// Nei testi della pagina d'invito: "Ci sto" solo se si sa già che è acceso (prima della sincronizzazione del gruppo non si sa).
+function ciStoNoto() { const m = gruppo().meta; return !!m && m.cisto !== false; }
 function ciStoAttivo() { return ((gruppo().meta || {}).cisto) !== false; } // interruttore in Amministrazione (acceso se non impostato)
 function ciSto(data) { return (gruppo().cisto || {})[data] || {}; }
 function chiCiSta(data, v) { return Object.entries(ciSto(data)).filter(([, x]) => x === v).map(([u]) => u); }
