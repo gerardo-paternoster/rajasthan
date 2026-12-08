@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-08.5';
+const VERSIONE = '2026-12-08.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3216,7 +3216,7 @@ function disegna(sfondo) {
   const tab = { tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
-  if (r.dopo) r.dopo();
+  if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
   if (sfondo) window.scrollTo(0, y);
   caricaDatiGoogle();
 }
@@ -3459,9 +3459,9 @@ function vistaTappa(arg) {
   h += pannello('info', info);
   h += '</div>';
   return {
-    titolo: t.nome, html: h, indietro: '#tappe', dopo() {
+    titolo: t.nome, html: h, indietro: '#tappe', dopo(sfondo) {
       montaRicercaMappa(); mostraSchedaAttiva();
-      if (ancora) setTimeout(() => {
+      if (ancora && !sfondo) setTimeout(() => {
         const el = document.getElementById(ancora); if (!el) return;
         const pan = el.closest('[data-scheda]'); if (pan) attivaSchedaTappa(pan.dataset.scheda);
         const d = el.querySelector('details'); if (d) d.open = true;
