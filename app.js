@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-08.2';
+const VERSIONE = '2026-12-08.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3325,7 +3325,7 @@ function htmlFotoVoce(x) {
 }
 function urlFotoVoci() {
   const u = new Set();
-  (CONT ? CONT.tappe : []).forEach((t) => ['vedere', 'mangiare'].forEach((k) => (t[k] || []).forEach((x) => { if (x.f && x.f.url) u.add(x.f.url); })));
+  (CONT ? CONT.tappe : []).forEach((t) => ['vedere', 'mangiare', 'artigianato'].forEach((k) => (t[k] || []).forEach((x) => { if (x.f && x.f.url) u.add(x.f.url); })));
   return [...u];
 }
 async function scaricaFotoVoci(msg) {
@@ -3392,7 +3392,7 @@ function htmlArtigianato(t) {
       const et = x.top ? '<span class="etichette">' + (x.perche && x.perche.length ? x.perche : ['Da non perdere']).map((m) => '<span class="et et-top">' + esc(m) + '</span>').join('') + '</span>' : '';
       const testa = '<h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + et;
       const dove = (x.dove || []).map(nDa).filter(Boolean);
-      h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary><dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
+      h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
         (dove.length ? '<p class="piatti-qui"><span>Dove comprarlo:</span> ' + dove.map((n) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/n-' + esc(n.id) + '">' + esc(n.n) + '</a>').join('') + '</p>' : '') +
         (x.w ? '<p>' + linkWiki(x.w) + '</p>' : '') + '</details></li>';
     });

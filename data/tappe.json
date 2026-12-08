@@ -2266,7 +2266,14 @@
        "Prezzi da trattare; chiedi se è dipinto a mano o stampato."
       ]
      ],
-     "dove": []
+     "dove": [],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Shekhawati_painted_houses.jpg/500px-Shekhawati_painted_houses.jpg",
+      "autore": "Ahron de Leeuw",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Shekhawati_painted_houses.jpg",
+      "nota": "Le pitture originali sulle case dello Shekhawati"
+     }
     },
     {
      "t": "Legno intagliato dello Shekhawati",
@@ -3035,7 +3042,14 @@
      ],
      "dove": [
       "kote-gate"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Shop_selling_Bikaneri_bhujia_in_Jaipur.jpg/500px-Shop_selling_Bikaneri_bhujia_in_Jaipur.jpg",
+      "autore": "Nagarjun Kandukuru",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Shop_selling_Bikaneri_bhujia_in_Jaipur.jpg",
+      "nota": "Negozio di bhujia di Bikaner a Jaipur"
+     }
     }
    ],
    "negozi": [
@@ -3966,7 +3980,14 @@
      "perche": [
       "Del deserto",
       "Fatto a mano"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Wedding_shawl_%28odhani%29%2C_Barmer%2C_Rajasthan%2C_India%2C_view_1%2C_mid_20th_century%2C_cotton%2C_silk%2C_glass_mirrors_-_Textile_Museum_of_Canada_-_DSC00982.JPG/500px-Wedding_shawl_%28odhani%29%2C_Barmer%2C_Rajasthan%2C_India%2C_view_1%2C_mid_20th_century%2C_cotton%2C_silk%2C_glass_mirrors_-_Textile_Museum_of_Canada_-_DSC00982.JPG",
+      "autore": "Daderot",
+      "licenza": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Wedding_shawl_%28odhani%29%2C_Barmer%2C_Rajasthan%2C_India%2C_view_1%2C_mid_20th_century%2C_cotton%2C_silk%2C_glass_mirrors_-_Textile_Museum_of_Canada_-_DSC00982.JPG",
+      "nota": "Scialle nuziale di Barmer, vicino a Jaisalmer, Textile Museum of Canada"
+     }
     },
     {
      "t": "Pelle di cammello",
@@ -4214,6 +4235,12 @@
      ],
      "w": {
       "en": "Pokhran pottery"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Pokaran_Pottery.jpg/500px-Pokaran_Pottery.jpg",
+      "autore": "Contact Base",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pokaran_Pottery.jpg"
      }
     }
    ],
@@ -5024,6 +5051,12 @@
      ],
      "w": {
       "en": "Bandhani"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Bandhani_Dupatta_%287034542551%29.jpg/500px-Bandhani_Dupatta_%287034542551%29.jpg",
+      "autore": "RubyGoes",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Bandhani_Dupatta_%287034542551%29.jpg"
      }
     },
     {
@@ -5042,7 +5075,13 @@
      "dove": [
       "mv-spices",
       "sardar"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Spice_market-India.jpg/500px-Spice_market-India.jpg",
+      "autore": "Marc Shandro",
+      "licenza": "CC BY 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Spice_market-India.jpg"
+     }
     },
     {
      "t": "Mojari di Jodhpur",
@@ -5062,6 +5101,13 @@
      ],
      "w": {
       "en": "Mojari"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Indian_mojaris%2C_Rajasthan%2C_worn_by_temple_dancer%2C_c._1840_AD%2C_gold_embroidery%2C_jade_beads%2C_brass_bells_-_Bata_Shoe_Museum_-_DSC00033.JPG/500px-Indian_mojaris%2C_Rajasthan%2C_worn_by_temple_dancer%2C_c._1840_AD%2C_gold_embroidery%2C_jade_beads%2C_brass_bells_-_Bata_Shoe_Museum_-_DSC00033.JPG",
+      "autore": "Daderot",
+      "licenza": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Indian_mojaris%2C_Rajasthan%2C_worn_by_temple_dancer%2C_c._1840_AD%2C_gold_embroidery%2C_jade_beads%2C_brass_bells_-_Bata_Shoe_Museum_-_DSC00033.JPG",
+      "nota": "Mojari del Rajasthan del 1840 circa, Bata Shoe Museum di Toronto"
      }
     },
     {
@@ -6787,6 +6833,13 @@
      ],
      "w": {
       "en": "Rajput painting"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Hathi_Pitambar_%2C_Udaipur_Style%2C_housed_in_the_Central_Museum%2C_Nagpur.jpg/500px-Hathi_Pitambar_%2C_Udaipur_Style%2C_housed_in_the_Central_Museum%2C_Nagpur.jpg",
+      "autore": "SpeakingArch",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Hathi_Pitambar_%2C_Udaipur_Style%2C_housed_in_the_Central_Museum%2C_Nagpur.jpg",
+      "nota": "Miniatura in stile di Udaipur, Central Museum di Nagpur"
      }
     },
     {
@@ -6804,6 +6857,13 @@
      ],
      "w": {
       "en": "Pichhwai"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Krishna_%28Shrinathji%29_and_the_Dancing_Gopis._Pichhavai_from_the_Temple_of_Nathdvara%2C_Rajasthan%2C_19_sent._Staatlische_Museen%2C_Berlin..jpg/500px-Krishna_%28Shrinathji%29_and_the_Dancing_Gopis._Pichhavai_from_the_Temple_of_Nathdvara%2C_Rajasthan%2C_19_sent._Staatlische_Museen%2C_Berlin..jpg",
+      "autore": "artista ignoto",
+      "licenza": "pubblico dominio",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Krishna_%28Shrinathji%29_and_the_Dancing_Gopis._Pichhavai_from_the_Temple_of_Nathdvara%2C_Rajasthan%2C_19_sent._Staatlische_Museen%2C_Berlin..jpg",
+      "nota": "Pichwai di Nathdwara dell'Ottocento, musei statali di Berlino"
      }
     },
     {
@@ -6817,7 +6877,14 @@
      ],
      "dove": [
       "bada-bazaar"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Bracelets%2C_silver%2C_Rajasthan_housed_at_National_Museum_New_Delhi.jpg/500px-Bracelets%2C_silver%2C_Rajasthan_housed_at_National_Museum_New_Delhi.jpg",
+      "autore": "SpeakingArch",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Bracelets%2C_silver%2C_Rajasthan_housed_at_National_Museum_New_Delhi.jpg",
+      "nota": "Bracciali d'argento del Rajasthan, National Museum di New Delhi"
+     }
     },
     {
      "t": "Marionette (kathputli)",
@@ -6834,6 +6901,12 @@
      ],
      "w": {
       "en": "Kathputli (puppet)"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Kathputli_%28Puppet%29_of_Rajasthan.jpg/500px-Kathputli_%28Puppet%29_of_Rajasthan.jpg",
+      "autore": "Manojmeena",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kathputli_%28Puppet%29_of_Rajasthan.jpg"
      }
     },
     {
@@ -7755,6 +7828,13 @@
      ],
      "w": {
       "en": "Bundi school"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Bundi_painting.jpg/500px-Bundi_painting.jpg",
+      "autore": "JAGDISHSAGAR",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Bundi_painting.jpg",
+      "nota": "Pittura murale a Bundi"
      }
     }
    ],
@@ -7965,6 +8045,13 @@
      ],
      "w": {
       "en": "Ittar"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Perfume_bottles_displayed_at_a_shop_near_Charminar_in_Hyderabad%2C_India.jpg/500px-Perfume_bottles_displayed_at_a_shop_near_Charminar_in_Hyderabad%2C_India.jpg",
+      "autore": "Dev Jadiya",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Perfume_bottles_displayed_at_a_shop_near_Charminar_in_Hyderabad%2C_India.jpg",
+      "nota": "Boccette di attar in un negozio di Hyderabad"
      }
     }
    ],
@@ -8485,6 +8572,12 @@
      ],
      "w": {
       "en": "Gulkand"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Gulkand-homemade.jpg/500px-Gulkand-homemade.jpg",
+      "autore": "Dforest",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Gulkand-homemade.jpg"
      }
     },
     {
@@ -8498,7 +8591,14 @@
      ],
      "dove": [
       "pushkar-market"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Pushkar%2C_India%2C_Street_Market.jpg/500px-Pushkar%2C_India%2C_Street_Market.jpg",
+      "autore": "Vyacheslav Argenberg",
+      "licenza": "CC BY 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pushkar%2C_India%2C_Street_Market.jpg",
+      "nota": "Il bazar di Pushkar"
+     }
     }
    ],
    "negozi": [
@@ -8648,6 +8748,13 @@
      "dove": [],
      "w": {
       "en": "Kishangarh painting"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/4_Radha_%28Bani_Thani%29%2C_Kishangarh%2C_ca._1750%2C_National_Museum_New_Delhi.jpg/500px-4_Radha_%28Bani_Thani%29%2C_Kishangarh%2C_ca._1750%2C_National_Museum_New_Delhi.jpg",
+      "autore": "Eugene a",
+      "licenza": "pubblico dominio",
+      "pagina": "https://commons.wikimedia.org/wiki/File:4_Radha_%28Bani_Thani%29%2C_Kishangarh%2C_ca._1750%2C_National_Museum_New_Delhi.jpg",
+      "nota": "La Bani Thani, Kishangarh, 1750 circa, National Museum di New Delhi"
      }
     }
    ],
@@ -9554,6 +9661,12 @@
      ],
      "w": {
       "en": "Blue Pottery of Jaipur"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Blue_Pottery_Jaipur_Collection.jpg/500px-Blue_Pottery_Jaipur_Collection.jpg",
+      "autore": "Neek-Theri",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Blue_Pottery_Jaipur_Collection.jpg"
      }
     },
     {
@@ -9586,6 +9699,13 @@
      ],
      "w": {
       "en": "Woodblock printing on textiles"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Jaipur_03-2016_10_textile_printing.jpg/500px-Jaipur_03-2016_10_textile_printing.jpg",
+      "autore": "A.Savin",
+      "licenza": "FAL",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_10_textile_printing.jpg",
+      "nota": "Stampa dei tessuti a Jaipur"
      }
     },
     {
@@ -9607,7 +9727,14 @@
      ],
      "dove": [
       "maniharon"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Lac_Bangles_making_Hyderabad_%2823718%29.jpg/500px-Lac_Bangles_making_Hyderabad_%2823718%29.jpg",
+      "autore": "PJeganathan",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Lac_Bangles_making_Hyderabad_%2823718%29.jpg",
+      "nota": "Lavorazione della lacca a Hyderabad"
+     }
     },
     {
      "t": "Gioielli d'argento e kundan",
@@ -9632,6 +9759,12 @@
      ],
      "w": {
       "en": "Kundan"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Kundan_jadai_work.jpg/500px-Kundan_jadai_work.jpg",
+      "autore": "Mukeshsoni80",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kundan_jadai_work.jpg"
      }
     },
     {
@@ -9670,6 +9803,13 @@
      ],
      "w": {
       "en": "Mojari"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Indian_mojari%2C_19th_century%2C_red_velvet_with_gold_embroidery_and_sequins_-_Bata_Shoe_Museum_-_DSC00132.JPG/500px-Indian_mojari%2C_19th_century%2C_red_velvet_with_gold_embroidery_and_sequins_-_Bata_Shoe_Museum_-_DSC00132.JPG",
+      "autore": "Daderot",
+      "licenza": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Indian_mojari%2C_19th_century%2C_red_velvet_with_gold_embroidery_and_sequins_-_Bata_Shoe_Museum_-_DSC00132.JPG",
+      "nota": "Mojari dell'Ottocento, Bata Shoe Museum di Toronto"
      }
     },
     {
@@ -9687,7 +9827,14 @@
      ],
      "dove": [
       "jaipur-rugs"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Carpet_weavers%2C_near_Jaipur%2C_India.jpg/500px-Carpet_weavers%2C_near_Jaipur%2C_India.jpg",
+      "autore": "Yann Forget",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Carpet_weavers%2C_near_Jaipur%2C_India.jpg",
+      "nota": "Tessitori di tappeti vicino a Jaipur"
+     }
     }
    ],
    "negozi": [
@@ -10648,6 +10795,13 @@
      ],
      "w": {
       "en": "Pietra dura"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Marble_Inlay_Demonstration_-_U_P_Handicrafts_Complex_-_Fatehabad_Road_-_Agra_2014-05-14_4220.JPG/500px-Marble_Inlay_Demonstration_-_U_P_Handicrafts_Complex_-_Fatehabad_Road_-_Agra_2014-05-14_4220.JPG",
+      "autore": "Biswarup Ganguly",
+      "licenza": "CC BY 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Marble_Inlay_Demonstration_-_U_P_Handicrafts_Complex_-_Fatehabad_Road_-_Agra_2014-05-14_4220.JPG",
+      "nota": "Dimostrazione di intarsio ad Agra"
      }
     },
     {
@@ -10664,6 +10818,12 @@
      ],
      "w": {
       "en": "Zardozi"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Close_Shot_of_the_Zardozi_%28Zardouzi%29_Embroidery_Cushion_Covers.jpg/500px-Close_Shot_of_the_Zardozi_%28Zardouzi%29_Embroidery_Cushion_Covers.jpg",
+      "autore": "Zarood",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Close_Shot_of_the_Zardozi_%28Zardouzi%29_Embroidery_Cushion_Covers.jpg"
      }
     }
    ],
@@ -10948,7 +11108,14 @@
      ],
      "dove": [
       "loi-bazaar"
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Tulsi_Mala_-_Nadia_2017-08-15_2102.JPG/500px-Tulsi_Mala_-_Nadia_2017-08-15_2102.JPG",
+      "autore": "Biswarup Ganguly",
+      "licenza": "CC BY 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Tulsi_Mala_-_Nadia_2017-08-15_2102.JPG",
+      "nota": "Collane di tulsi a Mayapur"
+     }
     }
    ],
    "negozi": [
