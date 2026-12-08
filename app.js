@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-08.4';
+const VERSIONE = '2026-12-08.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3394,7 +3394,7 @@ function htmlArtigianato(t) {
       const dove = (x.dove || []).map(nDa).filter(Boolean);
       h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
         (dove.length ? '<p class="piatti-qui"><span>Dove comprarlo:</span> ' + dove.map((n) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/n-' + esc(n.id) + '">' + esc(n.n) + '</a>').join('') + '</p>' : '') +
-        (x.w ? '<p>' + linkWiki(x.w) + '</p>' : '') + '</details></li>';
+        (x.w ? '<p class="wiki-righe">' + (Array.isArray(x.w) ? x.w : [x.w]).map((w) => linkWiki(w, w.n ? w.n + ':' : '')).join('<br>') + '</p>' : '') + '</details></li>';
     });
     h += '</ul></div>';
   }
