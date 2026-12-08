@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-07.2';
+const VERSIONE = '2026-12-08.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3378,7 +3378,40 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
-const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire']];
+const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire'], ['artigianato', 'Artigianato']];
+// Artigianato (8/12): prodotti tipici (`artigianato`) e posti dove comprarli (`negozi`, id `n-…`), dai dati dell'app.
+const TIPO_NEG = { mercato: 'Mercato', negozio: 'Negozio', laboratorio: 'Laboratorio', museo: 'Museo con negozio' };
+function htmlArtigianato(t) {
+  const P = t.artigianato || [], N = t.negozi || [];
+  const nDa = (id) => N.find((x) => x.id === id);
+  const usatoDa = (id) => P.filter((p) => (p.dove || []).indexOf(id) >= 0);
+  let h = '';
+  if (P.length) {
+    h += '<h2 class="sez">' + arco(t.colore, 18) + 'Cosa comprare</h2><div class="pannello"><ul class="segni artig">';
+    P.forEach((x) => {
+      const et = x.top ? '<span class="etichette">' + (x.perche && x.perche.length ? x.perche : ['Da non perdere']).map((m) => '<span class="et et-top">' + esc(m) + '</span>').join('') + '</span>' : '';
+      const testa = '<h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + et;
+      const dove = (x.dove || []).map(nDa).filter(Boolean);
+      h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary><dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
+        (dove.length ? '<p class="piatti-qui"><span>Dove comprarlo:</span> ' + dove.map((n) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/n-' + esc(n.id) + '">' + esc(n.n) + '</a>').join('') + '</p>' : '') +
+        (x.w ? '<p>' + linkWiki(x.w) + '</p>' : '') + '</details></li>';
+    });
+    h += '</ul></div>';
+  }
+  if (N.length) {
+    h += '<h2 class="sez">' + arco(t.colore, 18) + 'Dove comprare</h2><div class="pannello"><ul class="locali">';
+    N.forEach((n) => {
+      const cosa = usatoDa(n.id);
+      h += '<li class="locale" id="n-' + esc(n.id) + '"><div class="loc-testa"><b>' + esc(n.n) + '</b></div>' + (n.zona ? '<p class="tenue">' + esc(n.zona) + '</p>' : '') + (n.cosa ? '<p>' + esc(n.cosa) + '</p>' : '') +
+        '<span class="etichette"><span class="et">' + esc(TIPO_NEG[n.tipo] || 'Negozio') + '</span><span class="et">' + (n.prezzi === 'fissi' ? 'Prezzi fissi' : 'Prezzi da trattare') + '</span></span>' +
+        (cosa.length ? '<p class="piatti-qui"><span>Qui trovi:</span> ' + cosa.map((p) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/a-' + esc(slug(p.t)) + '">' + esc(p.t) + '</a>').join('') + '</p>' : '') +
+        (n.nota ? '<p class="tenue nota">' + esc(n.nota) + '</p>' : '') + '<p>' + linkMappa(n.n + ', ' + t.nome, '', n.pid) + '</p></li>';
+    });
+    h += '</ul></div>';
+  }
+  if (h) h += '<p class="tenue" style="margin-top:10px">Negozi trovati su Google Maps a dicembre 2026: orari e aperture possono cambiare. <a class="link" href="#consigli">Consigli per gli acquisti</a>: contrattare, commissioni, dogana.</p>';
+  return h;
+}
 const senzaTitolo = (x) => x.replace(/^<h2 class="sez">[\s\S]*?<\/h2>/, '');
 function vistaTappa(arg) {
   let [id, ancora] = String(arg).split('/');
@@ -3393,9 +3426,9 @@ function vistaTappa(arg) {
   const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length };
+  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length, artigianato: (t.artigianato || []).length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
-  const schede = SCHEDE_TAPPA.filter(([k]) => t.notte !== false || k !== 'dormire' || n[k] || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd'));
+  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || n[k] || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
   const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
@@ -3405,6 +3438,7 @@ function vistaTappa(arg) {
   h += pannello('piatti', (t.mangiare || []).length ? senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')) : htmlPiattiZona(t, zona));
   h += pannello('mangiare', htmlDoveMangiare(t) + (t.notte === false && zona ? '<p class="tenue" style="margin-top:10px">Altri posti per mangiare nella zona: <a class="link-piatto" href="#tappa/' + esc(zona.id) + '">' + esc(zona.nome) + '</a>.</p>' : ''));
   h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
+  if ((t.artigianato || []).length || (t.negozi || []).length) h += pannello('artigianato', htmlArtigianato(t));
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
@@ -3426,7 +3460,7 @@ function vistaTappa(arg) {
   h += '</div>';
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo() {
-      montaRicercaMappa();
+      montaRicercaMappa(); mostraSchedaAttiva();
       if (ancora) setTimeout(() => {
         const el = document.getElementById(ancora); if (!el) return;
         const pan = el.closest('[data-scheda]'); if (pan) attivaSchedaTappa(pan.dataset.scheda);
@@ -3446,6 +3480,13 @@ function attivaSchedaTappa(k) {
   if (T_CORRENTE) { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[T_CORRENTE.id] = k; LS.set('rj.schedeTappa', m); }
   document.querySelectorAll('.pan-tappa').forEach((p) => { p.hidden = p.dataset.scheda !== k; });
   document.querySelectorAll('.schede-tappa button').forEach((b) => { const on = b.dataset.v === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  mostraSchedaAttiva();
+}
+// La barra delle schede scorre in orizzontale: porta in vista quella aperta (Artigianato è l'ultima e può restare fuori).
+function mostraSchedaAttiva() {
+  const bar = $('.schede-tappa'), b = bar && bar.querySelector('button.on'); if (!b) return;
+  const l = b.offsetLeft - 16, r = b.offsetLeft + b.offsetWidth + 16 - bar.clientWidth;
+  if (bar.scrollLeft > l) bar.scrollLeft = l; else if (bar.scrollLeft < r) bar.scrollLeft = r;
 }
 function vistaConsigli() {
   const C = CONT.consigliViaggio || [];

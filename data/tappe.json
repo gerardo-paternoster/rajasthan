@@ -1560,6 +1560,29 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_from_Nagpur.JPG"
      }
+    },
+    {
+     "t": "Butter chicken e dal makhani",
+     "d": "Pollo in salsa di pomodoro e burro, lenticchie nere cotte a lungo.",
+     "piccante": 1,
+     "veg": false,
+     "x": [
+      [
+       "Com'è",
+       "Il butter chicken è pollo al tandoor in una salsa vellutata di pomodoro, burro e panna; la dal makhani sono lenticchie nere e fagioli rossi cotti per ore con burro. Entrambi nati a Delhi nel Novecento, nelle cucine punjabi."
+      ],
+      [
+       "Sapore",
+       "Dolce e burroso, poco piccante: chiedi \"spicy\" se lo vuoi più deciso."
+      ],
+      [
+       "Come si mangia",
+       "Con naan al burro o riso basmati."
+      ]
+     ],
+     "w": {
+      "en": "Butter chicken"
+     }
     }
    ],
    "consigli": [
@@ -2100,6 +2123,22 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Bajra_Roti_and_Dal.JPG"
      }
+    },
+    {
+     "t": "Raab di bajra",
+     "d": "Bevanda calda e densa di miglio, d'inverno.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Farina di miglio perlato tostata nel ghee con ajwain e zenzero, allungata con acqua o latticello; dolce con lo jaggery o salata."
+      ],
+      [
+       "Quando",
+       "Da ottobre a gennaio nelle case e nei dhaba di paese: chiedila a colazione."
+      ]
+     ]
     }
    ],
    "consigli": [
@@ -2206,7 +2245,36 @@
     "it": "Mandawa (India)",
     "en": "Mandawa"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Riproduzioni delle pitture murali",
+     "d": "Piccoli dipinti su carta o tela con i soggetti degli affreschi delle haveli.",
+     "x": [
+      [
+       "Dove",
+       "Nelle botteghe lungo la via principale e vicino alle haveli; spesso le dipingono lì."
+      ],
+      [
+       "Attenzione",
+       "Prezzi da trattare; chiedi se è dipinto a mano o stampato."
+      ]
+     ],
+     "dove": []
+    },
+    {
+     "t": "Legno intagliato dello Shekhawati",
+     "d": "Porte, cornici, scatole e piccoli mobili intagliati.",
+     "x": [
+      [
+       "Viaggio",
+       "I pezzi grandi vanno spediti: chiedi il costo prima di scegliere."
+      ]
+     ],
+     "dove": []
+    }
+   ],
+   "negozi": []
   },
   {
    "id": "fatehpur",
@@ -2693,6 +2761,29 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Rajasthani_Raj_Kachori.jpg",
       "nota": "Raj kachori farcita"
      }
+    },
+    {
+     "t": "Papad di Bikaner",
+     "d": "Sfoglie di lenticchie speziate, arrostite sulla fiamma.",
+     "piccante": 2,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Sfoglie sottili di farina di lenticchie con pepe nero e assafetida; Bikaner è il centro della produzione."
+      ],
+      [
+       "Come si mangia",
+       "Arrostito sulla fiamma, oppure sbriciolato con cipolla, coriandolo e bhujia (papad ki churi)."
+      ],
+      [
+       "Da portare a casa",
+       "Si trova in confezioni sigillate, insieme al bhujia."
+      ]
+     ],
+     "w": {
+      "en": "Papadam"
+     }
     }
    ],
    "consigli": [
@@ -2866,7 +2957,114 @@
     "it": "Bikaner",
     "en": "Bikaner"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Arte usta",
+     "d": "Decorazioni in rilievo con foglia d'oro su pelle di cammello, legno e vetro.",
+     "x": [
+      [
+       "Cos'è",
+       "Tecnica arrivata dalla corte moghul: una pasta modellata in rilievo, poi dorata e dipinta. La vedi sui soffitti del forte di Junagarh."
+      ],
+      [
+       "Cosa prendere",
+       "Una kupi (bottiglietta di pelle di cammello), uno specchio o una scatola."
+      ],
+      [
+       "Prezzo",
+       "Il pezzo vero costa: il rilievo e l'oro richiedono giorni. Quello economico è dipinto e basta."
+      ]
+     ],
+     "dove": [
+      "usta-golden",
+      "usta-art"
+     ],
+     "top": true,
+     "perche": [
+      "Solo a Bikaner",
+      "Si vede al Junagarh"
+     ]
+    },
+    {
+     "t": "Tessuti del deserto",
+     "d": "Scialli, kurta e sciarpe tessuti e ricamati da donne dei villaggi.",
+     "x": [
+      [
+       "Cos'è",
+       "Lana e cotone tessuti a mano nei villaggi del Thar, con ricami tradizionali."
+      ]
+     ],
+     "dove": [
+      "urmul"
+     ]
+    },
+    {
+     "t": "Pelle di cammello",
+     "d": "Borse, cinture, mojari.",
+     "x": [
+      [
+       "Cos'è",
+       "Bikaner ha il più grande allevamento di cammelli dell'India e una lunga tradizione di lavori in pelle."
+      ]
+     ],
+     "dove": [
+      "kote-gate"
+     ]
+    },
+    {
+     "t": "Bhujia e papad da portare a casa",
+     "d": "Le specialità salate di Bikaner in confezioni sigillate.",
+     "x": [
+      [
+       "Dove",
+       "Nei negozi di dolci e namkeen della città vecchia: chiedi le confezioni sigillate per il viaggio."
+      ]
+     ],
+     "dove": [
+      "kote-gate"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "usta-golden",
+     "n": "Usta Golden Art",
+     "zona": "Old Bikaner, Kocharon ka Chowk",
+     "pid": "ChIJ9Yqcf-jnPzkRMbBN_NZcFT8",
+     "cosa": "Bottega di un artigiano usta nella città vecchia.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "usta-art",
+     "n": "Usta Art",
+     "zona": "Shreeramsar Road",
+     "pid": "ChIJHQAAAHDdPzkR_oKvbUWpBQI",
+     "cosa": "Laboratorio e piccola galleria di arte usta.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "urmul",
+     "n": "Urmul Desert Crafts",
+     "zona": "Purani Ginani",
+     "pid": "ChIJ_____2_dPzkRnsnwiXArxrI",
+     "cosa": "Cooperativa del deserto: tessuti tessuti e ricamati a mano, kurta, sciarpe.",
+     "tipo": "negozio",
+     "prezzi": "fissi",
+     "nota": "Chiuso la domenica."
+    },
+    {
+     "id": "kote-gate",
+     "n": "Kote Gate e bazar della città vecchia",
+     "zona": "Porta della città vecchia",
+     "pid": "ChIJ3z3EKQDdPzkRYRUdT49vaoQ",
+     "cosa": "Pelle di cammello, mojari, tessuti, bhujia e dolci.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "kolayat",
@@ -3728,7 +3926,114 @@
     "it": "Jaisalmer",
     "en": "Jaisalmer"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Ricami e patchwork con specchietti",
+     "d": "Copriletti, cuscini e borse con ricami e piccoli specchi cuciti.",
+     "x": [
+      [
+       "Cos'è",
+       "Ricamo del deserto del Thar, fatto dalle donne dei villaggi: pezzi di stoffe vecchie cuciti insieme e specchietti fissati a punto pieno."
+      ],
+      [
+       "Come riconoscerlo",
+       "Sul rovescio si vedono i nodi e i fili; il ricamo a macchina è regolare anche dietro."
+      ],
+      [
+       "Cosa prendere",
+       "Una federa o una borsa: il copriletto è bello ma pesa."
+      ]
+     ],
+     "dove": [
+      "desert-emporium",
+      "sadar-jaisalmer",
+      "manak-chowk"
+     ],
+     "top": true,
+     "perche": [
+      "Del deserto",
+      "Fatto a mano"
+     ]
+    },
+    {
+     "t": "Pelle di cammello",
+     "d": "Borse, quaderni, portafogli, sandali.",
+     "x": [
+      [
+       "Cos'è",
+       "Pelle conciata del Thar, più ruvida di quella bovina; spesso cucita con fili colorati."
+      ],
+      [
+       "Attenzione",
+       "Annusa e strofina: se lascia colore sulle dita è tinta male."
+      ]
+     ],
+     "dove": [
+      "manak-chowk"
+     ]
+    },
+    {
+     "t": "Coperte e scialli di lana",
+     "d": "Coperte di lana di pecora e di cammello tessute a mano (pattu).",
+     "x": [
+      [
+       "Cos'è",
+       "Il pattu è la coperta di lana del deserto, a bande con motivi geometrici: serve davvero nelle notti fredde."
+      ]
+     ],
+     "dove": [
+      "desert-emporium",
+      "sadar-jaisalmer"
+     ]
+    },
+    {
+     "t": "Oggetti di pietra gialla",
+     "d": "Piccole sculture, scatole e sottobicchieri della pietra del forte.",
+     "x": [
+      [
+       "Cos'è",
+       "La stessa arenaria gialla con cui è costruita la città, intagliata."
+      ],
+      [
+       "Viaggio",
+       "Pesa: meglio i pezzi piccoli."
+      ]
+     ],
+     "dove": [
+      "manak-chowk"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "desert-emporium",
+     "n": "Desert Handicraft Emporium",
+     "zona": "Fort Road, vicino alla Gorakh Haveli",
+     "pid": "ChIJhTL0QCm8RzkRfDfx3gBCqKM",
+     "cosa": "Ricami, patchwork, coperte, piccoli oggetti antichi; il proprietario racconta volentieri la città.",
+     "tipo": "negozio",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "manak-chowk",
+     "n": "Manak Chowk",
+     "zona": "Piazza sotto il forte",
+     "pid": "ChIJhRKaSC-8RzkRVdHtxp8oPMU",
+     "cosa": "Botteghe di tessuti, pelle, argento ai piedi del forte.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "sadar-jaisalmer",
+     "n": "Sadar Bazaar",
+     "zona": "Città bassa",
+     "pid": "ChIJ5b1cGSm8RzkRLqKWi8pBDDs",
+     "cosa": "Tessuti ricamati e gioielli, prezzi più locali che nel forte.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "pokhran",
@@ -3868,6 +4173,47 @@
      "pid": "ChIJW55fH30tRzkRf1KVISjHl3Q",
      "piatti": [],
      "nota": "È un hotel: chiedere prima se servono il pranzo a chi non dorme lì."
+    }
+   ],
+   "artigianato": [
+    {
+     "t": "Ceramica di Pokhran",
+     "d": "Terracotta rosata con incisioni geometriche.",
+     "x": [
+      [
+       "Cos'è",
+       "Argilla del posto battuta, setacciata e cotta: il colore rosato e i motivi incisi la distinguono. Il pezzo tipico è la borraccia da viaggio."
+      ],
+      [
+       "Dove",
+       "Il 23 dicembre il programma passa dal forte: la bottega è proprio all'ingresso."
+      ],
+      [
+       "Viaggio",
+       "Fragile: scegli pezzi piccoli e avvolgili bene."
+      ]
+     ],
+     "dove": [
+      "pokaran-pottery"
+     ],
+     "top": true,
+     "perche": [
+      "Sul percorso"
+     ],
+     "w": {
+      "en": "Pokhran pottery"
+     }
+    }
+   ],
+   "negozi": [
+    {
+     "id": "pokaran-pottery",
+     "n": "The Pokaran Pottery",
+     "zona": "Dentro il forte, davanti alla biglietteria",
+     "pid": "ChIJqUyLGLEtRzkRVzkBYXf0kag",
+     "cosa": "Bottega dei vasai di Pokhran: borracce, vasi, piccoli oggetti.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
     }
    ]
   },
@@ -4395,6 +4741,31 @@
       "Specialità di Jodhpur",
       "Allo zafferano"
      ]
+    },
+    {
+     "t": "Gulab jamun ki sabzi",
+     "d": "Le palline del dolce gulab jamun, non zuccherate, in un curry speziato.",
+     "piccante": 2,
+     "veg": true,
+     "top": true,
+     "perche": [
+      "Solo a Jodhpur",
+      "Dolce che diventa curry"
+     ],
+     "x": [
+      [
+       "Com'è",
+       "Palline fritte di latte ridotto (le stesse del dolce gulab jamun) messe in un sugo di pomodoro, anacardi e spezie invece che nello sciroppo."
+      ],
+      [
+       "Sapore",
+       "Ricco e burroso, appena dolce, con il piccante del peperoncino."
+      ],
+      [
+       "Come si mangia",
+       "Con roti o riso, a pranzo o a cena, nei ristoranti vegetariani della città vecchia."
+      ]
+     ]
     }
    ],
    "consigli": [
@@ -4611,7 +4982,131 @@
     "it": "Jodhpur",
     "en": "Jodhpur"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Bandhani e leheriya",
+     "d": "Tessuti tinti a nodi (bandhani) e a onde (leheriya).",
+     "x": [
+      [
+       "Cos'è",
+       "Nel bandhani il tessuto si lega in migliaia di nodini prima della tintura: restano puntini chiari. Il leheriya si arrotola in diagonale e dà righe a onda."
+      ],
+      [
+       "Come riconoscerlo",
+       "Il vero bandhani arriva piegato con i nodini ancora in rilievo; quello stampato è piatto."
+      ],
+      [
+       "Cosa prendere",
+       "Una dupatta o una sciarpa: leggera e colorata."
+      ]
+     ],
+     "dove": [
+      "nai-sarak",
+      "sardar"
+     ],
+     "top": true,
+     "perche": [
+      "Fatto a mano",
+      "Pesa poco"
+     ],
+     "w": {
+      "en": "Bandhani"
+     }
+    },
+    {
+     "t": "Spezie",
+     "d": "Miscele per curry, chai masala, peperoncino rosso del Rajasthan.",
+     "x": [
+      [
+       "Cosa prendere",
+       "Chai masala, garam masala, peperoncino di Mathania (rosso e profumato, tipico della zona)."
+      ],
+      [
+       "Viaggio",
+       "Meglio sottovuoto, nel bagaglio da stiva; per il rientro in Italia le spezie secche per uso personale non danno problemi."
+      ]
+     ],
+     "dove": [
+      "mv-spices",
+      "sardar"
+     ]
+    },
+    {
+     "t": "Mojari di Jodhpur",
+     "d": "Scarpe di pelle ricamate, più robuste di quelle di Jaipur.",
+     "x": [
+      [
+       "Come sceglierle",
+       "Chiedi se la suola è cucita e non incollata; prova le due scarpe camminando."
+      ],
+      [
+       "Attenzione",
+       "Molte botteghe le rivendono da fuori: quelle fatte sul posto si riconoscono perché le vedi lavorare."
+      ]
+     ],
+     "dove": [
+      "mochi"
+     ],
+     "w": {
+      "en": "Mojari"
+     }
+    },
+    {
+     "t": "Mobili e oggetti antichi",
+     "d": "Cassapanche, porte, oggetti di legno e metallo, veri o \"in stile\".",
+     "x": [
+      [
+       "Attenzione",
+       "Gli oggetti con più di 100 anni non si possono esportare dall'India senza permesso: compra solo pezzi nuovi o \"in stile\" e fattelo scrivere sulla ricevuta."
+      ],
+      [
+       "Viaggio",
+       "I mobili si spediscono: chiedi il costo prima, spesso supera il prezzo dell'oggetto."
+      ]
+     ],
+     "dove": []
+    }
+   ],
+   "negozi": [
+    {
+     "id": "sardar",
+     "n": "Mercato Sardar",
+     "zona": "Attorno alla torre dell'orologio",
+     "pid": "ChIJZ4S2arGNQTkRmcCXb6kMKkk",
+     "cosa": "Spezie, tessuti, bigiotteria, oggetti per la casa: il mercato della sera del 26.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "mv-spices",
+     "n": "MV Spices",
+     "zona": "Dentro il mercato della verdura, vicino alla torre dell'orologio",
+     "pid": "ChIJz_B8wbaNQTkR2Q_fXS0ctNs",
+     "cosa": "Spezie e miscele confezionate sottovuoto, fanno assaggiare.",
+     "tipo": "negozio",
+     "prezzi": "fissi",
+     "nota": "Molto consigliato dalle guide; qualche recensione lo trova caro."
+    },
+    {
+     "id": "nai-sarak",
+     "n": "Nai Sarak",
+     "zona": "Dalla torre dell'orologio verso sud",
+     "pid": "ChIJVUlqBrONQTkRTlS6OOwbjHo",
+     "cosa": "La strada dei tessuti bandhani e leheriya, sari e dupatta.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "mochi",
+     "n": "Mochi Market",
+     "zona": "Città vecchia, Korna House Road",
+     "pid": "ChIJd3OitDSMQTkRGarN0h98CcU",
+     "cosa": "Una via di botteghe di mojari.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "ghanerao",
@@ -6250,7 +6745,147 @@
     "it": "Udaipur (Rajasthan)",
     "en": "Udaipur"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Miniature",
+     "d": "Dipinti piccolissimi su carta, seta o tavolette: corte, caccia, Krishna.",
+     "x": [
+      [
+       "Cos'è",
+       "Udaipur è una delle scuole storiche della pittura in miniatura del Rajasthan; molte botteghe dipingono davanti a te con pennelli di un solo pelo."
+      ],
+      [
+       "Come riconoscerla",
+       "Guarda i dettagli con la lente: occhi, gioielli, ornamenti netti. Le stampe ritoccate hanno puntini di stampa."
+      ],
+      [
+       "Attenzione",
+       "Le \"scuole d'arte\" vicino al City Palace sono negozi: belle, ma i prezzi partono alti."
+      ]
+     ],
+     "dove": [
+      "hathi-pol",
+      "shilpgram"
+     ],
+     "top": true,
+     "perche": [
+      "Fatta a mano",
+      "Pesa nulla"
+     ],
+     "w": {
+      "en": "Rajput painting"
+     }
+    },
+    {
+     "t": "Pichwai",
+     "d": "Grandi dipinti su stoffa con Krishna, dalla vicina Nathdwara.",
+     "x": [
+      [
+       "Cos'è",
+       "Teli dipinti che si appendono dietro la statua di Krishna nel tempio di Nathdwara: mucche, fiori di loto, feste."
+      ]
+     ],
+     "dove": [
+      "hathi-pol",
+      "shilpgram"
+     ],
+     "w": {
+      "en": "Pichhwai"
+     }
+    },
+    {
+     "t": "Argento",
+     "d": "Gioielli e oggetti d'argento, anche tribali.",
+     "x": [
+      [
+       "Come riconoscerlo",
+       "Marchio 925 e prezzo a peso: chiedi di pesarlo davanti a te."
+      ]
+     ],
+     "dove": [
+      "bada-bazaar"
+     ]
+    },
+    {
+     "t": "Marionette (kathputli)",
+     "d": "Marionette di legno dipinto con abiti di stoffa.",
+     "x": [
+      [
+       "Cos'è",
+       "Le marionette del teatro di strada del Rajasthan: raccontano storie di re e cavalieri."
+      ]
+     ],
+     "dove": [
+      "lok-kala",
+      "shilpgram"
+     ],
+     "w": {
+      "en": "Kathputli (puppet)"
+     }
+    },
+    {
+     "t": "Tessuti del commercio equo",
+     "d": "Abiti, sciarpe e cuscini ricamati da cooperative di donne.",
+     "x": [
+      [
+       "Perché",
+       "Prezzi fissi e onesti, e il guadagno va a chi ricama."
+      ]
+     ],
+     "dove": [
+      "sadhna"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "shilpgram",
+     "n": "Shilpgram Utsav",
+     "zona": "Villaggio degli artigiani, 3 km a ovest della città",
+     "pid": "ChIJZ0sUuinlZzkRxGWDuBs_jSI",
+     "cosa": "Fiera dell'artigianato di fine dicembre: artigiani di più stati che vendono direttamente.",
+     "tipo": "mercato",
+     "prezzi": "da trattare",
+     "nota": "Il 28 dicembre è nel programma: è l'occasione migliore del viaggio per comprare dagli artigiani."
+    },
+    {
+     "id": "hathi-pol",
+     "n": "Hathi Pol",
+     "zona": "Città vecchia, a nord",
+     "pid": "ChIJnxBmMQDlZzkRyYH0B1Iy82I",
+     "cosa": "Botteghe di miniature, tessuti e mojari.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "bada-bazaar",
+     "n": "Bada Bazaar",
+     "zona": "Città vecchia, vicino alla torre dell'orologio",
+     "pid": "ChIJcUrGaGXlZzkR_bZ1QE4oybw",
+     "cosa": "Argento, tessuti, abiti tradizionali: il mercato di chi ci vive.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "sadhna",
+     "n": "Sadhna",
+     "zona": "Fatehpura, dentro Seva Mandir",
+     "pid": "ChIJS7hRgYfvZzkR-Cc5yB-Jkkk",
+     "cosa": "Commercio equo di una cooperativa di donne: tessuti ricamati e abiti.",
+     "tipo": "negozio",
+     "prezzi": "fissi"
+    },
+    {
+     "id": "lok-kala",
+     "n": "Bhartiya Lok Kala Mandal",
+     "zona": "Vicino a Chetak Circle",
+     "pid": "ChIJczAI1nLlZzkRERld-Lzkui8",
+     "cosa": "Museo delle arti popolari, con spettacolo di marionette e marionette in vendita.",
+     "tipo": "museo",
+     "prezzi": "fissi"
+    }
+   ]
   },
   {
    "id": "chittorgarh",
@@ -6629,7 +7264,43 @@
     "it": "Chittorgarh",
     "en": "Chittor Fort"
    },
-   "notte": false
+   "notte": false,
+   "artigianato": [
+    {
+     "t": "Kavad di Bassi",
+     "d": "Tempietti di legno dipinto che si aprono a pannelli e raccontano una storia.",
+     "x": [
+      [
+       "Cos'è",
+       "Il kavad è un piccolo altare portatile: i cantastorie lo aprivano un'anta alla volta raccontando il Ramayana. Si fa solo nel villaggio di Bassi, a circa 25 km da Chittorgarh sulla strada verso Bundi."
+      ],
+      [
+       "Dove",
+       "Nelle botteghe dei falegnami-pittori di Bassi. Chiedi al coordinatore se il 30 dicembre c'è tempo per una sosta."
+      ]
+     ],
+     "dove": [],
+     "top": true,
+     "perche": [
+      "Solo a Bassi"
+     ],
+     "w": {
+      "en": "Kavad"
+     }
+    },
+    {
+     "t": "Stampa dabu di Akola",
+     "d": "Cotone stampato con argilla e indaco.",
+     "x": [
+      [
+       "Cos'è",
+       "Una pasta di argilla protegge le parti che devono restare chiare durante la tintura all'indaco: motivi bianchi su blu."
+      ]
+     ],
+     "dove": []
+    }
+   ],
+   "negozi": []
   },
   {
    "id": "bundi",
@@ -7052,7 +7723,49 @@
     "it": "Bundi",
     "en": "Bundi"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Miniature di Bundi",
+     "d": "Dipinti nello stile dei murali della Chitrashala: verdi, blu e scene di monsone.",
+     "x": [
+      [
+       "Cos'è",
+       "La scuola di Bundi si riconosce dai verdi intensi, dalle nuvole e dai paesaggi lussureggianti: gli stessi che vedi nella Chitrashala il 31 dicembre."
+      ]
+     ],
+     "dove": [
+      "bundi-paintings"
+     ],
+     "top": true,
+     "perche": [
+      "Dopo la Chitrashala"
+     ],
+     "w": {
+      "en": "Bundi school"
+     }
+    }
+   ],
+   "negozi": [
+    {
+     "id": "bundi-paintings",
+     "n": "Bundi Paintings",
+     "zona": "Nahar ka Chohatta, città vecchia",
+     "pid": "ChIJk2_EvTgJbzkRvfvCkluzqH0",
+     "cosa": "Bottega di un pittore di miniature della scuola di Bundi.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "sadar-bundi",
+     "n": "Sadar Bazaar",
+     "zona": "Città vecchia",
+     "pid": "ChIJ_QMSTEcJbzkRAQVK4h30l-4",
+     "cosa": "Il bazar principale, sotto il palazzo.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "ajmer",
@@ -7224,7 +7937,36 @@
     "soggetto": "Il Dargah di Ajmer",
     "pagina": "https://commons.wikimedia.org/wiki/File:Dargah_of_Sufi_saint_Moinuddin_Chishti_Ajmer_India_%285%29.JPG"
    },
-   "notte": false
+   "notte": false,
+   "artigianato": [
+    {
+     "t": "Attar",
+     "d": "Essenze profumate a base d'olio, senza alcol.",
+     "x": [
+      [
+       "Cos'è",
+       "Profumi tradizionali distillati da fiori e spezie: rosa, gelsomino, khus. Si vendono in boccette minuscole."
+      ]
+     ],
+     "dove": [
+      "dargah-bazar"
+     ],
+     "w": {
+      "en": "Ittar"
+     }
+    }
+   ],
+   "negozi": [
+    {
+     "id": "dargah-bazar",
+     "n": "Dargah Bazar",
+     "zona": "La via che sale alla Dargah",
+     "pid": "ChIJm8ChLRvnazkRTXLOw0ZW9JM",
+     "cosa": "Petali di rosa, chadar (teli votivi), attar, dolci.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "pushkar",
@@ -7698,7 +8440,66 @@
     "it": "Pushkar",
     "en": "Pushkar"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Argento e gioielli",
+     "d": "Anelli, orecchini e bracciali, molti con pietre.",
+     "x": [
+      [
+       "Come riconoscerlo",
+       "Marchio 925, prezzo a peso; fatti dare la ricevuta."
+      ]
+     ],
+     "dove": [
+      "pushkar-market"
+     ]
+    },
+    {
+     "t": "Prodotti di rosa",
+     "d": "Acqua di rose, gulkand (confettura di petali), essenze.",
+     "x": [
+      [
+       "Cos'è",
+       "Attorno a Pushkar si coltivano rose per i templi e per le essenze; il gulkand è una confettura di petali e zucchero."
+      ],
+      [
+       "Viaggio",
+       "I liquidi oltre 100 ml vanno in stiva."
+      ]
+     ],
+     "dove": [
+      "pushkar-market"
+     ],
+     "w": {
+      "en": "Gulkand"
+     }
+    },
+    {
+     "t": "Abiti e borse",
+     "d": "Vestiti leggeri di cotone, borse ricamate, stile \"hippie\".",
+     "x": [
+      [
+       "Cosa prendere",
+       "Pantaloni e camicie di cotone a poco: utili anche per il resto del viaggio."
+      ]
+     ],
+     "dove": [
+      "pushkar-market"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "pushkar-market",
+     "n": "Bazar principale",
+     "zona": "Main Market Road, davanti al tempio di Brahma",
+     "pid": "ChIJyVF2SrPdazkRCZtdWgcHMRo",
+     "cosa": "Una lunga via di botteghe: argento, abiti, borse, prodotti di rosa.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "kishangarh",
@@ -7817,7 +8618,28 @@
     "soggetto": "Forte di Kishangarh",
     "pagina": "https://commons.wikimedia.org/wiki/File:Kishangarh_Fort_Front.jpg"
    },
-   "notte": false
+   "notte": false,
+   "artigianato": [
+    {
+     "t": "Miniature di Kishangarh",
+     "d": "La scuola della \"Bani Thani\": volti di profilo, occhi allungati.",
+     "x": [
+      [
+       "Cos'è",
+       "Kishangarh ha uno stile di miniatura tutto suo, famoso per i profili femminili dagli occhi a mandorla."
+      ],
+      [
+       "Dove",
+       "Il programma passa solo dallo Snow Yard: le trovi anche nelle botteghe di miniature di Jaipur e Udaipur."
+      ]
+     ],
+     "dove": [],
+     "w": {
+      "en": "Kishangarh painting"
+     }
+    }
+   ],
+   "negozi": []
   },
   {
    "id": "jaipur",
@@ -8437,6 +9259,29 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kulhad_lassi.jpg"
      }
+    },
+    {
+     "t": "Moong dal halwa",
+     "d": "Dolce d'inverno di lenticchie gialle cotte lentamente nel ghee.",
+     "piccante": 0,
+     "veg": true,
+     "x": [
+      [
+       "Com'è",
+       "Lenticchie gialle macinate e tostate a lungo nel ghee, poi cotte con latte, zucchero e cardamomo, con mandorle e pistacchi."
+      ],
+      [
+       "Quando",
+       "È il dolce delle feste e dei matrimoni d'inverno: a dicembre e gennaio lo trovi nelle dolcerie, servito caldo."
+      ],
+      [
+       "Sapore",
+       "Molto ricco e dolce: una porzione piccola basta."
+      ]
+     ],
+     "w": {
+      "en": "Moong dal halwa"
+     }
     }
    ],
    "consigli": [
@@ -8660,7 +9505,269 @@
     "it": "Jaipur",
     "en": "Jaipur"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Ceramica blu",
+     "d": "Piatti, ciotole, piastrelle e pomelli bianchi e blu cobalto.",
+     "x": [
+      [
+       "Cos'è",
+       "Non è argilla: l'impasto è di polvere di quarzo, vetro e gomma, cotto una sola volta a bassa temperatura. Per questo è leggera, bianca dentro e un po' fragile."
+      ],
+      [
+       "Come riconoscerla",
+       "Disegni a mano un po' irregolari, fondo bianco anche dove è scheggiata. Quella stampata in serie ha disegni identici e corpo rosso o grigio."
+      ],
+      [
+       "Viaggio",
+       "Fatti avvolgere ogni pezzo e mettilo in mezzo ai vestiti, nel bagaglio a mano se è piccolo."
+      ]
+     ],
+     "dove": [
+      "kripal-kumbh",
+      "neerja",
+      "rajasthali"
+     ],
+     "top": true,
+     "perche": [
+      "Solo a Jaipur",
+      "Leggera"
+     ],
+     "w": {
+      "en": "Blue Pottery of Jaipur"
+     }
+    },
+    {
+     "t": "Tessuti stampati a blocchi",
+     "d": "Cotone stampato a mano con blocchi di legno: Sanganer su fondo bianco, Bagru su fondo scuro.",
+     "x": [
+      [
+       "Cos'è",
+       "Ogni colore è un blocco di legno intagliato, premuto a mano sul tessuto. A Sanganer fiori fini su fondo chiaro, a Bagru motivi più fitti con colori vegetali scuri."
+      ],
+      [
+       "Come riconoscerlo",
+       "Piccole sbavature e giunte visibili tra un blocco e l'altro; sul rovescio il colore passa ma è meno netto. La stampa a macchina è perfetta e uguale dappertutto."
+      ],
+      [
+       "Cosa prendere",
+       "Copriletti, tovaglie, sciarpe, camicie leggere: pesano poco e stanno nello zaino."
+      ]
+     ],
+     "dove": [
+      "anokhi-museo",
+      "anokhi",
+      "sanganer",
+      "bapu"
+     ],
+     "top": true,
+     "perche": [
+      "Pesa poco",
+      "Fatto a mano"
+     ],
+     "w": {
+      "en": "Woodblock printing on textiles"
+     }
+    },
+    {
+     "t": "Braccialetti di lacca",
+     "d": "Bracciali di resina colorata con specchietti e pietre, fatti sul momento.",
+     "x": [
+      [
+       "Cos'è",
+       "La lacca, una resina naturale, si scalda sul carbone, si colora e si modella attorno a un'anima; poi si decora con perline e specchietti."
+      ],
+      [
+       "Dove",
+       "Nel Maniharon ka Rasta li fanno davanti a te, anche su misura."
+      ],
+      [
+       "Attenzione",
+       "Teme il caldo: non lasciarli al sole in pulmino."
+      ]
+     ],
+     "dove": [
+      "maniharon"
+     ]
+    },
+    {
+     "t": "Gioielli d'argento e kundan",
+     "d": "Argento lavorato, smalti colorati (meenakari) e pietre incastonate (kundan).",
+     "x": [
+      [
+       "Cos'è",
+       "Il kundan incastona pietre in una foglia d'oro; il meenakari è smalto colorato sul retro dei gioielli. Jaipur è il centro storico di entrambi."
+      ],
+      [
+       "Come riconoscerlo",
+       "L'argento buono ha il marchio 925; chiedi la ricevuta con peso e titolo."
+      ],
+      [
+       "Attenzione",
+       "Non comprare pietre preziose \"da rivendere in Italia\": è una truffa nota a Jaipur. E diffida di chi ti porta in negozio senza che tu l'abbia chiesto."
+      ]
+     ],
+     "dove": [
+      "johari",
+      "rajasthali"
+     ],
+     "w": {
+      "en": "Kundan"
+     }
+    },
+    {
+     "t": "Trapunta di Jaipur (razai)",
+     "d": "Trapunta di cotone leggerissima, imbottita a mano e stampata.",
+     "x": [
+      [
+       "Cos'è",
+       "Un'imbottitura sottile di cotone cardato tra due teli stampati: scalda molto e si arrotola in poco spazio."
+      ],
+      [
+       "Cosa prendere",
+       "La versione singola entra in uno zaino; quelle in mussola sono le più leggere."
+      ]
+     ],
+     "dove": [
+      "bapu",
+      "rajasthali"
+     ]
+    },
+    {
+     "t": "Mojari",
+     "d": "Scarpe di pelle a punta, ricamate.",
+     "x": [
+      [
+       "Cos'è",
+       "Calzature di pelle senza destra e sinistra, ricamate con fili colorati: all'inizio stringono, poi prendono la forma del piede."
+      ],
+      [
+       "Come sceglierle",
+       "Prova le due scarpe e cammina un po': devono stare strette ma non far male."
+      ]
+     ],
+     "dove": [
+      "bapu"
+     ],
+     "w": {
+      "en": "Mojari"
+     }
+    },
+    {
+     "t": "Tappeti annodati",
+     "d": "Tappeti di lana annodati a mano.",
+     "x": [
+      [
+       "Cos'è",
+       "Jaipur è uno dei centri del tappeto annodato in India: lana, a volte seta, nodi contati a mano."
+      ],
+      [
+       "Viaggio",
+       "Si spediscono: vedi i consigli sugli acquisti per la dogana."
+      ]
+     ],
+     "dove": [
+      "jaipur-rugs"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "rajasthali",
+     "n": "Rajasthali (emporio dello Stato)",
+     "zona": "MI Road, davanti all'Ajmeri Gate",
+     "pid": "ChIJQx-Vo622bTkRV-bOhM3p0yw",
+     "cosa": "Un po' di tutto, dai tessuti alle ceramiche: utile per farsi un'idea dei prezzi prima dei bazar.",
+     "tipo": "negozio",
+     "prezzi": "fissi",
+     "nota": "Le recensioni sono altalenanti: prezzi fissi, ma la qualità va guardata pezzo per pezzo."
+    },
+    {
+     "id": "anokhi-museo",
+     "n": "Anokhi Museum of Hand Printing",
+     "zona": "Amber, Kheri Gate, vicino al Panna Meena ka Kund",
+     "pid": "ChIJ2fs8d7WxbTkRnv1e7pWoFuI",
+     "cosa": "Museo della stampa a mano in una haveli restaurata, con dimostrazioni e negozio.",
+     "tipo": "museo",
+     "prezzi": "fissi",
+     "nota": "Chiuso il lunedì. Il 2 gennaio il Panna Meena ka Kund è nel programma: è a pochi passi."
+    },
+    {
+     "id": "anokhi",
+     "n": "Anokhi",
+     "zona": "C-Scheme, KK Square",
+     "pid": "ChIJNZQCjgS0bTkRP81xszLNXIw",
+     "cosa": "Abiti e tessuti stampati a blocchi, caffè al piano.",
+     "tipo": "negozio",
+     "prezzi": "fissi"
+    },
+    {
+     "id": "kripal-kumbh",
+     "n": "Kripal Kumbh",
+     "zona": "Bani Park",
+     "pid": "ChIJ1YYvPvuzbTkR-bcoLCkbDYw",
+     "cosa": "Laboratorio storico della ceramica blu, oggi delle figlie del fondatore: si vede lavorare.",
+     "tipo": "laboratorio",
+     "prezzi": "fissi"
+    },
+    {
+     "id": "neerja",
+     "n": "Neerja International",
+     "zona": "Civil Lines, Jacob Road",
+     "pid": "ChIJjYuFfw60bTkRRa5jrylECMs",
+     "cosa": "Ceramica blu dai pezzi piccoli ai servizi, disegni classici e moderni.",
+     "tipo": "negozio",
+     "prezzi": "fissi"
+    },
+    {
+     "id": "maniharon",
+     "n": "Maniharon ka Rasta",
+     "zona": "Tripolia Bazar, città vecchia",
+     "pid": "ChIJwRfESF-xbTkR_EiDsreLL-M",
+     "cosa": "Il vicolo dei braccialetti di lacca: li fanno davanti a te.",
+     "tipo": "mercato",
+     "prezzi": "da trattare",
+     "nota": "Le botteghe all'imbocco sono le più care: entra nel vicolo."
+    },
+    {
+     "id": "johari",
+     "n": "Johari Bazaar",
+     "zona": "Città vecchia, sotto l'Hawa Mahal",
+     "pid": "ChIJuba100-xbTkRNBNJo6jEecs",
+     "cosa": "Il bazar dei gioiellieri: argento, kundan, smalti, pietre.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "bapu",
+     "n": "Bapu Bazaar",
+     "zona": "Città vecchia, tra Sanganeri Gate e New Gate",
+     "pid": "ChIJqVVx3bO2bTkRM1FXm47v2ns",
+     "cosa": "Tessuti, trapunte, mojari, abiti: il bazar più pratico per i ricordi.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "jaipur-rugs",
+     "n": "Jaipur Rugs (galleria)",
+     "zona": "Hotel Narain Niwas, Rambagh",
+     "pid": "ChIJB4llziW3bTkRfhwH52rlST4",
+     "cosa": "Tappeti annodati a mano da tessitrici dei villaggi, con spedizione.",
+     "tipo": "negozio",
+     "prezzi": "fissi"
+    },
+    {
+     "id": "sanganer",
+     "n": "Laboratori di stampa di Sanganer",
+     "zona": "Sanganer, a sud della città vicino all'aeroporto",
+     "pid": "ChIJpYh0-erLbTkR71tkcmdMpf4",
+     "cosa": "Laboratori dove si stampa a blocchi; alcuni fanno provare.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare",
+     "nota": "Fuori dal programma: serve tempo libero e un tuk-tuk."
+    }
+   ]
   },
   {
    "id": "abhaneri",
@@ -9494,7 +10601,84 @@
     "it": "Agra",
     "en": "Agra"
    },
-   "notte": true
+   "notte": true,
+   "artigianato": [
+    {
+     "t": "Intarsi in marmo",
+     "d": "Marmo bianco con fiori di pietre colorate, come sulle pareti del Taj.",
+     "x": [
+      [
+       "Cos'è",
+       "Pietre dure tagliate a mano e incastrate nel marmo, la stessa tecnica del Taj Mahal (pietra dura)."
+      ],
+      [
+       "Come riconoscerlo",
+       "Passa una torcia del telefono dietro: il marmo vero lascia passare la luce. Gli intarsi veri non sono dipinti: al tatto non c'è differenza di livello."
+      ],
+      [
+       "Attenzione",
+       "Ad Agra molti \"laboratori\" pagano commissioni a guide e autisti: decidi tu dove andare e quanto spendere."
+      ]
+     ],
+     "dove": [
+      "pietra-dura",
+      "marble-inlay"
+     ],
+     "top": true,
+     "perche": [
+      "Come il Taj"
+     ],
+     "w": {
+      "en": "Pietra dura"
+     }
+    },
+    {
+     "t": "Ricami zardozi",
+     "d": "Ricami con fili d'oro e d'argento su velluto e seta.",
+     "x": [
+      [
+       "Cos'è",
+       "Ricamo di origine persiana, fiorito alla corte moghul: borse, cuscini, pannelli."
+      ]
+     ],
+     "dove": [
+      "kinari"
+     ],
+     "w": {
+      "en": "Zardozi"
+     }
+    }
+   ],
+   "negozi": [
+    {
+     "id": "pietra-dura",
+     "n": "The Pietra Dura",
+     "zona": "Taj Nagari, vicino al Taj",
+     "pid": "ChIJ15EsAwpxdDkRSKiDLyYk5Ak",
+     "cosa": "Laboratorio di intarsi in marmo: si vede lavorare.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare",
+     "nota": "Chiuso il venerdì."
+    },
+    {
+     "id": "marble-inlay",
+     "n": "Marble Inlay Work & Handicrafts",
+     "zona": "Fatehabad Road, Taj Nagari fase 2",
+     "pid": "ChIJh8IxTqlxdDkRtzI3PQcup3E",
+     "cosa": "Intarsi in marmo dai sottobicchieri ai tavoli, con spedizione.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
+    },
+    {
+     "id": "kinari",
+     "n": "Kinari Bazar",
+     "zona": "Città vecchia, vicino alla Jama Masjid",
+     "pid": "ChIJQ9O0nhhxdDkRUIa4vETZXdE",
+     "cosa": "Ricami zardozi, tessuti, oggetti per le feste.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "mathura",
@@ -9556,7 +10740,31 @@
      "discordi": true
     }
    ],
-   "mangiare": [],
+   "mangiare": [
+    {
+     "t": "Peda di Mathura",
+     "d": "Dolcetti di latte ridotto e caramellato.",
+     "piccante": 0,
+     "veg": true,
+     "top": true,
+     "perche": [
+      "Il dolce di Krishna"
+     ],
+     "x": [
+      [
+       "Com'è",
+       "Latte ridotto (khoya) cotto con zucchero finché diventa bruno e granuloso, poi formato in dischetti. Si offre a Krishna nei templi."
+      ],
+      [
+       "Dove",
+       "Nelle dolcerie attorno a Holi Gate e al Janmasthan; si comprano anche in scatola per il viaggio."
+      ]
+     ],
+     "w": {
+      "en": "Mathura peda"
+     }
+    }
+   ],
    "consigli": [
     "Al tempio della nascita di Krishna non si entra con telefoni, fotocamere, zaini e oggetti elettronici: il coordinatore propone di lasciarli sul pulmino."
    ],
@@ -9572,7 +10780,33 @@
    ],
    "lat": 27.4924,
    "lon": 77.6737,
-   "notte": false
+   "notte": false,
+   "artigianato": [
+    {
+     "t": "Abiti e gioielli per Krishna",
+     "d": "Vestitini ricamati (poshak) e corone per le statuine di Krishna.",
+     "x": [
+      [
+       "Cos'è",
+       "Nelle case si veste la statuetta di Krishna bambino come una persona: il mercato degli abitini è un mondo a sé."
+      ]
+     ],
+     "dove": [
+      "holi-gate"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "holi-gate",
+     "n": "Mercato di Holi Gate",
+     "zona": "Porta della città vecchia",
+     "pid": "ChIJU2W53hBxczkRJagdrDLKTq8",
+     "cosa": "Botteghe di oggetti religiosi e dolcerie dei peda.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   },
   {
    "id": "vrindavan",
@@ -9677,7 +10911,33 @@
    ],
    "lat": 27.565,
    "lon": 77.6593,
-   "notte": false
+   "notte": false,
+   "artigianato": [
+    {
+     "t": "Collane di tulsi",
+     "d": "Rosari e collane di legno di basilico sacro.",
+     "x": [
+      [
+       "Cos'è",
+       "Il tulsi è la pianta sacra a Krishna: i devoti portano collane e rosari (mala) del suo legno."
+      ]
+     ],
+     "dove": [
+      "loi-bazaar"
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "loi-bazaar",
+     "n": "Loi Bazaar",
+     "zona": "Centro di Vrindavan",
+     "pid": "ChIJUQak_TRuczkRKQODQmWOGa8",
+     "cosa": "Il bazar dei pellegrini: collane di tulsi, abiti per Krishna, immagini sacre.",
+     "tipo": "mercato",
+     "prezzi": "da trattare"
+    }
+   ]
   }
  ],
  "percorsi": [],
@@ -9778,6 +11038,40 @@
     [
      "Contrattare",
      "Nei mercati è normale: parti da una cifra bassa e resta cordiale. Nei negozi a prezzo fisso no."
+    ]
+   ]
+  },
+  {
+   "id": "acquisti",
+   "t": "Acquisti",
+   "punti": [
+    [
+     "Quanto trattare",
+     "Nei bazar il primo prezzo per i turisti è alto: rispondi con circa la metà e chiudi a metà strada. Negli empori dello Stato, nelle cooperative e nei negozi con prezzi esposti non si tratta."
+    ],
+    [
+     "Commissioni",
+     "Guide e autisti spesso portano in negozi che pagano loro una percentuale. Puoi dire di no, o andare e non comprare."
+    ],
+    [
+     "Pietre preziose",
+     "Nessuno ti farà guadagnare rivendendo pietre in Europa: è una truffa nota, soprattutto a Jaipur."
+    ],
+    [
+     "Cosa non si può portare via",
+     "Oggetti con più di 100 anni (servono permessi), avorio, scialli shahtoosh, pelli e parti di animali protetti."
+    ],
+    [
+     "Rientro in Italia",
+     "Arrivando in aereo da fuori Unione Europea puoi portare merci per uso personale fino a 430 € a persona senza dazi; oltre si paga sull'intero valore."
+    ],
+    [
+     "Spedizioni",
+     "Dal 1° luglio 2026 i pacchi dall'estero pagano dazio anche sotto 150 € (3 € per articolo più l'IVA): chiedi sempre quanto costa la spedizione e chi paga le tasse all'arrivo."
+    ],
+    [
+     "Pagare",
+     "Molti negozi accettano carte; nei bazar contanti. Chiedi la ricevuta per argento, gioielli e tappeti."
     ]
    ]
   },
