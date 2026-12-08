@@ -2258,12 +2258,16 @@
      "d": "Piccoli dipinti su carta o tela con i soggetti degli affreschi delle haveli.",
      "x": [
       [
-       "Dove",
-       "Nelle botteghe lungo la via principale e vicino alle haveli; spesso le dipingono lì."
+       "Cos'è",
+       "Copie su carta, seta o tela dei soggetti delle haveli: dei, elefanti, treni, automobili, europei con il cappello. Le pitture originali le fecero dipingere i mercanti marwari tra Settecento e primo Novecento."
+      ],
+      [
+       "Come si fanno",
+       "Con pigmenti in polvere e pennelli sottili; alcune botteghe dipingono su vecchi fogli scritti a mano, che danno un'aria antica."
       ],
       [
        "Attenzione",
-       "Prezzi da trattare; chiedi se è dipinto a mano o stampato."
+       "Prezzi da trattare; chiedi se è dipinto a mano o stampato e guarda il bordo del colore con la luce radente."
       ]
      ],
      "dove": [],
@@ -2280,8 +2284,12 @@
      "d": "Porte, cornici, scatole e piccoli mobili intagliati.",
      "x": [
       [
+       "Cos'è",
+       "Porte con borchie di ottone, cornici, panche (takhat), tavolini bassi (chowki) e cassapanche, spesso intagliati o dipinti fitti come le pareti delle haveli."
+      ],
+      [
        "Viaggio",
-       "I pezzi grandi vanno spediti: chiedi il costo prima di scegliere."
+       "I pezzi grandi vanno spediti: chiedi il costo prima di scegliere. Cornici e scatole stanno in valigia."
       ]
      ],
      "dove": []
@@ -2983,16 +2991,20 @@
      "d": "Decorazioni in rilievo con foglia d'oro su pelle di cammello, legno e vetro.",
      "x": [
       [
-       "Cos'è",
-       "Tecnica arrivata dalla corte moghul: una pasta modellata in rilievo, poi dorata e dipinta. La vedi sui soffitti del forte di Junagarh."
+       "Storia",
+       "Gli usta arrivarono dalla corte moghul nel Cinquecento, chiamati dai re di Bikaner: le sale dipinte del forte di Junagarh sono opera loro. Il nome viene da \"ustad\", maestro."
+      ],
+      [
+       "Come si fa",
+       "Sulla superficie (pelle di cammello modellata, legno, vetro, oggi anche MDF) si traccia il disegno, si stende in rilievo una pasta che si modella a mano, poi si applica la foglia d'oro e si dipinge con colori brillanti."
       ],
       [
        "Cosa prendere",
-       "Una kupi (bottiglietta di pelle di cammello), uno specchio o una scatola."
+       "La kupi, una bottiglietta di pelle di cammello per profumi e oli, è il pezzo tradizionale; poi specchi, scatole, paralumi."
       ],
       [
        "Prezzo",
-       "Il pezzo vero costa: il rilievo e l'oro richiedono giorni. Quello economico è dipinto e basta."
+       "Il pezzo vero costa: rilievo e oro richiedono giorni. Quello economico è solo dipinto, senza rilievo."
       ]
      ],
      "dove": [
@@ -3011,7 +3023,11 @@
      "x": [
       [
        "Cos'è",
-       "Lana e cotone tessuti a mano nei villaggi del Thar, con ricami tradizionali."
+       "Scialli, kurta, sciarpe e tessuti per la casa tessuti a mano nei villaggi del Thar, con fili in più inseriti a mano per i disegni (kashida), e ricami di donne dei villaggi di confine, alcune arrivate dal Pakistan nel 1971."
+      ],
+      [
+       "Chi li vende",
+       "Urmul è un'organizzazione di Bikaner nata alla fine degli anni Ottanta per dare lavoro agli artigiani del deserto: prezzi fissi, e il guadagno va a chi tesse e ricama."
       ]
      ],
      "dove": [
@@ -3024,7 +3040,15 @@
      "x": [
       [
        "Cos'è",
-       "Bikaner ha il più grande allevamento di cammelli dell'India e una lunga tradizione di lavori in pelle."
+       "Bikaner ha il più grande centro di allevamento e ricerca sui cammelli dell'India e una lunga tradizione di lavori in pelle: selle, finimenti, bottiglie, scarpe."
+      ],
+      [
+       "Cosa prendere",
+       "Borse, cinture, mojari, piccole kupi non decorate."
+      ],
+      [
+       "Attenzione",
+       "Come per tutta la pelle: niente colore sulle dita e cuciture regolari."
       ]
      ],
      "dove": [
@@ -3036,8 +3060,16 @@
      "d": "Le specialità salate di Bikaner in confezioni sigillate.",
      "x": [
       [
+       "Cos'è",
+       "Il bhujia di Bikaner è uno spaghetto croccante di farina di legumi (moth e ceci) speziato e fritto, con indicazione geografica protetta. Haldiram, oggi una grande marca indiana, nacque qui come bottega nel 1937."
+      ],
+      [
        "Dove",
-       "Nei negozi di dolci e namkeen della città vecchia: chiedi le confezioni sigillate per il viaggio."
+       "Nei negozi di dolci e namkeen della città vecchia: chiedi le confezioni sigillate per il viaggio, che durano mesi."
+      ],
+      [
+       "Viaggio",
+       "Si porta in Italia senza problemi, sigillato, nel bagaglio da stiva."
       ]
      ],
      "dove": [
@@ -3960,15 +3992,19 @@
      "x": [
       [
        "Cos'è",
-       "Ricamo del deserto del Thar, fatto dalle donne dei villaggi: pezzi di stoffe vecchie cuciti insieme e specchietti fissati a punto pieno."
+       "I ricami delle donne del deserto del Thar, tra Jaisalmer e Barmer: punti fitti a colori vivi, piccoli specchi rotondi fissati con il ricamo (\"shisha\"), applicazioni di stoffe tagliate e cucite sopra un fondo."
+      ],
+      [
+       "Patchwork",
+       "Le coperte di pezze (godri o ralli) si facevano cucendo insieme stoffe vecchie a strati: ogni coperta era fatta in casa con quello che c'era."
       ],
       [
        "Come riconoscerlo",
-       "Sul rovescio si vedono i nodi e i fili; il ricamo a macchina è regolare anche dietro."
+       "Sul rovescio si vedono nodi e fili irregolari; il ricamo a macchina è regolare anche dietro e gli specchietti sono incollati."
       ],
       [
        "Cosa prendere",
-       "Una federa o una borsa: il copriletto è bello ma pesa."
+       "Una federa, una borsa, un pannello da parete: il copriletto è bellissimo ma pesa. I pezzi \"antichi\" sono spesso nuovi invecchiati."
       ]
      ],
      "dove": [
@@ -3995,11 +4031,15 @@
      "x": [
       [
        "Cos'è",
-       "Pelle conciata del Thar, più ruvida di quella bovina; spesso cucita con fili colorati."
+       "Pelle più ruvida e spessa di quella bovina, spesso cucita con fili colorati o dipinta. Jaisalmer è nota anche per le selle e i finimenti decorati dei cammelli."
+      ],
+      [
+       "Cosa prendere",
+       "Quaderni con copertina di pelle, borse a tracolla, portafogli, sandali."
       ],
       [
        "Attenzione",
-       "Annusa e strofina: se lascia colore sulle dita è tinta male."
+       "Annusa e strofina: se lascia colore sulle dita è tinta male. Le cuciture devono essere fitte e regolari."
       ]
      ],
      "dove": [
@@ -4012,7 +4052,15 @@
      "x": [
       [
        "Cos'è",
-       "Il pattu è la coperta di lana del deserto, a bande con motivi geometrici: serve davvero nelle notti fredde."
+       "Il pattu è la coperta di lana del deserto: si tesse a strisce strette su telai a buca, che poi si cuciono insieme. I motivi geometrici sono fatti con fili in più inseriti a mano durante la tessitura, e sembrano ricamati."
+      ],
+      [
+       "Chi li fa",
+       "Soprattutto tessitori della comunità Meghwal, nei villaggi tra Jaisalmer, Barmer e Bikaner, con lana di pecora e di cammello nei colori naturali: crema, marrone, nero."
+      ],
+      [
+       "Uso",
+       "Lo usano davvero pastori e contadini nelle notti fredde: utile anche per la sera nel deserto."
       ]
      ],
      "dove": [
@@ -4026,11 +4074,15 @@
      "x": [
       [
        "Cos'è",
-       "La stessa arenaria gialla con cui è costruita la città, intagliata."
+       "La stessa arenaria gialla con cui è costruita tutta la città, cavata nei dintorni. Appena estratta è tenera e si intaglia bene; con il tempo indurisce."
+      ],
+      [
+       "Cosa prendere",
+       "Sottobicchieri, scatoline, piccoli elefanti, pannelli traforati (jali) come le finestre delle haveli."
       ],
       [
        "Viaggio",
-       "Pesa: meglio i pezzi piccoli."
+       "Pesa: meglio i pezzi piccoli, avvolti bene perché gli spigoli si scheggiano."
       ]
      ],
      "dove": [
@@ -4215,11 +4267,19 @@
      "x": [
       [
        "Cos'è",
-       "Argilla del posto battuta, setacciata e cotta: il colore rosato e i motivi incisi la distinguono. Il pezzo tipico è la borraccia da viaggio."
+       "Terracotta di colore rosato con incisioni geometriche, protetta da indicazione geografica. L'argilla del posto, dura e salata, si batte, si macina e si setaccia prima di lavorarla: da qui il colore chiaro."
+      ],
+      [
+       "Cosa prendere",
+       "La borraccia da viaggio è il pezzo tipico; poi vasi, lampade, salvadanai, piccoli animali."
+      ],
+      [
+       "Chi la fa",
+       "Qualche centinaio di famiglie di vasai; negli ultimi anni lo Stato ha dato torni elettrici per non far sparire il mestiere."
       ],
       [
        "Dove",
-       "Il 23 dicembre il programma passa dal forte: la bottega è proprio all'ingresso."
+       "Il 23 dicembre il programma passa dal forte: la bottega è all'ingresso."
       ],
       [
        "Viaggio",
@@ -5028,16 +5088,24 @@
      "d": "Tessuti tinti a nodi (bandhani) e a onde (leheriya).",
      "x": [
       [
-       "Cos'è",
-       "Nel bandhani il tessuto si lega in migliaia di nodini prima della tintura: restano puntini chiari. Il leheriya si arrotola in diagonale e dà righe a onda."
+       "Bandhani",
+       "Il nome viene da \"legare\": il tessuto si pizzica in migliaia di nodini legati con il filo, poi si tinge, dal colore più chiaro al più scuro. Slegando restano i puntini, a gruppi che formano fiori, onde, elefanti. Le artigiane hanno un'unghia lunga o un anello di metallo per pizzicare la stoffa."
+      ],
+      [
+       "Leheriya",
+       "Il tessuto si arrotola in diagonale e si lega a intervalli: dopo la tintura restano righe a onda (\"lahar\" è l'onda). È il tessuto dei turbanti e della festa di Teej; a scacchi si chiama mothra."
       ],
       [
        "Come riconoscerlo",
-       "Il vero bandhani arriva piegato con i nodini ancora in rilievo; quello stampato è piatto."
+       "Il vero bandhani arriva piegato, con i nodini ancora in rilievo; quello stampato è piatto e i puntini sono identici."
+      ],
+      [
+       "Cura",
+       "Lavaggio a mano in acqua fredda, da solo: i colori stingono."
       ],
       [
        "Cosa prendere",
-       "Una dupatta o una sciarpa: leggera e colorata."
+       "Una dupatta (stola) o una sciarpa: leggera, colorata, e si piega in poco spazio."
       ]
      ],
      "dove": [
@@ -5065,11 +5133,15 @@
      "x": [
       [
        "Cosa prendere",
-       "Chai masala, garam masala, peperoncino di Mathania (rosso e profumato, tipico della zona)."
+       "Il peperoncino rosso di Mathania, un villaggio vicino a Jodhpur, profumato e di colore intenso; la kasuri methi (foglie di fieno greco secche) di Nagaur, sempre nella zona; miscele per chai, garam masala, curry di verdure e di carne."
+      ],
+      [
+       "Come sceglierle",
+       "Meglio intere che macinate: durano di più. Annusa: devono profumare appena apri il sacchetto."
       ],
       [
        "Viaggio",
-       "Meglio sottovuoto, nel bagaglio da stiva; per il rientro in Italia le spezie secche per uso personale non danno problemi."
+       "Sottovuoto e nel bagaglio da stiva. Le spezie secche per uso personale si portano in Italia senza problemi."
       ]
      ],
      "dove": [
@@ -5088,12 +5160,16 @@
      "d": "Scarpe di pelle ricamate, più robuste di quelle di Jaipur.",
      "x": [
       [
+       "Cos'è",
+       "Le jutti di Jodhpur sono più robuste di quelle di Jaipur, spesso in pelle di cammello, con ricami meno fitti e suola più spessa."
+      ],
+      [
        "Come sceglierle",
        "Chiedi se la suola è cucita e non incollata; prova le due scarpe camminando."
       ],
       [
        "Attenzione",
-       "Molte botteghe le rivendono da fuori: quelle fatte sul posto si riconoscono perché le vedi lavorare."
+       "Molte botteghe del Mochi Market le comprano fuori e le rivendono: quelle fatte sul posto si riconoscono perché vedi lavorare il calzolaio."
       ]
      ],
      "dove": [
@@ -5115,12 +5191,16 @@
      "d": "Cassapanche, porte, oggetti di legno e metallo, veri o \"in stile\".",
      "x": [
       [
+       "Cos'è",
+       "Jodhpur è il centro dell'esportazione di mobili \"in stile\" del Rajasthan: cassapanche, porte, finestre, tavolini. Molti sono fatti con legno di recupero da vecchie case, e venduti come antichi."
+      ],
+      [
        "Attenzione",
        "Gli oggetti con più di 100 anni non si possono esportare dall'India senza permesso: compra solo pezzi nuovi o \"in stile\" e fattelo scrivere sulla ricevuta."
       ],
       [
        "Viaggio",
-       "I mobili si spediscono: chiedi il costo prima, spesso supera il prezzo dell'oggetto."
+       "I mobili si spediscono in container condivisi: chiedi il costo e i tempi prima, spesso la spedizione costa più del mobile. Le maniglie, i chiavistelli e i piccoli oggetti di ferro sono un ricordo più facile."
       ]
      ],
      "dove": []
@@ -6810,16 +6890,20 @@
      "d": "Dipinti piccolissimi su carta, seta o tavolette: corte, caccia, Krishna.",
      "x": [
       [
-       "Cos'è",
-       "Udaipur è una delle scuole storiche della pittura in miniatura del Rajasthan; molte botteghe dipingono davanti a te con pennelli di un solo pelo."
+       "Storia",
+       "Udaipur è la capitale della scuola del Mewar, una delle più antiche del Rajasthan: dal Seicento i pittori di corte illustrarono epica, feste, cacce e la vita del re."
+      ],
+      [
+       "Come si fa",
+       "Su carta spessa (wasli) o seta, con pigmenti minerali e vegetali e pennelli di pelo di scoiattolo, fino a uno solo per i dettagli. Alla fine si lucida la superficie con una pietra d'agata."
       ],
       [
        "Come riconoscerla",
-       "Guarda i dettagli con la lente: occhi, gioielli, ornamenti netti. Le stampe ritoccate hanno puntini di stampa."
+       "Guarda con la lente occhi, gioielli e bordi: devono essere netti, senza i puntini della stampa. Una miniatura vera richiede giorni o settimane."
       ],
       [
        "Attenzione",
-       "Le \"scuole d'arte\" vicino al City Palace sono negozi: belle, ma i prezzi partono alti."
+       "Le \"scuole d'arte\" vicino al City Palace sono negozi: belle, ma i prezzi partono alti. Quelle dipinte su \"vecchia carta da bollo\" sono quasi sempre nuove."
       ]
      ],
      "dove": [
@@ -6848,7 +6932,15 @@
      "x": [
       [
        "Cos'è",
-       "Teli dipinti che si appendono dietro la statua di Krishna nel tempio di Nathdwara: mucche, fiori di loto, feste."
+       "Grandi teli dipinti che si appendono dietro la statua di Krishna (Shrinathji) nel tempio di Nathdwara, 50 km da Udaipur. Cambiano con le stagioni e le feste: mucche, fiori di loto, gopi che danzano, la notte di luna piena."
+      ],
+      [
+       "Come si fa",
+       "Su cotone, con pigmenti naturali e oro, da famiglie di pittori di Nathdwara che si tramandano il mestiere."
+      ],
+      [
+       "Viaggio",
+       "Si arrotola: anche quelli grandi stanno in un tubo."
       ]
      ],
      "dove": [
@@ -6871,8 +6963,12 @@
      "d": "Gioielli e oggetti d'argento, anche tribali.",
      "x": [
       [
+       "Cos'è",
+       "Gioielli d'argento, molti di tradizione tribale: cavigliere pesanti, collane, orecchini, anelli per le dita dei piedi."
+      ],
+      [
        "Come riconoscerlo",
-       "Marchio 925 e prezzo a peso: chiedi di pesarlo davanti a te."
+       "Marchio 925 e prezzo a peso più lavorazione: chiedi di pesarlo davanti a te. Il \"German silver\" è una lega di rame, nichel e zinco che sembra argento e costa poco."
       ]
      ],
      "dove": [
@@ -6892,7 +6988,15 @@
      "x": [
       [
        "Cos'è",
-       "Le marionette del teatro di strada del Rajasthan: raccontano storie di re e cavalieri."
+       "Marionette a fili con la testa di legno intagliato e dipinto e abiti di stoffa ricamata. I burattinai della comunità Bhat raccontano storie di re e guerrieri, come quella di Amar Singh Rathore."
+      ],
+      [
+       "Dove",
+       "Il Bhartiya Lok Kala Mandal, museo delle arti popolari fondato nel 1952, ha lo spettacolo e le marionette in vendita."
+      ],
+      [
+       "Viaggio",
+       "Leggere: si appendono a un gancio e stanno in valigia avvolte in un sacchetto, per non ingarbugliare i fili."
       ]
      ],
      "dove": [
@@ -6914,8 +7018,16 @@
      "d": "Abiti, sciarpe e cuscini ricamati da cooperative di donne.",
      "x": [
       [
+       "Cos'è",
+       "Abiti, stole, cuscini e copriletti con patchwork, applicazioni e ricamo a punto tanka, fatti da donne dei villaggi e dei quartieri poveri di Udaipur."
+      ],
+      [
+       "Chi lo vende",
+       "Sadhna, nata nel 1988 da Seva Mandir, un'associazione di Udaipur, dopo una grave siccità: oggi lavorano con lei centinaia di artigiane ed è membro dell'organizzazione mondiale del commercio equo."
+      ],
+      [
        "Perché",
-       "Prezzi fissi e onesti, e il guadagno va a chi ricama."
+       "Prezzi fissi e onesti, qualità controllata, e il guadagno va a chi ricama."
       ]
      ],
      "dove": [
@@ -7357,11 +7469,19 @@
      "x": [
       [
        "Cos'è",
-       "Il kavad è un piccolo altare portatile: i cantastorie lo aprivano un'anta alla volta raccontando il Ramayana. Si fa solo nel villaggio di Bassi, a circa 25 km da Chittorgarh sulla strada verso Bundi."
+       "Un piccolo tempio portatile di legno dipinto, con ante che si aprono una dopo l'altra. I cantastorie (kavadia bhatt) lo portavano di villaggio in villaggio e lo aprivano anta per anta raccontando il Ramayana e il Mahabharata."
+      ],
+      [
+       "Chi lo fa",
+       "I falegnami-pittori di Bassi, a circa 25 km da Chittorgarh, l'unico posto dove si fa ancora, da cinque secoli. Fanno anche bambole e giocattoli di legno dipinto."
       ],
       [
        "Dove",
-       "Nelle botteghe dei falegnami-pittori di Bassi. Chiedi al coordinatore se il 30 dicembre c'è tempo per una sosta."
+       "Nelle botteghe di Bassi, sulla strada verso Bundi. Chiedi al coordinatore se il 30 dicembre c'è tempo per una sosta."
+      ],
+      [
+       "Cosa prendere",
+       "I kavad piccoli, alti una spanna, stanno in valigia."
       ]
      ],
      "dove": [],
@@ -7379,7 +7499,15 @@
      "x": [
       [
        "Cos'è",
-       "Una pasta di argilla protegge le parti che devono restare chiare durante la tintura all'indaco: motivi bianchi su blu."
+       "Stampa a riserva: sul cotone si stampa con i blocchi una pasta di argilla, calce e gomma, e si cosparge di segatura. Poi si tinge, spesso con l'indaco: dove c'era l'argilla il tessuto resta chiaro."
+      ],
+      [
+       "Dove",
+       "Akola, un villaggio tra Chittorgarh e Udaipur, è considerato il luogo d'origine; ci lavorano famiglie di stampatori chhipa da generazioni."
+      ],
+      [
+       "Come riconoscerlo",
+       "I contorni sono leggermente sfumati e irregolari, per la crepatura dell'argilla: è il suo bello."
       ]
      ],
      "dove": []
@@ -7816,7 +7944,15 @@
      "x": [
       [
        "Cos'è",
-       "La scuola di Bundi si riconosce dai verdi intensi, dalle nuvole e dai paesaggi lussureggianti: gli stessi che vedi nella Chitrashala il 31 dicembre."
+       "La scuola di Bundi si riconosce dai verdi intensi, dalle nuvole del monsone, dai laghi e dagli alberi fioriti, con figure dagli occhi grandi."
+      ],
+      [
+       "Dove vederle",
+       "La Chitrashala del Garh Palace, nel programma del 31 dicembre, è tutta dipinta in questo stile: guardala prima di comprare."
+      ],
+      [
+       "Come riconoscerla",
+       "Come per tutte le miniature: dettagli netti con la lente, niente puntini di stampa."
       ]
      ],
      "dove": [
@@ -8037,7 +8173,19 @@
      "x": [
       [
        "Cos'è",
-       "Profumi tradizionali distillati da fiori e spezie: rosa, gelsomino, khus. Si vendono in boccette minuscole."
+       "Profumi a base d'olio, senza alcol, distillati da fiori, legni e spezie con alambicchi di rame tradizionali. Il centro di produzione è Kannauj, in Uttar Pradesh; ad Ajmer si vendono attorno alla Dargah."
+      ],
+      [
+       "Profumi tipici",
+       "Rosa, gelsomino, khus (radice di vetiver, fresco), e il mitti, che sa di terra bagnata dalla prima pioggia: si distilla da argilla cotta."
+      ],
+      [
+       "Come si usa",
+       "Una goccia sul polso o dietro l'orecchio basta: dura tutto il giorno."
+      ],
+      [
+       "Viaggio",
+       "Le boccette sono minuscole: stanno anche nel bagaglio a mano, nella busta dei liquidi."
       ]
      ],
      "dove": [
@@ -8546,8 +8694,16 @@
      "d": "Anelli, orecchini e bracciali, molti con pietre.",
      "x": [
       [
+       "Cos'è",
+       "Anelli, orecchini, cavigliere e bracciali, spesso con pietre semipreziose, in stile tribale o \"hippie\"."
+      ],
+      [
        "Come riconoscerlo",
-       "Marchio 925, prezzo a peso; fatti dare la ricevuta."
+       "Marchio 925, prezzo a peso; fatti dare la ricevuta. Il \"German silver\" sembra argento ma è una lega di rame: va bene se lo paghi per quello che è."
+      ],
+      [
+       "Quanto trattare",
+       "A Pushkar il primo prezzo è molto alto: parti dalla metà."
       ]
      ],
      "dove": [
@@ -8560,11 +8716,15 @@
      "x": [
       [
        "Cos'è",
-       "Attorno a Pushkar si coltivano rose per i templi e per le essenze; il gulkand è una confettura di petali e zucchero."
+       "Nella valle di Pushkar si coltivano rose profumate per i templi, per la Dargah di Ajmer e per le essenze. Con i petali si fanno acqua di rose, gulkand (confettura di petali e zucchero, lasciata maturare al sole) e attar."
+      ],
+      [
+       "Come si usa",
+       "Il gulkand si mangia a cucchiaini, nel paan o nel latte; l'acqua di rose si usa in cucina e per la pelle."
       ],
       [
        "Viaggio",
-       "I liquidi oltre 100 ml vanno in stiva."
+       "I liquidi oltre 100 ml vanno in stiva; il gulkand è una confettura, quindi anche lui."
       ]
      ],
      "dove": [
@@ -8585,8 +8745,12 @@
      "d": "Vestiti leggeri di cotone, borse ricamate, stile \"hippie\".",
      "x": [
       [
+       "Cos'è",
+       "Vestiti leggeri di cotone e rayon, pantaloni larghi, camicie, borse ricamate: lo stile \"hippie\" nato con i viaggiatori degli anni Settanta."
+      ],
+      [
        "Cosa prendere",
-       "Pantaloni e camicie di cotone a poco: utili anche per il resto del viaggio."
+       "Pantaloni e camicie di cotone a poco: utili anche per il resto del viaggio. Molti sarti cuciono su misura in un giorno."
       ]
      ],
      "dove": [
@@ -8738,7 +8902,11 @@
      "x": [
       [
        "Cos'è",
-       "Kishangarh ha uno stile di miniatura tutto suo, famoso per i profili femminili dagli occhi a mandorla."
+       "Una scuola di miniatura nata alla corte di Kishangarh nel Settecento, con il re poeta Sawant Singh e il pittore Nihal Chand: volti di profilo, occhi lunghi a mandorla, nasi affilati."
+      ],
+      [
+       "La Bani Thani",
+       "Il ritratto più famoso, del 1750 circa, chiamato \"la Monna Lisa indiana\"; nel 1973 è finito su un francobollo."
       ],
       [
        "Dove",
@@ -9637,16 +9805,24 @@
      "d": "Piatti, ciotole, piastrelle e pomelli bianchi e blu cobalto.",
      "x": [
       [
-       "Cos'è",
-       "Non è argilla: l'impasto è di polvere di quarzo, vetro e gomma, cotto una sola volta a bassa temperatura. Per questo è leggera, bianca dentro e un po' fragile."
+       "Storia",
+       "Arrivata dalla Persia con i Moghul, a Jaipur era quasi scomparsa a metà Novecento. La fece rinascere il pittore Kripal Singh Shekhawat, con l'appoggio della regina Gayatri Devi: il laboratorio Kripal Kumbh è il suo."
+      ],
+      [
+       "Come si fa",
+       "Non è argilla: l'impasto è polvere di quarzo con vetro, terra di Multan, borace e gomma vegetale. Si modella a stampo, si dipinge a mano con ossido di cobalto (blu) e di rame (turchese) e si cuoce una sola volta a bassa temperatura."
       ],
       [
        "Come riconoscerla",
-       "Disegni a mano un po' irregolari, fondo bianco anche dove è scheggiata. Quella stampata in serie ha disegni identici e corpo rosso o grigio."
+       "Disegni a mano un po' irregolari e corpo bianco anche dove è scheggiata. Quella stampata in serie ha decori identici e corpo rosso o grigio, cioè terracotta normale."
+      ],
+      [
+       "Uso",
+       "È soprattutto decorativa: niente lavastoviglie né microonde. Ciotole e piatti si lavano a mano."
       ],
       [
        "Viaggio",
-       "Fatti avvolgere ogni pezzo e mettilo in mezzo ai vestiti, nel bagaglio a mano se è piccolo."
+       "Fragile: fatti avvolgere ogni pezzo e mettilo tra i vestiti, nel bagaglio a mano se è piccolo. I pomelli per mobili sono il ricordo più facile da portare."
       ]
      ],
      "dove": [
@@ -9674,16 +9850,24 @@
      "d": "Cotone stampato a mano con blocchi di legno: Sanganer su fondo bianco, Bagru su fondo scuro.",
      "x": [
       [
-       "Cos'è",
-       "Ogni colore è un blocco di legno intagliato, premuto a mano sul tessuto. A Sanganer fiori fini su fondo chiaro, a Bagru motivi più fitti con colori vegetali scuri."
+       "Due stili",
+       "Sanganer: fiori piccoli e fini su fondo bianco o chiaro. Bagru, 30 km più in là: motivi più fitti su fondi scuri con colori vegetali, il nero di ruggine di ferro e il rosso di robbia. Entrambi hanno l'indicazione geografica protetta."
+      ],
+      [
+       "Come si fa",
+       "I blocchi sono di legno di sheesham o teak intagliati a mano, uno per colore: prima il contorno, poi i riempimenti. Lo stampatore li batte sul tessuto con il pugno, allineandoli a occhio; poi il tessuto asciuga al sole e si lava."
       ],
       [
        "Come riconoscerlo",
-       "Piccole sbavature e giunte visibili tra un blocco e l'altro; sul rovescio il colore passa ma è meno netto. La stampa a macchina è perfetta e uguale dappertutto."
+       "Piccole sbavature e giunte visibili dove un blocco incontra l'altro; sul rovescio il colore passa ma è meno netto. La stampa a macchina o a quadro (screen print) è perfetta e uguale dappertutto, e costa molto meno."
+      ],
+      [
+       "Cura",
+       "I primi lavaggi a mano, in acqua fredda e da solo: i colori naturali possono stingere un po'."
       ],
       [
        "Cosa prendere",
-       "Copriletti, tovaglie, sciarpe, camicie leggere: pesano poco e stanno nello zaino."
+       "Copriletti, tovaglie, sciarpe, camicie leggere: pesano poco e stanno nello zaino. Ad Amber l'Anokhi Museum mostra tutto il processo, a due passi dal Panna Meena del 2 gennaio."
       ]
      ],
      "dove": [
@@ -9714,15 +9898,19 @@
      "x": [
       [
        "Cos'è",
-       "La lacca, una resina naturale, si scalda sul carbone, si colora e si modella attorno a un'anima; poi si decora con perline e specchietti."
+       "La lacca è una resina naturale prodotta da un insetto che vive su alcuni alberi. Si scalda sul carbone, si mescola ai colori e si avvolge attorno a un'anima, poi si decora con perline, vetrini e specchietti premuti nella lacca ancora calda."
       ],
       [
-       "Dove",
-       "Nel Maniharon ka Rasta li fanno davanti a te, anche su misura."
+       "Chi li fa",
+       "I manihar, la comunità che dà il nome al vicolo: lavorano sulla soglia della bottega e fanno anche bracciali su misura in pochi minuti."
+      ],
+      [
+       "Quando si portano",
+       "Sono i bracciali delle spose e delle feste, soprattutto in serie da molti pezzi in colori abbinati."
       ],
       [
        "Attenzione",
-       "Teme il caldo: non lasciarli al sole in pulmino."
+       "Temono il caldo e gli urti: non lasciarli al sole in pulmino e tienili nella scatoletta che ti danno."
       ]
      ],
      "dove": [
@@ -9741,12 +9929,16 @@
      "d": "Argento lavorato, smalti colorati (meenakari) e pietre incastonate (kundan).",
      "x": [
       [
-       "Cos'è",
-       "Il kundan incastona pietre in una foglia d'oro; il meenakari è smalto colorato sul retro dei gioielli. Jaipur è il centro storico di entrambi."
+       "Kundan",
+       "Pietre incastonate in una lamina d'oro purissimo, battuta a mano attorno a ogni pietra. Il vero kundan è costoso; quello economico usa vetri colorati e metallo dorato: bello come bigiotteria, se è chiaro che è quello."
       ],
       [
-       "Come riconoscerlo",
-       "L'argento buono ha il marchio 925; chiedi la ricevuta con peso e titolo."
+       "Meenakari",
+       "Smalto colorato steso su oro o argento, spesso sul retro dei gioielli kundan. Lo portò a Jaipur dal Lahore il re Man Singh nel Cinquecento; rosso, verde e bianco sono i colori classici."
+      ],
+      [
+       "Argento",
+       "Cerca il marchio 925 (argento sterling) e fatti pesare il pezzo: il prezzo è peso più lavorazione. In India esiste anche il marchio statale BIS."
       ],
       [
        "Attenzione",
@@ -9773,11 +9965,19 @@
      "x": [
       [
        "Cos'è",
-       "Un'imbottitura sottile di cotone cardato tra due teli stampati: scalda molto e si arrotola in poco spazio."
+       "Una trapunta con un'imbottitura sottile di cotone cardato a mano, chiusa tra due teli di mussola stampata e cucita a mano con impunture fitte. È famosa perché scalda molto e pesa pochissimo."
       ],
       [
-       "Cosa prendere",
-       "La versione singola entra in uno zaino; quelle in mussola sono le più leggere."
+       "Varianti",
+       "In mussola stampata a blocchi (la classica), in velluto per l'inverno, in seta. Le versioni con stampa a quadro costano meno e sono meno leggere."
+      ],
+      [
+       "Cura",
+       "Meglio lavarla a secco o a mano con delicatezza: l'imbottitura di cotone si sposta in lavatrice."
+      ],
+      [
+       "Viaggio",
+       "Arrotolata stretta entra in uno zaino; la singola è la più pratica."
       ]
      ],
      "dove": [
@@ -9791,11 +9991,19 @@
      "x": [
       [
        "Cos'è",
-       "Calzature di pelle senza destra e sinistra, ricamate con fili colorati: all'inizio stringono, poi prendono la forma del piede."
+       "Scarpe di pelle senza differenza tra destra e sinistra, con la punta all'insù, ricamate con fili colorati o dorati, perline e specchietti. Si portano con gli abiti tradizionali ma anche con i jeans."
+      ],
+      [
+       "Come si fanno",
+       "Tomaia e suola sono cucite a mano; la suola è di pelle spessa. Il ricamo si fa prima di montare la scarpa."
       ],
       [
        "Come sceglierle",
-       "Prova le due scarpe e cammina un po': devono stare strette ma non far male."
+       "Prova le due scarpe e cammina un po': all'inizio sono rigide e strette, poi prendono la forma del piede. Un po' d'acqua o d'olio all'interno le ammorbidisce."
+      ],
+      [
+       "Attenzione",
+       "Quelle molto economiche hanno la suola incollata e si rompono presto."
       ]
      ],
      "dove": [
@@ -9818,11 +10026,19 @@
      "x": [
       [
        "Cos'è",
-       "Jaipur è uno dei centri del tappeto annodato in India: lana, a volte seta, nodi contati a mano."
+       "Tappeti annodati a mano, nodo per nodo, su telai verticali nei villaggi attorno a Jaipur: lana spesso di Bikaner, a volte seta. Un tappeto medio richiede mesi di lavoro."
+      ],
+      [
+       "Prezzo",
+       "Dipende soprattutto dalla densità dei nodi e dal materiale: chiedi quanti nodi per pollice quadrato e girali per vedere il rovescio, dove si contano."
+      ],
+      [
+       "Alternativa",
+       "I dhurrie, tappeti tessuti piatti di cotone o lana, costano molto meno, pesano poco e si portano in valigia."
       ],
       [
        "Viaggio",
-       "Si spediscono: vedi i consigli sugli acquisti per la dogana."
+       "Si spediscono: vedi i consigli sugli acquisti per dazi e costi."
       ]
      ],
      "dove": [
@@ -10774,15 +10990,19 @@
      "x": [
       [
        "Cos'è",
-       "Pietre dure tagliate a mano e incastrate nel marmo, la stessa tecnica del Taj Mahal (pietra dura)."
+       "Il parchinkari: pietre dure (lapislazzuli, malachite, corniola, madreperla) tagliate a mano in petali sottilissimi e incastrate in solchi scavati nel marmo bianco di Makrana, lo stesso del Taj Mahal."
+      ],
+      [
+       "Come si fa",
+       "Ogni petalo si lima su una ruota a mano fino alla forma esatta; un fiore può avere decine di pezzi. Molti intarsiatori di Agra si dicono discendenti di chi lavorò al Taj."
       ],
       [
        "Come riconoscerlo",
-       "Passa una torcia del telefono dietro: il marmo vero lascia passare la luce. Gli intarsi veri non sono dipinti: al tatto non c'è differenza di livello."
+       "Passa la torcia del telefono dietro: il marmo vero lascia passare la luce. Le imitazioni sono di pietra ollare (si graffia con una moneta) o di resina dipinta."
       ],
       [
        "Attenzione",
-       "Ad Agra molti \"laboratori\" pagano commissioni a guide e autisti: decidi tu dove andare e quanto spendere."
+       "Ad Agra molti \"laboratori\" pagano commissioni a guide e autisti: decidi tu dove andare e quanto spendere. Un sottobicchiere è il ricordo più facile."
       ]
      ],
      "dove": [
@@ -10810,7 +11030,15 @@
      "x": [
       [
        "Cos'è",
-       "Ricamo di origine persiana, fiorito alla corte moghul: borse, cuscini, pannelli."
+       "Ricamo con fili metallici dorati e argentati, paillettes e perline su velluto, seta e raso. Di origine persiana, fiorì alla corte moghul per abiti, tende e baldacchini."
+      ],
+      [
+       "Oggi",
+       "Il filo d'oro vero è raro: si usa filo di rame dorato. Agra, Lucknow e Farrukhabad sono i centri principali."
+      ],
+      [
+       "Cosa prendere",
+       "Borse da sera, fodere per cuscini, pannelli."
       ]
      ],
      "dove": [
@@ -10972,7 +11200,15 @@
      "x": [
       [
        "Cos'è",
-       "Nelle case si veste la statuetta di Krishna bambino come una persona: il mercato degli abitini è un mondo a sé."
+       "Nelle case si veste la statuetta di Krishna bambino (Laddu Gopal) come una persona: abiti (poshak), corone con la penna di pavone, collane, flauti. Si cambiano con le stagioni: a gennaio ci sono i vestitini di lana."
+      ],
+      [
+       "Misure",
+       "Le taglie seguono la grandezza della statuetta, con numeri da 0 in su."
+      ],
+      [
+       "Cosa prendere",
+       "Un poshak ricamato è un ricordo curioso e leggero, anche per chi non è devoto."
       ]
      ],
      "dove": [
@@ -11103,7 +11339,11 @@
      "x": [
       [
        "Cos'è",
-       "Il tulsi è la pianta sacra a Krishna: i devoti portano collane e rosari (mala) del suo legno."
+       "Il tulsi, il basilico sacro, è la pianta cara a Krishna. I devoti portano al collo una collana stretta di perline del suo legno (kanthi) e pregano con un rosario di 108 grani (japa mala)."
+      ],
+      [
+       "Come riconoscerlo",
+       "Il legno vero è chiaro e leggero, con le venature; quello tinto lascia colore sulle dita."
       ]
      ],
      "dove": [
