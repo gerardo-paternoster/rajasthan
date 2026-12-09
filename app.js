@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.5';
+const VERSIONE = '2026-12-09.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -906,7 +906,6 @@ function vistaAdmin() {
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
-  if (az === 'admScelta') { grScrivi({ ['meta/scelte/' + el.dataset.id]: el.dataset.v || null }, true); toast(el.dataset.v ? 'Scelta segnata.' : 'Scelta riaperta.'); disegna(); return true; }
   if (az === 'admFoto') { grScrivi({ 'meta/foto': !fotoAttiva() }, true); toast(fotoAttiva() ? 'Fotografia visibile a tutti.' : 'Fotografia di nuovo solo per te.'); disegna(); return true; }
   if (az === 'admCiSto') { grScrivi({ 'meta/cisto': !ciStoAttivo() }, true); toast(ciStoAttivo() ? '"Ci sto" attivo per tutti.' : '"Ci sto" spento per tutti.'); disegna(); return true; }
   if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
@@ -3289,10 +3288,8 @@ function vistaViaggio() {
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
 }
 
-// Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp,
-// la decisione si segna qui (superadmin, g2/{codice}/meta/scelte/{id} = id dell'opzione).
+// Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp.
 function scelte() { return (CONT && CONT.scelte) || []; }
-function sceltaDecisa(x) { const m = codiceGruppo() ? gruppo().meta : null, k = m && m.scelte && m.scelte[x.id]; return k ? x.opzioni.find((o) => o.id === k) || null : null; }
 function luogoRif(r) { const t = r && tappa(r.tappa); return t && r.t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
 // Link alla scheda: un luogo da vedere (v-slug) o un posto/locale della tappa (p-id).
 function linkRif(r) {
@@ -3302,49 +3299,40 @@ function linkRif(r) {
 }
 function dataScelta(x) { const t = tappa(x.tappa); return fmtLungo.format(dataDa(x.data)) + (t ? ', ' + t.nome : ''); }
 const ICO_BIVIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6.5L6.5 9M12 14.5 17.5 9"/><path d="M4 11.5V7h4.5M20 11.5V7h-4.5"/></svg>';
-// Nei Programmi, sopra l'agenda: una carta per ogni scelta del giorno.
+// Nei Programmi, sopra l'agenda: una carta con le scelte del giorno.
 function htmlScelteGiorno(data) {
   const sc = scelte().filter((x) => x.data === data);
   if (!sc.length) return '';
-  const aperte = sc.filter((x) => !sceltaDecisa(x)).length;
-  const testa = aperte ? (sc.length === 1 ? 'Da scegliere oggi' : aperte + (aperte === 1 ? ' scelta' : ' scelte') + ' da fare oggi') : (sc.length === 1 ? 'Scelta fatta' : 'Scelte fatte');
-  return '<div class="scelte-carta' + (aperte ? '' : ' fatte') + '"><div class="testa">' + ICO_BIVIO + '<b>' + testa + '</b></div>' + sc.map((x) => {
-    const d = sceltaDecisa(x);
-    return '<a href="#scelta/' + esc(x.id) + '"' + (d ? ' class="fatta"' : '') + '><span><b>' + esc(x.titolo) + '</b><small>' + (d ? 'Scelto: ' + esc(d.t) : 'Da decidere') + '</small></span>' + ICO.freccia + '</a>';
-  }).join('') + '</div>';
+  return '<div class="scelte-carta"><div class="testa">' + ICO_BIVIO + '<b>' + (sc.length === 1 ? 'Una scelta per oggi' : sc.length + ' scelte per oggi') + '</b></div>' +
+    sc.map((x) => '<a href="#scelta/' + esc(x.id) + '"><span><b>' + esc(x.titolo) + '</b></span>' + ICO.freccia + '</a>').join('') + '</div>';
 }
 function htmlScelteAperte() {
   const oggi = oggiIso(), sc = scelte().filter((x) => x.data >= oggi);
   if (!sc.length) return '';
-  return '<h2 class="sez">Da scegliere insieme</h2><div class="pannello"><ul class="schede-foto">' + sc.map((x) => {
-    const d = sceltaDecisa(x);
-    return '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '<br>' + (d ? '<b>Scelto: ' + esc(d.t) + '</b>' : 'Da decidere') + '</p>' + ICO.freccia + '</a></li>';
-  }).join('') + '</ul></div>';
+  return '<div class="pannello"><ul class="schede-foto">' + sc.map((x) => '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '</p>' + ICO.freccia + '</a></li>').join('') + '</ul></div>';
 }
 function testoScelta(x) {
-  const r = ['Da scegliere, ' + dataScelta(x) + ':', x.titolo, ''];
+  const r = [dataScelta(x) + ':', x.titolo, ''];
   x.opzioni.forEach((o) => r.push('• ' + o.t + (o.pro && o.pro[0] ? ': ' + o.pro[0] : '')));
   r.push('', 'Pro e contro nell\'app:');
   return r.join('\n');
 }
 function vistaScelta(arg) {
   const x = scelte().find((q) => q.id === arg);
-  if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta aperta</h3></div>', indietro: '#itinerari' };
-  const d = sceltaDecisa(x), adm = superadmin();
+  if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta in programma</h3></div>', indietro: '#itinerari' };
   let h = '<p class="tenue intro-giorno">' + esc(dataScelta(x)) + '</p>';
-  if (d) h += '<div class="pannello pieno scelta-fatta"><h3>Scelto: ' + esc(d.t) + '</h3>' + (adm ? '<p class="comandi"><button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="">Riapri la scelta</button></p>' : '') + '</div>';
   h += '<div class="pannello pieno"><p>' + esc(x.contesto) + '</p>' + (x.nota ? '<p class="tenue">' + esc(x.nota) + '</p>' : '') + '</div>';
   x.opzioni.forEach((o) => {
-    const l = luogoRif(o.rif), on = d && d.id === o.id;
-    h += '<section class="pannello pieno opzione' + (on ? ' scelta-on' : '') + '"><h3>' + esc(o.t) + '</h3>' + (o.d ? '<p class="tenue">' + esc(o.d) + '</p>' : '');
+    const l = luogoRif(o.rif);
+    h += '<section class="pannello pieno opzione"><h3>' + esc(o.t) + '</h3>' + (o.d ? '<p class="tenue">' + esc(o.d) + '</p>' : '');
     if (l && o.rif.foto !== false) h += htmlFotoVoce(l);
     h += '<ul class="pro-contro">' + (o.pro || []).map((t) => '<li class="pro">' + esc(t) + '</li>').join('') + (o.contro || []).map((t) => '<li class="contro">' + esc(t) + '</li>').join('') + '</ul>';
-    const cmd = linkRif(o.rif) + (adm && !on ? '<button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="' + esc(o.id) + '">Segna come scelta</button>' : '');
+    const cmd = linkRif(o.rif);
     if (cmd) h += '<p class="comandi">' + cmd + '</p>';
     h += '</section>';
   });
-  h += '<div class="pannello pieno"><h3>' + 'Scegliete nel gruppo' + '</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '. Quando avete deciso, la scelta si segna qui.</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
-  return { titolo: 'Da scegliere', html: h, indietro: '#itinerari/' + x.data };
+  h += '<div class="pannello pieno"><h3>Scegliete nel gruppo</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '.</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
+  return { titolo: 'Scelta', html: h, indietro: '#itinerari/' + x.data };
 }
 async function condividiScelta(x) {
   const testo = testoScelta(x), link = location.href.split('#')[0] + '#scelta/' + x.id, msg = $('#msgScelta');
