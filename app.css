@@ -964,3 +964,5 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 .pro-contro li::before { position: absolute; left: 4px; top: 3px; font-weight: 800; }
 .pro-contro .pro::before { content: "+"; color: var(--foglia); }
 .pro-contro .contro::before { content: "−"; color: var(--robbia); }
+.prog-comandi .chip { padding: 7px 11px; font-size: 14.5px; }
+.prog-comandi .chip.info-prog { padding: 4px 8px; }

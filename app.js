@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.9';
+const VERSIONE = '2026-12-10.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2163,10 +2163,11 @@ function htmlSchedeProg(g) {
   mieiPub.forEach((x) => { h += scheda(x.k, x.nome, 'tuo, pubblico' + ci(x.k)); });
   altri.forEach((x) => { h += scheda(x.k, x.nome, 'di ' + esc((x.autore && x.autore.n) || 'qualcuno') + ci(x.k)); });
   h += '</nav>';
+  if (!miei.length && !pub.length) h = ''; // solo il programma del coordinatore: niente schede
   const pr = progDi(g), mio = pr && pr.autore && pr.autore.id === me, privato = v.startsWith('m:');
   h += '<div class="prog-comandi">';
   const btnInfo = '<button class="chip info-prog" data-az="agInfo" aria-label="Come si usano e si modificano i programmi">' + ICO.info + '</button>';
-  const btnMod = mio ? '<button class="chip' + (AG.edit ? ' on' : '') + '" data-az="agModifica" aria-pressed="' + !!AG.edit + '">' + (AG.edit ? 'Fine modifiche' : 'Modifica') + '</button>' : '<button class="chip" data-az="agModifica">Modifica una copia</button>';
+  const btnMod = mio ? '<button class="chip' + (AG.edit ? ' on' : '') + '" data-az="agModifica" aria-pressed="' + !!AG.edit + '">' + (AG.edit ? 'Fine modifiche' : 'Modifica') + '</button>' : '<button class="chip" data-az="agModifica">Modifica una copia del programma</button>';
   if (privato) h += '<p class="tenue">Lo vedi solo tu.</p>' + btnMod + '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
   else {
     const chi = chiCiSta(g.data, v), io_ = (ciSto(g.data) || {})[me] === v;
@@ -2630,7 +2631,7 @@ function azioneAgenda(az, el) {
   if (az === 'agInfo') { // istruzioni dei programmi, nel foglio dal basso
     agFoglio('<h3>Come funzionano i programmi</h3><ul class="info-lista">' +
       '<li><b>Guardare:</b> tocca un blocco per vederne le informazioni; tocca un tratto in pulmino per la mappa e i tempi di Google. Scorri a destra o a sinistra per cambiare giorno.</li>' +
-      '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia" ne crea una tua, che vedi solo tu finché non la rendi pubblica. Serve nome e PIN.</li>' +
+      '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia del programma" ne crea una tua, che vedi solo tu finché non la rendi pubblica. Serve nome e PIN.</li>' +
       '<li><b>I tuoi programmi:</b> "Modifica" per cambiarli, "Fine modifiche" per tornare in sola lettura; puoi rinominarli, renderli pubblici o privati, eliminarli.</li>' +
       '<li><b>In modifica:</b> tieni premuto un blocco e trascinalo a un altro orario (scatti di 15 minuti); tira la barretta in basso per la durata; toccalo per le altre scelte (durata, orario fisso, dove, togli).</li>' +
       '<li><b>Aggiungere:</b> con + accanto a una città aggiungi visite, posti per mangiare e pause, anche da Google Maps; tocca uno spazio libero per aggiungere proprio lì. Tira giù la maniglia in fondo a una città per darle più tempo.</li>' +
