@@ -13114,7 +13114,6 @@
    "id": "dune",
    "data": "2026-12-24",
    "tappa": "jaisalmer",
-   "tipo": "gruppo",
    "titolo": "Dune di Sam o di Khuri?",
    "contesto": "Il 24/12 si parte verso le 16 per il deserto: safari, tramonto alle 17:46, cena con musica. Il coordinatore ha scritto \"Sam o Khuri ??\".",
    "nota": "Può dipendere dal campo che usa il corrispondente e dai posti liberi: prima di votare chiedete al coordinatore se le due opzioni sono davvero possibili.",
@@ -13159,10 +13158,9 @@
    "id": "safari",
    "data": "2026-12-24",
    "tappa": "jaisalmer",
-   "tipo": "ognuno",
    "titolo": "Cammello o jeep?",
    "contesto": "Nel programma: alle 17 \"safari in jeep o cammello\" verso il tramonto.",
-   "nota": "Spesso al campo ognuno può scegliere: serve solo sapere quanti per tipo, per prenotare. Da confermare con il coordinatore.",
+   "nota": "Serve sapere quanti per tipo, per prenotare. Da confermare con il coordinatore.",
    "opzioni": [
     {
      "id": "cammello",
@@ -13204,10 +13202,9 @@
    "id": "pomeriggio-24",
    "data": "2026-12-24",
    "tappa": "jaisalmer",
-   "tipo": "gruppo",
    "titolo": "Dopo pranzo: Kuldhara o relax al Gadisar?",
    "contesto": "Il 24/12 si pranza al lago Gadisar; prima del deserto (partenza verso le 16) il coordinatore propone Kuldhara.",
-   "nota": "Con il pulmino Kuldhara si fa solo tutti insieme; chi preferisce riposare può restare in città, se il coordinatore è d'accordo.",
+   "nota": "Kuldhara si raggiunge con il pulmino: da concordare con il coordinatore.",
    "opzioni": [
     {
      "id": "kuldhara",
@@ -13249,14 +13246,13 @@
    "id": "dharohar",
    "data": "2026-12-29",
    "tappa": "udaipur",
-   "tipo": "ognuno",
-   "titolo": "Spettacolo Dharohar: chi viene?",
+   "titolo": "Spettacolo Dharohar o serata libera?",
    "contesto": "Il 29/12 alle 18 il programma prevede Bagore-ki-Haveli; lo spettacolo di danze è alle 19, poi cena alle 20.",
-   "nota": "Facoltativo; il coordinatore scrive \"prenotare biglietti per chi vuole\": serve sapere quanti siamo. Prezzo da chiedere a lui.",
+   "nota": "Il biglietto va comprato in anticipo. Prezzo da chiedere al coordinatore.",
    "opzioni": [
     {
      "id": "si",
-     "t": "Vengo",
+     "t": "Spettacolo Dharohar",
      "pro": [
       "Danze del Rajasthan, compresa quella con molti vasi in equilibrio sulla testa, e le marionette.",
       "Un'ora sola, nel cortile di una haveli sul lago."
@@ -13272,7 +13268,7 @@
     },
     {
      "id": "no",
-     "t": "Faccio altro",
+     "t": "Serata libera",
      "pro": [
       "Un'ora libera prima di cena: passeggiata sui ghat o al tramonto all'Ambrai Ghat."
      ],
@@ -13290,7 +13286,6 @@
    "id": "pomeriggio-1-1",
    "data": "2027-01-01",
    "tappa": "jaipur",
-   "tipo": "ognuno",
    "titolo": "Massaggio ayurvedico o tramonto con un caffè?",
    "contesto": "L'1/1 a Jaipur, dopo Hawa Mahal e Albert Hall: il programma propone \"massaggio ayurvedico o tramonto con caffè\", poi i bazar e la cena di Capodanno.",
    "nota": "Il coordinatore vorrebbe l'aiuto di una guida per il massaggio: posti e prezzi da chiedere a lui.",
@@ -13329,7 +13324,6 @@
    "id": "pomeriggio-2-1",
    "data": "2027-01-02",
    "tappa": "jaipur",
-   "tipo": "gruppo",
    "titolo": "Bazar storici o Nahargarh al tramonto?",
    "contesto": "Il 2/1 alle 16, dopo Amber, Jal Mahal, City Palace e Jantar Mantar. È l'ultima sera a Jaipur.",
    "nota": "Il coordinatore consiglia di fare acquisti soprattutto a Jaipur, che è il posto più economico.",

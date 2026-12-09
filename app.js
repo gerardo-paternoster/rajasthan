@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.4';
+const VERSIONE = '2026-12-09.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3310,7 +3310,7 @@ function htmlScelteGiorno(data) {
   const testa = aperte ? (sc.length === 1 ? 'Da scegliere oggi' : aperte + (aperte === 1 ? ' scelta' : ' scelte') + ' da fare oggi') : (sc.length === 1 ? 'Scelta fatta' : 'Scelte fatte');
   return '<div class="scelte-carta' + (aperte ? '' : ' fatte') + '"><div class="testa">' + ICO_BIVIO + '<b>' + testa + '</b></div>' + sc.map((x) => {
     const d = sceltaDecisa(x);
-    return '<a href="#scelta/' + esc(x.id) + '"' + (d ? ' class="fatta"' : '') + '><span><b>' + esc(x.titolo) + '</b><small>' + (d ? 'Scelto: ' + esc(d.t) : x.tipo === 'ognuno' ? 'Ognuno sceglie per sé' : 'Si decide insieme') + '</small></span>' + ICO.freccia + '</a>';
+    return '<a href="#scelta/' + esc(x.id) + '"' + (d ? ' class="fatta"' : '') + '><span><b>' + esc(x.titolo) + '</b><small>' + (d ? 'Scelto: ' + esc(d.t) : 'Da decidere') + '</small></span>' + ICO.freccia + '</a>';
   }).join('') + '</div>';
 }
 function htmlScelteAperte() {
@@ -3318,11 +3318,11 @@ function htmlScelteAperte() {
   if (!sc.length) return '';
   return '<h2 class="sez">Da scegliere insieme</h2><div class="pannello"><ul class="schede-foto">' + sc.map((x) => {
     const d = sceltaDecisa(x);
-    return '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '<br>' + (d ? '<b>Scelto: ' + esc(d.t) + '</b>' : x.tipo === 'ognuno' ? 'Ognuno sceglie per sé' : 'Da decidere') + '</p>' + ICO.freccia + '</a></li>';
+    return '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '<br>' + (d ? '<b>Scelto: ' + esc(d.t) + '</b>' : 'Da decidere') + '</p>' + ICO.freccia + '</a></li>';
   }).join('') + '</ul></div>';
 }
 function testoScelta(x) {
-  const r = [(x.tipo === 'ognuno' ? 'Per sapere quanti siamo' : 'Da scegliere insieme') + ', ' + dataScelta(x) + ':', x.titolo, ''];
+  const r = ['Da scegliere, ' + dataScelta(x) + ':', x.titolo, ''];
   x.opzioni.forEach((o) => r.push('• ' + o.t + (o.pro && o.pro[0] ? ': ' + o.pro[0] : '')));
   r.push('', 'Pro e contro nell\'app:');
   return r.join('\n');
@@ -3330,8 +3330,8 @@ function testoScelta(x) {
 function vistaScelta(arg) {
   const x = scelte().find((q) => q.id === arg);
   if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta aperta</h3></div>', indietro: '#itinerari' };
-  const d = sceltaDecisa(x), adm = superadmin() && x.tipo === 'gruppo';
-  let h = '<p class="tenue intro-giorno">' + esc(dataScelta(x)) + (x.tipo === 'ognuno' ? '. Ognuno sceglie per sé.' : '. Si decide tutti insieme.') + '</p>';
+  const d = sceltaDecisa(x), adm = superadmin();
+  let h = '<p class="tenue intro-giorno">' + esc(dataScelta(x)) + '</p>';
   if (d) h += '<div class="pannello pieno scelta-fatta"><h3>Scelto: ' + esc(d.t) + '</h3>' + (adm ? '<p class="comandi"><button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="">Riapri la scelta</button></p>' : '') + '</div>';
   h += '<div class="pannello pieno"><p>' + esc(x.contesto) + '</p>' + (x.nota ? '<p class="tenue">' + esc(x.nota) + '</p>' : '') + '</div>';
   x.opzioni.forEach((o) => {
@@ -3343,7 +3343,7 @@ function vistaScelta(arg) {
     if (cmd) h += '<p class="comandi">' + cmd + '</p>';
     h += '</section>';
   });
-  h += '<div class="pannello pieno"><h3>' + (x.tipo === 'ognuno' ? 'Chiedi chi viene' : 'Fate scegliere il gruppo') + '</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '.' + (x.tipo === 'gruppo' ? ' Quando il gruppo ha deciso, la scelta si segna qui.' : '') + '</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
+  h += '<div class="pannello pieno"><h3>' + 'Scegliete nel gruppo' + '</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '. Quando avete deciso, la scelta si segna qui.</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
   return { titolo: 'Da scegliere', html: h, indietro: '#itinerari/' + x.data };
 }
 async function condividiScelta(x) {
