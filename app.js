@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.1';
+const VERSIONE = '2026-12-09.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -785,7 +785,7 @@ function htmlIstruzioniInstalla() {
 // Porta d'ingresso (4/12): senza invito, accesso o ruolo di app admin l'app mostra solo questa pagina.
 // I file restano pubblici su GitHub Pages: la porta tiene fuori dall'app, non nasconde i contenuti comuni.
 function ammesso() { return !!(proprietario() || ACC || OSP || codiceGruppo()); }
-const ROTTE_LIBERE = ['invito', 'gruppo', 'installa'];
+const ROTTE_LIBERE = ['invito', 'gruppo', 'installa', 'scelta'];
 function vistaPorta() {
   const h = '<div class="pannello pieno porta"><h3>Serve un invito</h3><p>Quest\'app è per chi partecipa al viaggio in Rajasthan del 20 dicembre. Per entrare apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio, oppure chiedilo all\'app admin.</p>' + htmlIncollaInvito() + '</div>' +
     '<details class="piega" style="margin-top:14px"><summary>Sei l\'app admin?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare.') + '</details>';
@@ -906,6 +906,7 @@ function vistaAdmin() {
 async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
+  if (az === 'admScelta') { grScrivi({ ['meta/scelte/' + el.dataset.id]: el.dataset.v || null }, true); toast(el.dataset.v ? 'Scelta segnata.' : 'Scelta riaperta.'); disegna(); return true; }
   if (az === 'admFoto') { grScrivi({ 'meta/foto': !fotoAttiva() }, true); toast(fotoAttiva() ? 'Fotografia visibile a tutti.' : 'Fotografia di nuovo solo per te.'); disegna(); return true; }
   if (az === 'admCiSto') { grScrivi({ 'meta/cisto': !ciStoAttivo() }, true); toast(ciStoAttivo() ? '"Ci sto" attivo per tutti.' : '"Ci sto" spento per tutti.'); disegna(); return true; }
   if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
@@ -3217,7 +3218,7 @@ function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
   aggiornaModoOspite();
   const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
   if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
@@ -3233,7 +3234,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { scelta: 'viaggio', tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -3267,7 +3268,7 @@ function vistaViaggio() {
   if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
   const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
   if (ps) h += '<a class="prossima" href="#liste/scadenze">' + ICO.campana + '<div><b>' + esc(ps.titolo) + '</b><span>' + (ps.data ? esc(fmtBreve.format(dataDa(ps.data))) + ', ' + esc(quantoManca(ps.data)) : 'Prossima cosa da fare') + '</span></div></a>';
-  h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
+  h += '</section>' + htmlScelteAperte() + '<h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
   h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
@@ -3279,12 +3280,59 @@ function vistaViaggio() {
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
     if (g.tappe.length) h += '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma</a>';
     h += '</div>';
+    const sc = scelte().filter((x) => x.data === g.data);
+    if (sc.length) h += '<div class="scelte-giorno">' + sc.map((x) => { const dd = sceltaDecisa(x); return '<a href="#scelta/' + esc(x.id) + '">' + (dd ? 'Scelto: ' + esc(dd.t) : esc(x.titolo)) + '</a>'; }).join('') + '</div>';
     if (g.tappe.length) { const r = riassuntoGiornata(g); if (r) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '">' + esc(r) + '</a>'; }
     h += '</div>';
     h += '</li>';
   });
   h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.</p>';
   return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
+}
+
+// Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp,
+// la decisione si segna qui (superadmin, g2/{codice}/meta/scelte/{id} = id dell'opzione).
+function scelte() { return (CONT && CONT.scelte) || []; }
+function sceltaDecisa(x) { const m = codiceGruppo() ? gruppo().meta : null, k = m && m.scelte && m.scelte[x.id]; return k ? x.opzioni.find((o) => o.id === k) || null : null; }
+function luogoRif(r) { const t = r && tappa(r.tappa); return t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
+function dataScelta(x) { const t = tappa(x.tappa); return fmtLungo.format(dataDa(x.data)) + (t ? ', ' + t.nome : ''); }
+function htmlScelteAperte() {
+  const oggi = oggiIso(), sc = scelte().filter((x) => x.data >= oggi);
+  if (!sc.length) return '';
+  return '<h2 class="sez">Da scegliere insieme</h2><div class="pannello"><ul class="schede-foto">' + sc.map((x) => {
+    const d = sceltaDecisa(x);
+    return '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '<br>' + (d ? '<b>Scelto: ' + esc(d.t) + '</b>' : x.tipo === 'ognuno' ? 'Ognuno sceglie per sé' : 'Da decidere') + '</p>' + ICO.freccia + '</a></li>';
+  }).join('') + '</ul></div>';
+}
+function testoScelta(x) {
+  const r = [(x.tipo === 'ognuno' ? 'Per sapere quanti siamo' : 'Da scegliere insieme') + ', ' + dataScelta(x) + ':', x.titolo, ''];
+  x.opzioni.forEach((o) => r.push('• ' + o.t + (o.pro && o.pro[0] ? ': ' + o.pro[0] : '')));
+  r.push('', 'Pro e contro nell\'app:');
+  return r.join('\n');
+}
+function vistaScelta(arg) {
+  const x = scelte().find((q) => q.id === arg);
+  if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta aperta</h3></div>', indietro: '#viaggio' };
+  const d = sceltaDecisa(x), adm = superadmin() && x.tipo === 'gruppo';
+  let h = '<p class="tenue intro-giorno">' + esc(dataScelta(x)) + (x.tipo === 'ognuno' ? '. Ognuno sceglie per sé.' : '. Si decide tutti insieme.') + '</p>';
+  if (d) h += '<div class="pannello pieno scelta-fatta"><h3>Scelto: ' + esc(d.t) + '</h3>' + (adm ? '<p class="comandi"><button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="">Riapri la scelta</button></p>' : '') + '</div>';
+  h += '<div class="pannello pieno"><p>' + esc(x.contesto) + '</p>' + (x.nota ? '<p class="tenue">' + esc(x.nota) + '</p>' : '') + '</div>';
+  x.opzioni.forEach((o) => {
+    const l = luogoRif(o.rif), on = d && d.id === o.id;
+    h += '<section class="pannello pieno opzione' + (on ? ' scelta-on' : '') + '"><h3>' + esc(o.t) + '</h3>' + (o.d ? '<p class="tenue">' + esc(o.d) + '</p>' : '');
+    if (l) h += htmlFotoVoce(l);
+    h += '<ul class="pro-contro">' + (o.pro || []).map((t) => '<li class="pro">' + esc(t) + '</li>').join('') + (o.contro || []).map((t) => '<li class="contro">' + esc(t) + '</li>').join('') + '</ul>';
+    const cmd = (l ? '<a class="link-btn" href="#tappa/' + esc(o.rif.tappa) + '/v-' + esc(slug(o.rif.t)) + '">Scheda del luogo</a>' : '') + (adm && !on ? '<button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="' + esc(o.id) + '">Segna come scelta</button>' : '');
+    if (cmd) h += '<p class="comandi">' + cmd + '</p>';
+    h += '</section>';
+  });
+  h += '<div class="pannello pieno"><h3>' + (x.tipo === 'ognuno' ? 'Chiedi chi viene' : 'Fate scegliere il gruppo') + '</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '.' + (x.tipo === 'gruppo' ? ' Quando il gruppo ha deciso, la scelta si segna qui.' : '') + '</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
+  return { titolo: 'Da scegliere', html: h, indietro: '#viaggio' };
+}
+async function condividiScelta(x) {
+  const testo = testoScelta(x), link = location.href.split('#')[0] + '#scelta/' + x.id, msg = $('#msgScelta');
+  try { if (navigator.share) { await navigator.share({ title: x.titolo, text: testo, url: link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Testo copiato: incollalo nel gruppo WhatsApp e aggiungi il sondaggio.'; } catch (e) { if (msg) msg.textContent = testo + ' ' + link; }
 }
 
 function vistaTappe() {
@@ -4063,6 +4111,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneDaFare(az, el)) return;
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
+  if (az === 'condScelta') { const x = scelte().find((q) => q.id === id); if (x) condividiScelta(x); return; }
   if (az === 'schedaT') { attivaSchedaTappa(el.dataset.v); const f = $('.fascia'); if (f) { const y = f.offsetTop + f.offsetHeight - 60; if (window.scrollY > y) window.scrollTo(0, y); } return; }
   if (az === 'ordMangia') { LS.set('rj.ordMangia', el.dataset.v); disegna(); return; }
   if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }

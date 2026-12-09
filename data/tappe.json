@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-05",
+ "aggiornato": "2026-12-09",
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
@@ -13081,6 +13081,245 @@
    "gruppo": "Regole nei luoghi",
    "titolo": "Shri Krishna Janmasthan a Mathura",
    "testo": "Telefoni, fotocamere e zaini restano sul pulmino, come indicato nel programma."
+  }
+ ],
+ "scelte": [
+  {
+   "id": "dune",
+   "data": "2026-12-24",
+   "tappa": "jaisalmer",
+   "tipo": "gruppo",
+   "titolo": "Dune di Sam o di Khuri?",
+   "contesto": "Il 24/12 si parte verso le 16 per il deserto: safari, tramonto alle 17:46, cena con musica. Il coordinatore ha scritto \"Sam o Khuri ??\".",
+   "nota": "Può dipendere dal campo che usa il corrispondente e dai posti liberi: prima di votare chiedete al coordinatore se le due opzioni sono davvero possibili.",
+   "opzioni": [
+    {
+     "id": "sam",
+     "t": "Sam",
+     "d": "Circa 40 km a ovest di Jaisalmer.",
+     "pro": [
+      "Le dune più alte e più estese: è il deserto \"da cartolina\".",
+      "Più scelta di campi, cammelli e jeep."
+     ],
+     "contro": [
+      "A Natale è molto affollato: file di jeep, venditori, musica alta da più campi.",
+      "Difficile avere una cresta di duna tutta per sé per il tramonto."
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Dune del Thar"
+     }
+    },
+    {
+     "id": "khuri",
+     "t": "Khuri",
+     "d": "Circa 50 km a sud-ovest, vicino a un villaggio.",
+     "pro": [
+      "Più piccolo e tranquillo, atmosfera da villaggio.",
+      "Tramonto e cena con meno rumore e meno gente."
+     ],
+     "contro": [
+      "Dune più basse e meno estese.",
+      "Un po' più lontano: qualche minuto in più di pulmino all'andata e al ritorno di sera."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "safari",
+   "data": "2026-12-24",
+   "tappa": "jaisalmer",
+   "tipo": "ognuno",
+   "titolo": "Cammello o jeep?",
+   "contesto": "Nel programma: alle 17 \"safari in jeep o cammello\" verso il tramonto.",
+   "nota": "Spesso al campo ognuno può scegliere: serve solo sapere quanti per tipo, per prenotare. Da confermare con il coordinatore.",
+   "opzioni": [
+    {
+     "id": "cammello",
+     "t": "Cammello",
+     "pro": [
+      "Lento e silenzioso: si arriva al tramonto senza motori.",
+      "Le foto classiche della carovana con il sole basso."
+     ],
+     "contro": [
+      "Dopo un'ora si sente l'interno coscia; scomodo con schiena o ginocchia delicate.",
+      "Si va meno lontano dal campo."
+     ]
+    },
+    {
+     "id": "jeep",
+     "t": "Jeep",
+     "pro": [
+      "Veloce: si arriva su dune più lontane e meno affollate.",
+      "Divertente sulle discese, comoda per chi non vuole cavalcare."
+     ],
+     "contro": [
+      "Sobbalzi, sabbia e polvere: occhiali e sciarpa, fotocamera chiusa in borsa.",
+      "Rumorosa: si perde il silenzio del deserto."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pomeriggio-24",
+   "data": "2026-12-24",
+   "tappa": "jaisalmer",
+   "tipo": "gruppo",
+   "titolo": "Dopo pranzo: Kuldhara o relax al Gadisar?",
+   "contesto": "Il 24/12 si pranza al lago Gadisar; prima del deserto (partenza verso le 16) il coordinatore propone Kuldhara.",
+   "nota": "Con il pulmino Kuldhara si fa solo tutti insieme; chi preferisce riposare può restare in città, se il coordinatore è d'accordo.",
+   "opzioni": [
+    {
+     "id": "kuldhara",
+     "t": "Kuldhara",
+     "d": "Villaggio abbandonato a 18 km dalla città.",
+     "pro": [
+      "Case di pietra e strade vuote, con la leggenda dell'abbandono in una notte.",
+      "Posto insolito, poco visto nei giri classici."
+     ],
+     "contro": [
+      "Pulmino in più nel primo pomeriggio, in una giornata già lunga che finisce la sera nel deserto.",
+      "Luce piatta e poca ombra a quell'ora."
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Kuldhara"
+     }
+    },
+    {
+     "id": "gadisar",
+     "t": "Relax al Gadisar",
+     "d": "Restare al lago dopo pranzo, poi un po' di riposo in albergo.",
+     "pro": [
+      "Si arriva riposati alla serata nel deserto, che finisce tardi e al freddo.",
+      "Tempo libero per chi vuole staccare, passeggiare o comprare qualcosa nel forte."
+     ],
+     "contro": [
+      "Il lago rende meglio all'alba e al tramonto che a metà giornata.",
+      "Si rinuncia a Kuldhara: non c'è un altro momento per andarci."
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Lago Gadisar"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dharohar",
+   "data": "2026-12-29",
+   "tappa": "udaipur",
+   "tipo": "ognuno",
+   "titolo": "Spettacolo Dharohar: chi viene?",
+   "contesto": "Il 29/12 alle 18 il programma prevede Bagore-ki-Haveli; lo spettacolo di danze è alle 19, poi cena alle 20.",
+   "nota": "Facoltativo; il coordinatore scrive \"prenotare biglietti per chi vuole\": serve sapere quanti siamo. Prezzo da chiedere a lui.",
+   "opzioni": [
+    {
+     "id": "si",
+     "t": "Vengo",
+     "pro": [
+      "Danze del Rajasthan, compresa quella con molti vasi in equilibrio sulla testa, e le marionette.",
+      "Un'ora sola, nel cortile di una haveli sul lago."
+     ],
+     "contro": [
+      "Biglietto in più, da comprare prima.",
+      "Dopo una giornata intera di visite."
+     ],
+     "rif": {
+      "tappa": "udaipur",
+      "t": "Spettacolo Dharohar"
+     }
+    },
+    {
+     "id": "no",
+     "t": "Faccio altro",
+     "pro": [
+      "Un'ora libera prima di cena: passeggiata sui ghat o al tramonto all'Ambrai Ghat."
+     ],
+     "contro": [
+      "Ci si ritrova direttamente a cena."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pomeriggio-1-1",
+   "data": "2027-01-01",
+   "tappa": "jaipur",
+   "tipo": "ognuno",
+   "titolo": "Massaggio ayurvedico o tramonto con un caffè?",
+   "contesto": "L'1/1 a Jaipur, dopo Hawa Mahal e Albert Hall: il programma propone \"massaggio ayurvedico o tramonto con caffè\", poi i bazar e la cena di Capodanno.",
+   "nota": "Il coordinatore vorrebbe l'aiuto di una guida per il massaggio: posti e prezzi da chiedere a lui.",
+   "opzioni": [
+    {
+     "id": "massaggio",
+     "t": "Massaggio ayurvedico",
+     "pro": [
+      "Dopo dodici giorni di pulmino e scale, un pomeriggio di riposo vero.",
+      "Un'esperienza tipica, se il centro è serio."
+     ],
+     "contro": [
+      "Costo in più e posti da prenotare.",
+      "Si perde la luce del tramonto in città."
+     ]
+    },
+    {
+     "id": "tramonto",
+     "t": "Tramonto con un caffè",
+     "pro": [
+      "Una terrazza con vista sulla città rosa al tramonto.",
+      "Gratis o quasi, e si resta in centro per i bazar dopo."
+     ],
+     "contro": [
+      "Le terrazze migliori si riempiono: arrivare presto."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pomeriggio-2-1",
+   "data": "2027-01-02",
+   "tappa": "jaipur",
+   "tipo": "gruppo",
+   "titolo": "Bazar storici o Nahargarh al tramonto?",
+   "contesto": "Il 2/1 alle 16, dopo Amber, Jal Mahal, City Palace e Jantar Mantar. È l'ultima sera a Jaipur.",
+   "nota": "Il coordinatore consiglia di fare acquisti soprattutto a Jaipur, che è il posto più economico.",
+   "opzioni": [
+    {
+     "id": "bazar",
+     "t": "Bazar storici",
+     "d": "Johari Bazar (gioielli) e Bapu Bazar (tessuti).",
+     "pro": [
+      "L'ultima occasione buona per gli acquisti, nel posto più economico del viaggio.",
+      "Si resta in centro: niente pulmino in salita col traffico."
+     ],
+     "contro": [
+      "Calca e contrattazione dopo una giornata già piena.",
+      "Nessuna vista sul tramonto."
+     ],
+     "rif": {
+      "tappa": "jaipur",
+      "t": "Bazar della città rosa"
+     }
+    },
+    {
+     "id": "nahargarh",
+     "t": "Nahargarh al tramonto",
+     "d": "Il forte sulla collina sopra la città.",
+     "pro": [
+      "La vista più bella su Jaipur al tramonto, con le luci che si accendono.",
+      "Si può cenare o bere qualcosa sui bastioni."
+     ],
+     "contro": [
+      "Strada in salita e traffico all'andata e al ritorno.",
+      "Niente tempo per gli acquisti, se non l'1/1 sera."
+     ],
+     "rif": {
+      "tappa": "jaipur",
+      "t": "Nahargarh"
+     }
+    }
+   ]
   }
  ]
 }
