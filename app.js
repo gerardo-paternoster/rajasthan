@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.6';
+const VERSIONE = '2026-12-09.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2534,7 +2534,7 @@ function apriPopup(chiave, inTesta) {
 }
 // Dentro il popup i link a città e posti aprono un altro popup; gli altri link (piatti, pagina della tappa) chiudono il popup e vanno lì.
 document.addEventListener('click', (e) => {
-  const a = e.target.closest && e.target.closest('#agFoglio a[href^="#"], #agenda .ag-citta-t a[data-pop], .voli a[data-pop]'); if (!a) return;
+  const a = e.target.closest && e.target.closest('#agFoglio a[href^="#"], #agenda .ag-citta-t a[data-pop], .voli a[data-pop], .opzione a[data-pop]'); if (!a) return;
   const pop = a.dataset.pop || (() => { const m = /^#tappa\/([^/]+)\/p-(.+)$/.exec(a.getAttribute('href')); return m && !a.dataset.esci ? m[1] + '|' + m[2] : null; })();
   if (pop) { e.preventDefault(); apriPopup(pop); return; }
   agChiudi(true);
@@ -3291,11 +3291,11 @@ function vistaViaggio() {
 // Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp.
 function scelte() { return (CONT && CONT.scelte) || []; }
 function luogoRif(r) { const t = r && tappa(r.tappa); return t && r.t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
-// Link alla scheda: un luogo da vedere (v-slug) o un posto/locale della tappa (p-id).
+// Scheda del luogo dell'opzione: apre il popup dal basso, come nei Programmi.
 function linkRif(r) {
-  if (!r) return '';
-  if (r.posto) { const p = postoDa(r.tappa, r.posto) || postiDi(r.tappa).find((q) => q.id.endsWith('-' + r.posto)); return p ? '<a class="link-btn" href="' + esc(hrefPosto(r.tappa, p.id)) + '">Scheda del posto</a>' : ''; }
-  return luogoRif(r) ? '<a class="link-btn" href="#tappa/' + esc(r.tappa) + '/v-' + esc(slug(r.t)) + '">Scheda del luogo</a>' : '';
+  if (!r || !r.t || !luogoRif(r)) return '';
+  const p = postoDa(r.tappa, idBase(r.tappa, 'v', r.t)); if (!p) return '';
+  return '<a class="link-btn" href="' + esc(hrefPosto(r.tappa, p.id)) + '" data-pop="' + esc(r.tappa + '|' + p.id) + '">Scheda del luogo</a>';
 }
 function dataScelta(x) { const t = tappa(x.tappa); return fmtLungo.format(dataDa(x.data)) + (t ? ', ' + t.nome : ''); }
 const ICO_BIVIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6.5L6.5 9M12 14.5 17.5 9"/><path d="M4 11.5V7h4.5M20 11.5V7h-4.5"/></svg>';

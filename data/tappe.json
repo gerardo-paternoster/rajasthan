@@ -13172,12 +13172,7 @@
      "contro": [
       "Dopo un'ora si sente l'interno coscia; scomodo con schiena o ginocchia delicate.",
       "Si va meno lontano dal campo."
-     ],
-     "rif": {
-      "tappa": "jaisalmer",
-      "t": "Dune del Thar",
-      "foto": false
-     }
+     ]
     },
     {
      "id": "jeep",
@@ -13189,12 +13184,7 @@
      "contro": [
       "Sobbalzi, sabbia e polvere: occhiali e sciarpa, fotocamera chiusa in borsa.",
       "Rumorosa: si perde il silenzio del deserto."
-     ],
-     "rif": {
-      "tappa": "jaisalmer",
-      "t": "Dune del Thar",
-      "foto": false
-     }
+     ]
     }
    ]
   },
@@ -13274,11 +13264,7 @@
      ],
      "contro": [
       "Ci si ritrova direttamente a cena."
-     ],
-     "rif": {
-      "tappa": "udaipur",
-      "t": "Ambrai Ghat"
-     }
+     ]
     }
    ]
   },
@@ -13312,11 +13298,7 @@
      "contro": [
       "La facciata dell'Hawa Mahal guarda a est: al tramonto è in ombra, la luce migliore è al mattino.",
       "Le terrazze migliori si riempiono: arrivare presto."
-     ],
-     "rif": {
-      "tappa": "jaipur",
-      "posto": "caffe-hawa-mahal"
-     }
+     ]
     }
    ]
   },
