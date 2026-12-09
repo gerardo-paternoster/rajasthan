@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.7';
+const VERSIONE = '2026-12-09.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2304,7 +2304,7 @@ function disegnaAgenda() {
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
       const sch = it.rif && postoSosta(it.rif) ? hrefPosto(normSosta(it.rif).tappa, normSosta(it.rif).id) : null;
       hh = '<b>' + (sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '" data-pop="' + esc(normSosta(it.rif).tappa + '|' + normSosta(it.rif).id) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
-        (it.lock ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
+        (it.lock && vistaDi(g) !== 'coord' ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
       if (nuovo) setTimeout(() => { if (rotta.nome === 'itinerari') disegnaAgenda(); }, 8200);
