@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-08.6';
+const VERSIONE = '2026-12-09.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3179,6 +3179,26 @@ async function azioneDaFare(az, el) {
 function aggiungiSchedaDaFare() { document.querySelectorAll('.tab [data-tab="dafare"], .tab [data-tab="diario"]').forEach((a) => a.remove()); }
 
 let rotta = { nome: 'viaggio', arg: '' };
+// Pila del "indietro" per la sessione: ogni pagina lasciata con un link resta in pila con posizione e sezioni aperte.
+// Il tasto indietro (e il gesto del telefono) riporta lì; i tab in basso ripartono da zero.
+const PILA = (() => { try { return JSON.parse(sessionStorage.getItem('rj.pila')) || []; } catch (e) { return []; } })();
+let HASH_QUI = location.hash || '#viaggio', DA_TAB = false, RIPRISTINO = null;
+function salvaPila() { try { sessionStorage.setItem('rj.pila', JSON.stringify(PILA.slice(-30))); } catch (e) { /* niente */ } }
+function cambioRotta() {
+  const nuovo = location.hash || '#viaggio';
+  if (nuovo === HASH_QUI) return;
+  const cima = PILA[PILA.length - 1];
+  if (DA_TAB) PILA.length = 0;
+  else if (cima && cima.h === nuovo) RIPRISTINO = PILA.pop();
+  else PILA.push({ h: HASH_QUI, y: Math.round(window.scrollY), a: [...$('#vista').querySelectorAll('details')].map((d) => d.open) });
+  DA_TAB = false; HASH_QUI = nuovo; salvaPila();
+}
+function ripristina() {
+  const r = RIPRISTINO; if (!r) return;
+  const dd = $('#vista').querySelectorAll('details'); if (r.a && dd.length === r.a.length) dd.forEach((d, i) => { d.open = r.a[i]; });
+  window.scrollTo(0, r.y);
+  setTimeout(() => { window.scrollTo(0, r.y); RIPRISTINO = null; }, 60); // dopo le immagini e le ancore
+}
 let disegnoRimandato = false;
 function leggiRotta() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ''));
@@ -3212,7 +3232,7 @@ function disegna(sfondo) {
   v.innerHTML = r.html;
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
-  $('#back').hidden = !r.indietro; $('#back').dataset.dove = r.indietro || '';
+  $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
   const tab = { tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
@@ -3461,7 +3481,7 @@ function vistaTappa(arg) {
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo(sfondo) {
       montaRicercaMappa(); mostraSchedaAttiva();
-      if (ancora && !sfondo) setTimeout(() => {
+      if (ancora && !sfondo && !RIPRISTINO) setTimeout(() => {
         const el = document.getElementById(ancora); if (!el) return;
         const pan = el.closest('[data-scheda]'); if (pan) attivaSchedaTappa(pan.dataset.scheda);
         const d = el.querySelector('details'); if (d) d.open = true;
@@ -4083,7 +4103,8 @@ $('#vista').addEventListener('click', async (e) => {
 
   else if (az === 'installa' && installa) { installa.prompt(); installa = null; }
 });
-$('#back').addEventListener('click', () => { location.hash = $('#back').dataset.dove || '#viaggio'; });
+$('#back').addEventListener('click', () => { if (PILA.length) history.back(); else location.hash = $('#back').dataset.dove || '#viaggio'; });
+document.querySelector('.tab').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.getAttribute('href') !== location.hash) DA_TAB = true; });
 $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; });
 // L'avviso viene creato qui se la pagina sul dispositivo è ancora quella vecchia:
 // pagina e script possono essere di versioni diverse per una apertura.
@@ -4096,7 +4117,7 @@ $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; }
   }
   $('#btnVersione').addEventListener('click', (e) => { e.target.disabled = true; aggiornaApp($('#msgVersione')).then(() => { e.target.disabled = false; }); });
 })();
-window.addEventListener('hashchange', () => { const F = $('#agFoglio'); if (F && F.classList.contains('su')) agChiudi(true); leggiRotta(); window.scrollTo(0, 0); disegna(); }); // prima in cima, poi dopo() può scorrere a una sezione
+window.addEventListener('hashchange', () => { cambioRotta(); const F = $('#agFoglio'); if (F && F.classList.contains('su')) agChiudi(true); leggiRotta(); window.scrollTo(0, 0); disegna(); ripristina(); }); // prima in cima, poi dopo() può scorrere a una sezione
 window.addEventListener('online', () => { sincronizza(false); aggiornaMeteo(false); grSincronizza(); mieSincronizza(); });
 window.addEventListener('offline', aggiornaStato);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sincronizza(true); aggiornaMeteo(false); controllaVersione(); grSincronizza(); mieSincronizza(); } });
