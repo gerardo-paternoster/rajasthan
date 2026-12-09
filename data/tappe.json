@@ -3597,7 +3597,7 @@
     },
     {
      "t": "Dune del Thar",
-     "d": "Sam (circa 40 km a ovest): dune più alte, molti campi, affollato e rumoroso in stagione. Khuri (circa 50 km a sud-ovest): più piccolo e tranquillo.",
+     "d": "Sam (circa 40 km a ovest): dune più alte, molti campi, affollato e rumoroso in stagione. Khuri (circa 40–45 km a sud-ovest): più piccolo e tranquillo.",
      "x": [
       [
        "Cos'è",
@@ -3630,6 +3630,32 @@
      "dur": 240,
      "quando": "tramonto",
      "ideale": "Col sole basso le creste delle dune si disegnano con ombre lunghe e la sabbia diventa arancione; poi arriva il cielo stellato. Di giorno la luce è piatta."
+    },
+    {
+     "t": "Dune di Khuri",
+     "d": "Dune vicino al villaggio di Khuri, circa 40–45 km a sud-ovest di Jaisalmer: l'alternativa tranquilla a Sam.",
+     "x": [
+      [
+       "Cos'è",
+       "Un villaggio del deserto con case di fango dipinte e, poco fuori, un campo di dune più piccolo di quello di Sam."
+      ],
+      [
+       "Cosa aspettarsi",
+       "Cammello o jeep verso il tramonto, poi cena con musica e danze kalbelia al campo, con meno gente e meno rumore che a Sam."
+      ],
+      [
+       "Da sapere",
+       "Circa un'ora di strada da Jaisalmer. Le dune sono più basse e meno estese: il deserto \"da cartolina\" è a Sam."
+      ]
+     ],
+     "q": "Khuri Sand Dunes, Jaisalmer",
+     "c": [
+      26.6056,
+      70.7146
+     ],
+     "dur": 240,
+     "quando": "tramonto",
+     "ideale": "Col sole basso le creste si disegnano con ombre lunghe; dopo il tramonto il cielo stellato, con poca luce dai campi."
     },
     {
      "t": "Nathmal Ki Haveli",
@@ -13113,15 +13139,19 @@
     {
      "id": "khuri",
      "t": "Khuri",
-     "d": "Circa 50 km a sud-ovest, vicino a un villaggio.",
+     "d": "Circa 40–45 km a sud-ovest, vicino a un villaggio.",
      "pro": [
       "Più piccolo e tranquillo, atmosfera da villaggio.",
       "Tramonto e cena con meno rumore e meno gente."
      ],
      "contro": [
       "Dune più basse e meno estese.",
-      "Un po' più lontano: qualche minuto in più di pulmino all'andata e al ritorno di sera."
-     ]
+      "Meno campi tra cui scegliere."
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Dune di Khuri"
+     }
     }
    ]
   },
@@ -13144,7 +13174,12 @@
      "contro": [
       "Dopo un'ora si sente l'interno coscia; scomodo con schiena o ginocchia delicate.",
       "Si va meno lontano dal campo."
-     ]
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Dune del Thar",
+      "foto": false
+     }
     },
     {
      "id": "jeep",
@@ -13156,7 +13191,12 @@
      "contro": [
       "Sobbalzi, sabbia e polvere: occhiali e sciarpa, fotocamera chiusa in borsa.",
       "Rumorosa: si perde il silenzio del deserto."
-     ]
+     ],
+     "rif": {
+      "tappa": "jaisalmer",
+      "t": "Dune del Thar",
+      "foto": false
+     }
     }
    ]
   },
@@ -13238,7 +13278,11 @@
      ],
      "contro": [
       "Ci si ritrova direttamente a cena."
-     ]
+     ],
+     "rif": {
+      "tappa": "udaipur",
+      "t": "Ambrai Ghat"
+     }
     }
    ]
   },
@@ -13267,12 +13311,17 @@
      "id": "tramonto",
      "t": "Tramonto con un caffè",
      "pro": [
-      "Una terrazza con vista sulla città rosa al tramonto.",
+      "Una terrazza sui tetti della città rosa, con un chai, mentre si accendono le luci.",
       "Gratis o quasi, e si resta in centro per i bazar dopo."
      ],
      "contro": [
+      "La facciata dell'Hawa Mahal guarda a est: al tramonto è in ombra, la luce migliore è al mattino.",
       "Le terrazze migliori si riempiono: arrivare presto."
-     ]
+     ],
+     "rif": {
+      "tappa": "jaipur",
+      "posto": "caffe-hawa-mahal"
+     }
     }
    ]
   },

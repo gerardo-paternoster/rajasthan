@@ -951,13 +951,16 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 :root[data-tema="scuro"] .ag-foto.blu { background: #3a55a6; color: #e8eeff; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .ag-foto.alba { background: #8a4a5c; color: #fde3ea; } :root:not([data-tema="chiaro"]) .ag-foto.oro { background: #9a7420; color: #fff4d6; } :root:not([data-tema="chiaro"]) .ag-foto.blu { background: #3a55a6; color: #e8eeff; } }
 /* Scelte da fare insieme */
-.scelta-carta { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--calendula); color: var(--su-calendula); }
-.scelta-carta > svg { width: 30px; height: 30px; }
-.scelta-carta > svg:last-child { width: 20px; height: 20px; }
-.scelta-carta small { display: block; font-size: 12.5px; font-weight: 700; opacity: .8; }
-.scelta-carta b { display: block; font-size: 16.5px; line-height: 1.25; }
-.scelta-carta.fatta { background: var(--foglio); color: var(--testo); border: 1.5px solid var(--foglia); }
-.scelta-carta.fatta > svg:first-child { color: var(--foglia); }
+.scelte-carta { margin: 0 0 14px; padding: 12px 14px 4px; border-radius: 14px; background: var(--calendula); color: var(--su-calendula); }
+.scelte-carta .testa { display: flex; align-items: center; gap: 10px; font-size: 16.5px; padding-bottom: 6px; }
+.scelte-carta .testa svg { width: 28px; height: 28px; flex: none; }
+.scelte-carta a { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 22%, transparent); }
+.scelte-carta a > svg { width: 18px; height: 18px; }
+.scelte-carta a b { display: block; font-size: 15.5px; line-height: 1.25; }
+.scelte-carta a small { display: block; font-size: 13px; opacity: .8; margin-top: 1px; }
+.scelte-carta a.fatta small { font-weight: 700; opacity: 1; }
+.scelte-carta.fatte { background: var(--foglio); color: var(--testo); border: 1.5px solid var(--foglia); }
+.scelte-carta.fatte .testa svg { color: var(--foglia); }
 .opzione { margin-top: 14px; }
 .opzione h3 { font: 400 23px/1.2 var(--display); margin-bottom: 4px; }
 .opzione.scelta-on { border: 2px solid var(--foglia); }

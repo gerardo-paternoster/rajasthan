@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.3';
+const VERSIONE = '2026-12-09.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3293,16 +3293,25 @@ function vistaViaggio() {
 // la decisione si segna qui (superadmin, g2/{codice}/meta/scelte/{id} = id dell'opzione).
 function scelte() { return (CONT && CONT.scelte) || []; }
 function sceltaDecisa(x) { const m = codiceGruppo() ? gruppo().meta : null, k = m && m.scelte && m.scelte[x.id]; return k ? x.opzioni.find((o) => o.id === k) || null : null; }
-function luogoRif(r) { const t = r && tappa(r.tappa); return t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
+function luogoRif(r) { const t = r && tappa(r.tappa); return t && r.t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
+// Link alla scheda: un luogo da vedere (v-slug) o un posto/locale della tappa (p-id).
+function linkRif(r) {
+  if (!r) return '';
+  if (r.posto) { const p = postoDa(r.tappa, r.posto) || postiDi(r.tappa).find((q) => q.id.endsWith('-' + r.posto)); return p ? '<a class="link-btn" href="' + esc(hrefPosto(r.tappa, p.id)) + '">Scheda del posto</a>' : ''; }
+  return luogoRif(r) ? '<a class="link-btn" href="#tappa/' + esc(r.tappa) + '/v-' + esc(slug(r.t)) + '">Scheda del luogo</a>' : '';
+}
 function dataScelta(x) { const t = tappa(x.tappa); return fmtLungo.format(dataDa(x.data)) + (t ? ', ' + t.nome : ''); }
 const ICO_BIVIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6.5L6.5 9M12 14.5 17.5 9"/><path d="M4 11.5V7h4.5M20 11.5V7h-4.5"/></svg>';
 // Nei Programmi, sopra l'agenda: una carta per ogni scelta del giorno.
 function htmlScelteGiorno(data) {
   const sc = scelte().filter((x) => x.data === data);
-  return sc.map((x) => {
+  if (!sc.length) return '';
+  const aperte = sc.filter((x) => !sceltaDecisa(x)).length;
+  const testa = aperte ? (sc.length === 1 ? 'Da scegliere oggi' : aperte + (aperte === 1 ? ' scelta' : ' scelte') + ' da fare oggi') : (sc.length === 1 ? 'Scelta fatta' : 'Scelte fatte');
+  return '<div class="scelte-carta' + (aperte ? '' : ' fatte') + '"><div class="testa">' + ICO_BIVIO + '<b>' + testa + '</b></div>' + sc.map((x) => {
     const d = sceltaDecisa(x);
-    return '<a class="scelta-carta' + (d ? ' fatta' : '') + '" href="#scelta/' + esc(x.id) + '">' + ICO_BIVIO + '<span><small>' + (d ? 'Scelto insieme' : x.tipo === 'ognuno' ? 'Ognuno sceglie' : 'Da scegliere insieme') + '</small><b>' + esc(d ? d.t : x.titolo) + '</b></span>' + ICO.freccia + '</a>';
-  }).join('');
+    return '<a href="#scelta/' + esc(x.id) + '"' + (d ? ' class="fatta"' : '') + '><span><b>' + esc(x.titolo) + '</b><small>' + (d ? 'Scelto: ' + esc(d.t) : x.tipo === 'ognuno' ? 'Ognuno sceglie per sé' : 'Si decide insieme') + '</small></span>' + ICO.freccia + '</a>';
+  }).join('') + '</div>';
 }
 function htmlScelteAperte() {
   const oggi = oggiIso(), sc = scelte().filter((x) => x.data >= oggi);
@@ -3328,9 +3337,9 @@ function vistaScelta(arg) {
   x.opzioni.forEach((o) => {
     const l = luogoRif(o.rif), on = d && d.id === o.id;
     h += '<section class="pannello pieno opzione' + (on ? ' scelta-on' : '') + '"><h3>' + esc(o.t) + '</h3>' + (o.d ? '<p class="tenue">' + esc(o.d) + '</p>' : '');
-    if (l) h += htmlFotoVoce(l);
+    if (l && o.rif.foto !== false) h += htmlFotoVoce(l);
     h += '<ul class="pro-contro">' + (o.pro || []).map((t) => '<li class="pro">' + esc(t) + '</li>').join('') + (o.contro || []).map((t) => '<li class="contro">' + esc(t) + '</li>').join('') + '</ul>';
-    const cmd = (l ? '<a class="link-btn" href="#tappa/' + esc(o.rif.tappa) + '/v-' + esc(slug(o.rif.t)) + '">Scheda del luogo</a>' : '') + (adm && !on ? '<button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="' + esc(o.id) + '">Segna come scelta</button>' : '');
+    const cmd = linkRif(o.rif) + (adm && !on ? '<button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="' + esc(o.id) + '">Segna come scelta</button>' : '');
     if (cmd) h += '<p class="comandi">' + cmd + '</p>';
     h += '</section>';
   });
