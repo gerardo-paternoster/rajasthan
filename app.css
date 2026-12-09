@@ -951,9 +951,13 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 :root[data-tema="scuro"] .ag-foto.blu { background: #3a55a6; color: #e8eeff; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .ag-foto.alba { background: #8a4a5c; color: #fde3ea; } :root:not([data-tema="chiaro"]) .ag-foto.oro { background: #9a7420; color: #fff4d6; } :root:not([data-tema="chiaro"]) .ag-foto.blu { background: #3a55a6; color: #e8eeff; } }
 /* Scelte da fare insieme */
-.scelte-giorno { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.scelte-giorno a { font-size: 15px; font-weight: 600; color: var(--indaco); }
-.scelte-giorno a::before { content: "? "; font-weight: 800; }
+.scelta-carta { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--calendula); color: var(--su-calendula); }
+.scelta-carta > svg { width: 30px; height: 30px; }
+.scelta-carta > svg:last-child { width: 20px; height: 20px; }
+.scelta-carta small { display: block; font-size: 12.5px; font-weight: 700; opacity: .8; }
+.scelta-carta b { display: block; font-size: 16.5px; line-height: 1.25; }
+.scelta-carta.fatta { background: var(--foglio); color: var(--testo); border: 1.5px solid var(--foglia); }
+.scelta-carta.fatta > svg:first-child { color: var(--foglia); }
 .opzione { margin-top: 14px; }
 .opzione h3 { font: 400 23px/1.2 var(--display); margin-bottom: 4px; }
 .opzione.scelta-on { border: 2px solid var(--foglia); }

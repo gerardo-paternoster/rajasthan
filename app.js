@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-09.2';
+const VERSIONE = '2026-12-09.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2145,6 +2145,7 @@ function vistaItinerari(arg) {
   h += htmlSchedeProg(g);
   if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (g.nota) h += '<p class="tenue intro-giorno">' + esc(g.nota) + '.</p>';
+  h += htmlScelteGiorno(g.data);
   h += htmlAvvisoGruppo(); // niente più casella del nome: il nome si sceglie con il PIN solo quando serve
   h += '<div class="ag-riep" id="agRiep"></div><ul class="ag-avvisi" id="agAvvisi"></ul>' +
     '<div class="ag-barra">' + (AG.edit ? '<button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' : '') + '' + '<span class="ag-chi" id="agChi" aria-label="Chi sta guardando"></span></div>' +
@@ -3234,7 +3235,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { scelta: 'viaggio', tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { scelta: 'itinerari', tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -3268,7 +3269,7 @@ function vistaViaggio() {
   if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
   const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
   if (ps) h += '<a class="prossima" href="#liste/scadenze">' + ICO.campana + '<div><b>' + esc(ps.titolo) + '</b><span>' + (ps.data ? esc(fmtBreve.format(dataDa(ps.data))) + ', ' + esc(quantoManca(ps.data)) : 'Prossima cosa da fare') + '</span></div></a>';
-  h += '</section>' + htmlScelteAperte() + '<h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
+  h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
   h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
   CONT.giorni.forEach((g, i) => {
@@ -3280,8 +3281,6 @@ function vistaViaggio() {
     h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
     if (g.tappe.length) h += '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma</a>';
     h += '</div>';
-    const sc = scelte().filter((x) => x.data === g.data);
-    if (sc.length) h += '<div class="scelte-giorno">' + sc.map((x) => { const dd = sceltaDecisa(x); return '<a href="#scelta/' + esc(x.id) + '">' + (dd ? 'Scelto: ' + esc(dd.t) : esc(x.titolo)) + '</a>'; }).join('') + '</div>';
     if (g.tappe.length) { const r = riassuntoGiornata(g); if (r) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '">' + esc(r) + '</a>'; }
     h += '</div>';
     h += '</li>';
@@ -3296,6 +3295,15 @@ function scelte() { return (CONT && CONT.scelte) || []; }
 function sceltaDecisa(x) { const m = codiceGruppo() ? gruppo().meta : null, k = m && m.scelte && m.scelte[x.id]; return k ? x.opzioni.find((o) => o.id === k) || null : null; }
 function luogoRif(r) { const t = r && tappa(r.tappa); return t ? (t.vedere || []).find((v) => v.t === r.t) || null : null; }
 function dataScelta(x) { const t = tappa(x.tappa); return fmtLungo.format(dataDa(x.data)) + (t ? ', ' + t.nome : ''); }
+const ICO_BIVIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6.5L6.5 9M12 14.5 17.5 9"/><path d="M4 11.5V7h4.5M20 11.5V7h-4.5"/></svg>';
+// Nei Programmi, sopra l'agenda: una carta per ogni scelta del giorno.
+function htmlScelteGiorno(data) {
+  const sc = scelte().filter((x) => x.data === data);
+  return sc.map((x) => {
+    const d = sceltaDecisa(x);
+    return '<a class="scelta-carta' + (d ? ' fatta' : '') + '" href="#scelta/' + esc(x.id) + '">' + ICO_BIVIO + '<span><small>' + (d ? 'Scelto insieme' : x.tipo === 'ognuno' ? 'Ognuno sceglie' : 'Da scegliere insieme') + '</small><b>' + esc(d ? d.t : x.titolo) + '</b></span>' + ICO.freccia + '</a>';
+  }).join('');
+}
 function htmlScelteAperte() {
   const oggi = oggiIso(), sc = scelte().filter((x) => x.data >= oggi);
   if (!sc.length) return '';
@@ -3312,7 +3320,7 @@ function testoScelta(x) {
 }
 function vistaScelta(arg) {
   const x = scelte().find((q) => q.id === arg);
-  if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta aperta</h3></div>', indietro: '#viaggio' };
+  if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta aperta</h3></div>', indietro: '#itinerari' };
   const d = sceltaDecisa(x), adm = superadmin() && x.tipo === 'gruppo';
   let h = '<p class="tenue intro-giorno">' + esc(dataScelta(x)) + (x.tipo === 'ognuno' ? '. Ognuno sceglie per sé.' : '. Si decide tutti insieme.') + '</p>';
   if (d) h += '<div class="pannello pieno scelta-fatta"><h3>Scelto: ' + esc(d.t) + '</h3>' + (adm ? '<p class="comandi"><button class="link-btn" data-az="admScelta" data-id="' + esc(x.id) + '" data-v="">Riapri la scelta</button></p>' : '') + '</div>';
@@ -3327,7 +3335,7 @@ function vistaScelta(arg) {
     h += '</section>';
   });
   h += '<div class="pannello pieno"><h3>' + (x.tipo === 'ognuno' ? 'Chiedi chi viene' : 'Fate scegliere il gruppo') + '</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '.' + (x.tipo === 'gruppo' ? ' Quando il gruppo ha deciso, la scelta si segna qui.' : '') + '</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
-  return { titolo: 'Da scegliere', html: h, indietro: '#viaggio' };
+  return { titolo: 'Da scegliere', html: h, indietro: '#itinerari/' + x.data };
 }
 async function condividiScelta(x) {
   const testo = testoScelta(x), link = location.href.split('#')[0] + '#scelta/' + x.id, msg = $('#msgScelta');
