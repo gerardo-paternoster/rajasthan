@@ -6,10 +6,10 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.31';
+const VERSIONE = '2026-12-10.32';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
-const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
+const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
 
 /* ---------- Memoria locale ---------- */
 let memoriaOk = true;
@@ -3213,7 +3213,7 @@ function vistaFoto(arg) {
       h += '<section class="pannello"><h2>' + esc(g.n) + '</h2><ul class="imp base">' + g.v.map((v) => '<li class="' + (v.fatto ? 'fatto' : '') + '"><button class="spunta' + (v.fatto ? ' on' : '') + '" data-az="fatto" data-sez="foto" data-id="' + esc(v.id) + '" aria-pressed="' + !!v.fatto + '" aria-label="Controllata: ' + esc(v.titolo) + '"></button><span class="k">' + esc(v.titolo) + '</span><span class="v">' + esc(v.valore || '') + '</span><span class="w">' + esc(v.perche || '') + '</span>' + (v.percorso ? '<span class="percorso">' + esc(v.percorso) + '</span>' : '') + '</li>').join('') + '</ul></section>';
     });
   } else {
-    [['trucco', 'Trucchi'], ['regola', 'Regole nei luoghi']].forEach((x) => {
+    [['regola', 'Regole nei luoghi']].forEach((x) => { // 10/12: i trucchi non si mostrano più (restano nei dati)
       const l = fotoDi(x[0]); if (!l.length) return;
       h += '<h2 class="sez">' + x[1] + '</h2><div class="pannello"><ul class="voci-testo">' + l.map((v) => '<li><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.testo_fisso || v.testo || '') + '</p></li>').join('') + '</ul></div>';
     });
@@ -3311,6 +3311,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (az === 'schedaT') { attivaSchedaTappa(el.dataset.v); const f = $('.fascia'); if (f) { const y = f.offsetTop + f.offsetHeight - 60; if (window.scrollY > y) window.scrollTo(0, y); } return; }
   if (az === 'ordMangia') { LS.set('rj.ordMangia', el.dataset.v); disegna(); return; }
   if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }
+  if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } return; } // spunte di Foto → Fotocamera
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
   else if (az === 'sync') sincronizza(true);
   else if (az === 'fotoVoci') { el.disabled = true; await scaricaFotoVoci($('#msgFoto')); el.disabled = false; }
