@@ -646,6 +646,14 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .ag-bl.notte { background: color-mix(in srgb, var(--c) 18%, var(--foglio)); color: var(--inchiostro); border: 2px dashed var(--c); display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .ag-bl.notte b { flex: none; max-width: 60%; }
 .ag-bl.notte small { overflow: hidden; text-overflow: ellipsis; }
+.ag-citta { position: absolute; z-index: 0; border-radius: 14px; background: color-mix(in srgb, var(--citta) 9%, var(--foglio)); border-left: 5px solid var(--citta); transition: top .25s, height .25s; }
+.ag-citta.vuota { background: transparent; border-left-style: dashed; }
+.ag-citta-t { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; }
+.ag-citta-t b { font: 700 15px/1.1 var(--testo); color: var(--citta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-citta-t span { font-size: 13px; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ag-citta-tira { position: absolute; height: 22px; touch-action: none; cursor: ns-resize; display: grid; place-items: center; z-index: 6; transition: top .25s; }
+.ag-citta-tira i { width: 54px; height: 6px; border-radius: 3px; background: var(--citta); opacity: .75; }
+.ag-citta-tira:hover i { opacity: 1; }
 .ag-foglio .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; font-size: 15px; border-width: 1.5px; }
 .ag-foglio .fila { gap: 6px; }
 .ag-foglio .btn svg, .ag-barra .chip svg { width: 18px; height: 18px; flex: none; }
