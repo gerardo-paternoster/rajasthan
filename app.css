@@ -865,3 +865,10 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .detto-r { margin-top: 8px; }
 .detto-r summary { cursor: pointer; font-size: 15px; font-weight: 600; text-decoration: underline; }
 .detto-r p { margin-top: 4px; font-size: 15.5px; }
+/* Riquadro in evidenza (Foto della tappa: "Consigli per luce e meteo") e barra di avanzamento delle impostazioni: ripristinati il 10/12 */
+.prossima { display: flex; gap: 14px; align-items: center; background: var(--calendula); color: var(--su-calendula); border-radius: 18px; padding: 14px 16px; margin: 20px 0 6px; }
+.prossima svg { flex: none; width: 30px; height: 30px; }
+.prossima b { display: block; font-weight: 700; line-height: 1.3; }
+.prossima span { font-size: 15px; }
+.progresso { font-size: 14.5px; color: var(--tenue); padding: 0 2px 14px; }
+.progresso span { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--foglia) var(--p), var(--linea) var(--p)); margin-bottom: 6px; }
