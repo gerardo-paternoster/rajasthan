@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.15';
+const VERSIONE = '2026-12-10.16';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -644,7 +644,9 @@ async function azioneAccount(az, el) {
     if (ACC) corpo.idToken = await tokenAcc().catch(() => '');
     if (!corpo.idToken) delete corpo.idToken;
     const j = await chiamaAuth('accounts:signInWithPhoneNumber', corpo);
-    SMS = null; salvaAcc(j, 'telefono'); await dopoAccesso();
+    SMS = null; salvaAcc(j, 'telefono');
+    if (!superadmin()) { esciAccount(); throw new Error('Questo numero non è quello dell\'organizzatore: l\'app resta in sola lettura.'); } // 10/12: si entra solo come admin
+    await dopoAccesso();
   } catch (e) { togliRecaptcha(); const er = $('#errAcc'); if (er) { er.textContent = e.message; er.hidden = false; } el.disabled = false; }
   return true;
 }
@@ -1373,7 +1375,7 @@ function inProgramma(tid) {
   return m;
 }
 const ICO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-// Luoghi da visitare: con la spunta "Visto" (solo per Gerry si salva), dettagli, mappa, Wikipedia, posti vicini.
+// Luoghi da visitare: dettagli, mappa, Wikipedia, posti vicini (nessuna spunta "Visto").
 // Luoghi da visitare (10/12): in alto quelli del programma (in ordine di giorno e ora), sotto gli altri; lista o mappa.
 let VISTA_LUOGHI = 'lista';
 function htmlLuoghi(t) {
@@ -3560,9 +3562,9 @@ function vistaTappa(arg) {
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
   const sitT = fotoAperta() ? fotoDi('situazione').filter((v) => (v.dove || []).indexOf(t.id) >= 0) : [], scT = fotoAperta() ? scattiPer(t, '') : [];
-  const n = { foto: scT.length, vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length, artigianato: (t.artigianato || []).length };
+  const n = { foto: scT.length, vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, artigianato: (t.artigianato || []).length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
-  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'foto' || sitT.length || scT.length) && (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || n[k] || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
+  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'foto' || sitT.length || scT.length) && (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
   const sv = schedeTappa()[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
