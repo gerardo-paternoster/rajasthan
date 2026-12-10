@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.36';
+const VERSIONE = '2026-12-10.37';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -1578,13 +1578,15 @@ function bloccoVisita(p, extra) {
 }
 // Programma del coordinatore (giorni[].programma, PDF del 3/12): soste e orari come li ha scritti lui.
 // Ogni voce comincia non prima della sua ora (nonPrima); gli spostamenti li calcola l'app. Si cambia come il resto.
+// 10/12: la partenza può comprendere la colazione (q.d minuti): il blocco si allarga e si parte alla fine.
+function prefPartenza(trasf, colaz, hotel) { return colaz ? (trasf ? 'Colazione e partenza da ' : 'Colazione, poi si esce da ') : trasf ? 'Partenza da ' : hotel ? 'Si esce da ' : 'Si esce, a '; }
 function modelloProgramma(g) {
   const ts = g.tappe.map(tappa).filter(Boolean), arrivo = ts[ts.length - 1], prima = giornoPrima(g) || ts[0], trasf = giornoTrasf(g);
   const b = {}; let pos = 0, n = 0;
   const add = (x) => { if (b[x.id]) x.id += '-' + (++n); x.pos = (pos += 10); b[x.id] = x; };
   g.programma.forEach((q) => {
     const o = aMin(q.o), t = tappa(q.ta);
-    if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: o });
+    if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: prefPartenza(trasf, !!q.d, false) + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: q.d || 0, colaz: !!q.d, lock: true, ora: o });
     if (q.k === 'v') {
       const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
       const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.cn) x.cn = q.cn; if (q.mz) x.mz = q.mz; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 }; return add(x);
@@ -1593,6 +1595,16 @@ function modelloProgramma(g) {
     // Posto indicato dal coordinatore: un locale dell'app (l) oppure l'albergo di quella notte (alb, dai posti del gruppo).
     const alb = q.alb && albergoNotte(q.alb === 'prima' ? dataPrima(g.data) : g.data);
     const rif = q.l ? { tappa: q.ta, id: 'b-' + q.ta + '-l-' + q.l } : alb ? { tappa: alb.tappa, id: alb.id } : null, pr = rif && postoDa(rif.tappa, rif.id);
+    // 10/12: nome fatto di più pezzi, con più posti collegati (es. Chandpole e l'albergo): {v: luogo da vedere}, {alb: true}, testo.
+    if (q.parti) {
+      const hN = albergoNotte(g.data), parti = q.parti.map((x) => {
+        if (typeof x === 'string') return { n: x };
+        if (x.v) { const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(x.v)); return p ? { n: p.n, rif: { tappa: q.ta, id: p.id }, c: coordPosto(p) } : { n: x.v }; }
+        if (x.alb) return hN ? { n: hN.n, rif: { tappa: hN.tappa, id: hN.id }, c: coordPosto(hN) } : { n: 'l\'albergo' };
+        return { n: '' };
+      }), c0 = (parti.find((x) => x.c) || {}).c;
+      return add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: parti.map((x) => x.n).join(''), parti: parti.map((x) => (x.rif ? { n: x.n, rif: x.rif } : { n: x.n })), tappa: q.ta, c: c0 || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 } } : {}));
+    }
     add(Object.assign({ id, t: q.k === 's' ? 'pausa' : 'pasto', n: pr ? q.n.replace(/ in hotel$/i, '') + ' da ' + pr.n : q.n, tappa: q.ta, c: (pr && coordPosto(pr)) || (t ? [t.lat, t.lon] : null), dur: q.d, nonPrima: o, col: t ? t.colore : '' }, pr ? { rif, nb: q.n } : {}, q.mz ? { mz: q.mz } : {}, q.nota ? { nota: q.nota } : {}, q.vi ? { via: { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 } } : {}));
   });
   if (!b.partenza) add({ id: 'partenza', t: 'partenza', n: (trasf ? 'Partenza da ' : 'Si esce, a ') + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: 0, lock: true, ora: 510 });
@@ -1704,7 +1716,7 @@ function bloccoNotte(t, data) {
 // La partenza del mattino è dall'albergo della notte prima; l'ultimo giorno, se c'è un albergo (Delhi Aerocity), compare prima dell'aeroporto.
 function albergoNelModello(g, b, arrivo, trasf) {
   const h = albergoNotte(dataPrima(g.data));
-  if (b.partenza && h) Object.assign(b.partenza, { n: (trasf ? 'Partenza da ' : 'Si esce da ') + h.n, rif: { tappa: h.tappa, id: h.id } });
+  if (b.partenza && h) Object.assign(b.partenza, { n: prefPartenza(trasf, b.partenza.colaz, true) + h.n, rif: { tappa: h.tappa, id: h.id } });
   if (!b.notte && !dormeQui(g) && albergoNotte(g.data)) { const nt = bloccoNotte(arrivo, g.data); nt.n = nt.n.replace(/^Notte da /, '') + ', poi l\'aeroporto'; b.notte = nt; }
 }
 function tappaDiBlocco(g, x) {
@@ -1786,7 +1798,7 @@ function calcolaAgenda(g, d, senzaGoogle) {
     out.push({ k: it.id, it, t, dur: it.dur });
     t += it.dur;
   };
-  if (G.partenza) { t = G.partenza.ora; pos = G.partenza.c; out.push({ k: G.partenza.id, it: G.partenza, t, dur: 0 }); }
+  if (G.partenza) { t = G.partenza.ora; pos = G.partenza.c; const dp = G.partenza.dur || 0; out.push({ k: G.partenza.id, it: G.partenza, t, dur: dp }); t += dp; }
   G.citta.forEach((gr) => {
     // Il trasferimento verso la città finisce dove comincia la prima cosa da fare (o in centro, se non c'è niente).
     const primo = gr.items.find((x) => x.c && x.t !== 'notte');
@@ -2077,11 +2089,12 @@ function disegnaAgenda() {
     else if (x.attesa) { cls += ' attesa'; hh = '<span>' + esc(x.perche) + ' · ' + fmtMin(arrot(x.attesa)) + '</span>'; }
     else {
       const it = x.it, nuovo = it.mod && it.mod.u !== me && Date.now() - it.mod.ts < 8000, segno = it.t === 'partenza' || it.t === 'notte';
-      cls += ' ' + it.t + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
+      cls += ' ' + it.t + (it.t === 'partenza' && it.dur ? ' col' : '') + (it.parti ? ' a-capo' : '') + (C.avv.some((a) => a.id === it.id) ? ' male' : '') + (AG.drag && AG.drag.id === it.id ? ' trascina' : '') + (AG.sel === it.id ? ' premuto' : '');
       const ideale = it.tram && C.tram ? ' · tramonto ' + hhmm(C.tram) : it.alba ? ' · alba ' + hhmm(aMin(sole(g.data, tappa(it.tappa).lat, tappa(it.tappa).lon, true))) : '';
       const pr = (it.tram || it.alba) && it.rif && postoSosta(it.rif), motivo = pr && pr.ideale ? '<em class="ag-perche">' + esc(pr.ideale.split(/[.;]/)[0]) + '.</em>' : '';
       const sch = it.rif && postoSosta(it.rif) ? hrefPosto(normSosta(it.rif).tappa, normSosta(it.rif).id) : null;
-      hh = '<b>' + (sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '" data-pop="' + esc(normSosta(it.rif).tappa + '|' + normSosta(it.rif).id) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
+      const linkP = (r, n) => '<span class="ag-link" role="link" data-href="' + esc(hrefPosto(normSosta(r).tappa, normSosta(r).id)) + '" data-pop="' + esc(normSosta(r).tappa + '|' + normSosta(r).id) + '">' + esc(n) + '</span>';
+      hh = '<b>' + (it.parti ? it.parti.map((p) => p.rif && postoSosta(p.rif) ? linkP(p.rif, p.n) : esc(p.n)).join('') : sch ? '<span class="ag-link" role="link" data-href="' + esc(sch) + '" data-pop="' + esc(normSosta(it.rif).tappa + '|' + normSosta(it.rif).id) + '">' + esc(it.n) + '</span>' : esc(it.n)) + '</b><small>' + (it.nonPrima && !it.lock && it.t !== 'notte' ? '⇣ ' : '') + (it.t === 'notte' ? (it.rif ? '' : 'tocca per scegliere l\'albergo') : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) + ' · ' + durTesto(it) : '') + ideale) + '</small>' + motivo +
         (it.lock && vistaDi(g) !== 'coord' ? '<span class="ag-lock" aria-label="Orario fissato">' + ICO.lucchetto + '</span>' : '') +
         (!segno ? '<div class="ag-tira" data-tira="' + esc(it.id) + '" aria-hidden="true"><i></i></div>' : '') +
         (nuovo ? '<span class="ag-di" style="background:' + colorePers(it.mod.u) + '">' + esc((it.mod.n || '?')[0]) + '</span>' : '');
@@ -2094,14 +2107,14 @@ function disegnaAgenda() {
     const top = x.sp ? (x.t === tp ? y(x.t, true) + 38 : y(x.t, false)) : fisso ? y(x.t) : yDopo(x.t);
     // L'altezza segue la stessa scala degli orari a sinistra (che si allarga per intestazioni e blocchi corti):
     // così un blocco finisce all'altezza della sua ora di fine.
-    const alto = fisso ? 34 : Math.max(y(x.t + x.dur, false) - top - 3, minimo(x) - 3);
+    const alto = fisso && !(x.dur > 0) ? 34 : Math.max(y(x.t + x.dur, false) - top - 3, minimo(x) - 3);
     if (!(AG.drag && x.it && AG.drag.id === x.it.id)) el.style.top = top + 'px';
     Object.assign(el.style, { left: (x.sp ? X_TRATTO : X_BLOCCO) + 'px', width: (x.sp ? W + (X_BLOCCO - X_TRATTO) + 4 : W) + 'px', height: alto + 'px' });
     if (el.innerHTML !== hh) el.innerHTML = hh;
   });
   A.querySelectorAll('[data-k]').forEach((el) => { if (!vivi.has(el)) el.remove(); });
   const ga = C.gruppi.find((x) => x.tid === C.arrivo.id), R = $('#agRiep');
-  if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + '</span></div>' +
+  if (R) R.innerHTML = '<div><b>' + hhmm(part ? part.ora + (part.dur || 0) : 510) + '</b><span>' + (C.trasf ? 'partenza' : 'si esce') + '</span></div>' +
     '<div><b>' + (C.trasf && ga ? hhmm(arrot(ga.t0)) : hhmm(arrot(ga && ga.fine != null ? ga.fine : C.fine))) + '</b><span>' + (C.trasf && ga ? 'arrivo a ' + esc(C.arrivo.nome) : 'fine della cena') + '</span></div>' +
     '<div><b>' + fmtMin(arrot(C.guida)) + '</b><span>di pulmino' + (C.strada ? ', ' + Math.round(C.strada) + ' km' : '') + '</span></div>';
   const AV = $('#agAvvisi'); if (AV) AV.innerHTML = C.avv.map((a) => '<li>' + esc(a.txt) + '</li>').join('');

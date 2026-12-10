@@ -282,8 +282,9 @@
    "nota": "Lungo trasferimento",
    "programma": [
     {
-     "o": "07:30",
-     "k": "p"
+     "o": "06:30",
+     "k": "p",
+     "d": 60
     },
     {
      "o": "08:30",
@@ -361,8 +362,9 @@
    "nota": "Vigilia di Natale",
    "programma": [
     {
-     "o": "08:30",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "08:30",
@@ -421,8 +423,9 @@
    "nota": "Natale",
    "programma": [
     {
-     "o": "08:00",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 60
     },
     {
      "o": "12:30",
@@ -479,8 +482,9 @@
    ],
    "programma": [
     {
-     "o": "08:30",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "08:30",
@@ -545,8 +549,9 @@
    ],
    "programma": [
     {
-     "o": "07:30",
-     "k": "p"
+     "o": "06:30",
+     "k": "p",
+     "d": 60
     },
     {
      "o": "11:30",
@@ -603,8 +608,9 @@
    ],
    "programma": [
     {
-     "o": "08:30",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "09:00",
@@ -639,14 +645,22 @@
      ]
     },
     {
-     "o": "19:00",
+     "o": "17:30",
      "k": "c",
      "ta": "udaipur",
-     "n": "Check-in e cena sul rooftop vista lago",
-     "d": 90,
-     "nota": "Verso le 17:30 breve spostamento fino a Chandpole, poi i tuk-tuk dell'albergo.",
-     "mz": "tuk",
-     "alb": true
+     "n": "Chandpole, tuk-tuk all'albergo, check-in e cena sul rooftop",
+     "parti": [
+      {
+       "v": "Chandpole"
+      },
+      ", poi in tuk-tuk a ",
+      {
+       "alb": true
+      },
+      ": check-in e cena sul rooftop vista lago"
+     ],
+     "d": 210,
+     "nota": "Breve spostamento dallo Shilpgram fino a Chandpole; da lì i tuk-tuk dell'albergo portano alla haveli."
     }
    ],
    "nc": [
@@ -661,8 +675,9 @@
    ],
    "programma": [
     {
-     "o": "09:00",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 120
     },
     {
      "o": "09:30",
@@ -736,8 +751,9 @@
    ],
    "programma": [
     {
-     "o": "08:00",
-     "k": "p"
+     "o": "06:30",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "10:00",
@@ -792,8 +808,9 @@
    "nota": "Capodanno a Pushkar. Giovedì: grande affluenza al Dargah",
    "programma": [
     {
-     "o": "08:30",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "09:00",
@@ -852,8 +869,9 @@
    ],
    "programma": [
     {
-     "o": "08:30",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 90
     },
     {
      "o": "09:15",
@@ -933,8 +951,9 @@
    ],
    "programma": [
     {
-     "o": "08:00",
-     "k": "p"
+     "o": "07:00",
+     "k": "p",
+     "d": 60
     },
     {
      "o": "09:00",
@@ -1014,8 +1033,9 @@
    ],
    "programma": [
     {
-     "o": "07:30",
-     "k": "p"
+     "o": "06:30",
+     "k": "p",
+     "d": 60
     },
     {
      "o": "10:00",
@@ -1049,6 +1069,14 @@
       90,
       40
      ]
+    },
+    {
+     "o": "18:30",
+     "k": "s",
+     "ta": "agra",
+     "n": "Check-in in hotel",
+     "d": 60,
+     "alb": true
     },
     {
      "o": "19:30",
@@ -1121,18 +1149,19 @@
      "k": "v",
      "ta": "vrindavan",
      "t": "Krishna Balaram Mandir (ISKCON)",
-     "d": 45,
+     "d": 60,
      "vi": [
       60,
       15
-     ]
+     ],
+     "nota": "Nella zona di Raman Reti, dove si arriva a Vrindavan. Apre alle 16."
     },
     {
-     "o": "18:15",
+     "o": "18:30",
      "k": "v",
      "ta": "vrindavan",
      "t": "Prem Mandir",
-     "d": 45,
+     "d": 60,
      "nota": "Se non c'è tempo, solo l'esterno"
     },
     {
@@ -6969,6 +6998,28 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Fateh_Sagar_Lake_(62119).jpg"
      }
+    },
+    {
+     "t": "Chandpole",
+     "d": "Il ponte di Chandpole sul lago Pichola, all'ingresso della città vecchia: vista sul lago e sui ghat.",
+     "x": [
+      [
+       "Cos'è",
+       "Il ponte e la porta di Chandpole collegano la città vecchia alla riva di Hanuman Ghat, sul lago Pichola."
+      ],
+      [
+       "Perché andarci",
+       "Il 28/12 è il punto d'incontro con i tuk-tuk dell'albergo; dal ponte si vede il lago con i palazzi sull'acqua."
+      ]
+     ],
+     "dur": 15,
+     "q": "Chandpole Bridge, Udaipur",
+     "c": [
+      24.5826133,
+      73.6815076
+     ],
+     "pid": "ChIJZQuLo2jlZzkRtryNBzczwvo",
+     "extra": true
     }
    ],
    "mangiare": [
