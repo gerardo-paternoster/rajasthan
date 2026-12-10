@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.28';
+const VERSIONE = '2026-12-10.29';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -76,6 +76,7 @@ const fmtBreve = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'shor
 const fmtOra = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const ICO = {
+  virgolette: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.5c0-4.5 2-8 6-10l1 1.6c-2.3 1.4-3.4 3.2-3.6 5.4H10V20H4zm10 0c0-4.5 2-8 6-10l1 1.6c-2.3 1.4-3.4 3.2-3.6 5.4H20V20h-6z"/></svg>',
   foto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
   telefono: '<svg class="tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.5v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 011.1 3.7 2 2 0 013.1 1.5h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L7 9.4a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.8 2z"/></svg>',
@@ -3010,7 +3011,7 @@ function dettoDi(oggi) {
 function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' + (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
 function htmlDetto(oggi) {
   const v = dettoDi(oggi); if (!v) return '';
-  return '<section class="detto">' + '<p class="detto-et">' + (v.data ? 'Il detto di oggi' : 'Un detto del Rajasthan') + '</p>' + htmlVoceDetto(v) + '<a class="detto-tutti" href="#detti">Tutti i detti</a></section>';
+  return '<button class="detto3" data-az="apriDetto" aria-label="Detto del giorno: ' + esc(v.t) + '">' + ICO.virgolette + '<span>' + esc(v.t) + '</span></button>';
 }
 function vistaDetti() {
   const D = CONT.detti || { giorni: [], altri: [] }, oggi = oggiIso();
@@ -3296,6 +3297,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneAdmin(az, el)) return;
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
+  if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
   if (az === 'condScelta') { const x = scelte().find((q) => q.id === id); if (x) condividiScelta(x); return; }
   if (az === 'vistaLuoghi') {
     VISTA_LUOGHI = el.dataset.v; const m = VISTA_LUOGHI === 'mappa';
