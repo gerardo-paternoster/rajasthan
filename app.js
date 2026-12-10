@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.33';
+const VERSIONE = '2026-12-10.34';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -663,15 +663,15 @@ function vistaInvito(t) {
     // Con un link valido si entra subito come ospite: si vedono programmi e posti del gruppo.
     if (ok && codiceGruppo() !== INVITO.x.g) { LS.set('rj.gruppo', INVITO.x.g); GR = {}; GRV = null; LS.set('rj.gr', GR); setTimeout(grSincronizza, 50); }
     if (ok) LS.set('rj.invitoT', t);
-    h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
+    h = '<section class="landing"><h2 class="titolone">Benvenuti nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + ' ' + dataDa(CONT.rientro).getFullYear() + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore.</p></section>';
-    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro || ok ? 'Sei dentro' : 'Link scaduto') + '</h2><div class="pannello pieno">';
-    if (dentro || ok) h += '<p>Vedi il viaggio, le tappe e i programmi. Non serve registrarsi.</p>';
-    else h += '<p class="err">Questo link d\'invito non è più attivo: chiedine uno nuovo all\'organizzatore.</p>';
-    h += '</div>';
-    if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro || ok ? 'Ora installala sul telefono.' : 'Dopo essere entrato.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
-    if (dentro || ok) h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn" href="#viaggio">Vai al viaggio</a></div>';
+      '<p>L\'app del nostro viaggio: il programma del coordinatore giorno per giorno, le tappe con cosa vedere, mangiare e comprare, meteo, consigli pratici e fotografia. Funziona anche senza rete.</p></section>';
+    // 10/12: con il link scaduto solo il messaggio; altrimenti "Sei dentro" col pulsante subito sotto, poi l'installazione (senza numeri: non sono passi).
+    if (!(dentro || ok)) h += '<div class="pannello pieno" style="margin-top:18px"><h3>Link scaduto</h3><p class="err">Questo link d\'invito non è più attivo: chiedine uno nuovo all\'app admin.</p></div>';
+    else {
+      h += '<div class="pannello pieno" style="margin-top:18px"><h3>Sei dentro</h3><p>Vedi il viaggio, le tappe e i programmi. Non serve registrarsi.</p><div class="azioni" style="margin-top:12px"><a class="btn" href="#viaggio">Vai al viaggio</a></div></div>';
+      if (!inst) h += '<h2 class="sez">Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">Le istruzioni restano anche in Impostazioni.</p>' + htmlIstruzioniInstalla();
+    }
   }
   return { titolo: 'Invito', html: h, indietro: '#viaggio' };
 }
@@ -706,7 +706,7 @@ function htmlIstruzioniInstalla() {
   if (installa) h += '<div class="azioni larghe"><button class="btn" data-az="installa">Installa l\'app adesso</button></div>';
   const blocco = (k, aperto) => '<details class="piega istr"' + (aperto ? ' open' : '') + '><summary>' + esc(ISTR[k][0]) + '</summary><ol class="passi">' + ISTR[k][1].map((x) => '<li><div><p>' + esc(x) + '</p></div></li>').join('') + '</ol></details>';
   h += blocco(prima, true) + Object.keys(ISTR).filter((k) => k !== prima).map((k) => blocco(k, false)).join('');
-  return h + '<p class="tenue" style="margin-top:10px">Installata, l\'app si apre a tutto schermo, funziona senza rete e il telefono non cancella i suoi dati.</p>';
+  return h + '<p class="tenue" style="margin-top:10px">Installata, si apre a tutto schermo e funziona anche senza rete, dopo averla aperta una volta con la rete.</p>';
 }
 // Porta d'ingresso (4/12): senza invito, accesso o ruolo di app admin l'app mostra solo questa pagina.
 // I file restano pubblici su GitHub Pages: la porta tiene fuori dall'app, non nasconde i contenuti comuni.
@@ -2400,7 +2400,7 @@ function azioneAgenda(az, el) {
   if (az === 'agInfo') { // istruzioni dei programmi, nel foglio dal basso
     agFoglio('<h3>Come funzionano i programmi</h3><ul class="info-lista">' +
       '<li><b>Guardare:</b> tocca un blocco per vederne le informazioni; tocca un tratto in pulmino per la mappa e i tempi di Google. Scorri a destra o a sinistra per cambiare giorno.</li>' +
-      (!superadmin() ? '<li><b>Programmi:</b> quello del coordinatore e, se ci sono, le versioni preparate dall\'organizzatore. Si guardano soltanto.</li>' : '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia del programma" ne crea una tua, che vedi solo tu finché non la rendi pubblica.</li>' +
+      (!superadmin() ? '<li><b>Programmi:</b> quello del coordinatore e, se ci sono, le versioni preparate dall\'app admin. Si guardano soltanto.</li>' : '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia del programma" ne crea una tua, che vedi solo tu finché non la rendi pubblica.</li>' +
       '<li><b>I tuoi programmi:</b> "Modifica" per cambiarli, "Fine modifiche" per tornare in sola lettura; puoi rinominarli, renderli pubblici o privati, eliminarli.</li>' +
       '<li><b>In modifica:</b> tieni premuto un blocco e trascinalo a un altro orario (scatti di 15 minuti); tira la barretta in basso per la durata; toccalo per le altre scelte (durata, orario fisso, dove, togli).</li>' +
       '<li><b>Aggiungere:</b> con + accanto a una città aggiungi visite, posti per mangiare e pause, anche da Google Maps; tocca uno spazio libero per aggiungere proprio lì. Tira giù la maniglia in fondo a una città per darle più tempo.</li>') +
