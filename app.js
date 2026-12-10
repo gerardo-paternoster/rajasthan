@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.26';
+const VERSIONE = '2026-12-10.27';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -2379,7 +2379,7 @@ function agMenuAggiungi(tid) {
     '<div class="fila"><button class="btn" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 }
 function azioneAgenda(az, el) {
-  if (!az.startsWith('ag')) return false;
+  if (!/^ag[A-Z]/.test(az)) return false; // "ag" + maiuscola: non prende aggiungiPostoTappa (10/12)
   if (az === 'agTrOra') { if (TRATTO) { TRATTO.ora = Math.max(0, Math.min(23 * 60 + 45, TRATTO.ora + Number(el.dataset.v))); calcolaTratto(); disegnaTratto(); } return true; }
   if (!AG.edit && ['agAggiungi', 'agAnnulla'].indexOf(az) >= 0) return true;
   if (az === 'agModifica') {
@@ -3007,7 +3007,7 @@ function dettoDi(oggi) {
   const tutti = a.length ? a : g; if (!tutti.length) return null;
   return tutti[Math.floor(dataDa(oggi).getTime() / 864e5) % tutti.length];
 }
-function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote><p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
+function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' + (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
 function htmlDetto(oggi) {
   const v = dettoDi(oggi); if (!v) return '';
   return '<section class="detto">' + '<p class="detto-et">' + (v.data ? 'Il detto di oggi' : 'Un detto del Rajasthan') + '</p>' + htmlVoceDetto(v) + '<a class="detto-tutti" href="#detti">Tutti i detti</a></section>';

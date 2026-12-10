@@ -862,3 +862,6 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .detto-tutti { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 600; text-decoration: underline; color: var(--inchiostro); }
 .detto-voce { border-left: 5px solid var(--linea); }
 .detto-voce.oggi { border-left-color: var(--calendula); }
+.detto-r { margin-top: 8px; }
+.detto-r summary { cursor: pointer; font-size: 15px; font-weight: 600; text-decoration: underline; }
+.detto-r p { margin-top: 4px; font-size: 15.5px; }

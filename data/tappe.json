@@ -14075,9 +14075,9 @@
    },
    {
     "data": "2026-12-24",
-    "t": "Tanti cetrioli e un'anguria sola. Che cos'è?",
-    "s": "Indovinello del deserto: sono le stelle e la luna. I cetrioli sono quelli selvatici del Thar, l'anguria è il matīro, il cocomero del deserto. Stasera la luna è piena.",
-    "chi": "Indovinello rajasthani"
+    "t": "Vendere il latte è vendere un figlio.",
+    "s": "Detto dei Raika, i pastori di cammelli del Rajasthan: il latte di cammella non si vende, si offre a chi passa. È l'ospitalità del deserto. Oggi il safari verso le dune e la cena tradizionale con musica.",
+    "chi": "Detto dei Raika"
    },
    {
     "data": "2026-12-25",
@@ -14154,6 +14154,12 @@
   ],
   "altri": [
    {
+    "t": "Tanti cetrioli e un'anguria sola. Che cos'è?",
+    "r": "Le stelle e la luna. I cetrioli sono quelli selvatici del Thar, l'anguria è il matīro, il cocomero del deserto.",
+    "s": "Indovinello del deserto.",
+    "chi": "Indovinello rajasthani"
+   },
+   {
     "t": "Se piangi, chi ti versa la rabri?",
     "s": "Lamentarsi non serve, bisogna darsi da fare. La rabri (o raab) è la zuppa di miglio e latticello delle campagne.",
     "chi": "Proverbio rajasthani"
@@ -14187,11 +14193,6 @@
     "t": "Senza giudizio, i cammelli vanno in giro a vuoto.",
     "s": "Chi non ha giudizio non sa usare quello che ha.",
     "chi": "Proverbio rajasthani"
-   },
-   {
-    "t": "Vendere il latte è vendere un figlio.",
-    "s": "Detto dei Raika, i pastori di cammelli: il latte di cammella non si vende, si regala.",
-    "chi": "Detto dei Raika"
    },
    {
     "t": "La saggezza non è eredità di nessuno.",
