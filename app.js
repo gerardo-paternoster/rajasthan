@@ -1,12 +1,13 @@
 'use strict';
 /* Tutto Rajasthan – app di viaggio offline-first.
    - Contenuti comuni: data/tappe.json (tenuto sul dispositivo dal service worker).
-   - Dati personali: memoria locale del dispositivo; con un token, sincronizzati
-     come file JSON in un repository GitHub privato (un file per sezione).
+   - Dati dell'app admin (piatti assaggiati, parte privata della fotografia): memoria locale;
+     con un token, sincronizzati come file JSON in un repository GitHub privato.
+   - Gruppo (Firebase Realtime Database): programmi dell'app admin, posti e alberghi; gli ospiti entrano dal link d'invito e leggono soltanto.
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.37';
+const VERSIONE = '2026-12-10.38';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -43,14 +44,6 @@ function voci(s) { return Object.values(DB[s].items).filter((v) => !v.del); }
 function scrivi(s, id, campi) {
   const prima = DB[s].items[id] || { id };
   DB[s].items[id] = Object.assign({}, prima, campi, { id, mod: Date.now(), del: false });
-  modifiche[s]++;
-  salvaSezione(s);
-  segnaAttesa(s, true);
-  programmaSync();
-}
-function elimina(s, id) {
-  if (!DB[s].items[id]) return;
-  DB[s].items[id] = { id, del: true, mod: Date.now() };
   modifiche[s]++;
   salvaSezione(s);
   segnaAttesa(s, true);
@@ -560,7 +553,7 @@ async function tokenLettura() {
 }
 // 10/12: niente più nome e PIN. Gli ospiti guardano soltanto; programmi, posti e note li cambia solo l'admin.
 function chiediAccount() {
-  if (!superadmin()) { agFoglio('<h3>Solo per l\'organizzatore</h3><p>Programmi e posti li prepara l\'organizzatore del viaggio: qui puoi guardarli.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return false; }
+  if (!superadmin()) { agFoglio('<h3>Solo per l\'app admin</h3><p>Programmi e posti li prepara l\'app admin: qui puoi guardarli.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return false; }
   if (membro()) return true;
   agFoglio('<h3>Serve il gruppo</h3><p>Apri un link d\'invito del gruppo per collegare questo dispositivo.</p>' + htmlIncollaInvito() + '<div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
   return false;
@@ -637,7 +630,7 @@ async function azioneAccount(az, el) {
     if (!corpo.idToken) delete corpo.idToken;
     const j = await chiamaAuth('accounts:signInWithPhoneNumber', corpo);
     SMS = null; salvaAcc(j, 'telefono');
-    if (!superadmin()) { esciAccount(); throw new Error('Questo numero non è quello dell\'organizzatore: l\'app resta in sola lettura.'); } // 10/12: si entra solo come admin
+    if (!superadmin()) { esciAccount(); throw new Error('Questo numero non è quello dell\'app admin: l\'app resta in sola lettura.'); } // 10/12: si entra solo come admin
     await dopoAccesso();
   } catch (e) { togliRecaptcha(); const er = $('#errAcc'); if (er) { er.textContent = e.message; er.hidden = false; } el.disabled = false; }
   return true;
@@ -1536,11 +1529,10 @@ function tratto(a, b) {
 }
 // Tempi di Google Maps per i tratti in pulmino (Routes API): durata prevista per quel giorno e quell'ora, col traffico tipico.
 // Tenuti sul telefono come gli altri dati di Google (al massimo 30 giorni); finché non arrivano vale la stima.
-let ROTTE_CHIEDI = false;
 
 function htmlAvvisoGruppo() {
   if (!FIREBASE_DB) return '';
-  if (!codiceGruppo()) return '<p class="avviso-gr">Per vedere anche i programmi preparati dall\'organizzatore apri il link d\'invito del gruppo.</p>';
+  if (!codiceGruppo()) return '<p class="avviso-gr">Per vedere anche i programmi preparati dall\'app admin apri il link d\'invito del gruppo.</p>';
   if (statoGr.fase === 'errore') return '<p class="avviso-gr err">' + esc(statoGr.errore) + '</p>';
   return '';
 }
@@ -2015,7 +2007,7 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 function disegnaAgenda() {
   const A = $('#agenda'), g = agGiorno(); if (!A || !g) return;
   const d = AG.locale || agDati(g);
-  ROTTE_CHIEDI = true; const C = calcolaAgenda(g, d); ROTTE_CHIEDI = false; AG.calc = C;
+  const C = calcolaAgenda(g, d); AG.calc = C;
   const part = d.b.partenza, min0 = Math.floor(((part ? part.ora : 510) - 30) / 60) * 60, max = Math.ceil((C.fine + 30) / 60) * 60;
   // Ogni città ha un'intestazione: da lì in giù tutto scende della sua altezza.
   // Anche il blocco della partenza ha la sua altezza: quello che viene dopo scende.
@@ -2265,8 +2257,8 @@ async function calcolaTratto() {
     return j.routes && j.routes[0];
   };
   try {
-    let ro = null, traffico = false, errT = null;
-    if (auto && futuro) { try { ro = await chiedi(true); traffico = true; } catch (e) { errT = e; } }
+    let ro = null, traffico = false;
+    if (auto && futuro) { try { ro = await chiedi(true); traffico = true; } catch (e) { /* si riprova senza traffico */ } }
     if (!ro) ro = await chiedi(false);
     if (TRATTO !== T) return;
     if (!ro || !ro.duration) { T.err = 'Google Maps non ha trovato una strada.'; }
@@ -2476,7 +2468,7 @@ function azioneAgenda(az, el) {
   if (az === 'agRipristina') { chiediConferma('Tornare al programma proposto per questo giorno?', 'Le modifiche del gruppo su questo giorno si perdono.', 'Torna al programma proposto', () => { azzeraAgenda(g.data); disegna(); }); return true; }
   const d = agDati(g);
   if (az === 'agAgg') {
-    const tid = el.dataset.tappa, fila = filaCitta(d, tid), ult = fila[fila.length - 1], cena = fila.find((x) => x.id === 'cena');
+    const tid = el.dataset.tappa, fila = filaCitta(d, tid);
     const id = 'u' + nuovoId(), v = el.dataset.v; let it;
     if (v === 'm' && el.dataset.i) { const p = postoDa(el.dataset.t, el.dataset.i); if (!p) return true; it = { id, t: 'pasto', n: p.n, tappa: tid, rif: { tappa: p.tappa, id: p.id }, c: coordPosto(p), dur: 60 }; }
     else if (el.dataset.t) { const p = postoDa(el.dataset.t, v); if (!p) return true; it = bloccoVisita(p); it.id = id; it.tappa = tid; }
@@ -2546,17 +2538,6 @@ function aggiungiSchedaItinerari() {
 /* ---------- Posti su mappa: zone e ricerca (aggiunta di un posto da parte dell'admin) ---------- */
 // Raggruppa posti con coordinate in zone: due posti entro 1 km in linea d'aria stanno nella stessa zona (a catena).
 // Prima le zone con più posti; i posti senza coordinate restano da soli in fondo.
-function zone(l) {
-  const conC = l.filter((x) => x.c), senza = l.filter((x) => !x.c), gruppi = [];
-  conC.forEach((x) => {
-    const vicini = gruppi.filter((g) => g.some((y) => distanzaKm(x.c, y.c) <= 1));
-    if (!vicini.length) { gruppi.push([x]); return; }
-    const unito = [x]; vicini.forEach((g) => { unito.push(...g); gruppi.splice(gruppi.indexOf(g), 1); }); gruppi.push(unito);
-  });
-  gruppi.sort((a, b) => b.length - a.length);
-  const soli = gruppi.filter((g) => g.length === 1).map((g) => g[0]).concat(senza);
-  return gruppi.filter((g) => g.length > 1).concat(soli.length ? [soli] : []).map((g) => g.length > 1 && soli.indexOf(g[0]) >= 0 ? Object.assign(g, { soli: true }) : g);
-}
 
 
 // Mappa Google (Maps JavaScript API) con i luoghi del giorno. Una sola mappa per sessione, spostata tra un disegno e l'altro.
@@ -2794,10 +2775,11 @@ async function condividiScelta(x) {
 
 function vistaTappe() {
   let h = '<ul class="tappe">';
-  CONT.tappe.forEach((t) => {
-    const tutti = t.vedere.map((x) => 'v/' + slug(x.t)).concat(t.mangiare.map((x) => 'm/' + slug(x.t)));
+  // 10/12: solo le tappe che compaiono nel programma (Fatehpur non c'è più dal 5/12); si contano solo i piatti assaggiati (la spunta "Visto" non esiste più).
+  CONT.tappe.filter((t) => CONT.giorni.some((g) => (g.tappe || []).indexOf(t.id) >= 0)).forEach((t) => {
+    const tutti = t.mangiare.map((x) => 'm/' + slug(x.t));
     const fatti = tutti.filter((k) => { const s = voce('segni', t.id + '/' + k); return s && s.fatto; }).length;
-    const sp = fatti ? ', ' + fatti + ' di ' + tutti.length + ' spuntati' : '';
+    const sp = fatti ? ', ' + fatti + ' di ' + tutti.length + ' piatti assaggiati' : '';
     if (t.notte === false) { h += '<li class="sosta"' + stileCitta(t) + '><a href="#tappa/' + esc(t.id) + '">' + arco(t.colore, 22) + '<div><h3>' + esc(t.nome) + '</h3><p class="tenue">' + esc(t.quando.split(',')[0]) + ', di passaggio' + sp + '</p></div>' + ICO.freccia + '</a></li>'; return; }
     h += '<li' + stileCitta(t) + '><a href="#tappa/' + esc(t.id) + '">' + arco(t.colore, 46) + '<div><h3>' + esc(t.nome) + '</h3><p class="tenue">' + esc(t.quando) + sp + '</p>' + barraT(t.clima.min, t.clima.max) + '</div>' + ICO.freccia + '</a></li>';
   });

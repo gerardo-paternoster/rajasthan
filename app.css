@@ -144,7 +144,6 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 15px; border-radius: 20px; background: var(--foglio); border: 1.5px solid var(--linea); font-size: 15.5px; font-weight: 600; }
 .chip svg { width: 19px; height: 19px; }
 .chip.citta { background: var(--citta); color: var(--su-citta); border-color: transparent; }
-.chip.scritto { border-color: var(--foglia); color: var(--foglia); }
 
 /* ---------- Tappe ---------- */
 .tappe li a { display: grid; grid-template-columns: 54px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--linea); }
@@ -363,9 +362,7 @@ label { display: block; font-size: 15px; font-weight: 600; color: var(--tenue); 
 .mappa-g { width: 100%; height: 100%; }
 
 .luogo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 22px; border: 2px solid var(--linea); background: var(--foglio); color: var(--inchiostro); font: 500 15.5px/1.25 var(--testo); text-align: left; cursor: pointer; }
-.luogo .num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--linea); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
 .luogo.on { border-color: var(--citta); background: color-mix(in srgb, var(--citta) 14%, var(--foglio)); }
-.luogo.on .num { background: var(--citta); border-color: var(--citta); color: #fff; }
 .luogo:focus-visible { outline: 3px solid var(--calendula); }
 
 .icona { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linea); background: var(--foglio); color: var(--inchiostro); font-size: 17px; cursor: pointer; }
@@ -410,7 +407,6 @@ body.ospite .tab a[data-tab="liste"], body.ospite:not(.foto-si) .tab a[data-tab=
 .percorso-mappa { margin: 0 16px 8px; }
 .vicini .mappa { min-height: 32px; font-size: 14px; }
 
-.soste .num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--citta); color: #fff; font-size: 12px; vertical-align: 2px; }
 .soste .dist { font-size: 13.5px; }
 
 /* ---------- Valutazioni, piatti, ricerca su Google Maps ---------- */
@@ -442,20 +438,12 @@ body.ospite .tab a[data-tab="liste"], body.ospite:not(.foto-si) .tab a[data-tab=
 /* ---------- Link tra voci, posti del gruppo, posti per mangiare nei percorsi ---------- */
 .nome-loc { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 a.et.piatto { text-decoration: none; color: var(--inchiostro); }
-.locale .nota a, .soste b a, .mangia-qui a { text-decoration: underline; text-underline-offset: 2px; }
+.locale .nota a, .soste b a { text-decoration: underline; text-underline-offset: 2px; }
 .evidenza { animation: evidenza 2.2s ease-out; border-radius: 10px; }
 @keyframes evidenza { 0%, 40% { background: color-mix(in srgb, var(--calendula) 30%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .evidenza { animation: none; outline: 3px solid var(--calendula); } }
 
-.luogo.t-m, .luogo.t-d { border-style: dashed; }
-.luogo.t-m.on, .luogo.t-d.on { border-style: solid; }
-.luogo.t-m.on { border-color: #c2410c; background: color-mix(in srgb, #c2410c 12%, var(--foglio)); }
-.luogo.t-d.on { border-color: #6d28d9; background: color-mix(in srgb, #6d28d9 12%, var(--foglio)); }
-.luogo.t-m.on .num, .soste .num.t-m { background: #c2410c; border-color: #c2410c; }
-.luogo.t-d.on .num, .soste .num.t-d { background: #6d28d9; border-color: #6d28d9; }
 .legenda { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; margin: 2px 0 6px; }
-.legenda .pt { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--citta); margin-left: 6px; }
-.legenda .pt.m { border-color: #c2410c; } .legenda .pt.d { border-color: #6d28d9; }
 .pannello-agg { margin: 12px 0 8px; padding: 12px 14px; border-radius: 14px; background: var(--calce); }
 .pannello-agg label:first-of-type { margin-top: 6px; }
 .anteprima { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--foglio); }
@@ -560,7 +548,7 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .in-testa span { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--citta); color: var(--su-citta); margin-right: 6px; vertical-align: 1px; }
 .in-testa em { font-style: normal; font-weight: 400; color: var(--tenue); font-size: 14px; white-space: nowrap; }
 /* Tratti tra le soste: a piedi (puntinato) e in pulmino (pieno) */
-.soste li.tratto, .ordine-ed li.tratto { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 14px; border-bottom: 0; font-size: 14.5px; font-weight: 600; }
+.soste li.tratto { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 14px; border-bottom: 0; font-size: 14.5px; font-weight: 600; }
 .soste li.sosta:has(+ li.tratto) { border-bottom: 0; }
 
 .tratto.piedi { color: var(--foglia); }
@@ -612,7 +600,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .ag-avvisi li { background: color-mix(in srgb, var(--robbia) 12%, var(--foglio)); color: var(--robbia); border-radius: 12px; padding: 7px 12px; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .ag-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 
-.ag-av { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 12px/1 var(--testo); color: #fff; border: 2px solid var(--calce); margin-left: -6px; }
 .agenda { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; background: var(--foglio); border-radius: 18px; overflow: hidden; touch-action: pan-y; margin-bottom: 12px; }
 .ag-ora { position: absolute; left: 0; width: 46px; text-align: right; font-size: 13px; font-weight: 700; color: var(--tenue); transform: translateY(-9px); font-variant-numeric: tabular-nums; }
 .ag-riga { position: absolute; left: 52px; right: 0; border-top: 1px solid var(--linea); }
@@ -639,8 +626,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .ag-di { position: absolute; right: 8px; bottom: 18px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--testo); color: #fff; animation: ag-pop .3s; }
 @keyframes ag-pop { from { transform: scale(0); } to { transform: scale(1); } }
 
-.ag-ci { min-height: 30px; padding: 0 10px; font: 600 13px/1 var(--testo); border-radius: 15px; border: 2px solid var(--linea); background: var(--foglio); color: var(--inchiostro); cursor: pointer; }
-.ag-ci.on { background: var(--citta); border-color: var(--citta); color: var(--su-citta); }
 .ag-foglio { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--foglio); color: var(--inchiostro); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.25); padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); max-width: 680px; margin: 0 auto; max-height: 80vh; overflow-y: auto; transform: translateY(110%); transition: transform .25s; }
 .ag-foglio.su { transform: none; }
 .ag-foglio h3 { margin: 0 0 2px; font-size: 19px; }
@@ -656,19 +641,11 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .ag-bl, .ag-foglio, .toast { transition: none; } .ag-di { animation: none; } }
 
 /* Agenda per città (1/12) */
-.ag-citta { position: absolute; z-index: 0; border-radius: 14px; background: color-mix(in srgb, var(--citta) 9%, var(--foglio)); border-left: 5px solid var(--citta); transition: top .25s, height .25s; }
-.ag-citta.vuota { background: transparent; border-left-style: dashed; }
-.ag-citta-t { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; }
-.ag-citta-t b { font: 700 15px/1.1 var(--testo); color: var(--citta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ag-citta-t span { font-size: 13px; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ag-piu { margin-left: auto; width: 32px; height: 28px; border-radius: 14px; border: 1.5px solid var(--citta); background: var(--foglio); color: var(--citta); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .ag-piu svg { width: 16px; height: 16px; }
 .ag-bl.notte { background: color-mix(in srgb, var(--c) 18%, var(--foglio)); color: var(--inchiostro); border: 2px dashed var(--c); display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .ag-bl.notte b { flex: none; max-width: 60%; }
 .ag-bl.notte small { overflow: hidden; text-overflow: ellipsis; }
-.ag-citta-tira { position: absolute; height: 22px; touch-action: none; cursor: ns-resize; display: grid; place-items: center; z-index: 6; transition: top .25s; }
-.ag-citta-tira i { width: 54px; height: 6px; border-radius: 3px; background: var(--citta); opacity: .75; }
-.ag-citta-tira:hover i { opacity: 1; }
 .ag-foglio .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; font-size: 15px; border-width: 1.5px; }
 .ag-foglio .fila { gap: 6px; }
 .ag-foglio .btn svg, .ag-barra .chip svg { width: 18px; height: 18px; flex: none; }

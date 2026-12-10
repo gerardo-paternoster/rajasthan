@@ -1287,45 +1287,11 @@
    ]
   }
  ],
- "generali": [
-  {
-   "t": "Scarpe facili da togliere e calze di riserva",
-   "d": "Ci si scalza in templi, moschee, ghat e mausolei, spesso su marmo freddo al mattino. Un paio di calze \"da tempio\" evita di camminare scalzi."
-  },
-  {
-   "t": "Spalle e ginocchia coperte",
-   "d": "Nei luoghi di culto, per uomini e donne. Una sciarpa o uno scaldacollo serve anche per coprire la testa (obbligatorio al Dargah di Ajmer) e per la polvere."
-  },
-  {
-   "t": "Niente cuoio nei templi jainisti",
-   "d": "Cintura, portafoglio, cinturino: a Ranakpur e nei templi del forte di Jaisalmer."
-  },
-  {
-   "t": "Guide non ufficiali e \"sacerdoti\"",
-   "d": "A Pushkar, Fatehpur Sikri e Ajmer chi si offre spontaneamente di accompagnarti quasi sempre chiede soldi alla fine. Un \"no, grazie\" detto subito e senza fermarsi funziona meglio di una trattativa."
-  },
-  {
-   "t": "Fotografare le persone",
-   "d": "Chiedere prima. Mai chi fa il bagno rituale nei ghat. Chi si mette in posa in costume vicino ai monumenti si aspetta una mancia."
-  },
-  {
-   "t": "Cibo di strada",
-   "d": "Scegliere banchi affollati dove si frigge o si cuoce al momento; evitare crudo, ghiaccio e salse rimaste all'aperto; acqua solo in bottiglia sigillata. Latticini (lassi, rabri) solo in locali noti e frequentati."
-  },
-  {
-   "t": "Mattino presto",
-   "d": "Luce migliore e meno folla ovunque. A Delhi e Agra però tra le 6 e le 9 nebbia e smog possono nascondere i monumenti."
-  },
-  {
-   "t": "Polvere e sabbia",
-   "d": "Proteggere fotocamera e telefono in un sacchetto nel deserto; non aprire sportelli o vani sulle dune."
-  }
- ],
  "tappe": [
   {
    "id": "delhi",
    "nome": "Delhi",
-   "quando": "Prima notte (21 dicembre) e cena del 4 gennaio",
+   "quando": "Arrivo nella notte del 21 dicembre, mattina del 21 e sera del 4 gennaio",
    "clima": {
     "min": 7,
     "max": 20,
@@ -4426,7 +4392,7 @@
   {
    "id": "pokhran",
    "nome": "Pokhran",
-   "quando": "25 dicembre, lungo la strada",
+   "quando": "23 dicembre, lungo la strada",
    "clima": {
     "min": 9,
     "max": 25,
@@ -12325,24 +12291,6 @@
      "prezzi": "da trattare"
     }
    ]
-  }
- ],
- "percorsi": [],
- "daFare": [
-  {
-   "id": "b-evisa",
-   "t": "e-Visa India",
-   "n": "Obbligatorio. Si chiede online sul portale ufficiale del governo indiano (indianvisaonline.gov.in): usa solo siti .gov.in, quelli che li imitano si fanno pagare di più. Tempi di rilascio e validità residua del passaporto: da controllare sul portale."
-  },
-  {
-   "id": "b-arrival",
-   "t": "Digital Arrival Card",
-   "n": "Obbligatoria, online, nelle 72 ore prima dell'arrivo in India. Va compilata dopo aver ottenuto l'e-Visa."
-  },
-  {
-   "id": "b-sdf",
-   "t": "Modulo SDF (Air Suvidha)",
-   "n": "Obbligatorio secondo il programma del coordinatore del 25 novembre: autodichiarazione online su airsuvidha.civilaviation.gov.in prima della partenza, da mostrare all'arrivo. Se hai dubbi, chiedi al coordinatore."
   }
  ],
  "consigliViaggio": [
