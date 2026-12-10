@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.25';
+const VERSIONE = '2026-12-10.26';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -2666,7 +2666,7 @@ function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, detti: vistaDetti, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
   aggiornaModoOspite();
   const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
   if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
@@ -2682,7 +2682,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { detti: 'viaggio', scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -2703,6 +2703,7 @@ function vistaViaggio() {
   const gOggi = CONT.giorni.find((x) => x.data === oggi), tOggi = tappaDelGiorno(gOggi);
   const m = tOggi && METEO && METEO.per[tOggi.id];
   if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
+  h += htmlDetto(oggi);
   h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
   h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
@@ -2996,6 +2997,29 @@ function mostraSchedaAttiva() {
   const bar = $('.schede-tappa'), b = bar && bar.querySelector('button.on'); if (!b) return;
   const l = b.offsetLeft - 16, r = b.offsetLeft + b.offsetWidth + 16 - bar.clientWidth;
   if (bar.scrollLeft > l) bar.scrollLeft = l; else if (bar.scrollLeft < r) bar.scrollLeft = r;
+}
+/* ---------- Detti del giorno (10/12): uno per ogni giorno del viaggio, legato al programma; prima della partenza a rotazione tra gli altri ---------- */
+function dettoDi(oggi) {
+  const D = CONT.detti; if (!D) return null;
+  const g = D.giorni || [], a = D.altri || [];
+  const x = g.find((v) => v.data === oggi); if (x) return x;
+  if (oggi > CONT.rientro) return g[g.length - 1] || null;
+  const tutti = a.length ? a : g; if (!tutti.length) return null;
+  return tutti[Math.floor(dataDa(oggi).getTime() / 864e5) % tutti.length];
+}
+function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote><p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
+function htmlDetto(oggi) {
+  const v = dettoDi(oggi); if (!v) return '';
+  return '<section class="detto">' + '<p class="detto-et">' + (v.data ? 'Il detto di oggi' : 'Un detto del Rajasthan') + '</p>' + htmlVoceDetto(v) + '<a class="detto-tutti" href="#detti">Tutti i detti</a></section>';
+}
+function vistaDetti() {
+  const D = CONT.detti || { giorni: [], altri: [] }, oggi = oggiIso();
+  let h = '<p class="tenue" style="margin-bottom:16px">Proverbi, detti, versi e preghiere del Rajasthan e dintorni. Traduzioni in italiano dell\'app, libere: alcune parole sono dialettali.</p>';
+  h += '<h2 class="sez">Uno per ogni giorno</h2>';
+  D.giorni.forEach((v) => { const g = CONT.giorni.find((x) => x.data === v.data); h += '<section class="pannello pieno detto-voce' + (v.data === oggi ? ' oggi' : '') + '" id="d-' + esc(v.data) + '"><p class="detto-et">' + esc(fmtBreve.format(dataDa(v.data))) + (g ? ' · ' + esc(g.titolo) : '') + '</p>' + htmlVoceDetto(v) + '</section>'; });
+  h += '<h2 class="sez">Altri detti</h2>';
+  D.altri.forEach((v) => { h += '<section class="pannello pieno detto-voce">' + htmlVoceDetto(v) + '</section>'; });
+  return { titolo: 'Detti', html: h, indietro: '#viaggio', dopo(sfondo) { if (sfondo) return; const el = document.getElementById('d-' + oggi); if (el) { el.scrollIntoView(); window.scrollBy(0, -70); } } };
 }
 function vistaConsigli() {
   const C = CONT.consigliViaggio || [];
