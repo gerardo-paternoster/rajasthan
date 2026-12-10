@@ -12252,7 +12252,7 @@
    "numeri": [
     [
      "112",
-     "Emergenza unica in India: polizia, vigili del fuoco, ambulanza. Rispondono anche in inglese.",
+     "Emergenza unica in India: polizia, vigili del fuoco, ambulanza. Rispondono anche in inglese. C'è anche l'app 112 India, che manda la tua posizione.",
      "112"
     ],
     [
@@ -12272,13 +12272,18 @@
     ],
     [
      "1363",
-     "Linea per i turisti del governo indiano, anche 1800-11-1363",
+     "Linea per i turisti del ministero indiano del Turismo, gratuita e attiva 24 ore su 24, anche in diverse lingue straniere; numero lungo 1800-11-1363",
      "1363"
     ],
     [
      "+91 11 2611 4355",
-     "Ambasciata d'Italia a New Delhi",
+     "Ambasciata d'Italia a New Delhi (centralino, orari d'ufficio)",
      "+911126114355"
+    ],
+    [
+     "+91 98101 58737",
+     "Ambasciata d'Italia a New Delhi: numero per le emergenze, fuori orario",
+     "+919810158737"
     ],
     [
      "+39 06 36225",
@@ -12289,7 +12294,7 @@
    "punti": [
     [
      "Assicurazione sanitaria",
-     "In caso di malattia o incidente chiama prima la centrale operativa dell'assicurazione: il numero è sulla tessera. In India gli stranieri non hanno cure gratuite e le strutture private chiedono di pagare in anticipo."
+     "In caso di malattia o incidente chiama prima la centrale operativa dell'assicurazione: il numero è sulla tessera. Gli ospedali privati, quelli a cui si rivolgono i turisti, chiedono di pagare in anticipo o una garanzia dell'assicurazione."
     ],
     [
      "Coordinatore",
@@ -12311,11 +12316,15 @@
    "punti": [
     [
      "Rupie",
-     "La moneta è la rupia indiana (₹). Dall'estero se ne possono portare al massimo 25.000 in contanti: conviene prelevarle in India."
+     "La moneta è la rupia indiana (₹). Un turista può portarne dall'estero al massimo 25.000 in contanti, e solo entrando da un aeroporto: conviene prelevarle o cambiarle in India."
     ],
     [
      "Bancomat e carte",
-     "Bancomat nelle città; carte accettate in hotel, ristoranti e negozi più grandi. Nei villaggi e nei mercati servono contanti."
+     "Bancomat nelle città; carte accettate in hotel, ristoranti e negozi più grandi. Prima di partire abilita la carta ai pagamenti e ai prelievi all'estero. Nei villaggi e nei mercati servono contanti."
+    ],
+    [
+     "Pagamenti col telefono (UPI)",
+     "Molti banchi e piccoli negozi mostrano un codice QR per l'UPI, il sistema di pagamento indiano. Per i turisti c'è UPI One World, un portafoglio prepagato che si attiva col passaporto (per esempio all'aeroporto di Delhi) e si ricarica con la carta. Non è indispensabile: con i contanti si paga ovunque."
     ],
     [
      "Banconote piccole",
@@ -12349,11 +12358,11 @@
     ],
     [
      "Rientro in Italia",
-     "Arrivando in aereo da fuori Unione Europea puoi portare merci per uso personale fino a 430 € a persona senza dazi; oltre si paga sull'intero valore."
+     "Arrivando in aereo da fuori Unione Europea puoi portare merci per uso personale fino a 430 € a persona senza dazi. Oltre si paga sull'intero valore, non solo sulla parte in più."
     ],
     [
      "Spedizioni",
-     "Dal 1° luglio 2026 i pacchi dall'estero pagano dazio anche sotto 150 € (3 € per articolo più l'IVA): chiedi sempre quanto costa la spedizione e chi paga le tasse all'arrivo."
+     "Dal 1° luglio 2026 i pacchi da fuori Unione Europea sotto i 150 € pagano un dazio fisso di 3 € per tipo di articolo, più l'IVA. Chiedi sempre quanto costa la spedizione e chi paga le tasse all'arrivo."
     ],
     [
      "Pagare",
@@ -12367,7 +12376,7 @@
    "punti": [
     [
      "Prese",
-     "Tipi C, D e M, 230 V e 50 Hz. La spina europea piatta a due poli entra spesso; per le altre serve un adattatore per spine indiane (D e M)."
+     "Tipi C, D e M, 230 V e 50 Hz come in Italia. La spina europea piatta a due poli (C) entra spesso, ma a volte balla; per le altre serve un adattatore per spine indiane (D e M)."
     ],
     [
      "Internet",
@@ -12449,7 +12458,11 @@
     ],
     [
      "Risciò e tuk-tuk",
-     "Concorda il prezzo prima di salire. In città funzionano anche le app di taxi."
+     "Concorda il prezzo prima di salire."
+    ],
+    [
+     "App per i taxi",
+     "Uber funziona anche con numero e carta italiani, e si può scegliere di pagare in contanti: c'è nelle città grandi come Delhi, Jaipur, Jodhpur e Udaipur. Ola e Rapido chiedono un numero indiano. L'autista spesso telefona per trovarti: tieni il telefono raggiungibile. Se la carta viene rifiutata, passa ai contanti."
     ],
     [
      "Attraversare la strada",
