@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-09",
+ "aggiornato": "2026-12-10",
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
@@ -3655,7 +3655,13 @@
      ],
      "dur": 240,
      "quando": "tramonto",
-     "ideale": "Col sole basso le creste si disegnano con ombre lunghe; dopo il tramonto il cielo stellato, con poca luce dai campi."
+     "ideale": "Col sole basso le creste si disegnano con ombre lunghe; dopo il tramonto il cielo stellato, con poca luce dai campi.",
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Juri%2C_panor%C3%A1micas_%282002%29_01.jpg/500px-Juri%2C_panor%C3%A1micas_%282002%29_01.jpg",
+      "autore": "LBM1948",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Juri,_panor%C3%A1micas_(2002)_01.jpg"
+     }
     },
     {
      "t": "Nathmal Ki Haveli",
@@ -3694,7 +3700,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Jaisalmer-Nathmal_ki_Haveli-01-20131010.jpg/500px-Jaisalmer-Nathmal_ki_Haveli-01-20131010.jpg",
+      "autore": "Daniel VILLAFRUELA",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Jaisalmer-Nathmal_ki_Haveli-01-20131010.jpg"
+     }
     },
     {
      "t": "Kuldhara",
@@ -3717,6 +3729,12 @@
      "dur": 45,
      "w": {
       "en": "Kuldhara"
+     },
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Kuldhara.JPG/500px-Kuldhara.JPG",
+      "autore": "Archan dave",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Kuldhara.JPG"
      }
     }
    ],
@@ -4752,7 +4770,13 @@
        "https://www.incredibleindia.gov.in/en/rajasthan/jodhpur/mandore"
       ]
      ],
-     "discordi": true
+     "discordi": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Mandore_Chatriyaan.jpg/500px-Mandore_Chatriyaan.jpg",
+      "autore": "Ritesham",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Mandore_Chatriyaan.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -6529,7 +6553,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Shilpgram%2C_Udaipur_05.jpg/500px-Shilpgram%2C_Udaipur_05.jpg",
+      "autore": "KHC Khushtar Heritage",
+      "licenza": "CC BY 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Shilpgram,_Udaipur_05.jpg"
+     }
     },
     {
      "t": "Saheliyon-ki-Bari",
@@ -6568,7 +6598,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Saheliyon-ki-Bari_%28Udaipur%29.jpg/500px-Saheliyon-ki-Bari_%28Udaipur%29.jpg",
+      "autore": "Kshitiz Sikka",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Saheliyon-ki-Bari_(Udaipur).jpg"
+     }
     },
     {
      "t": "Spettacolo Dharohar",
@@ -6606,7 +6642,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/20191207_Gangaur_Ghat_and_Bagore_Ki_Haveli%2C_Udaipur_1524_7266.jpg/500px-20191207_Gangaur_Ghat_and_Bagore_Ki_Haveli%2C_Udaipur_1524_7266.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20191207_Gangaur_Ghat_and_Bagore_Ki_Haveli,_Udaipur_1524_7266.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -8979,7 +9021,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/This_Place%28Dumping_Yard%29_belong_to_the_Kishangarh%2C_Rajasthan._%22Moon_land_of_Rajasthan%22.jpg/500px-This_Place%28Dumping_Yard%29_belong_to_the_Kishangarh%2C_Rajasthan._%22Moon_land_of_Rajasthan%22.jpg",
+      "autore": "Sunilkumawatsunil",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:This_Place(Dumping_Yard)_belong_to_the_Kishangarh,_Rajasthan._%22Moon_land_of_Rajasthan%22.jpg"
+     }
     }
    ],
    "mangiare": [],
@@ -9394,7 +9442,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Zanana_Kund_Aur_Galta_Ji_Ka_Mandir_-_edited.jpg/500px-Zanana_Kund_Aur_Galta_Ji_Ka_Mandir_-_edited.jpg",
+      "autore": "Sharvarism",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Zanana_Kund_Aur_Galta_Ji_Ka_Mandir_-_edited.jpg"
+     }
     },
     {
      "t": "Albert Hall Museum",
@@ -9434,7 +9488,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Jaipur_03-2016_28_Albert_Hall_Museum.jpg/500px-Jaipur_03-2016_28_Albert_Hall_Museum.jpg",
+      "autore": "A.Savin",
+      "licenza": "FAL",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_28_Albert_Hall_Museum.jpg"
+     }
     },
     {
      "t": "Panna Meena ka Kund",
@@ -9472,7 +9532,13 @@
        "Incredible India",
        "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/panna-meena-ka-kund"
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/20191219_Panna_Meena_ka_Kund_step_well%2C_Amber%2C_Jaipur%2C_1132_9646.jpg/500px-20191219_Panna_Meena_ka_Kund_step_well%2C_Amber%2C_Jaipur%2C_1132_9646.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20191219_Panna_Meena_ka_Kund_step_well,_Amber,_Jaipur,_1132_9646.jpg"
+     }
     },
     {
      "t": "Jal Mahal",
@@ -9497,7 +9563,13 @@
       "en": "Jal Mahal"
      },
      "aperto": true,
-     "pid": "ChIJlXJ26RuxbTkR0qsToxFP05c"
+     "pid": "ChIJlXJ26RuxbTkR0qsToxFP05c",
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Jaipur_03-2016_39_Jal_Mahal_-_Water_Palace.jpg/500px-Jaipur_03-2016_39_Jal_Mahal_-_Water_Palace.jpg",
+      "autore": "A.Savin",
+      "licenza": "FAL",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_39_Jal_Mahal_-_Water_Palace.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -11330,7 +11402,13 @@
        null
       ]
      ],
-     "discordi": true
+     "discordi": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Mathura_Temple-Mathura-India0002.JPG/500px-Mathura_Temple-Mathura-India0002.JPG",
+      "autore": "Diego Delso",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Mathura_Temple-Mathura-India0002.JPG"
+     }
     }
    ],
    "mangiare": [
@@ -11468,7 +11546,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Sri_Krishna_Balaram_Mandir_Vrindavan_37.jpg/500px-Sri_Krishna_Balaram_Mandir_Vrindavan_37.jpg",
+      "autore": "Goutam1962",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Sri_Krishna_Balaram_Mandir_Vrindavan_37.jpg"
+     }
     },
     {
      "t": "Prem Mandir",
@@ -11507,7 +11591,13 @@
        "Google Maps",
        null
       ]
-     ]
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Vrindavan_Prem_Mandir_4.jpg/500px-Vrindavan_Prem_Mandir_4.jpg",
+      "autore": "Apurba Biswas",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Vrindavan_Prem_Mandir_4.jpg"
+     }
     }
    ],
    "mangiare": [],
