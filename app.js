@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.4';
+const VERSIONE = '2026-12-10.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1361,7 +1361,7 @@ function htmlGoogleInfo(p) {
   return '<span class="voto" data-gi="' + esc(p.pid) + '">' + testoGoogle(gp('i:' + p.pid)) + '</span>';
 }
 function testoGoogle(x) { return x ? testoVoto(x) + (x.s ? (x.r ? '<br>' : '') + '<span class="riassunto">' + esc(x.s) + '</span>' : '') : ''; }
-function autoreDi(p) { return p.base ? '' : '<p class="tenue nota">Aggiunto da ' + esc(p.autore && p.autore.id === io().id ? 'te' : (p.autore && p.autore.n) || 'qualcuno') + '</p>'; }
+function autoreDi(p) { return p.base || (p.autore && /\//.test(p.autore.n || '')) ? '' : '<p class="tenue nota">Aggiunto da ' + esc(p.autore && p.autore.id === io().id ? 'te' : (p.autore && p.autore.n) || 'qualcuno') + '</p>'; }
 function htmlComandi(p) {
   if (!puoCambiare(p)) return '';
   return '<p class="comandi"><button class="link-btn" data-az="modPosto" data-tappa="' + esc(p.tappa) + '" data-id="' + esc(p.id) + '">Modifica</button> <button class="link-btn pericolo-t" data-az="delPosto" data-tappa="' + esc(p.tappa) + '" data-id="' + esc(p.id) + '">Elimina</button></p>';
@@ -1529,7 +1529,7 @@ function htmlDoveDormire(t) {
   const L = postiDi(t.id, 'd');
   let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Dove dormire</h2><div class="pannello">';
   h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: aggiungi quelli che conosci.</p>';
-  return h + htmlAggiungi(t, 'd') + '</div>';
+  return h + '</div>';
 }
 
 // Aggiunta e modifica: si sceglie il posto su Google Maps, il nome si può cambiare, Wikipedia e foto si cercano da sole.
@@ -3122,7 +3122,7 @@ function vistaDaFare() {
     if (x.n) h += '<p>' + testoAParagrafi(x.n) + '</p>';
     const manca = pers.filter((k) => chi.indexOf(k) < 0);
     if (pers.length) h += '<p class="df-chi"><span class="et' + (manca.length ? '' : ' fatta') + '">' + chi.length + ' di ' + pers.length + '</span>' + (chi.length ? ' Fatto: ' + esc(nomiPersone(chi).join(', ')) + '.' : '') + (manca.length && chi.length ? ' Manca: ' + esc(nomiPersone(manca).join(', ')) + '.' : '') + '</p>';
-    if (!x.base) h += '<p class="tenue df-autore">Aggiunta da ' + esc(x.autore && x.autore.id === io().id ? 'te' : (x.autore && x.autore.n) || 'qualcuno') + '</p>';
+    if (!x.base && !(x.autore && /\//.test(x.autore.n || ''))) h += '<p class="tenue df-autore">Aggiunta da ' + esc(x.autore && x.autore.id === io().id ? 'te' : (x.autore && x.autore.n) || 'qualcuno') + '</p>';
     if (puoiCambiareCosa(x)) h += '<p class="comandi"><button class="link-btn" data-az="dfApri" data-id="' + esc(x.id) + '" data-dove="g">Modifica</button></p>';
     h += '</div></li>';
   });
@@ -3456,7 +3456,7 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
-const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire'], ['artigianato', 'Artigianato']];
+const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['artigianato', 'Artigianato'], ['dormire', 'Dormire']];
 // Artigianato (8/12): prodotti tipici (`artigianato`) e posti dove comprarli (`negozi`, id `n-…`), dai dati dell'app.
 const TIPO_NEG = { mercato: 'Mercato', negozio: 'Negozio', laboratorio: 'Laboratorio', museo: 'Museo con negozio' };
 function htmlArtigianato(t) {
