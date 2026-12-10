@@ -967,3 +967,11 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 .pro-contro .contro::before { content: "−"; color: var(--robbia); }
 .prog-comandi .chip { padding: 7px 11px; font-size: 14.5px; }
 .prog-comandi .chip.info-prog { padding: 4px 8px; }
+/* Luoghi da visitare: lista o mappa (10/12) */
+.vista-luoghi { display: flex; gap: 6px; margin: 0 0 10px; }
+.vista-luoghi .chip.on { background: var(--inchiostro); color: var(--calce); border-color: var(--inchiostro); }
+.mappa-luoghi { height: 62vh; min-height: 320px; border-radius: 14px; overflow: hidden; background: var(--foglio); border: 1.5px solid var(--linea); }
+.legenda-luoghi { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--tenue); margin: 8px 2px 12px; }
+.legenda-luoghi .pallino { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--linea); display: inline-block; }
+.legenda-luoghi .pallino.altri { background: #8a8f9c; margin-left: 10px; }
+h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 14px 2px 8px; }

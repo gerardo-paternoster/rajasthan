@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.9';
+const VERSIONE = '2026-12-10.10';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1377,20 +1377,48 @@ function inProgramma(tid) {
 }
 const ICO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 // Luoghi da visitare: con la spunta "Visto" (solo per Gerry si salva), dettagli, mappa, Wikipedia, posti vicini.
+// Luoghi da visitare (10/12): in alto quelli del programma (in ordine di giorno e ora), sotto gli altri; lista o mappa.
+let VISTA_LUOGHI = 'lista';
 function htmlLuoghi(t) {
   const lista = postiDi(t.id, 'v'), prog = inProgramma(t.id);
-  let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Cosa vedere</h2><div class="pannello"><ul class="segni">';
-  lista.forEach((x) => {
+  const ordine = (x) => { const pr = prog[x.id] || []; return pr.length ? pr[0].data : '9'; };
+  const nel = lista.filter((x) => (prog[x.id] || []).length).sort((a, b) => ordine(a) < ordine(b) ? -1 : ordine(a) > ordine(b) ? 1 : 0), altri = lista.filter((x) => !(prog[x.id] || []).length);
+  const voce = (x) => {
     const pr = prog[x.id] || [];
-    h += '<li id="p-' + esc(x.id) + '">' + (pr.length
-      ? '<a class="in-prog on" href="#itinerari/' + esc(pr[0].data) + '" data-evid="' + esc(pr[0].id) + '" title="' + esc('Nel programma del ' + pr.map((q) => fmtBreve.format(dataDa(q.data))).join(', ')) + '">' + ICO_CAL + '<span>' + esc(pr.map((q) => q.data.slice(8, 10) + '/' + q.data.slice(5, 7)).join(' ')) + '</span></a>'
-      : '<span class="in-prog" title="Non è in nessun programma del giorno">' + ICO_CAL + '<span>no</span></span>');
+    let h = '<li id="p-' + esc(x.id) + '">' + (pr.length
+      ? '<a class="in-prog on" href="#itinerari/' + esc(pr[0].data) + '" data-evid="' + esc(pr[0].id) + '" title="' + esc('Nel programma del ' + pr.map((q) => fmtBreve.format(dataDa(q.data))).join(', ')) + '">' + ICO_CAL + '<span>' + esc(pr.map((q) => q.data.slice(8).replace(/^0/, '') + '/' + q.data.slice(5, 7).replace(/^0/, '')).join(' ')) + '</span></a>'
+      : '<span class="in-prog" title="Non è nel programma">' + ICO_CAL + '<span>no</span></span>');
     const et = [x.dur ? 'circa ' + fmtMin(x.dur) : '', x.quando === 'tramonto' ? 'al tramonto' : x.quando === 'alba' ? 'all\'alba' : x.quando === 'sera' ? 'di sera' : ''].filter(Boolean);
     const testa = '<h3>' + esc(x.n) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + (et.length ? '<span class="etichette">' + et.map((e, i) => '<span class="et' + (i === 0 && x.dur ? ' tempo' : '') + '">' + esc(e) + '</span>').join('') + '</span>' : '');
-    h += '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + corpoLuogo(t, x) + autoreDi(x) + htmlComandi(x) + '</details></li>';
+    return h + '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + corpoLuogo(t, x) + autoreDi(x) + htmlComandi(x) + '</details></li>';
+  };
+  const mappa = VISTA_LUOGHI === 'mappa';
+  let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Cosa vedere</h2>';
+  if (lista.length) h += '<div class="vista-luoghi" role="group" aria-label="Come vedere i luoghi"><button class="chip' + (mappa ? '' : ' on') + '" data-az="vistaLuoghi" data-v="lista" aria-pressed="' + !mappa + '">Lista</button><button class="chip' + (mappa ? ' on' : '') + '" data-az="vistaLuoghi" data-v="mappa" aria-pressed="' + mappa + '">Mappa</button></div>';
+  h += '<div class="mappa-luoghi-box"' + (mappa ? '' : ' hidden') + '><div class="mappa-luoghi" id="mappaLuoghi" data-tappa="' + esc(t.id) + '"></div><p class="legenda-luoghi"><span class="pallino" style="background:var(--citta)"></span>Nel programma <span class="pallino altri"></span>Altri da vedere</p></div>';
+  h += '<div class="lista-luoghi"' + (mappa ? ' hidden' : '') + '>';
+  if (nel.length) h += '<h3 class="sotto-sez">Nel programma</h3><div class="pannello"><ul class="segni">' + nel.map(voce).join('') + '</ul></div>';
+  if (altri.length) h += '<h3 class="sotto-sez">' + (nel.length ? 'Altri da vedere' : 'Da vedere') + '</h3><div class="pannello"><ul class="segni">' + altri.map(voce).join('') + '</ul></div>';
+  if (!lista.length) h += '<div class="pannello"><p class="tenue">Ancora nessun luogo.</p></div>';
+  return h + '</div><div class="pannello" style="margin-top:0">' + htmlAggiungi(t, 'v') + '</div>';
+}
+async function montaMappaLuoghi() {
+  const box = $('#mappaLuoghi'); if (!box || box.closest('[hidden]') || box.dataset.pronta) return;
+  const t = tappa(box.dataset.tappa); if (!t) return;
+  if (!usaMappa()) { box.innerHTML = '<p class="tenue" style="padding:14px">La mappa serve la rete: per ora usa la lista.</p>'; return; }
+  try { await caricaMaps(); } catch (e) { box.innerHTML = '<p class="tenue" style="padding:14px">La mappa non si è caricata (serve la rete).</p>'; return; }
+  if (!document.body.contains(box)) return;
+  box.dataset.pronta = '1'; box.innerHTML = '';
+  const prog = inProgramma(t.id), bb = new google.maps.LatLngBounds(), m = new google.maps.Map(box, { disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false });
+  let n = 0;
+  postiDi(t.id, 'v').forEach((x) => {
+    const c = coordPosto(x); if (!c) return;
+    const nel = (prog[x.id] || []).length, pos = { lat: c[0], lng: c[1] };
+    const mk = new google.maps.Marker({ map: m, position: pos, title: x.n, zIndex: nel ? 2 : 1, icon: { path: google.maps.SymbolPath.CIRCLE, scale: nel ? 10 : 8, fillColor: nel ? (t.colore || '#24306b') : '#8a8f9c', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } });
+    mk.addListener('click', () => apriPopup(t.id + '|' + x.id));
+    bb.extend(pos); n++;
   });
-  if (!lista.length) h += '<li class="tenue">Ancora nessun luogo.</li>';
-  return h + '</ul>' + htmlAggiungi(t, 'v') + '</div>';
+  if (n > 1) m.fitBounds(bb, 40); else { m.setCenter(n ? bb.getCenter() : { lat: t.lat || 26.9, lng: t.lon || 75.8 }); m.setZoom(14); }
 }
 // Fonti degli orari (4/12): link a ogni fonte; "Google Maps" apre la scheda del luogo.
 function htmlFonti(x) {
@@ -3552,7 +3580,7 @@ function vistaTappa(arg) {
   h += '</div>';
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo(sfondo) {
-      montaRicercaMappa(); mostraSchedaAttiva();
+      montaRicercaMappa(); mostraSchedaAttiva(); montaMappaLuoghi();
       if (ancora && !sfondo && !RIPRISTINO) setTimeout(() => {
         const el = document.getElementById(ancora); if (!el) return;
         const pan = el.closest('[data-scheda]'); if (pan) attivaSchedaTappa(pan.dataset.scheda);
@@ -3572,7 +3600,7 @@ function attivaSchedaTappa(k) {
   if (T_CORRENTE) salvaSchedaTappa(T_CORRENTE.id, k);
   document.querySelectorAll('.pan-tappa').forEach((p) => { p.hidden = p.dataset.scheda !== k; });
   document.querySelectorAll('.schede-tappa button').forEach((b) => { const on = b.dataset.v === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  mostraSchedaAttiva();
+  mostraSchedaAttiva(); if (k === 'vedere') montaMappaLuoghi();
 }
 // La barra delle schede scorre in orizzontale: porta in vista quella aperta (Artigianato è l'ultima e può restare fuori).
 function mostraSchedaAttiva() {
@@ -4136,6 +4164,12 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
   if (az === 'condScelta') { const x = scelte().find((q) => q.id === id); if (x) condividiScelta(x); return; }
+  if (az === 'vistaLuoghi') {
+    VISTA_LUOGHI = el.dataset.v; const m = VISTA_LUOGHI === 'mappa';
+    document.querySelectorAll('[data-az=vistaLuoghi]').forEach((b) => { const on = b.dataset.v === VISTA_LUOGHI; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.mappa-luoghi-box').forEach((x) => { x.hidden = !m; }); document.querySelectorAll('.lista-luoghi').forEach((x) => { x.hidden = m; });
+    if (m) montaMappaLuoghi(); return;
+  }
   if (az === 'schedaT') { attivaSchedaTappa(el.dataset.v); const f = $('.fascia'); if (f) { const y = f.offsetTop + f.offsetHeight - 60; if (window.scrollY > y) window.scrollTo(0, y); } return; }
   if (az === 'ordMangia') { LS.set('rj.ordMangia', el.dataset.v); disegna(); return; }
   if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }

@@ -2680,6 +2680,94 @@
        "https://www.incredibleindia.gov.in/en/rajasthan/bikaner/national-camel-research-centre"
       ]
      ]
+    },
+    {
+     "t": "Prachina Museum",
+     "d": "Museo nel complesso del forte di Junagarh: abiti, tessuti e oggetti della famiglia reale.",
+     "x": [
+      [
+       "Cos'è",
+       "Un piccolo museo, curato da una principessa di Bikaner, che racconta la vita di corte tra Ottocento e Novecento: abiti, tessuti ricamati, gioielli, oggetti d'uso e ritratti, con l'arrivo delle mode europee."
+      ],
+      [
+       "Da sapere",
+       "Si trova dentro il complesso del forte, con un biglietto a parte. Orari e biglietto da verificare sul posto: il 22/12 il forte chiude alle 16:30."
+      ]
+     ],
+     "dur": 45,
+     "q": "Prachina Museum, Junagarh Fort, Bikaner",
+     "c": [
+      28.02265,
+      73.31786
+     ],
+     "pid": "ChIJB_Uo9HndPzkRWp8eI-O1UBs",
+     "extra": true
+    },
+    {
+     "t": "Tempio jainista di Bhandasar",
+     "d": "Tempio jainista di inizio Cinquecento, tutto dipinto all'interno.",
+     "x": [
+      [
+       "Cos'è",
+       "Il tempio più antico di Bikaner, fatto costruire da un mercante, Bhandasa Oswal, e terminato all'inizio del Cinquecento: tre piani in arenaria rossa, colonne, soffitti e pareti coperti di pitture, specchi e foglia d'oro."
+      ],
+      [
+       "La leggenda",
+       "Si racconta che per la malta furono usati migliaia di chili di burro chiarificato al posto dell'acqua."
+      ],
+      [
+       "Da sapere",
+       "Nella città vecchia, a piedi dall'Haveli Rampuria. Scarpe e oggetti in pelle si lasciano fuori."
+      ]
+     ],
+     "dur": 45,
+     "q": "Bhandasar Jain Temple, Bikaner",
+     "w": {
+      "en": "Bhandasar Jain Temple"
+     },
+     "c": [
+      28.00476,
+      73.30076
+     ],
+     "pid": "ChIJF1c5V4vnPzkRnVt5fzXSbBo",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Bhandasar_Jain_Temple_Bikaner_DSC_1081.JPG_2.jpg/500px-Bhandasar_Jain_Temple_Bikaner_DSC_1081.JPG_2.jpg",
+      "autore": "Malakarmithun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Bhandasar_Jain_Temple_Bikaner_DSC_1081.JPG_2.jpg"
+     }
+    },
+    {
+     "t": "Lalgarh Palace",
+     "d": "Palazzo in arenaria rossa del primo Novecento, oggi in parte hotel e museo.",
+     "x": [
+      [
+       "Cos'è",
+       "Residenza fatta costruire dal maharaja Ganga Singh tra il 1902 e il 1926, su progetto dell'inglese Samuel Swinton Jacob: stile indo-saraceno, trafori e cortili. Una parte è hotel, in un'altra c'è il museo Sri Sadul."
+      ],
+      [
+       "Da sapere",
+       "È fuori dalla città vecchia, a circa 3 km dal forte: si raggiunge in tuk-tuk."
+      ]
+     ],
+     "dur": 60,
+     "q": "Lalgarh Palace, Bikaner",
+     "w": {
+      "en": "Lalgarh Palace"
+     },
+     "c": [
+      28.04095,
+      73.33108
+     ],
+     "pid": "ChIJHezZx6PdPzkRqMbgID5iCvo",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Lalgarh_palace_in_Bikaner_during_sunset.jpg/500px-Lalgarh_palace_in_Bikaner_during_sunset.jpg",
+      "autore": "Mahesh Karnapu",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Lalgarh_palace_in_Bikaner_during_sunset.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -3736,6 +3824,67 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Kuldhara.JPG"
      }
+    },
+    {
+     "t": "Salim Singh Ki Haveli",
+     "d": "Haveli del Settecento con l'ultimo piano sporgente e un tetto ad arco.",
+     "x": [
+      [
+       "Cos'è",
+       "La casa del primo ministro Salim Singh, costruita a inizio Ottocento su una haveli più antica: in basso stretta, in alto si allarga in balconi traforati, con un tetto ricurvo a forma di pavone."
+      ],
+      [
+       "Da sapere",
+       "A pochi passi dalla porta del forte; si vede bene anche da fuori."
+      ]
+     ],
+     "dur": 30,
+     "q": "Salim Singh Ki Haveli, Jaisalmer",
+     "w": {
+      "en": "Salim Singh ki Haveli"
+     },
+     "c": [
+      26.91375,
+      70.91611
+     ],
+     "pid": "ChIJvewHny-8RzkR9g9E5mxwjrU",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Salim_Singh_ki_Haveli_06.jpg/500px-Salim_Singh_ki_Haveli_06.jpg",
+      "autore": "Antoine Taveneaux",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Salim_Singh_ki_Haveli_06.jpg"
+     }
+    },
+    {
+     "t": "Vyas Chhatri",
+     "d": "Cenotafi in arenaria dorata sulla collina a nord: vista sul forte al tramonto.",
+     "x": [
+      [
+       "Cos'è",
+       "Un gruppo di cenotafi (chhatri) dei bramini di Jaisalmer, dedicato al saggio Vyasa, su un'altura appena fuori città."
+      ],
+      [
+       "Perché andarci",
+       "Uno dei punti più amati per il tramonto: il forte si colora di giallo e arancio davanti a te."
+      ]
+     ],
+     "dur": 45,
+     "quando": "tramonto",
+     "ideale": "Arrivare mezz'ora prima del tramonto: il sole basso illumina il forte di fronte.",
+     "q": "Vyas Chhatri, Jaisalmer",
+     "c": [
+      26.9224,
+      70.90664
+     ],
+     "pid": "ChIJNagy_H--RzkRs2GfZhoH5vc",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Vyas_Chhatri%2C_Jaisalmer%2C_Rajasthan_083525.jpg/500px-Vyas_Chhatri%2C_Jaisalmer%2C_Rajasthan_083525.jpg",
+      "autore": "Ankitponkia",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Vyas_Chhatri,_Jaisalmer,_Rajasthan_083525.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -4777,6 +4926,68 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mandore_Chatriyaan.jpg"
      }
+    },
+    {
+     "t": "Umaid Bhawan Palace",
+     "d": "Palazzo art déco del Novecento: in parte residenza reale, hotel e museo.",
+     "x": [
+      [
+       "Cos'è",
+       "Uno degli ultimi grandi palazzi dei maharaja, costruito tra il 1929 e il 1943 in arenaria chiara sulla collina di Chittar. Una parte è ancora abitata dalla famiglia reale, una è hotel, una è museo."
+      ],
+      [
+       "Da sapere",
+       "Nel museo si vedono orologi, foto e auto d'epoca; il resto non è visitabile. È a circa 5 km dalla città vecchia."
+      ]
+     ],
+     "dur": 60,
+     "q": "Umaid Bhawan Palace Museum, Jodhpur",
+     "w": {
+      "en": "Umaid Bhawan Palace"
+     },
+     "c": [
+      26.28072,
+      73.04778
+     ],
+     "pid": "ChIJv9JBPvqMQTkRggP5FPzRt7M",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Umaid_Bhawan%2C_Jodhpur.jpg/500px-Umaid_Bhawan%2C_Jodhpur.jpg",
+      "autore": "Yann",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Umaid_Bhawan,_Jodhpur.jpg"
+     }
+    },
+    {
+     "t": "Rao Jodha Desert Rock Park",
+     "d": "Parco del deserto ai piedi del Mehrangarh, con sentieri tra le rocce.",
+     "x": [
+      [
+       "Cos'è",
+       "Una collina di roccia vulcanica sotto il forte, ripulita dalle piante invasive e ripiantata con specie del deserto del Thar. Sentieri segnati di diversa lunghezza."
+      ],
+      [
+       "Perché andarci",
+       "Le viste sul forte dal basso e un'ora di silenzio lontano dal traffico: ideale per staccarsi un po'."
+      ]
+     ],
+     "dur": 60,
+     "q": "Rao Jodha Desert Rock Park, Jodhpur",
+     "w": {
+      "en": "Rao Jodha Desert Rock Park"
+     },
+     "c": [
+      26.30412,
+      73.01755
+     ],
+     "pid": "ChIJibdhqMCNQTkRJve0KxaPrJs",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Rao_Jodha_Desert_Rock_Park%2C_Jodhpur%2C_20191210_1137_7897.jpg/500px-Rao_Jodha_Desert_Rock_Park%2C_Jodhpur%2C_20191210_1137_7897.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Rao_Jodha_Desert_Rock_Park,_Jodhpur,_20191210_1137_7897.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -5565,6 +5776,34 @@
        "https://en.wikivoyage.org/wiki/Ranakpur"
       ]
      ]
+    },
+    {
+     "t": "Tempio del Sole di Ranakpur",
+     "d": "Piccolo tempio induista dedicato a Surya, a pochi minuti dai templi jainisti.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio del dio Sole con le pareti scolpite di cavalli, carri e figure celesti, poco lontano dal grande tempio di Adinath."
+      ],
+      [
+       "Da sapere",
+       "Si vede in pochi minuti, anche solo da fuori, se resta tempo dopo i templi jainisti."
+      ]
+     ],
+     "dur": 20,
+     "q": "Surya Narayan Temple, Ranakpur",
+     "c": [
+      25.11441,
+      73.47036
+     ],
+     "pid": "ChIJbV0dEQAhaDkRczmYgeOrtSc",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Pali-district-Ranakpur-Jain-Sun-Temple-Apr-2004-02.JPG/500px-Pali-district-Ranakpur-Jain-Sun-Temple-Apr-2004-02.JPG",
+      "autore": "Acred99",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pali-district-Ranakpur-Jain-Sun-Temple-Apr-2004-02.JPG"
+     }
     }
    ],
    "mangiare": [
@@ -6649,6 +6888,37 @@
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:20191207_Gangaur_Ghat_and_Bagore_Ki_Haveli,_Udaipur_1524_7266.jpg"
      }
+    },
+    {
+     "t": "Lago Fateh Sagar",
+     "d": "Il secondo lago della città, a nord del Pichola, con un lungolago animato.",
+     "x": [
+      [
+       "Cos'è",
+       "Lago artificiale della fine del Seicento, ingrandito dal maharana Fateh Singh. Sul lungolago ci sono chioschi, venditori di spuntini e barche per l'isola del Nehru Park."
+      ],
+      [
+       "Perché andarci",
+       "È dove passeggiano gli abitanti di Udaipur, soprattutto la sera: meno turistico del Pichola."
+      ]
+     ],
+     "dur": 45,
+     "q": "Fateh Sagar Lake, Udaipur",
+     "w": {
+      "en": "Fateh Sagar Lake"
+     },
+     "c": [
+      24.6014,
+      73.67422
+     ],
+     "pid": "ChIJ48AqjDzlZzkRuFN73oPrfXk",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Fateh_Sagar_Lake_%2862119%29.jpg/500px-Fateh_Sagar_Lake_%2862119%29.jpg",
+      "autore": "Hellohappy",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Fateh_Sagar_Lake_(62119).jpg"
+     }
     }
    ],
    "mangiare": [
@@ -7399,6 +7669,34 @@
        null
       ]
      ]
+    },
+    {
+     "t": "Templi di Meera e Kumbha Shyam",
+     "d": "Due templi del Quattrocento nello stesso recinto, dentro il forte.",
+     "x": [
+      [
+       "Cos'è",
+       "Il tempio di Kumbha Shyam, dedicato a Vishnu, e accanto quello più piccolo legato a Meera Bai, principessa e poetessa devota di Krishna."
+      ],
+      [
+       "Da sapere",
+       "Sono lungo il percorso del forte, vicino alla Torre della Vittoria: bastano pochi minuti."
+      ]
+     ],
+     "dur": 20,
+     "q": "Meera Temple, Chittorgarh Fort",
+     "c": [
+      24.89033,
+      74.64494
+     ],
+     "pid": "ChIJiarz2fagaDkRy8H-3EZEmnM",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Meera_Temple%2C_Chittorgarh_%28Rajasthan%29%2C_India_-_A_UNESCO_World_Heritage_Site_monument.jpg/500px-Meera_Temple%2C_Chittorgarh_%28Rajasthan%29%2C_India_-_A_UNESCO_World_Heritage_Site_monument.jpg",
+      "autore": "Ashu0061",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Meera_Temple,_Chittorgarh_(Rajasthan),_India_-_A_UNESCO_World_Heritage_Site_monument.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -7861,6 +8159,56 @@
      },
      "dur": 60,
      "aperto": true
+    },
+    {
+     "t": "Sukh Mahal",
+     "d": "Palazzetto estivo sul lago Jait Sagar, dove soggiornò Rudyard Kipling.",
+     "x": [
+      [
+       "Cos'è",
+       "Un piccolo padiglione dei sovrani di Bundi in riva al lago, appena fuori dalla città vecchia. Si dice che qui Kipling abbia scritto parte di Kim."
+      ],
+      [
+       "Da sapere",
+       "Orari da verificare; si può guardare anche solo dal lungolago."
+      ]
+     ],
+     "dur": 30,
+     "q": "Sukh Mahal, Bundi",
+     "c": [
+      25.45271,
+      75.64195
+     ],
+     "pid": "ChIJ_-p3dz4JbzkRxGxrkLBEZsA",
+     "extra": true
+    },
+    {
+     "t": "Cenotafio delle 84 colonne",
+     "d": "Chhatri del Seicento sorretto da 84 colonne, appena fuori città.",
+     "x": [
+      [
+       "Cos'è",
+       "Chaurasi Khambon ki Chhatri: cenotafio a due piani fatto costruire dal Rao Anirudh Singh alla fine del Seicento, con 84 colonne e soffitti scolpiti."
+      ],
+      [
+       "Da sapere",
+       "Fuori dalle mura, a pochi minuti in tuk-tuk; la visita è breve."
+      ]
+     ],
+     "dur": 20,
+     "q": "84 Pillared Cenotaph, Bundi",
+     "c": [
+      25.42984,
+      75.64735
+     ],
+     "pid": "ChIJQ1ZLKWEJbzkRDQU5hUxEsPY",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Chaurasi_Khambon_ki_Chhatri.jpg/500px-Chaurasi_Khambon_ki_Chhatri.jpg",
+      "autore": "Shakti",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Chaurasi_Khambon_ki_Chhatri.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -8214,6 +8562,41 @@
        null
       ]
      ]
+    },
+    {
+     "t": "Adhai Din Ka Jhonpra",
+     "d": "Moschea della fine del XII secolo, con colonne di antichi templi.",
+     "x": [
+      [
+       "Cos'è",
+       "Una delle moschee più antiche dell'India, costruita alla fine del XII secolo riutilizzando colonne e pietre di templi precedenti: una facciata di grandi archi e una sala di colonne tutte diverse."
+      ],
+      [
+       "Il nome",
+       "Vuol dire \"la capanna di due giorni e mezzo\": una leggenda dice che fu costruita in quel tempo."
+      ],
+      [
+       "Da sapere",
+       "A pochi minuti a piedi dal Dargah, salendo per i vicoli."
+      ]
+     ],
+     "dur": 30,
+     "q": "Adhai Din Ka Jhonpra, Ajmer",
+     "w": {
+      "en": "Adhai Din Ka Jhonpra"
+     },
+     "c": [
+      26.45522,
+      74.62515
+     ],
+     "pid": "ChIJ8-9-KxHnazkRfFR_tBFTvlY",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/20191216_Adhai_Din_Ka_Jhonpra%2C_Ajmer_1203_8870.jpg/500px-20191216_Adhai_Din_Ka_Jhonpra%2C_Ajmer_1203_8870.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20191216_Adhai_Din_Ka_Jhonpra,_Ajmer_1203_8870.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -9570,6 +9953,69 @@
       "licenza": "FAL",
       "pagina": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_39_Jal_Mahal_-_Water_Palace.jpg"
      }
+    },
+    {
+     "t": "Forte di Jaigarh",
+     "d": "Forte militare sopra Amber, con mura lunghe e un enorme cannone.",
+     "x": [
+      [
+       "Cos'è",
+       "La fortezza che proteggeva Amber, sulla cresta della collina sopra il palazzo, collegata da camminamenti. Conserva il Jaivana, uno dei più grandi cannoni su ruote del mondo."
+      ],
+      [
+       "Perché andarci",
+       "Le viste su Amber, sul lago Maota e sulle mura che corrono lungo le colline."
+      ],
+      [
+       "Da sapere",
+       "Si sale in auto o a piedi da Amber: va aggiunto tempo alla mattina del 2/1."
+      ]
+     ],
+     "dur": 90,
+     "q": "Jaigarh Fort, Jaipur",
+     "w": {
+      "en": "Jaigarh Fort"
+     },
+     "c": [
+      26.98161,
+      75.84479
+     ],
+     "pid": "ChIJx0lfsbGxbTkRgVOhxJ7EGbw",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/20191218_Jaigarh_Fort%2C_Amer%2C_Jaipur_1552_9340.jpg/500px-20191218_Jaigarh_Fort%2C_Amer%2C_Jaipur_1552_9340.jpg",
+      "autore": "Jakub Hałun",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20191218_Jaigarh_Fort,_Amer,_Jaipur_1552_9340.jpg"
+     }
+    },
+    {
+     "t": "Patrika Gate",
+     "d": "Porta moderna tutta dipinta all'ingresso del Jawahar Circle.",
+     "x": [
+      [
+       "Cos'è",
+       "Un portale recente, con nove passaggi dipinti in colori vivaci, ognuno con scene e motivi del Rajasthan."
+      ],
+      [
+       "Da sapere",
+       "È nel sud della città, verso l'aeroporto. Molto fotografata: la luce migliore e meno gente al mattino presto."
+      ]
+     ],
+     "dur": 30,
+     "q": "Patrika Gate, Jaipur",
+     "c": [
+      26.84157,
+      75.80138
+     ],
+     "pid": "ChIJ4TVkaQC1bTkRJD5Ibk-uZSA",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Patrika_Gate_Jawahar_Circle_Jaipur_2022-07.jpg/500px-Patrika_Gate_Jawahar_Circle_Jaipur_2022-07.jpg",
+      "autore": "Chainwit.",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Patrika_Gate_Jawahar_Circle_Jaipur_2022-07.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -10916,6 +11362,37 @@
        null
       ]
      ]
+    },
+    {
+     "t": "Itimad-ud-Daulah",
+     "d": "Tomba in marmo bianco con intarsi, detta \"piccolo Taj\".",
+     "x": [
+      [
+       "Cos'è",
+       "La tomba del nonno di Mumtaz Mahal, costruita tra il 1622 e il 1628 sulla riva della Yamuna: la prima grande tomba moghul in marmo bianco con intarsi di pietre dure."
+      ],
+      [
+       "Perché andarci",
+       "Più piccola e tranquilla del Taj Mahal, con decorazioni da guardare da vicino."
+      ]
+     ],
+     "dur": 45,
+     "q": "Itimad-ud-Daulah, Agra",
+     "w": {
+      "en": "Tomb of I'timād-ud-Daulah"
+     },
+     "c": [
+      27.19289,
+      78.03098
+     ],
+     "pid": "ChIJk6aZ_cVwdDkRWMRKn2s89hM",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Itimad-ud-Daulah%E2%80%99s_Tomb.jpg/500px-Itimad-ud-Daulah%E2%80%99s_Tomb.jpg",
+      "autore": "Rohit Sharma",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Itimad-ud-Daulah%E2%80%99s_Tomb.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -11409,6 +11886,57 @@
       "licenza": "CC BY-SA 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Mathura_Temple-Mathura-India0002.JPG"
      }
+    },
+    {
+     "t": "Tempio di Dwarkadhish",
+     "d": "Tempio di Krishna dell'Ottocento vicino ai ghat della Yamuna.",
+     "x": [
+      [
+       "Cos'è",
+       "Uno dei templi più frequentati di Mathura, del primo Ottocento, con facciata scolpita e dipinti all'interno."
+      ],
+      [
+       "Da sapere",
+       "Gli orari di apertura cambiano durante il giorno, con pause: da verificare. Molto affollato."
+      ]
+     ],
+     "dur": 30,
+     "q": "Shri Dwarkadhish Temple, Mathura",
+     "c": [
+      27.50518,
+      77.68489
+     ],
+     "pid": "ChIJ47adNQ5xczkRMoXl6y1GMb8",
+     "extra": true
+    },
+    {
+     "t": "Vishram Ghat",
+     "d": "Il ghat principale di Mathura sulla Yamuna, con l'aarti al tramonto.",
+     "x": [
+      [
+       "Cos'è",
+       "La scalinata dove, secondo la tradizione, Krishna si riposò dopo aver ucciso il re Kamsa. Barche, pellegrini e piccoli templi."
+      ],
+      [
+       "Da sapere",
+       "La sera c'è la cerimonia delle lampade (aarti); vicino al tempio di Dwarkadhish."
+      ]
+     ],
+     "dur": 30,
+     "quando": "tramonto",
+     "q": "Vishram Ghat, Mathura",
+     "c": [
+      27.50477,
+      77.68636
+     ],
+     "pid": "ChIJm1drYghxczkR-Oo26gmHjFs",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Vishram_Ghat.jpg/500px-Vishram_Ghat.jpg",
+      "autore": "Umang108",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Vishram_Ghat.jpg"
+     }
     }
    ],
    "mangiare": [
@@ -11597,6 +12125,34 @@
       "autore": "Apurba Biswas",
       "licenza": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Vrindavan_Prem_Mandir_4.jpg"
+     }
+    },
+    {
+     "t": "Tempio di Banke Bihari",
+     "d": "Il tempio più famoso di Vrindavan, sempre molto affollato.",
+     "x": [
+      [
+       "Cos'è",
+       "Tempio di Krishna dell'Ottocento nei vicoli della città vecchia. Davanti all'immagine sacra le tende si chiudono e si riaprono di continuo durante il darshan."
+      ],
+      [
+       "Da sapere",
+       "Calca forte e borseggi: telefono e portafoglio chiusi. Scimmie che strappano occhiali e telefoni nei vicoli."
+      ]
+     ],
+     "dur": 30,
+     "q": "Banke Bihari Temple, Vrindavan",
+     "c": [
+      27.57979,
+      77.6905
+     ],
+     "pid": "ChIJ9_o3KTduczkRb9pwB9uS89E",
+     "extra": true,
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Banke_Bihari_Temple%2C_Vrindavan%2C_Mathura%2C_Uttar_Pradesh%2C_India_%282010%29.jpg/500px-Banke_Bihari_Temple%2C_Vrindavan%2C_Mathura%2C_Uttar_Pradesh%2C_India_%282010%29.jpg",
+      "autore": "Guptaele",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Banke_Bihari_Temple,_Vrindavan,_Mathura,_Uttar_Pradesh,_India_(2010).jpg"
      }
     }
    ],
