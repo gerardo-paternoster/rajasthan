@@ -124,10 +124,6 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .nastro a { flex: 1; min-width: 0; display: block; }
 .nastro svg { width: 100%; height: auto; }
 .nastro-leg { display: flex; justify-content: space-between; font-size: 13px; color: var(--tenue); }
-.prossima { display: flex; gap: 14px; align-items: center; background: var(--calendula); color: var(--su-calendula); border-radius: 18px; padding: 14px 16px; margin: 20px 0 6px; }
-.prossima svg { flex: none; width: 30px; height: 30px; }
-.prossima b { display: block; font-weight: 700; line-height: 1.3; }
-.prossima span { font-size: 15px; }
 .oggi-meteo { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: var(--citta); color: var(--su-citta); }
 .oggi-meteo .gradi { font: 400 40px/1 var(--display); }
 
@@ -224,9 +220,9 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .nuova p { font-size: 15.5px; line-height: 1.3; }
 .nuova button { flex: none; min-height: 42px; padding: 8px 16px; border-radius: 21px; border: 0; background: var(--su-calendula); color: #fff; font-weight: 700; }
 
-.segni li, .lista li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid var(--linea); align-items: flex-start; }
-.segni li:first-child, .lista li:first-child { border-top: 0; }
-.segni p, .lista p { font-size: 16px; color: var(--tenue); margin-top: 2px; }
+.segni li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid var(--linea); align-items: flex-start; }
+.segni li:first-child { border-top: 0; }
+.segni p { font-size: 16px; color: var(--tenue); margin-top: 2px; }
 .segni li > div, .dett { flex: 1; min-width: 0; }
 .dett summary { list-style: none; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .dett summary::-webkit-details-marker { display: none; }
@@ -269,24 +265,6 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .sotto a { flex: none; min-height: 42px; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 21px; border: 1.5px solid var(--linea); background: var(--foglio); font-size: 15.5px; font-weight: 600; white-space: nowrap; }
 .sotto a.qui { background: var(--inchiostro); border-color: var(--inchiostro); color: var(--calce); }
 
-/* ---------- Liste ---------- */
-.progresso { font-size: 14.5px; color: var(--tenue); padding: 0 2px 14px; }
-.progresso span { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--foglia) var(--p), var(--linea) var(--p)); margin-bottom: 6px; }
-.lista .corpo { flex: 1; min-width: 0; cursor: pointer; }
-.lista li.fatto h3 { text-decoration: line-through; color: var(--tenue); font-weight: 400; }
-.meta { margin-top: 6px; font-size: 14.5px; font-weight: 600; }
-.quando-voce { color: var(--indaco); }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .quando-voce { color: #9cb0ff; } }
-:root[data-tema="scuro"] .quando-voce { color: #9cb0ff; }
-.quando-voce.scaduta { color: var(--robbia); }
-.stato-voce { flex: none; border: 0; border-radius: 16px; padding: 7px 11px; font-size: 13px; font-weight: 700; min-height: 36px; background: var(--linea); }
-.s-posseduto { background: color-mix(in srgb, var(--foglia) 20%, transparent); color: var(--foglia); }
-.s-da-comprare { background: color-mix(in srgb, var(--robbia) 16%, transparent); color: var(--robbia); }
-.s-da-decidere { background: color-mix(in srgb, var(--calendula) 30%, transparent); color: #6d4a00; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) .s-da-decidere { color: var(--calendula); } }
-:root[data-tema="scuro"] .s-da-decidere { color: var(--calendula); }
-.piu { width: 100%; min-height: 52px; border: 2px dashed var(--tenue); border-radius: 18px; background: transparent; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.piu svg { width: 22px; height: 22px; }
 
 /* ---------- Fotografia ---------- */
 .schede-foto li a { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--linea); align-items: center; }
@@ -339,44 +317,7 @@ label { display: block; font-size: 15px; font-weight: 600; color: var(--tenue); 
 .guida li { padding: 6px 0; }
 .guida a { text-decoration: underline; }
 
-dialog { border: 0; border-radius: 22px; padding: 20px; width: min(540px, calc(100vw - 20px)); background: var(--foglio); color: var(--inchiostro); box-shadow: 0 16px 50px rgba(8, 10, 30, .45); }
-dialog::backdrop { background: rgba(10, 12, 34, .6); }
-dialog h2 { font: 400 26px/1.2 var(--display); }
-
-/* ---------- Simulatore del bagaglio ---------- */
-.sim-intro { padding: 0 2px 14px; }
-.sim-scen { display: block; }
-.sim-scen h3 { font: 400 22px/1.2 var(--display); }
-.sim-testa { display: flex; align-items: center; gap: 10px; padding: 12px 0 4px; }
-.sim-testa h2 { flex: 1; min-width: 0; font: 700 17px/1.3 var(--testo); color: var(--inchiostro); cursor: pointer; padding: 0; }
-.sim-testa h2.sim-tit { font: 400 24px/1.2 var(--display); }
-.sim-testa .sim-dove { flex: 0 0 auto; width: auto; max-width: 52%; }
-.pannello.pieno .sim-testa { padding-top: 0; }
-.sim-barra { margin: 8px 0; }
-.sim-et { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--tenue); }
-.sim-et b { color: var(--inchiostro); white-space: nowrap; }
-.sim-trac { display: block; height: 9px; border-radius: 5px; background: var(--linea); margin-top: 4px; overflow: hidden; }
-.sim-trac i { display: block; height: 100%; border-radius: 5px; background: var(--foglia); }
-.sim-barra.oltre .sim-et b { color: var(--robbia); }
-.sim-barra.oltre .sim-trac i { background: var(--robbia); }
-.sim-avvisi { margin: 10px 0 4px; }
-.sim-avvisi li { padding: 8px 0 8px 24px; border-top: 1px solid var(--linea); position: relative; color: var(--robbia); font-size: 15.5px; }
-.sim-avvisi li::before { content: "!"; position: absolute; left: 6px; top: 7px; font-weight: 700; }
-.sim-nota { margin-top: 10px; font-size: 14.5px; }
-.sim-dove { width: auto; max-width: 46%; flex: none; margin-top: 0; padding: 8px 10px; font-size: 15px; border-radius: 12px; align-self: center; }
-.sim-cont .lista li { align-items: center; }
-.sim-cont.interno { background: var(--calce); margin: 10px 0 12px; padding: 2px 12px; border-radius: 14px; }
-.sim-vuoto { padding: 6px 0 14px; }
-.sim-casa summary { cursor: pointer; list-style: none; }
-.sim-casa summary::-webkit-details-marker { display: none; }
-.sim-casa summary h2::after { content: " ▾"; font-size: 13px; }
-.sim-casa[open] summary h2::after { content: " ▴"; }
-.stima { display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--su-calendula); background: var(--calendula); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
 .btn.piccolo { min-height: 38px; padding: 6px 14px; font-size: 15px; }
-.sim-tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sim-tre label { margin-top: 12px; }
-.sim-check { display: flex; align-items: center; gap: 10px; color: var(--inchiostro); font-weight: 400; font-size: 16px; }
-.sim-check input { width: 22px; height: 22px; margin: 0; flex: none; }
 
 @media (min-width: 752px) {
   main { padding-top: 24px; }

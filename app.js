@@ -6,14 +6,9 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.22';
+const VERSIONE = '2026-12-10.23';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
-const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
-const LISTE = {
-  scadenze: { nome: 'Scadenze', spunta: 'fatto', conData: true },
-  bagagli: { nome: 'Bagagli', spunta: 'nello zaino', stati: ['posseduto', 'da comprare', 'da decidere'] },
-  documenti: { nome: 'Documenti e salute', spunta: 'fatto', conData: true }
-};
+const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
 
 /* ---------- Memoria locale ---------- */
@@ -79,8 +74,6 @@ function giorniTra(a, b) { return Math.round((dataDa(b) - dataDa(a)) / 86400000)
 const fmtLungo = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 const fmtBreve = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 const fmtOra = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function testoAParagrafi(t) { return esc(t).replace(/\n/g, '<br>'); }
-function quantoManca(iso) { const g = giorniTra(oggiIso(), iso); return g === 0 ? 'oggi' : g === 1 ? 'domani' : g > 1 ? 'tra ' + g + ' giorni' : 'scaduta'; }
 
 const ICO = {
   foto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
@@ -96,7 +89,6 @@ const ICO = {
   freccia: '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   penna: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.5z"/></svg>',
   piu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  campana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 23H20"/></svg>',
   mappa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
   lucchetto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -490,7 +482,7 @@ function mostraAvvisoMemoria() { const a = $('#avvisoMemoria'); if (a) a.hidden 
 /* ---------- Account (Firebase Authentication via REST, accesso col numero di telefono) ---------- */
 // Chiave API web di Firebase: non è un segreto, identifica solo il progetto.
 const FIREBASE_API_KEY = 'AIzaSyBkU8Dr_7L9hc_GlBO5f-2ynrsNEugd4cg';
-// Account di Gerry: su questi le sezioni personali (Liste, Foto) si attivano anche su un dispositivo nuovo.
+// Account di Gerry: su questi le sezioni personali (Foto X100VI) si attivano anche su un dispositivo nuovo.
 const PROPRIETARI = ['0nVrz5ha5XVtEXAaBAgfNfjrgL23'];
 const URL_AUTH = 'https://identitytoolkit.googleapis.com/v1/';
 let ACC = LS.get('rj.acc', null);
@@ -856,7 +848,7 @@ async function azioneAdmin(az, el) {
 function proprietario() {
   return !!(LS.get('rj.proprietario', false) || modoSync() || (ACC && PROPRIETARI.indexOf(ACC.uid) >= 0));
 }
-const SEZ_PERSONALI = ['liste', 'sim', 'foto'];
+const SEZ_PERSONALI = ['foto'];
 function aggiornaModoOspite() {
   const p = proprietario();
   if (p && !LS.get('rj.proprietario', false)) LS.set('rj.proprietario', true);
@@ -2662,14 +2654,14 @@ function staScrivendo() {
   return a && $('#vista').contains(a) && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
 }
 // Ridisegno in sottofondo (sincronizzazione, meteo): se non è cambiato niente non si tocca la pagina; altrimenti si tengono posizione e sezioni aperte.
-function disegnaSePossibile() { if (staScrivendo() || $('#dlg').open) { disegnoRimandato = true; return; } if (rotta.nome === 'itinerari' && (AG.drag || AG.press)) return; disegna(true); if (rotta.nome === 'itinerari') disegnaAgenda(); }
+function disegnaSePossibile() { if (staScrivendo()) { disegnoRimandato = true; return; } if (rotta.nome === 'itinerari' && (AG.drag || AG.press)) return; disegna(true); if (rotta.nome === 'itinerari') disegnaAgenda(); }
 let ULTIMO_HTML = '', ULTIMA_ROTTA = '';
 
 function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, liste: vistaListe, sim: vistaSim, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
   aggiornaModoOspite();
   const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
   if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
@@ -2685,7 +2677,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { scelta: 'itinerari', tappa: 'tappe', sim: 'liste', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -2693,17 +2685,6 @@ function disegna(sfondo) {
   caricaDatiGoogle();
 }
 
-function prossimaScadenza() {
-  // In apertura solo cose ancora davanti: le voci con una data già passata restano nella lista Scadenze.
-  const oggi = oggiIso();
-  const aperte = voci('scadenze').filter((v) => !v.fatto && (!v.data || v.data >= oggi));
-  if (!aperte.length) return null;
-  const conData = aperte.filter((v) => v.data).sort((a, b) => a.data.localeCompare(b.data));
-  const senza = aperte.filter((v) => !v.data).sort(perOrdine);
-  // Una voce datata entro tre giorni passa davanti a quelle senza data, che sono "da fare appena puoi".
-  if (conData.length && giorniTra(oggi, conData[0].data) <= 3) return conData[0];
-  return senza[0] || conData[0];
-}
 function vistaViaggio() {
   const oggi = oggiIso(), p = CONT.partenza, r = CONT.rientro;
   let h = !ACC && FIREBASE_DB && piattaforma() === 'installata' && !codiceGruppo() ? '<div class="pannello pieno" style="margin-bottom:16px"><h3>Entra nel gruppo</h3>' + htmlIncollaInvito() + '</div>' : '';
@@ -2717,8 +2698,6 @@ function vistaViaggio() {
   const gOggi = CONT.giorni.find((x) => x.data === oggi), tOggi = tappaDelGiorno(gOggi);
   const m = tOggi && METEO && METEO.per[tOggi.id];
   if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
-  const ps = oggi <= r && proprietario() ? prossimaScadenza() : null;
-  if (ps) h += '<a class="prossima" href="#liste/scadenze">' + ICO.campana + '<div><b>' + esc(ps.titolo) + '</b><span>' + (ps.data ? esc(fmtBreve.format(dataDa(ps.data))) + ', ' + esc(quantoManca(ps.data)) : 'Prossima cosa da fare') + '</span></div></a>';
   h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
   h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa.') + '</p>';
   h += '<ol class="filo">';
@@ -3028,233 +3007,6 @@ function vistaConsigli() {
   return { titolo: 'Consigli', html: h, dopo() { if (rotta.arg) { const el = document.getElementById('c-' + rotta.arg); if (el) { el.scrollIntoView(); window.scrollBy(0, -66); } } } };
 }
 
-function vistaListe(arg) {
-  const sez = LISTE[arg] ? arg : (LISTE[LS.get('rj.lista', '')] ? LS.get('rj.lista') : 'scadenze');
-  LS.set('rj.lista', sez);
-  const cfg = LISTE[sez];
-  let h = barraListe(sez);
-  const tutte = voci(sez);
-  if (!tutte.length) {
-    h += '<div class="pannello vuoto">' + arco('currentColor', 44) + '<h3>Ancora nessuna voce</h3><p class="tenue">' + (modoSync() ? 'Aggiungine una qui sotto, o attendi la sincronizzazione.' : 'Aggiungi le tue: restano su questo dispositivo.') + '</p></div>';
-  } else {
-    if (cfg.spunta) { const f = tutte.filter((v) => v.fatto).length; h += '<p class="progresso"><span style="--p:' + Math.round(100 * f / tutte.length) + '%"></span>' + f + ' di ' + tutte.length + ' ' + esc(cfg.spunta) + '</p>'; }
-    const gruppi = {};
-    tutte.forEach((v) => { const g = v.gruppo || 'Altro'; (gruppi[g] = gruppi[g] || []).push(v); });
-    const ordG = Object.keys(gruppi).sort((a, b) => Math.min.apply(null, gruppi[a].map((v) => v.ord || 9999)) - Math.min.apply(null, gruppi[b].map((v) => v.ord || 9999)) || a.localeCompare(b));
-    ordG.forEach((g) => {
-      h += '<section class="pannello"><h2>' + esc(g) + '</h2><ul class="lista">';
-      gruppi[g].sort(perOrdine).forEach((v) => {
-        h += '<li class="' + (v.fatto ? 'fatto' : '') + '">';
-        if (cfg.spunta) h += '<button class="spunta' + (v.fatto ? ' on' : '') + '" data-az="fatto" data-sez="' + sez + '" data-id="' + esc(v.id) + '" aria-pressed="' + !!v.fatto + '" aria-label="' + esc(cfg.spunta + ': ' + v.titolo) + '"></button>';
-        h += '<div class="corpo" data-az="modifica" data-sez="' + sez + '" data-id="' + esc(v.id) + '"><h3>' + esc(v.titolo) + '</h3>';
-        if (v.testo) h += '<p>' + testoAParagrafi(v.testo) + '</p>';
-        if (v.data) { const gg = giorniTra(oggiIso(), v.data); h += '<div class="meta"><span class="quando-voce' + (gg < 0 && !v.fatto ? ' scaduta' : '') + '">' + esc(fmtBreve.format(dataDa(v.data))) + (v.fatto ? '' : ', ' + esc(quantoManca(v.data))) + '</span></div>'; }
-        h += '</div>';
-        if (cfg.stati) h += '<button class="stato-voce s-' + slug(v.stato || cfg.stati[0]) + '" data-az="stato" data-sez="' + sez + '" data-id="' + esc(v.id) + '" aria-label="Stato: ' + esc(v.stato || cfg.stati[0]) + '. Tocca per cambiare">' + esc(v.stato || cfg.stati[0]) + '</button>';
-        h += '</li>';
-      });
-      h += '</ul></section>';
-    });
-  }
-  h += '<button class="piu" data-az="nuova" data-sez="' + sez + '">' + ICO.piu + 'Aggiungi una voce</button>';
-  return { titolo: 'Liste', html: h };
-}
-function barraListe(qui) {
-  return '<div class="sotto">' + Object.keys(LISTE).map((k) => '<a href="#liste/' + k + '"' + (k === qui ? ' class="qui" aria-current="true"' : '') + '>' + esc(LISTE[k].nome) + '</a>').join('') +
-    '<a href="#sim"' + (qui === 'sim' ? ' class="qui" aria-current="true"' : '') + '>Simulatore</a></div>';
-}
-
-/* ---------- Simulatore del bagaglio ----------
-   Sezione "simulatore", voci di tre tipi:
-   - contenitore: titolo, peso (g, a vuoto), volume (L), comp (% di compressione del contenuto), stima,
-     rigido (dentro un altro contenitore occupa sempre tutto il suo volume, non solo quello del contenuto)
-   - oggetto: titolo, gruppo, peso (g, per pezzo), volume (L, per pezzo), qta, stima, soloCabina, liquidi
-   - scenario: titolo, limCabina, limPersonale e limStiva (g; 0 = nessun limite),
-     cont { idContenitore: 'cabina' (bagaglio a mano) | 'personale' (oggetto personale) | 'stiva' | 'dentro:<id>' },
-     pos { idOggetto: idContenitore | 'addosso' } (un oggetto senza posizione resta a casa). */
-function simDi(tipo) { return voci('simulatore').filter((v) => v.tipo === tipo).sort(perOrdine); }
-function num(x) { const n = Number(x); return isFinite(n) && n > 0 ? n : 0; }
-function qtaDi(o) { return Math.max(1, Math.round(num(o.qta)) || 1); }
-function fmtPeso(g) { return g >= 1000 ? (g / 1000).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' kg' : Math.round(g) + ' g'; }
-function fmtVol(l) { return l.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' L'; }
-const NOME_RUOLO = { cabina: 'bagaglio a mano', personale: 'oggetto personale', stiva: 'in stiva' };
-const RUOLI = [['cabina', 'Bagaglio a mano', 'limCabina'], ['personale', 'Oggetto personale', 'limPersonale'], ['stiva', 'Stiva', 'limStiva']];
-function opzRuoli(sel) { return RUOLI.map((r) => '<option value="' + r[0] + '"' + (sel === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join(''); }
-
-function calcolaSim(s) {
-  const ruoli = s.cont || {}, pos = s.pos || {}, C = {};
-  simDi('contenitore').forEach((c) => { if (ruoli[c.id]) C[c.id] = { c, ruolo: ruoli[c.id], ogg: [], figli: [], pesoOgg: 0, volOgg: 0 }; });
-  const addosso = { ogg: [], peso: 0 }, casa = { ogg: [], peso: 0 }, avvisi = [];
-  simDi('oggetto').forEach((o) => {
-    const d = pos[o.id], p = num(o.peso) * qtaDi(o), l = num(o.volume) * qtaDi(o);
-    if (d === 'addosso') { addosso.ogg.push(o); addosso.peso += p; }
-    else if (C[d]) { C[d].ogg.push(o); C[d].pesoOgg += p; C[d].volOgg += l; }
-    else { casa.ogg.push(o); casa.peso += p; }
-  });
-  // Contenitori uno dentro l'altro: si risale fino al bagaglio vero (cabina o stiva).
-  const radice = (x) => { let y = x; for (let i = 0; i < 8; i++) { const m = /^dentro:(.+)$/.exec(y.ruolo); if (!m) return NOME_RUOLO[y.ruolo] ? y : null; y = C[m[1]]; if (!y) return null; } return null; };
-  Object.values(C).forEach((x) => {
-    x.radice = radice(x);
-    const m = /^dentro:(.+)$/.exec(x.ruolo);
-    if (m && x.radice && C[m[1]]) C[m[1]].figli.push(x);
-    if (!x.radice) avvisi.push('«' + x.c.titolo + '» è dentro un contenitore che non è nel bagaglio: non viene contato.');
-  });
-  const tot = (x) => {
-    if (x.tot) return x.tot;
-    let peso = num(x.c.peso) + x.pesoOgg, interno = x.volOgg * (1 - Math.min(90, num(x.c.comp)) / 100);
-    x.figli.forEach((f) => { const t = tot(f); peso += t.peso; interno += t.occ; });
-    x.tot = { peso, interno, occ: x.c.rigido ? Math.max(num(x.c.volume), interno) : interno };
-    return x.tot;
-  };
-  const somme = { cabina: 0, personale: 0, stiva: 0 };
-  const radici = Object.values(C).filter((x) => x.radice === x);
-  radici.forEach((x) => { somme[x.ruolo] += tot(x).peso; });
-  Object.values(C).forEach((x) => {
-    if (!x.radice) return;
-    const t = tot(x);
-    if (num(x.c.volume) && t.interno > num(x.c.volume)) avvisi.push('«' + x.c.titolo + '» è troppo pieno: ' + fmtVol(t.interno) + ' in ' + fmtVol(num(x.c.volume)) + '.');
-    x.ogg.forEach((o) => {
-      if (o.soloCabina && x.radice.ruolo === 'stiva') avvisi.push('«' + o.titolo + '» non può andare in stiva (batterie al litio): spostalo nel bagaglio a mano, nell\'oggetto personale o addosso.');
-      if (o.liquidi && x.radice.ruolo !== 'stiva') avvisi.push('«' + o.titolo + '» è in cabina: liquidi solo in flaconi da 100 ml, in una busta trasparente da 1 litro.');
-    });
-  });
-  RUOLI.slice().reverse().forEach((r) => {
-    const lim = num(s[r[2]]), n = radici.filter((x) => x.ruolo === r[0]).length;
-    if (n > 1 && r[0] !== 'stiva') avvisi.unshift('Ci sono ' + n + ' contenitori come «' + r[1].toLowerCase() + '»: di solito ne è ammesso uno solo.');
-    if (lim && somme[r[0]] > lim) avvisi.unshift(r[1] + ' oltre il limite di ' + fmtPeso(lim) + ' (' + fmtPeso(somme[r[0]]) + ').');
-  });
-  return { C, radici, addosso, casa, somme, avvisi, tot };
-}
-
-function barraSim(etichetta, val, lim, fmt) {
-  const p = lim ? Math.min(100, val / lim * 100) : 0, oltre = lim && val > lim;
-  return '<div class="sim-barra' + (oltre ? ' oltre' : '') + '"><div class="sim-et"><span>' + esc(etichetta) + '</span><b>' + esc(fmt(val)) + (lim ? ' di ' + esc(fmt(lim)) : '') + '</b></div>' +
-    (lim ? '<span class="sim-trac"><i style="width:' + p.toFixed(1) + '%"></i></span>' : '') + '</div>';
-}
-// Una barra per ruolo, solo se il ruolo è usato nello scenario o ha un limite.
-function barreRuoli(s, R) {
-  return RUOLI.filter((r) => R.radici.some((x) => x.ruolo === r[0]) || num(s[r[2]])).map((r) => barraSim(r[1], R.somme[r[0]], num(s[r[2]]), fmtPeso)).join('');
-}
-function rigaOggetto(s, o, dest) {
-  const q = qtaDi(o), p = num(o.peso) * q, l = num(o.volume) * q;
-  let opz = '<option value="casa"' + (dest === 'casa' ? ' selected' : '') + '>A casa</option><option value="addosso"' + (dest === 'addosso' ? ' selected' : '') + '>Addosso</option>';
-  simDi('contenitore').forEach((c) => { if ((s.cont || {})[c.id]) opz += '<option value="' + esc(c.id) + '"' + (dest === c.id ? ' selected' : '') + '>' + esc(c.titolo) + '</option>'; });
-  return '<li><div class="corpo" data-az="simMod" data-tipo="oggetto" data-id="' + esc(o.id) + '"><h3>' + esc(o.titolo) + (q > 1 ? ' <span class="tenue">×' + q + '</span>' : '') + '</h3>' +
-    '<p>' + fmtPeso(p) + ' · ' + fmtVol(l) + (o.stima ? ' <span class="stima">stima</span>' : '') + '</p></div>' +
-    '<select class="sim-dove" data-simpos="' + esc(s.id) + '|' + esc(o.id) + '" aria-label="Dove va: ' + esc(o.titolo) + '">' + opz + '</select></li>';
-}
-function htmlContenitore(s, R, x) {
-  const t = R.tot(x), cap = num(x.c.volume);
-  const altri = simDi('contenitore').filter((c) => c.id !== x.c.id && (s.cont || {})[c.id]);
-  let opz = '<option value="fuori">Togli dallo scenario</option>' + opzRuoli(x.ruolo);
-  altri.forEach((c) => { opz += '<option value="dentro:' + esc(c.id) + '"' + (x.ruolo === 'dentro:' + c.id ? ' selected' : '') + '>Dentro: ' + esc(c.titolo) + '</option>'; });
-  let h = '<section class="pannello sim-cont' + (x.radice === x ? '' : ' interno') + '"><div class="sim-testa"><h2 data-az="simMod" data-tipo="contenitore" data-id="' + esc(x.c.id) + '">' + esc(x.c.titolo) + (x.c.stima ? ' <span class="stima">stima</span>' : '') + '</h2>' +
-    '<select class="sim-dove" data-simruolo="' + esc(s.id) + '|' + esc(x.c.id) + '" aria-label="Dove sta: ' + esc(x.c.titolo) + '">' + opz + '</select></div>';
-  h += barraSim('Peso' + (num(x.c.peso) ? ' (vuoto ' + fmtPeso(num(x.c.peso)) + ')' : ''), t.peso, 0, fmtPeso);
-  h += barraSim('Volume' + (num(x.c.comp) ? ' (compressione ' + num(x.c.comp) + '%)' : ''), t.interno, cap, fmtVol);
-  if (x.ogg.length) h += '<ul class="lista">' + x.ogg.map((o) => rigaOggetto(s, o, x.c.id)).join('') + '</ul>';
-  else if (!x.figli.length) h += '<p class="tenue sim-vuoto">Vuoto: sposta qui gli oggetti con il menu accanto a ciascuno.</p>';
-  x.figli.forEach((f) => { h += htmlContenitore(s, R, f); });
-  return h + '</section>';
-}
-
-function vistaSim(arg) {
-  if (arg === 'catalogo') return vistaSimCatalogo();
-  const s = arg ? voce('simulatore', arg) : null;
-  if (s && s.tipo === 'scenario') return vistaScenario(s);
-  let h = barraListe('sim');
-  h += '<p class="tenue sim-intro">Prova combinazioni di zaini e contenuto: pesi e volumi si sommano da soli. Gli oggetti e i contenitori sono gli stessi per tutti gli scenari.</p>';
-  const sc = simDi('scenario');
-  if (!sc.length) h += '<div class="pannello vuoto">' + arco('currentColor', 44) + '<h3>Ancora nessuno scenario</h3><p class="tenue">Creane uno qui sotto' + (modoSync() ? ', o attendi la sincronizzazione.' : '.') + '</p></div>';
-  sc.forEach((s) => {
-    const R = calcolaSim(s);
-    const nomi = R.radici.map((x) => x.c.titolo + ' ' + NOME_RUOLO[x.ruolo]).join(' + ') || 'Nessun bagaglio';
-    h += '<a class="pannello pieno sim-scen" href="#sim/' + esc(s.id) + '"><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(nomi) + '</p>' +
-      barreRuoli(s, R) +
-      (R.avvisi.length ? '<p class="err">' + R.avvisi.length + (R.avvisi.length === 1 ? ' avviso' : ' avvisi') + '</p>' : '') + '</a>';
-  });
-  h += '<div class="azioni larghe"><button class="btn" data-az="simNuovo" data-tipo="scenario">Nuovo scenario</button><a class="btn chiaro" href="#sim/catalogo">Oggetti e contenitori</a></div>';
-  return { titolo: 'Simulatore', html: h };
-}
-
-function vistaScenario(s) {
-  const R = calcolaSim(s);
-  let h = barraListe('sim');
-  h += '<section class="pannello pieno"><div class="sim-testa"><h2 class="sim-tit" data-az="simMod" data-tipo="scenario" data-id="' + esc(s.id) + '">' + esc(s.titolo) + '</h2><button class="btn chiaro piccolo" data-az="simDuplica" data-id="' + esc(s.id) + '">Duplica</button></div>';
-  h += barreRuoli(s, R) + barraSim('Addosso (non pesato)', R.addosso.peso, 0, fmtPeso);
-  if (R.avvisi.length) h += '<ul class="sim-avvisi">' + R.avvisi.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>';
-  if (s.testo) h += '<p class="tenue">' + testoAParagrafi(s.testo) + '</p>';
-  h += '<p class="tenue sim-nota">Tocca il nome dello scenario per cambiare nome e limiti, il nome di un contenitore o di un oggetto per i suoi pesi.</p></section>';
-  RUOLI.forEach((r) => R.radici.filter((x) => x.ruolo === r[0]).forEach((x) => { h += htmlContenitore(s, R, x); }));
-  h += '<section class="pannello"><h2>Addosso</h2>' + (R.addosso.ogg.length ? '<ul class="lista">' + R.addosso.ogg.map((o) => rigaOggetto(s, o, 'addosso')).join('') + '</ul>' : '<p class="tenue sim-vuoto">Niente: quello che indossi in viaggio va qui e non pesa sul bagaglio.</p>') + '</section>';
-  h += '<details class="pannello sim-casa"' + (R.casa.ogg.length && R.casa.ogg.length < 6 ? ' open' : '') + '><summary><h2>A casa <span class="tenue">(' + R.casa.ogg.length + ')</span></h2></summary>' +
-    (R.casa.ogg.length ? '<ul class="lista">' + R.casa.ogg.map((o) => rigaOggetto(s, o, 'casa')).join('') + '</ul>' : '<p class="tenue sim-vuoto">Tutti gli oggetti sono nel bagaglio o addosso.</p>') + '</details>';
-  const fuori = simDi('contenitore').filter((c) => !(s.cont || {})[c.id]);
-  if (fuori.length) {
-    h += '<section class="pannello"><h2>Altri contenitori</h2><ul class="lista">' + fuori.map((c) => '<li><div class="corpo" data-az="simMod" data-tipo="contenitore" data-id="' + esc(c.id) + '"><h3>' + esc(c.titolo) + '</h3><p>' + fmtPeso(num(c.peso)) + ' · ' + fmtVol(num(c.volume)) + '</p></div>' +
-      '<select class="sim-dove" data-simruolo="' + esc(s.id) + '|' + esc(c.id) + '" aria-label="Aggiungi: ' + esc(c.titolo) + '"><option value="fuori" selected>Non usato</option>' + opzRuoli('') +
-      simDi('contenitore').filter((d) => d.id !== c.id && (s.cont || {})[d.id]).map((d) => '<option value="dentro:' + esc(d.id) + '">Dentro: ' + esc(d.titolo) + '</option>').join('') + '</select></li>').join('') + '</ul></section>';
-  }
-  h += '<div class="azioni larghe"><button class="btn chiaro" data-az="simNuovo" data-tipo="oggetto">Nuovo oggetto</button><button class="btn chiaro" data-az="simNuovo" data-tipo="contenitore">Nuovo contenitore</button></div>';
-  return { titolo: 'Simulatore', html: h, indietro: '#sim' };
-}
-
-function vistaSimCatalogo() {
-  let h = barraListe('sim');
-  const cont = simDi('contenitore');
-  h += '<section class="pannello"><h2>Contenitori</h2>' + (cont.length ? '<ul class="lista">' + cont.map((c) => '<li><div class="corpo" data-az="simMod" data-tipo="contenitore" data-id="' + esc(c.id) + '"><h3>' + esc(c.titolo) + '</h3><p>' + fmtPeso(num(c.peso)) + ' a vuoto · ' + fmtVol(num(c.volume)) + (num(c.comp) ? ' · compressione ' + num(c.comp) + '%' : '') + (c.rigido ? ' · rigido' : '') + (c.stima ? ' <span class="stima">stima</span>' : '') + '</p></div></li>').join('') + '</ul>' : '<p class="tenue sim-vuoto">Nessuno.</p>') + '</section>';
-  const gruppi = {};
-  simDi('oggetto').forEach((o) => { (gruppi[o.gruppo || 'Altro'] = gruppi[o.gruppo || 'Altro'] || []).push(o); });
-  Object.keys(gruppi).forEach((g) => {
-    h += '<section class="pannello"><h2>' + esc(g) + '</h2><ul class="lista">' + gruppi[g].map((o) => '<li><div class="corpo" data-az="simMod" data-tipo="oggetto" data-id="' + esc(o.id) + '"><h3>' + esc(o.titolo) + (qtaDi(o) > 1 ? ' <span class="tenue">×' + qtaDi(o) + '</span>' : '') + '</h3><p>' + fmtPeso(num(o.peso)) + ' · ' + fmtVol(num(o.volume)) + (qtaDi(o) > 1 ? ' a pezzo' : '') + (o.stima ? ' <span class="stima">stima</span>' : '') + (o.soloCabina ? ' · solo cabina' : '') + (o.liquidi ? ' · liquidi' : '') + '</p></div></li>').join('') + '</ul></section>';
-  });
-  h += '<div class="azioni larghe"><button class="btn" data-az="simNuovo" data-tipo="oggetto">Nuovo oggetto</button><button class="btn chiaro" data-az="simNuovo" data-tipo="contenitore">Nuovo contenitore</button></div>';
-  return { titolo: 'Oggetti e contenitori', html: h, indietro: '#sim' };
-}
-
-function apriSim(tipo, id) {
-  const v = id ? voce('simulatore', id) : null;
-  const casella = (n, t, on) => '<label class="sim-check"><input type="checkbox" name="' + n + '"' + (on ? ' checked' : '') + '> ' + esc(t) + '</label>';
-  const numero = (n, t, val, passo) => '<label>' + esc(t) + '<input type="number" inputmode="decimal" min="0" step="' + (passo || 1) + '" name="' + n + '" value="' + (val === '' || val == null ? '' : esc(val)) + '"></label>';
-  const nomi = { oggetto: 'oggetto', contenitore: 'contenitore', scenario: 'scenario' };
-  let h = '<h2>' + (v ? 'Modifica ' : 'Nuovo ') + nomi[tipo] + '</h2><label>Nome<input name="titolo" required value="' + esc(v ? v.titolo : '') + '"></label>';
-  if (tipo === 'oggetto') {
-    const gruppi = Array.from(new Set(simDi('oggetto').map((x) => x.gruppo).filter(Boolean)));
-    h += '<label>Gruppo<input name="gruppo" list="simGruppi" value="' + esc(v ? v.gruppo || '' : '') + '"><datalist id="simGruppi">' + gruppi.map((g) => '<option value="' + esc(g) + '">').join('') + '</datalist></label>' +
-      '<div class="sim-tre">' + numero('peso', 'Peso (g, a pezzo)', v ? v.peso : '') + numero('volume', 'Volume (L, a pezzo)', v ? v.volume : '', 0.1) + numero('qta', 'Quanti', v ? qtaDi(v) : 1) + '</div>' +
-      casella('stima', 'Peso o volume stimati: da misurare', v ? v.stima : true) + casella('soloCabina', 'Solo in cabina (batterie al litio)', v && v.soloCabina) + casella('liquidi', 'Contiene liquidi', v && v.liquidi);
-  } else if (tipo === 'contenitore') {
-    h += '<div class="sim-tre">' + numero('peso', 'Peso a vuoto (g)', v ? v.peso : '') + numero('volume', 'Capienza (L)', v ? v.volume : '', 0.5) + numero('comp', 'Compressione (%)', v ? v.comp || 0 : 0) + '</div>' +
-      '<p class="tenue">La compressione riduce lo spazio occupato dal contenuto: 0 per zaini e cubi normali, 20–40 per le sacche di compressione.</p>' + casella('rigido', 'Rigido: dentro un altro contenitore occupa sempre tutta la sua capienza', v && v.rigido) + casella('stima', 'Peso o capienza stimati: da misurare', v ? v.stima : true);
-  } else {
-    const kg = (k, d) => (v ? (v[k] ? v[k] / 1000 : '') : d);
-    h += '<div class="sim-tre">' + numero('limCabina', 'Bagaglio a mano (kg)', kg('limCabina', 8), 0.5) + numero('limPersonale', 'Oggetto personale (kg)', kg('limPersonale', ''), 0.5) + numero('limStiva', 'Stiva (kg)', kg('limStiva', 23), 0.5) + '</div>' +
-      '<p class="tenue">Limiti da verificare quando si conosce la compagnia aerea. Lascia vuoto per nessun limite.</p>';
-  }
-  h += '<label>Note<textarea name="testo" rows="2">' + esc(v ? v.testo || '' : '') + '</textarea></label>';
-  h += '<div class="azioni larghe"><button class="btn" value="salva">Salva</button><button class="btn chiaro" value="annulla" formnovalidate>Annulla</button>' + (v ? '<button class="btn pericolo" type="button" id="btnElimina">Elimina</button>' : '') + '</div>';
-  const f = $('#dlgForm'); f.innerHTML = h; f.dataset.sez = 'simulatore'; f.dataset.id = id || ''; f.dataset.sim = tipo;
-  const be = $('#btnElimina');
-  if (be) be.addEventListener('click', () => {
-    if (be.dataset.conferma) { elimina('simulatore', id); if (tipo === 'scenario') { history.replaceState(null, '', '#sim'); leggiRotta(); } $('#dlg').close('eliminata'); }
-    else { be.dataset.conferma = '1'; be.textContent = 'Conferma: elimina'; }
-  });
-  $('#dlg').returnValue = '';
-  $('#dlg').showModal();
-}
-function salvaSim(f) {
-  const fd = new FormData(f), tipo = f.dataset.sim, nuovo = !f.dataset.id, id = f.dataset.id || nuovoId();
-  const n = (k) => { const x = String(fd.get(k) || '').replace(',', '.'); return x === '' ? 0 : Math.max(0, Number(x) || 0); };
-  const campi = { tipo, titolo: String(fd.get('titolo') || '').trim(), testo: String(fd.get('testo') || '').trim() };
-  if (!campi.titolo) return;
-  if (tipo === 'oggetto') Object.assign(campi, { gruppo: String(fd.get('gruppo') || '').trim(), peso: n('peso'), volume: n('volume'), qta: Math.max(1, Math.round(n('qta')) || 1), stima: fd.has('stima'), soloCabina: fd.has('soloCabina'), liquidi: fd.has('liquidi') });
-  else if (tipo === 'contenitore') Object.assign(campi, { peso: n('peso'), volume: n('volume'), comp: Math.min(90, n('comp')), rigido: fd.has('rigido'), stima: fd.has('stima') });
-  else Object.assign(campi, { limCabina: Math.round(n('limCabina') * 1000), limPersonale: Math.round(n('limPersonale') * 1000), limStiva: Math.round(n('limStiva') * 1000) });
-  if (nuovo) { campi.ord = 5000 + simDi(tipo).length; if (tipo === 'scenario') Object.assign(campi, { cont: {}, pos: {} }); }
-  scrivi('simulatore', id, campi);
-  if (nuovo && tipo === 'scenario') { history.replaceState(null, '', '#sim/' + id); leggiRotta(); }
-}
-
 /* ---------- Fotografia ---------- */
 /* ---------- Consiglio del momento: dalla luce (alba e tramonto della tappa) e dal meteo, la situazione adatta ----------
    Le situazioni hanno fasi (alba, oro, giorno, mezzogiorno, blu, notte), meteo (sereno, coperto, foschia; vuoto = qualunque),
@@ -3444,7 +3196,7 @@ function vistaImpostazioni() {
   if (prop) {
   h += '<h2 class="sez">Dove stanno i tuoi dati</h2><section class="pannello pieno"><div id="statoDett">' + htmlStatoSync() + '</div>';
   if (modo === 'github') h += '<p class="tenue">Repository: ' + esc(repo()) + '</p><div class="azioni larghe"><button class="btn" data-az="sync">Sincronizza ora</button><button class="btn chiaro" data-az="togliToken">Scollega GitHub</button></div>';
-  else h += '<p class="tenue">Liste e spunte si salvano da sole qui. Per ritrovarle sugli altri dispositivi collega GitHub qui sotto.</p>';
+  else h += '<p class="tenue">Spunte e dati della fotocamera si salvano da soli qui. Per ritrovarle sugli altri dispositivi collega GitHub qui sotto.</p>';
   h += '</section>';
 
 
@@ -3469,7 +3221,7 @@ function vistaImpostazioni() {
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
   h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : '<span class="versione-tap" data-az="tapVersione">Versione ' + esc(VERSIONE) + '.</span>') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>' +
     '<p class="tenue" style="margin-top:8px">In uso: ' + esc(VERSIONE) + (versioneSito ? '. Sul sito: ' + esc(versioneSito) : '') + '.</p>' +
-    '<details class="piega"><summary>L\'app non si aggiorna?</summary><p class="tenue">Riscarica da capo l\'app sul telefono, saltando ogni copia vecchia. Liste, spunte, accesso e foto restano.</p><div class="azioni"><button class="btn chiaro piccolo" data-az="riparaApp">Ripara l\'app</button></div></details>';
+    '<details class="piega"><summary>L\'app non si aggiorna?</summary><p class="tenue">Riscarica da capo l\'app sul telefono, saltando ogni copia vecchia. Spunte, accesso e foto restano.</p><div class="azioni"><button class="btn chiaro piccolo" data-az="riparaApp">Ripara l\'app</button></div></details>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
     '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';
@@ -3483,40 +3235,6 @@ function vistaImpostazioni() {
     }
   };
 }
-
-/* ---------- Finestra di modifica ---------- */
-function apriModifica(sez, id) {
-  const cfg = LISTE[sez]; const v = id ? voce(sez, id) : null;
-  const gruppiNoti = Array.from(new Set(voci(sez).map((x) => x.gruppo).filter(Boolean)));
-  let h = '<h2>' + (v ? 'Modifica la voce' : 'Nuova voce') + '</h2>' +
-    '<label>Titolo<input name="titolo" required value="' + esc(v ? v.titolo : '') + '"></label>' +
-    '<label>Note<textarea name="testo" rows="4">' + esc(v ? v.testo || '' : '') + '</textarea></label>' +
-    '<label>Gruppo<input name="gruppo" list="gruppi" value="' + esc(v ? v.gruppo || '' : gruppiNoti[0] || '') + '"><datalist id="gruppi">' + gruppiNoti.map((g) => '<option value="' + esc(g) + '">').join('') + '</datalist></label>';
-  if (cfg.conData) h += '<label>Data<input type="date" name="data" value="' + esc(v ? v.data || '' : '') + '"></label>';
-  if (cfg.stati) h += '<label>Stato<select name="stato">' + cfg.stati.map((s) => '<option' + ((v ? v.stato : cfg.stati[2]) === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></label>';
-  h += '<div class="azioni larghe"><button class="btn" value="salva">Salva</button><button class="btn chiaro" value="annulla" formnovalidate>Annulla</button>' + (v ? '<button class="btn pericolo" type="button" id="btnElimina">Elimina</button>' : '') + '</div>';
-  const f = $('#dlgForm'); f.innerHTML = h; f.dataset.sez = sez; f.dataset.id = id || ''; f.dataset.sim = '';
-  const be = $('#btnElimina');
-  if (be) be.addEventListener('click', () => {
-    if (be.dataset.conferma) { elimina(sez, id); $('#dlg').close('eliminata'); }
-    else { be.dataset.conferma = '1'; be.textContent = 'Conferma: elimina'; }
-  });
-  $('#dlg').returnValue = '';
-  $('#dlg').showModal();
-}
-$('#dlg').addEventListener('close', () => {
-  const d = $('#dlg'), f = $('#dlgForm');
-  if (d.returnValue === 'salva' && f.dataset.sim) salvaSim(f);
-  else if (d.returnValue === 'salva') {
-    const fd = new FormData(f), sez = f.dataset.sez, id = f.dataset.id || nuovoId();
-    const campi = { titolo: String(fd.get('titolo') || '').trim(), testo: String(fd.get('testo') || '').trim(), gruppo: String(fd.get('gruppo') || '').trim() };
-    if (fd.has('data')) campi.data = fd.get('data') || '';
-    if (fd.has('stato')) campi.stato = fd.get('stato');
-    if (!f.dataset.id) campi.ord = 5000;
-    if (campi.titolo) scrivi(sez, id, campi);
-  }
-  disegna();
-});
 
 /* ---------- Eventi ---------- */
 const timerCampo = {};
@@ -3537,24 +3255,6 @@ $('#vista').addEventListener('focusout', (e) => {
 });
 $('#vista').addEventListener('change', (e) => {
   if (e.target.dataset && e.target.dataset.a) { aggDaCampo(e.target); return; }
-  const sp = e.target.dataset && (e.target.dataset.simpos || e.target.dataset.simruolo);
-  if (sp) {
-    const i = sp.indexOf('|'), s = voce('simulatore', sp.slice(0, i)), x = sp.slice(i + 1), val = e.target.value;
-    if (!s) return;
-    if (e.target.dataset.simpos) { const pos = Object.assign({}, s.pos); if (val === 'casa') delete pos[x]; else pos[x] = val; scrivi('simulatore', s.id, { pos }); }
-    else {
-      const cont = Object.assign({}, s.cont);
-      if (val === 'fuori') {
-        delete cont[x];
-        // Chi stava dentro il contenitore tolto torna fuori: gli oggetti a casa, i contenitori fuori dallo scenario.
-        const pos = Object.assign({}, s.pos); Object.keys(pos).forEach((k) => { if (pos[k] === x) delete pos[k]; });
-        Object.keys(cont).forEach((k) => { if (cont[k] === 'dentro:' + x) delete cont[k]; });
-        scrivi('simulatore', s.id, { cont, pos });
-      } else { cont[x] = val; scrivi('simulatore', s.id, { cont }); }
-    }
-    disegna();
-    return;
-  }
 });
 // Il foglio dei comandi dell'agenda sta fuori da #vista.
 document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
@@ -3578,18 +3278,6 @@ $('#vista').addEventListener('click', async (e) => {
   if (az === 'ordMangia') { LS.set('rj.ordMangia', el.dataset.v); disegna(); return; }
   if (az === 'volo') { LS.set('rj.volo', el.dataset.v); disegna(); return; }
   if (az === 'segno') { const s = voce('segni', id); scrivi('segni', id, { fatto: !(s && s.fatto) }); el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); }
-  else if (az === 'fatto') { const v = voce(sez, id); if (v) { scrivi(sez, id, { fatto: !v.fatto }); disegna(); } }
-  else if (az === 'stato') { const v = voce(sez, id), st = LISTE[sez].stati; if (v) { scrivi(sez, id, { stato: st[(st.indexOf(v.stato || st[0]) + 1) % st.length] }); disegna(); } }
-  else if (az === 'modifica') apriModifica(sez, id);
-  else if (az === 'nuova') apriModifica(sez, null);
-  else if (az === 'simNuovo') apriSim(el.dataset.tipo, null);
-  else if (az === 'simMod') apriSim(el.dataset.tipo, id);
-  else if (az === 'simDuplica') {
-    const s = voce('simulatore', id); if (!s) return;
-    const nid = nuovoId();
-    scrivi('simulatore', nid, { tipo: 'scenario', titolo: s.titolo + ' (copia)', testo: s.testo || '', limCabina: s.limCabina || 0, limPersonale: s.limPersonale || 0, limStiva: s.limStiva || 0, cont: Object.assign({}, s.cont), pos: Object.assign({}, s.pos), ord: (s.ord || 0) + 1 });
-    location.hash = '#sim/' + nid;
-  }
   else if (az === 'sync') sincronizza(true);
   else if (az === 'fotoVoci') { el.disabled = true; await scaricaFotoVoci($('#msgFoto')); el.disabled = false; }
   else if (az === 'aggiornaApp') { el.disabled = true; await aggiornaApp($('#msgApp')); el.disabled = false; }
