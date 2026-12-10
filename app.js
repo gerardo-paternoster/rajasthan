@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.17';
+const VERSIONE = '2026-12-10.18';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -260,15 +260,19 @@ function graficoViaggio() {
 }
 
 /* ---------- Versione e aggiornamento dell'app ---------- */
-/* ---------- Tema: chiaro, scuro o come il sistema ---------- */
+/* ---------- Tema: chiaro o scuro (10/12: niente più automatico; al primo avvio si parte da quello del telefono) ---------- */
+function temaAttuale() {
+  let t = LS.get('rj.tema', '');
+  if (t !== 'chiaro' && t !== 'scuro') { t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro'; LS.set('rj.tema', t); }
+  return t;
+}
 function applicaTema() {
-  const t = LS.get('rj.tema', 'sistema'), r = document.documentElement;
-  if (t === 'chiaro' || t === 'scuro') r.setAttribute('data-tema', t); else r.removeAttribute('data-tema');
-  const scuro = t === 'scuro' || (t !== 'chiaro' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const t = temaAttuale(), r = document.documentElement;
+  r.setAttribute('data-tema', t);
+  const scuro = t === 'scuro';
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', scuro ? '#161a36' : '#24306b');
 }
 applicaTema();
-if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', applicaTema) : mq.addListener(applicaTema)); }
 
 let versioneNuova = null, versionePronta = false, versioneSito = '';
 // GitHub Pages tiene i file in cache fino a 10 minuti: subito dopo una pubblicazione può ancora dare app.js vecchio
@@ -2795,9 +2799,9 @@ const ICO_TEMA = {
   chiaro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
   scuro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>'
 };
-const NOME_TEMA = { sistema: 'automatico, come il sistema', chiaro: 'chiaro', scuro: 'scuro' };
+const NOME_TEMA = { chiaro: 'chiaro', scuro: 'scuro' };
 function aggiornaIconaTema() {
-  const t = LS.get('rj.tema', 'sistema');
+  const t = temaAttuale();
   document.querySelectorAll('#switchTema button').forEach((b) => { const on = b.dataset.v === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
 }
 function aggiungiIconeTesta() {
@@ -2807,7 +2811,7 @@ function aggiungiIconeTesta() {
   let sw = $('#switchTema');
   if (!sw) { sw = document.createElement('div'); sw.id = 'switchTema'; sw.className = 'switch-tema'; top.insertBefore(sw, top.querySelector('a.ing[href="#consigli"]') || ing); }
   sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Tema');
-  sw.innerHTML = ['sistema', 'chiaro', 'scuro'].map((k) => '<button role="radio" data-v="' + k + '" aria-label="Tema ' + NOME_TEMA[k] + '">' + ICO_TEMA[k] + '</button>').join('');
+  sw.innerHTML = ['chiaro', 'scuro'].map((k) => '<button role="radio" data-v="' + k + '" aria-label="Tema ' + NOME_TEMA[k] + '">' + ICO_TEMA[k] + '</button>').join('');
   sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; LS.set('rj.tema', b.dataset.v); applicaTema(); aggiornaIconaTema(); });
   if (!top.querySelector('a[href="#consigli"]')) { const a = document.createElement('a'); a.className = 'ing'; a.href = '#consigli'; a.setAttribute('aria-label', 'Consigli e numeri utili'); a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>'; top.insertBefore(a, ing); }
   aggiornaIconaTema();
