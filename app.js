@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.6';
+const VERSIONE = '2026-12-10.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -3203,8 +3203,13 @@ function cambioRotta() {
   if (nuovo === HASH_QUI) return;
   const cima = PILA[PILA.length - 1];
   if (DA_TAB) PILA.length = 0;
-  else if (cima && cima.h === nuovo) RIPRISTINO = PILA.pop();
-  else PILA.push({ h: HASH_QUI, y: Math.round(window.scrollY), a: [...$('#vista').querySelectorAll('details')].map((d) => d.open) });
+  else if (cima && cima.h === nuovo) {
+    RIPRISTINO = PILA.pop();
+    const mt = /^#tappa\/([^/]+)/.exec(nuovo); if (mt && RIPRISTINO.s) salvaSchedaTappa(mt[1], RIPRISTINO.s); // la scheda da cui si era partiti (es. Mangiare)
+  } else {
+    const mt = /^#tappa\/([^/]+)/.exec(HASH_QUI);
+    PILA.push({ h: HASH_QUI, y: Math.round(window.scrollY), a: [...$('#vista').querySelectorAll('details')].map((d) => d.open), s: mt ? schedeTappa()[mt[1]] || 'info' : '' });
+  }
   DA_TAB = false; HASH_QUI = nuovo; salvaPila();
 }
 function ripristina() {
