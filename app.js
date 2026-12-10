@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.11';
+const VERSIONE = '2026-12-10.12';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1400,6 +1400,7 @@ function htmlLuoghi(t) {
   if (nel.length) h += '<h3 class="sotto-sez">Nel programma</h3><div class="pannello"><ul class="segni">' + nel.map(voce).join('') + '</ul></div>';
   if (altri.length) h += '<h3 class="sotto-sez">' + (nel.length ? 'Altri da vedere' : 'Da vedere') + '</h3><div class="pannello"><ul class="segni">' + altri.map(voce).join('') + '</ul></div>';
   if (!lista.length) h += '<div class="pannello"><p class="tenue">Ancora nessun luogo.</p></div>';
+  h += '<div class="azioni esplora"><a class="chip" href="' + esc(urlMappa('attrazioni a ' + t.nome + ', India')) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Esplora altri posti</a></div><p class="tenue" style="margin:4px 2px 0">Si apre Google Maps con i luoghi da visitare della zona.</p>';
   const agg = htmlAggiungi(t, 'v');
   return h + '</div>' + (agg ? '<div class="pannello">' + agg + '</div>' : '');
 }
@@ -3500,7 +3501,7 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
-const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['artigianato', 'Artigianato'], ['dormire', 'Dormire']];
+const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Vedere'], ['artigianato', 'Artigianato'], ['piatti', 'Piatti'], ['mangiare', 'Mangiare'], ['dormire', 'Dormire']];
 // Artigianato (8/12): prodotti tipici (`artigianato`) e posti dove comprarli (`negozi`, id `n-…`), dai dati dell'app.
 const TIPO_NEG = { mercato: 'Mercato', negozio: 'Negozio', laboratorio: 'Laboratorio', museo: 'Museo con negozio' };
 function htmlArtigianato(t) {
