@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.10';
+const VERSIONE = '2026-12-10.11';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1400,7 +1400,8 @@ function htmlLuoghi(t) {
   if (nel.length) h += '<h3 class="sotto-sez">Nel programma</h3><div class="pannello"><ul class="segni">' + nel.map(voce).join('') + '</ul></div>';
   if (altri.length) h += '<h3 class="sotto-sez">' + (nel.length ? 'Altri da vedere' : 'Da vedere') + '</h3><div class="pannello"><ul class="segni">' + altri.map(voce).join('') + '</ul></div>';
   if (!lista.length) h += '<div class="pannello"><p class="tenue">Ancora nessun luogo.</p></div>';
-  return h + '</div><div class="pannello" style="margin-top:0">' + htmlAggiungi(t, 'v') + '</div>';
+  const agg = htmlAggiungi(t, 'v');
+  return h + '</div>' + (agg ? '<div class="pannello">' + agg + '</div>' : '');
 }
 async function montaMappaLuoghi() {
   const box = $('#mappaLuoghi'); if (!box || box.closest('[hidden]') || box.dataset.pronta) return;
@@ -1559,6 +1560,7 @@ function htmlDoveMangiare(t) {
     const l = L.slice().sort((a, b) => votoDi_(b) - votoDi_(a));
     h += '<p class="tenue nota" style="padding-top:12px">Valutazioni di Google Maps; i posti senza valutazione sono in fondo.</p><ul class="locali">' + l.map((x) => htmlPostoScheda(x)).join('') + '</ul>';
   }
+  h += '<div class="azioni esplora"><a class="chip" href="' + esc(urlMappa('ristoranti a ' + t.nome + ', India')) + '" target="_blank" rel="noopener">' + ICO.mappa + 'Esplora altri posti</a></div><p class="tenue" style="margin:4px 2px 0">Si apre Google Maps con i ristoranti della zona.</p>';
   h += htmlAggiungi(t, 'm');
   return h + '<p class="tenue nota" style="padding-bottom:14px">Prezzi indicativi: ₹ economico, ₹₹ medio, ₹₹₹ caro. Orari da verificare sul posto.' + (PLACES_KEY ? ' Valutazioni di Google Maps.' : '') + '</p></div>';
 }
