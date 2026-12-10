@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.19';
+const VERSIONE = '2026-12-10.20';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -766,11 +766,11 @@ const ISTR = {
   android: ['Android (Chrome)', [
     'Apri il link in Chrome. Se si è aperto in una finestra di WhatsApp, tocca ⋮ in alto a destra e scegli "Apri in Chrome".',
     'Tocca ⋮ in alto a destra e scegli "Installa app" oppure "Aggiungi a schermata Home", poi "Installa".',
-    'Apri Tutto Rajasthan dall\'icona: sei già dentro con il tuo nome.']],
+    'Apri Tutto Rajasthan dall\'icona: sei già dentro.']],
   ios: ['iPhone e iPad (Safari)', [
     'Apri il link in Safari. Se si è aperto in un\'altra app o in un altro browser, copia il link e incollalo nella barra di Safari.',
     'Tocca il pulsante Condividi (il quadrato con la freccia in su), scorri e scegli "Aggiungi alla schermata Home", poi "Aggiungi".',
-    'Apri Tutto Rajasthan dall\'icona. Su iPhone l\'app installata non vede l\'accesso fatto in Safari: incolla il link d\'invito nel riquadro che trovi ed entra con lo stesso nome e lo stesso PIN.']],
+    'Apri Tutto Rajasthan dall\'icona. Su iPhone l\'app installata non vede quello che hai fatto in Safari: incolla di nuovo il link d\'invito nel riquadro che compare e sei dentro.']],
   computer: ['Computer (Chrome o Edge)', [
     'Apri il link in Chrome o in Edge.',
     'Clicca l\'icona di installazione a destra nella barra degli indirizzi (uno schermo con la freccia), oppure dal menu ⋮ "Installa Tutto Rajasthan".',
@@ -811,9 +811,9 @@ function htmlIncollaInvito() {
 function vistaInstalla() {
   const benv = LS.get('rj.benvenuto', false);
   let h = '';
-  if (benv) h += '<div class="pannello pieno benvenuto"><h3>Sei nel gruppo, ' + esc(io().n || '') + '</h3><p>Ultimo passo: installa l\'app sul telefono, così la apri con un tocco e funziona anche senza rete.</p></div>';
+  if (benv) h += '<div class="pannello pieno benvenuto"><h3>Sei dentro</h3><p>Ultimo passo: installa l\'app sul telefono, così la apri con un tocco e funziona anche senza rete.</p></div>';
   h += '<h2 class="sez">Installa l\'app</h2>' + htmlIstruzioniInstalla();
-  if (!ACC && FIREBASE_DB) h += '<h2 class="sez">Entra nel gruppo</h2><div class="pannello">' + htmlIncollaInvito() + '</div>';
+  if (!ACC && !codiceGruppo() && FIREBASE_DB) h += '<h2 class="sez">Entra nel gruppo</h2><div class="pannello">' + htmlIncollaInvito() + '</div>';
   h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn' + (benv ? '' : ' chiaro') + '" href="#viaggio">' + (benv ? 'Vai al viaggio' : 'Torna al viaggio') + '</a></div>';
   return { titolo: 'Installa l\'app', html: h, indietro: '#impostazioni', dopo() { if (benv) LS.del('rj.benvenuto'); } };
 }
@@ -831,7 +831,7 @@ const DURATE = [['1', '24 ore'], ['3', '3 giorni'], ['7', '7 giorni'], ['partenz
 function scadenzaDa(v) { if (v === '0') return 0; if (v === 'partenza') return new Date(2026, 11, 20, 23, 59).getTime(); return Date.now() + (+v) * 86400000; }
 function htmlInviti(g) {
   const inv = (g.meta && g.meta.inviti) || {}, pers = g.persone || {};
-  let h = '<h2 class="sez">Link d\'invito</h2><section class="pannello pieno"><p>Il gruppo è uno solo. Chi apre un link valido si iscrive con nome e PIN; dopo la scadenza il link serve solo a chi è già iscritto per entrare da un altro telefono.</p>';
+  let h = '<h2 class="sez">Link d\'invito</h2><section class="pannello pieno"><p>Il gruppo è uno solo. Chi apre un link valido entra e guarda, senza registrarsi. Dopo la scadenza il link non fa più entrare nessuno di nuovo; chi è già dentro resta.</p>';
   h += '<div class="riga-adm"><select id="fDurata" aria-label="Validità del link">' + DURATE.map(([k, n]) => '<option value="' + k + '"' + (k === '7' ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><button class="btn piccolo" data-az="admNuovoInvito">Crea un link</button></div>';
   h += '<label>Nota (facoltativa)<input id="fNotaInvito" maxlength="60" placeholder="Es. gruppo WhatsApp del viaggio"></label><p class="tenue" id="msgGruppo"></p>';
   const lista = Object.entries(inv).filter(([, x]) => x).sort((a, b) => (b[1].creato || 0) - (a[1].creato || 0));
@@ -845,7 +845,7 @@ function htmlInviti(g) {
   return h + '</section>';
 }
 async function condividiLink(link) {
-  const msg = $('#msgGruppo'), testo = 'L\'app del nostro viaggio in Rajasthan: apri il link, scegli nome e PIN e installala.';
+  const msg = $('#msgGruppo'), testo = 'L\'app del nostro viaggio in Rajasthan: apri il link e installala sul telefono.';
   try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { if (msg) msg.textContent = link; }
 }
@@ -3121,7 +3121,7 @@ async function azioneGruppo(az, el) {
   }
   if (az === 'invita') {
     const link = location.origin + location.pathname + '#gruppo/' + codiceGruppo(), msg = $('#msgGruppo');
-    const testo = 'L\'app del nostro viaggio in Rajasthan: apri il link, scegli nome e PIN e installala.';
+    const testo = 'L\'app del nostro viaggio in Rajasthan: apri il link e installala sul telefono.';
     try { if (navigator.share) { await navigator.share({ title: 'Tutto Rajasthan, gruppo di viaggio', text: testo, url: link }); return true; } } catch (x) { if (x && x.name === 'AbortError') return true; }
     try { await navigator.clipboard.writeText(testo + ' ' + link); msg.textContent = 'Link copiato: incollalo nel gruppo WhatsApp.'; } catch (x) { msg.textContent = link; }
     return true;
