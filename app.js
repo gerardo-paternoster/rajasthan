@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.7';
+const VERSIONE = '2026-12-10.8';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -670,7 +670,7 @@ function htmlEntraConNome(codice, titolo, invito) {
   // Con un invito si propone un PIN a caso, visibile e modificabile; per rientrare il campo è vuoto.
   const pin = invito ? pinCasuale() : '';
   return '<div class="accesso"><p>' + esc(titolo) + '</p>' +
-    '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="username"></label>' +
+    '<label>Il tuo nome<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label>' +
     '<label>PIN di 4 cifre<input id="fPw" class="pin" type="' + (invito ? 'text' : 'password') + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="' + pin + '" autocomplete="' + (invito ? 'new-password' : 'current-password') + '"></label>' +
     (invito ? '<p class="tenue">Ti proponiamo questo PIN: puoi cambiarlo. Segnatelo: serve solo se entri da un altro telefono o dopo essere uscito, e lo ritrovi in Impostazioni. Sei già iscritto? Scrivi qui il tuo PIN.</p>' : '<p class="tenue">Il PIN che hai scelto quando ti sei iscritto. Se non lo ricordi, chiedi all\'app admin.</p>') +
     '<p class="err" id="errGruppo" hidden></p><div class="azioni larghe"><button class="btn" data-az="entraNome" data-codice="' + esc(codice) + '" data-invito="' + esc(invito || '') + '">Entra</button></div></div>';
@@ -685,6 +685,7 @@ function pinCasuale() {
 async function entraConNome(codice, nome, pw, invito) {
   const s = slugNome(nome);
   if (!s) throw new Error('Scrivi un nome con almeno una lettera.');
+  if (!nomeValido(nome)) throw new Error('Il nome non può contenere la barra /.');
   if (!pinValido(pw) && pw.length < 6) throw new Error(ERR_ACC.WEAK_PASSWORD);
   const reg = await leggiPubblico(codice, 'nomi/' + s);
   let j, nuovo = false, e;
@@ -705,7 +706,7 @@ async function entraConNome(codice, nome, pw, invito) {
   if (nuovo) { const x = io(); x.n = nome.trim().slice(0, 40); LS.set('rj.io', x); grScrivi({ ['nomi/' + s]: { uid: ACC.uid, e, n: x.n, invito }, ['persone/' + ACC.uid]: { n: x.n, t: Date.now(), i: invito } }); }
   await grSincronizza();
   const p = (gruppo().persone || {})[ACC.uid];
-  if (p && p.n) { const x = io(); x.n = p.n; LS.set('rj.io', x); }
+  if (p && nomeValido(p.n)) { const x = io(); x.n = nomeValido(p.n); LS.set('rj.io', x); }
   OSP = null; LS.del('rj.osp');
   if (rotta.nome !== 'invito' && rotta.nome !== 'impostazioni') { agChiudi(true); toast('Ora puoi modificare i programmi' + (ciStoAttivo() ? ' e dire "Ci sto"' : '') + '.'); disegna(); return; }
   if (invito && piattaforma() !== 'installata') { LS.set('rj.benvenuto', true); location.hash = '#installa'; } else location.hash = '#viaggio';
@@ -1211,6 +1212,7 @@ async function grSincronizza() {
     GR = (await r2.json()) || {}; LS.set('rj.gr', GR); GRV = null;
     statoGr = { fase: 'ok', errore: '', ultima: Date.now() }; LS.set('rj.grUltima', statoGr.ultima);
     const me = ACC && (GR.persone || {})[ACC.uid];
+    if (/\//.test(io().n || '')) { const x = io(); x.n = nomeValido(me && me.n); LS.set('rj.io', x); } // nome sbagliato (es. utente/repo, dall'autocompletamento del browser)
     if (me && Date.now() - (me.v || 0) > 3600000) { coda['persone/' + ACC.uid + '/v'] = Date.now(); LS.set('rj.grCoda', coda); GRV = null; }
   } catch (e) {
     statoGr.fase = 'errore';
@@ -1222,8 +1224,10 @@ async function grSincronizza() {
   if (ACC) privSincronizza();
   if (['giorno', 'itinerari', 'tappa', 'impostazioni', 'gruppo', 'viaggio', 'admin', 'dafare'].indexOf(rotta.nome) >= 0) disegnaSePossibile();
 }
+function nomeValido(n) { n = String(n || '').trim(); return n && !/\//.test(n) ? n.slice(0, 40) : ''; }
 function salvaNome(n) {
-  const x = io(); x.n = String(n || '').trim().slice(0, 40); LS.set('rj.io', x);
+  if (String(n || '').trim() && !nomeValido(n)) return;
+  const x = io(); x.n = nomeValido(n); LS.set('rj.io', x);
   if (x.n) grScrivi({ ['persone/' + x.id]: { n: x.n, t: Date.now() } });
 }
 
