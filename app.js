@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.16';
+const VERSIONE = '2026-12-10.17';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -785,11 +785,20 @@ function htmlIstruzioniInstalla() {
 }
 // Porta d'ingresso (4/12): senza invito, accesso o ruolo di app admin l'app mostra solo questa pagina.
 // I file restano pubblici su GitHub Pages: la porta tiene fuori dall'app, non nasconde i contenuti comuni.
+// 10/12: "Entra come admin" è nascosto; compare toccando 7 volte di seguito la versione dell'app (vale per la sessione).
+function vediAdmin() { try { return sessionStorage.getItem('rj.vediAdmin') === '1'; } catch (e) { return false; } }
+let TAP_V = { n: 0, t: 0 };
+document.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('[data-az=tapVersione]'); if (!el) return;
+  const ora = Date.now(); TAP_V = ora - TAP_V.t < 1500 ? { n: TAP_V.n + 1, t: ora } : { n: 1, t: ora };
+  if (TAP_V.n >= 7 && !vediAdmin()) { try { sessionStorage.setItem('rj.vediAdmin', '1'); } catch (er) { /* niente */ } TAP_V = { n: 0, t: 0 }; disegna(); setTimeout(() => { const d = $('.accesso-admin, .porta + details'); if (d) d.scrollIntoView({ block: 'center' }); }, 60); }
+});
 function ammesso() { return !!(proprietario() || ACC || OSP || codiceGruppo()); }
 const ROTTE_LIBERE = ['invito', 'gruppo', 'installa', 'scelta'];
 function vistaPorta() {
   const h = '<div class="pannello pieno porta"><h3>Serve un invito</h3><p>Quest\'app è per chi partecipa al viaggio in Rajasthan del 20 dicembre. Per entrare apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio, oppure chiedilo all\'app admin.</p>' + htmlIncollaInvito() + '</div>' +
-    '<details class="piega" style="margin-top:14px"><summary>Sei l\'app admin?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare.') + '</details>';
+    (vediAdmin() ? '<details class="piega" open style="margin-top:14px"><summary>Entra come admin</summary>' + htmlAccesso('Accedi col tuo numero di cellulare.') + '</details>' : '') +
+    '<p class="tenue versione-tap" data-az="tapVersione" style="margin-top:18px;text-align:center">Versione ' + esc(VERSIONE) + '</p>';
   return { titolo: 'Tutto Rajasthan', html: h };
 }
 function htmlIncollaInvito() {
@@ -4078,13 +4087,13 @@ function vistaImpostazioni() {
 
   h += htmlImpostazioniGruppo();
   h += '<h2 class="sez">App</h2><section class="pannello pieno">';
-  h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : 'Versione ' + esc(VERSIONE) + '.') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>' +
+  h += '<p>' + (versionePronta ? '<b>È pronta una versione nuova: tocca Aggiorna.</b>' : '<span class="versione-tap" data-az="tapVersione">Versione ' + esc(VERSIONE) + '.</span>') + '</p><div class="azioni" style="margin:10px 0 14px"><button class="btn' + (versioneNuova ? '' : ' chiaro') + '" data-az="aggiornaApp">Aggiorna l\'app</button>' + (installa ? '<button class="btn chiaro" data-az="installa">Installa sul dispositivo</button>' : '') + '<a class="btn chiaro" href="#installa">Come si installa</a></div><p class="tenue" id="msgApp"></p>' +
     '<p class="tenue" style="margin-top:8px">In uso: ' + esc(VERSIONE) + (versioneSito ? '. Sul sito: ' + esc(versioneSito) : '') + '.</p>' +
     '<details class="piega"><summary>L\'app non si aggiorna?</summary><p class="tenue">Riscarica da capo l\'app sul telefono, saltando ogni copia vecchia. Liste, spunte, accesso e foto restano.</p><div class="azioni"><button class="btn chiaro piccolo" data-az="riparaApp">Ripara l\'app</button></div></details>';
   h += '<p class="tenue" id="infoMemoria"></p><p class="tenue" style="margin-top:8px">Contenuti aggiornati al ' + esc(fmtBreve.format(dataDa(CONT.aggiornato))) + ' ' + dataDa(CONT.aggiornato).getFullYear() + '. Il pulsante scarica subito l\'ultima versione; i tuoi dati non vengono toccati.</p>';
   h += '<p class="tenue" style="margin-top:8px">Meteo e qualità dell\'aria: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo</a>' + (METEO ? ', aggiornati il ' + esc(fmtOra.format(new Date(METEO.t))) : ', non ancora scaricati') + '.</p><div class="azioni"><button class="btn chiaro" data-az="meteo">Aggiorna il meteo</button></div>' +
     '<p class="tenue" style="margin-top:14px">Le foto di luoghi e piatti (circa 3 MB) si scaricano da sole a ogni avvio, se manca qualcosa, e poi si vedono anche offline. Se il telefono è in risparmio dati le scarichi da qui.</p><div class="azioni"><button class="btn chiaro" data-az="fotoVoci">Controlla e scarica le foto</button></div><p class="tenue" id="msgFoto"></p></section>';
-  if (!ACC && codiceGruppo()) h += '<details class="piega accesso-admin" style="margin:18px 2px 0"><summary>Entra come admin</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
+  if (!ACC && codiceGruppo() && vediAdmin()) h += '<details class="piega accesso-admin" open style="margin:18px 2px 0"><summary>Entra come admin</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return {
     titolo: 'Impostazioni', html: h, indietro: '#viaggio', dopo() {
       // Lo script di Google va caricato prima del tocco: una finestra di accesso aperta in ritardo verrebbe bloccata.
