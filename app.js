@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.23';
+const VERSIONE = '2026-12-10.24';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -2540,6 +2540,7 @@ function zone(l) {
 
 
 // Mappa Google (Maps JavaScript API) con i luoghi del giorno. Una sola mappa per sessione, spostata tra un disegno e l'altro.
+let mapsAttesa = null;
 function usaMappa() { return !!(PLACES_KEY && navigator.onLine); }
 function caricaMaps() {
   if (window.google && google.maps && google.maps.Map) return Promise.resolve();
