@@ -121,13 +121,22 @@
    "data": "2026-12-21",
    "titolo": "Delhi – Jhunjhunu – Mandawa",
    "tappe": [
+    "delhi",
     "jhunjhunu",
     "mandawa"
    ],
    "programma": [
     {
-     "o": "09:00",
+     "o": "07:30",
      "k": "p"
+    },
+    {
+     "o": "07:30",
+     "k": "s",
+     "ta": "delhi",
+     "n": "Colazione, nomina del cassiere, cambio valuta e incontro con il corrispondente",
+     "d": 90,
+     "alb": "prima"
     },
     {
      "o": "14:00",
