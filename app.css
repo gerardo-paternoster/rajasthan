@@ -319,8 +319,6 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .coppie dt { color: var(--tenue); font-size: 15.5px; }
 .coppie dd { font-weight: 700; text-align: right; }
 
-
-
 textarea, input, select {
   width: 100%; margin-top: 8px; padding: 12px 14px; border: 1.5px solid var(--linea); border-radius: 14px;
   background: var(--calce); color: var(--inchiostro); line-height: 1.5; font-size: 17px;
@@ -408,19 +406,7 @@ dialog h2 { font: 400 26px/1.2 var(--display); }
 /* ---------- Programma del giorno a fasce ---------- */
 .giornata { position: relative; }
 
-
-
-
-
-
-
-
-
 .soste li.arrivo b { color: var(--citta); }
-
-
-
-
 
 .scegli { border-top: 1px solid var(--linea); }
 .scegli summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 700; color: var(--citta); cursor: pointer; }
@@ -431,24 +417,16 @@ dialog h2 { font: 400 26px/1.2 var(--display); }
 .opz { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
 .opz:first-child { border-top: 0; }
 
-
 .opz .chi { color: var(--inchiostro); font-weight: 600; }
 
 .opz .btn { flex: none; white-space: nowrap; }
 .opz .btn .n { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 5px; border-radius: 10px; background: color-mix(in srgb, currentColor 18%, transparent); font-size: 13px; }
 .scegli .azioni { padding: 4px 16px 14px; }
 
-
-
-
-
-
-
 /* ---------- Editor della proposta ---------- */
 .mappa-ed { margin: 10px -4px 4px; height: 300px; border-radius: 14px; overflow: hidden; background: var(--calce); }
 .mappa-ed > p { padding: 14px; }
 .mappa-g { width: 100%; height: 100%; }
-
 
 .luogo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 22px; border: 2px solid var(--linea); background: var(--foglio); color: var(--inchiostro); font: 500 15.5px/1.25 var(--testo); text-align: left; cursor: pointer; }
 .luogo .num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--linea); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
@@ -456,21 +434,13 @@ dialog h2 { font: 400 26px/1.2 var(--display); }
 .luogo.on .num { background: var(--citta); border-color: var(--citta); color: #fff; }
 .luogo:focus-visible { outline: 3px solid var(--calendula); }
 
-
-
-
-
 .icona { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linea); background: var(--foglio); color: var(--inchiostro); font-size: 17px; cursor: pointer; }
 .icona:disabled { opacity: .35; cursor: default; }
-
-
-
 
 #rcBox { position: fixed; bottom: 0; right: 0; z-index: 50; }
 .grecaptcha-badge { visibility: hidden !important; }
 .piccola { font-size: 13px; }
 .editor label:first-child { margin-top: 0; }
-
 
 .pill { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 2px solid var(--linea); margin: 0; color: var(--inchiostro); cursor: pointer; }
 .pill input { position: absolute; opacity: 0; pointer-events: none; }
@@ -505,11 +475,6 @@ body.ospite .tab a[data-tab="liste"], body.ospite:not(.foto-si) .tab a[data-tab=
 .riga-mappa { margin: 8px 0 0; }
 .percorso-mappa { margin: 0 16px 8px; }
 .vicini .mappa { min-height: 32px; font-size: 14px; }
-
-
-
-
-
 
 .soste .num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--citta); color: #fff; font-size: 12px; vertical-align: 2px; }
 .soste .dist { font-size: 13.5px; }
@@ -548,9 +513,6 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 @keyframes evidenza { 0%, 40% { background: color-mix(in srgb, var(--calendula) 30%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .evidenza { animation: none; outline: 3px solid var(--calendula); } }
 
-
-
-
 .luogo.t-m, .luogo.t-d { border-style: dashed; }
 .luogo.t-m.on, .luogo.t-d.on { border-style: solid; }
 .luogo.t-m.on { border-color: #c2410c; background: color-mix(in srgb, #c2410c 12%, var(--foglio)); }
@@ -570,9 +532,6 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .pericolo-t { color: var(--robbia); }
 .riassunto { font-size: 14.5px; color: var(--inchiostro); }
 .da-wiki { font-size: 15px; margin-top: 6px; }
-
-
-
 
 .ricerca-mappa { margin-top: 8px; }
 .ricerca-mappa .scelto { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--foglio); }
@@ -607,14 +566,6 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .t-linea svg { width: 20px; height: 20px; flex: none; }
 .t-volo { grid-column: 1 / -1; font-size: 13.5px; color: var(--tenue); margin-top: 2px; }
 .volo-scalo { font-size: 13.5px; font-weight: 600; color: var(--tenue); text-align: center; margin: 8px 0; padding: 4px 0; border-top: 1px dashed var(--linea); border-bottom: 1px dashed var(--linea); }
-
-
-
-
-
-
-
-
 
 .spunta:disabled { opacity: .4; }
 .tab a { min-width: 0; font-size: 12.5px; }
@@ -655,9 +606,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .istr .passi { margin-bottom: 8px; }
 .benvenuto { border: 2px solid var(--calendula); margin-bottom: 8px; }
 
-
-
-
 /* ---------- Itinerari giornalieri ---------- */
 .striscia { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px 8px; scrollbar-width: none; scroll-snap-type: x proximity; }
 .striscia::-webkit-scrollbar { display: none; }
@@ -682,23 +630,13 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .soste li.tratto, .ordine-ed li.tratto { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 14px; border-bottom: 0; font-size: 14.5px; font-weight: 600; }
 .soste li.sosta:has(+ li.tratto) { border-bottom: 0; }
 
-
-
 .tratto.piedi { color: var(--foglia); }
 
 .tratto.pulmino { color: var(--inchiostro); }
 
 .tratto.pulmino > span:last-child { background: color-mix(in srgb, var(--citta) 12%, transparent); padding: 3px 10px; border-radius: 10px; }
 
-
 .tratto .tenue { font-weight: 400; }
-
-
-
-
-
-
-
 
 /* ---------- Tappa: sotto-schede ---------- */
 .schede-tappa { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 4; display: flex; gap: 4px; overflow-x: auto; margin: 0 -16px 14px; padding: 8px 16px; background: var(--calce); scrollbar-width: none; border-bottom: 1px solid var(--linea); }
@@ -729,7 +667,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .top .switch-tema svg { width: 18px; height: 18px; }
 .top .switch-tema button.on { background: #fff; color: var(--indaco); }
 :root[data-tema="scuro"] .top .switch-tema button.on { color: #161a36; }
-
 
 .link-piatto { color: inherit; text-decoration: underline dotted var(--citta); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
 
@@ -768,7 +705,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .ag-tira i { width: 36px; height: 4px; border-radius: 2px; background: currentColor; opacity: .5; }
 .ag-di { position: absolute; right: 8px; bottom: 18px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--testo); color: #fff; animation: ag-pop .3s; }
 @keyframes ag-pop { from { transform: scale(0); } to { transform: scale(1); } }
-
 
 .ag-ci { min-height: 30px; padding: 0 10px; font: 600 13px/1 var(--testo); border-radius: 15px; border: 2px solid var(--linea); background: var(--foglio); color: var(--inchiostro); cursor: pointer; }
 .ag-ci.on { background: var(--citta); border-color: var(--citta); color: var(--su-citta); }
