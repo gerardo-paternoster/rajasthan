@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.32';
+const VERSIONE = '2026-12-10.33';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2875,10 +2875,10 @@ function htmlMeteo(t) {
   h += '<div class="blocco"><span class="k">Di solito in questo periodo</span>' + barraT(t.clima.min, t.clima.max, m && m.ora && fresco ? m.ora.t : null) + '<p class="tenue">' + esc(t.clima.nota) + (m && m.ora && fresco ? ' Il pallino è la temperatura di adesso.' : '') + '</p></div>';
   const prev = m ? gg.filter((g) => m.giorni[g.data] && m.giorni[g.data].max != null) : [];
   if (prev.length) {
-    h += '<div class="blocco"><span class="k">Previsioni per i tuoi giorni</span><div class="colonne">' + prev.map((g) => {
+    h += '<div class="blocco"><span class="k">Previsioni per i tuoi giorni</span><ul class="prev-righe">' + prev.map((g) => {
       const p = m.giorni[g.data];
-      return '<div class="col" role="img" aria-label="' + esc(fmtBreve.format(dataDa(g.data)) + ': ' + cielo(p.c) + ', da ' + Math.round(p.min) + ' a ' + Math.round(p.max) + ' gradi') + '">' + icoCielo(p.c) + '<span class="v">' + gradi(p.max) + '</span><div class="asta"><i style="top:' + (100 - pctT(p.max)) + '%;height:' + Math.max(8, pctT(p.max) - pctT(p.min)) + '%"></i></div><span class="v">' + gradi(p.min) + '</span><span class="d">' + esc(fmtBreve.format(dataDa(g.data))) + '</span><span class="d">' + esc(cielo(p.c)) + '</span></div>';
-    }).join('') + '</div></div>';
+      return '<li><span class="prev-d">' + icoCielo(p.c) + '<span><b>' + esc(fmtBreve.format(dataDa(g.data))) + '</b><br>' + esc(cielo(p.c)) + '</span></span>' + barraT(p.min, p.max, null) + '</li>';
+    }).join('') + '</ul></div>';
   } else if (gg.length && giorniTra(oggiIso(), gg[0].data) > 15) {
     h += '<div class="blocco"><span class="k">Previsioni per i tuoi giorni</span><p class="tenue">Disponibili da circa due settimane prima, dal ' + esc(fmtBreve.format(new Date(dataDa(gg[0].data).getTime() - 15 * 864e5))) + '.</p></div>';
   }
