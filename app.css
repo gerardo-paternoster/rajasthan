@@ -908,3 +908,6 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .schede-tappa button { min-height: 34px; padding: 4px 9px; font-size: 14.5px; gap: 5px; }
 .schede-tappa button span { font-size: 11.5px; min-width: 18px; padding: 1px 5px; }
 .versione-tap { cursor: default; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Voli (10/12): con 5 partenze i pulsanti vanno a capo invece di schiacciarsi */
+.volo-scelta { display: flex; flex-wrap: wrap; gap: 2px; border-radius: 18px; }
+.volo-scelta button { flex: 1 1 calc(50% - 2px); white-space: nowrap; padding: 6px 10px; font-size: 14px; }

@@ -74,6 +74,27 @@
      "albergo": "2026-12-20"
     },
     {
+     "da": "Da Roma via Francoforte",
+     "nota": "In aeroporto almeno 2 ore prima (orario non indicato dal coordinatore)",
+     "tratte": [
+      [
+       "Fiumicino",
+       "Francoforte",
+       "Lufthansa 231",
+       "09:55",
+       "11:50"
+      ],
+      [
+       "Francoforte",
+       "Delhi",
+       "Lufthansa 760",
+       "13:20",
+       "01:35 del 21"
+      ]
+     ],
+     "albergo": "2026-12-20"
+    },
+    {
      "da": "Da Venezia via Istanbul",
      "nota": "In aeroporto alle 12:00",
      "tratte": [
@@ -1182,6 +1203,26 @@
        "Turkish Airlines 1863",
        "17:55",
        "18:20"
+      ]
+     ]
+    },
+    {
+     "da": "Per Roma via Francoforte",
+     "nota": "In aeroporto alle 00:00",
+     "tratte": [
+      [
+       "Delhi",
+       "Francoforte",
+       "Lufthansa 761",
+       "03:35",
+       "07:55"
+      ],
+      [
+       "Francoforte",
+       "Fiumicino",
+       "Lufthansa 232",
+       "10:50",
+       "12:40"
       ]
      ]
     },
