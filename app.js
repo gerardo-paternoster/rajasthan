@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.29';
+const VERSIONE = '2026-12-10.30';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -3006,7 +3006,10 @@ function dettoDi(oggi) {
   const x = g.find((v) => v.data === oggi); if (x) return x;
   if (oggi > CONT.rientro) return g[g.length - 1] || null;
   const tutti = a.length ? a : g; if (!tutti.length) return null;
-  return tutti[Math.floor(dataDa(oggi).getTime() / 864e5) % tutti.length];
+  // Prima della partenza (10/12): uno a caso, scelto a ogni apertura dell'app e tenuto per la sessione (i ridisegni non lo cambiano).
+  let i = -1; try { const x = sessionStorage.getItem('rj.dettoCaso'); if (x !== null) i = Number(x); } catch (e) { /* niente */ }
+  if (!(i >= 0 && i < tutti.length)) { i = Math.floor(Math.random() * tutti.length); try { sessionStorage.setItem('rj.dettoCaso', String(i)); } catch (e) { /* niente */ } }
+  return tutti[i];
 }
 function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' + (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
 function htmlDetto(oggi) {
