@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.3';
+const VERSIONE = '2026-12-10.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2685,7 +2685,7 @@ function azioneAgenda(az, el) {
     const tid = el.dataset.tappa, tipo = el.dataset.tipo;
     AG_RITORNO = { data: g.data, tappa: tid, tipo, blocco: el.dataset.blocco || '', ins: AG.ins };
     AGG = { tappa: tid, tipo, tipo0: tipo, fase: 'cerca' }; sessioneCerca = '';
-    const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[tid] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[tipo]; LS.set('rj.schedeTappa', m);
+    salvaSchedaTappa(tid, { v: 'vedere', m: 'mangiare', d: 'dormire' }[tipo]);
     agChiudi(true); location.hash = '#tappa/' + tid;
     setTimeout(() => { const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } toast('Cerca il posto: quando lo salvi entra nel programma del ' + fmtBreve.format(dataDa(g.data)) + '.'); }, 400);
     return true;
@@ -2989,7 +2989,7 @@ async function azioneGruppo(az, el) {
   if (az === 'selLuogo') { selezionaLuogo(el.dataset.k); disegna(); return true; }
   if (az === 'su' || az === 'giu') { const s = BOZZA.sel, i = +el.dataset.i, j = az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < s.length) { [s[i], s[j]] = [s[j], s[i]]; BOZZA.modo = 'mano'; BOZZA.msgOrdine = ''; } disegna(); return true; }
   if (az === 'calcolaOrdine') { el.disabled = true; el.textContent = 'Calcolo…'; await calcolaOrdine(); disegna(); return true; }
-  if (az === 'apriAgg') { AG_RITORNO = null; AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[el.dataset.tappa] = { v: 'vedere', m: 'mangiare', d: 'dormire' }[el.dataset.tipo]; LS.set('rj.schedeTappa', m); } disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
+  if (az === 'apriAgg') { AG_RITORNO = null; AGG = { tappa: el.dataset.tappa, tipo: el.dataset.tipo, tipo0: el.dataset.tipo, fase: 'cerca' }; sessioneCerca = ''; salvaSchedaTappa(el.dataset.tappa, { v: 'vedere', m: 'mangiare', d: 'dormire' }[el.dataset.tipo]); disegna(); const i = $('#fCerca'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return true; }
   if (az === 'chiudiAgg') { AGG = null; RM = null; sessioneCerca = ''; if (AG_RITORNO) { const d = AG_RITORNO.data; AG_RITORNO = null; location.hash = '#itinerari/' + d; return true; } disegna(); return true; }
   if (az === 'apriRM') { const i = $('#fCerca'); cercaSuMappa(i ? i.value.trim() : ''); return true; }
   if (az === 'chiudiRM') { RM = null; disegna(); return true; }
@@ -3185,6 +3185,10 @@ let rotta = { nome: 'viaggio', arg: '' };
 // Il tasto indietro (e il gesto del telefono) riporta lì; i tab in basso ripartono da zero.
 const PILA = (() => { try { return JSON.parse(sessionStorage.getItem('rj.pila')) || []; } catch (e) { return []; } })();
 let HASH_QUI = location.hash || '#viaggio', DA_TAB = false, RIPRISTINO = null;
+// Scheda aperta in ogni tappa: vale per la sessione (sessionStorage); a un nuovo avvio si riparte da Info.
+function schedeTappa() { try { return JSON.parse(sessionStorage.getItem('rj.schedeTappa')) || {}; } catch (e) { return {}; } }
+function salvaSchedaTappa(tid, k) { const m = schedeTappa(); m[tid] = k; try { sessionStorage.setItem('rj.schedeTappa', JSON.stringify(m)); } catch (e) { /* niente */ } }
+try { localStorage.removeItem('rj.schedeTappa'); } catch (e) { /* niente */ }
 function salvaPila() { try { sessionStorage.setItem('rj.pila', JSON.stringify(PILA.slice(-30))); } catch (e) { /* niente */ } }
 function cambioRotta() {
   const nuovo = location.hash || '#viaggio';
@@ -3503,7 +3507,7 @@ function vistaTappa(arg) {
   const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, dormire: postiDi(t.id, 'd').length, artigianato: (t.artigianato || []).length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
   const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || n[k] || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
-  const sv = (LS.get('rj.schedeTappa', {}) || {})[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
+  const sv = schedeTappa()[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
   let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
   const pannello = (k, html) => '<section class="pan-tappa" role="tabpanel" data-scheda="' + k + '"' + (k === sch ? '' : ' hidden') + '>' + html + '</section>';
@@ -3551,7 +3555,7 @@ function vistaTappa(arg) {
   };
 }
 function attivaSchedaTappa(k) {
-  if (T_CORRENTE) { const m = Object.assign({}, LS.get('rj.schedeTappa', {}) || {}); m[T_CORRENTE.id] = k; LS.set('rj.schedeTappa', m); }
+  if (T_CORRENTE) salvaSchedaTappa(T_CORRENTE.id, k);
   document.querySelectorAll('.pan-tappa').forEach((p) => { p.hidden = p.dataset.scheda !== k; });
   document.querySelectorAll('.schede-tappa button').forEach((b) => { const on = b.dataset.v === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   mostraSchedaAttiva();
