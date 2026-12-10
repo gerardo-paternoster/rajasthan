@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.24';
+const VERSIONE = '2026-12-10.25';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Trucchi e regole' };
@@ -1391,7 +1391,11 @@ function htmlDoveMangiare(t) {
 function htmlDoveDormire(t) {
   const L = postiDi(t.id, 'd');
   let h = '<h2 class="sez">' + arco(t.colore, 18) + 'Dove dormire</h2><div class="pannello">';
-  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">Ancora nessun alloggio: aggiungi quelli che conosci.</p>';
+  // Gli alberghi arrivano dal gruppo (Firebase): finché la copia del gruppo non è sul telefono non si sa se mancano davvero.
+  const vuoto = !codiceGruppo() ? 'Gli alberghi si vedono entrando nell\'app dal link d\'invito.'
+    : !(GR && GR.posti) ? (statoGr.fase === 'errore' || !navigator.onLine ? 'Gli alberghi non sono ancora sul telefono: si caricano appena c\'è la rete.' : 'Sto caricando gli alberghi…')
+    : 'Per questa tappa non c\'è un albergo nel programma.';
+  h += L.length ? '<ul class="locali">' + L.map(htmlPostoScheda).join('') + '</ul>' : '<p class="tenue" style="padding-top:12px">' + vuoto + '</p>';
   return h + '</div>';
 }
 
