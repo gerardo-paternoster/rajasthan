@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.5';
+const VERSIONE = '2026-12-10.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -1426,7 +1426,7 @@ function chiaviPiatti(t) {
   const out = [];
   (t.mangiare || []).forEach((m) => {
     const w = m.t.split(/\s+/), k = [m.t];
-    if (w.length > 2) k.push(w.slice(0, 2).join(' '));
+    if (w.length > 2 && !/^(?:e|ed|con|di|del|della|al|alla|nel|nella|in|a)$/i.test(w[1])) k.push(w.slice(0, 2).join(' '));
     const prima = m.t.split(/\s+(?:nel|nella|e|con|di)\s+/i)[0]; if (prima !== m.t && prima.length >= 4) k.push(prima);
     k.forEach((x) => out.push({ k: x, t: m.t }));
   });
@@ -1438,7 +1438,15 @@ function conLinkPiatti(testo, t, salta) {
   chiaviPiatti(t).forEach(({ k, t: tit }) => {
     if (tit === salta) return;
     const re = new RegExp('(^|[^\\p{L}>])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}<])', 'iu');
-    if (re.test(h)) { h = h.replace(re, (x, a, b) => a + '<a class="link-piatto" href="' + esc(hrefPiatto(t.id, tit)) + '">' + b + '</a>'); if (trovati.indexOf(tit) < 0) trovati.push(tit); }
+    if (trovati.indexOf(tit) >= 0) return;
+    // Solo nel testo fuori dai link già messi: un nome corto ("rasgulla") non deve finire dentro l'href di un altro.
+    const parti = h.split(/(<a [^>]*>.*?<\/a>)/);
+    for (let i = 0; i < parti.length; i += 2) {
+      if (!re.test(parti[i])) continue;
+      parti[i] = parti[i].replace(re, (x, a, b) => a + '<a class="link-piatto" href="' + esc(hrefPiatto(t.id, tit)) + '">' + b + '</a>');
+      trovati.push(tit); break;
+    }
+    h = parti.join('');
   });
   return { h, trovati };
 }
