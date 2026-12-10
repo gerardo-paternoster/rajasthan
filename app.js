@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.8';
+const VERSIONE = '2026-12-10.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -563,7 +563,9 @@ async function tokenLettura() {
   OSP = Object.assign({}, OSP, { idToken: j.id_token, refreshToken: j.refresh_token, scad: Date.now() + (+j.expires_in || 3600) * 1000 }); LS.set('rj.osp', OSP); return OSP.idToken;
 }
 // Per modificare un programma o dire "Ci sto": se manca, si chiede nome e PIN nel foglio in basso.
+// 10/12: nome e PIN tolti. Gli ospiti guardano soltanto; programmi, posti e note li cambia solo l'admin.
 function chiediAccount(perche) {
+  if (!superadmin()) { agFoglio('<h3>Solo per l\'organizzatore</h3><p>Programmi e posti li prepara l\'organizzatore del viaggio: qui puoi guardarli.</p><div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return false; }
   if (membro()) return true;
   if (!codiceGruppo()) { agFoglio('<h3>Serve il link d\'invito</h3><p>Per ' + esc(perche) + ' apri il link d\'invito del gruppo WhatsApp del viaggio, poi scegli nome e PIN.</p>' + htmlIncollaInvito() + '<div class="fila" style="margin-top:12px"><button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return false; }
   const inv = LS.get('rj.invitoT', '');
@@ -736,14 +738,10 @@ function vistaInvito(t) {
     if (ok) LS.set('rj.invitoT', t);
     h = '<section class="landing"><h2 class="titolone">Benvenuto nel viaggio</h2><p class="tenue date">Tutto Rajasthan, da ' + esc(fmtLungo.format(dataDa(CONT.partenza))) + ' a ' + esc(fmtLungo.format(dataDa(CONT.rientro))) + '</p>' +
       '<div class="nastro">' + notti().map((x) => arco(x.colore, 40)).join('') + '</div>' +
-      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore: chi vuole ne fa una sua versione e la rende pubblica' + (ciStoNoto() ? ', e gli altri possono dire "Ci sto"' : '') + '.</p></section>';
-    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro ? 'Sei dentro' : ok ? 'Sei dentro come ospite' : 'Entra con nome e PIN') + '</h2><div class="pannello pieno">';
-    if (dentro) h += '<p>Sei nel gruppo come <b>' + esc(io().n || '') + '</b>.</p>';
-    else {
-      if (!ok) h += '<p class="err">Questo link non permette più nuove iscrizioni. Se sei già iscritto, entra con il tuo nome e il tuo PIN.</p>';
-      if (ok) h += '<p>Vedi il viaggio, le tappe e i programmi del gruppo. <b>Nome e PIN non servono</b>: li sceglierai solo se vorrai modificare un programma' + (ciStoNoto() ? ' o dire "Ci sto"' : '') + '.</p><details class="piega"><summary>Scegli adesso nome e PIN</summary>' + htmlEntraConNome(INVITO.x.g, 'Il nome è quello con cui ti vedranno gli altri.', t) + '</details>';
-      else h += htmlEntraConNome(INVITO.x.g, 'Entra con il tuo nome e il tuo PIN.', '');
-    }
+      '<p>Un\'app per il gruppo: calendario del viaggio, tappe con cosa vedere e mangiare, meteo, documenti prima di partire. Per ogni giorno c\'è il programma del coordinatore.</p></section>';
+    h += '<h2 class="sez"><span class="num-passo">1</span>' + (dentro || ok ? 'Sei dentro' : 'Link scaduto') + '</h2><div class="pannello pieno">';
+    if (dentro || ok) h += '<p>Vedi il viaggio, le tappe e i programmi. Non serve registrarsi.</p>';
+    else h += '<p class="err">Questo link d\'invito non è più attivo: chiedine uno nuovo all\'organizzatore.</p>';
     h += '</div>';
     if (!inst) h += '<h2 class="sez"><span class="num-passo">2</span>Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">' + (dentro || ok ? 'Ora installala sul telefono.' : 'Dopo essere entrato.') + ' Le istruzioni restano in Impostazioni.</p>' + htmlIstruzioniInstalla();
     if (dentro || ok) h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn" href="#viaggio">Vai al viaggio</a></div>';
@@ -898,8 +896,8 @@ function vistaAdmin() {
   });
   h += '</ul><ul class="punti tenue nota"><li><b>PIN dimenticato</b>: il nome torna libero; la persona rientra dal link con lo stesso nome e un PIN nuovo, poi qui "Unisci a…" passa voti e proposte dal vecchio al nuovo.</li><li><b>Rimuovi</b>: toglie la persona e i suoi voti; proposte e posti restano.</li><li><b>Blocca</b>: non può più vedere né scrivere.</li></ul></section>';
   const on = ciStoAttivo(), np = Object.values(g.programmi || {}).reduce((n, d) => n + Object.keys(d || {}).length, 0);
-  h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (np ? np + (np === 1 ? ' programma pubblico' : ' programmi pubblici') + ' del gruppo.' : 'Nessun programma pubblico: tutti vedono quello del coordinatore.') + '</p>' +
-    '<label class="interruttore"><input type="checkbox" data-az="admCiSto"' + (on ? ' checked' : '') + '><span>"Ci sto" sui programmi</span></label><p class="tenue">' + (on ? 'Attivo: sotto ogni programma pubblico e quello del coordinatore si può dire "Ci sto" e si vede chi ci sta.' : 'Spento: niente pulsante "Ci sto" né conteggi; i "Ci sto" già dati restano salvati e ricompaiono se lo riattivi.') + '</p></section>';
+  h += '<h2 class="sez">Programmi del giorno</h2><section class="pannello pieno"><p class="tenue">' + (np ? np + (np === 1 ? ' programma pubblico.' : ' programmi pubblici.') : 'Nessun programma pubblico: tutti vedono quello del coordinatore.') + '</p>' +
+    '<p class="tenue">Li vedono tutti solo quando li rendi pubblici; gli altri partecipanti guardano soltanto.</p></section>';
   const fo = fotoAttiva();
   h += '<h2 class="sez">Fotografia</h2><section class="pannello pieno"><label class="interruttore"><input type="checkbox" data-az="admFoto"' + (fo ? ' checked' : '') + '><span>Fotografia per tutti</span></label><p class="tenue">' + (fo ? 'Attiva: tutti vedono la scheda Foto con i consigli generici (luce, situazioni, scatti nelle tappe, regole nei luoghi). Impostazioni X100VI, ricette e note restano solo tue.' : 'Spenta: la scheda Foto la vedi solo tu.') + '</p></section>';
   return { titolo: 'Amministrazione', html: h, indietro: '#impostazioni' };
@@ -908,7 +906,6 @@ async function azioneAdmin(az, el) {
   if (!az.startsWith('adm')) return false;
   if (!superadmin()) return true;
   if (az === 'admFoto') { grScrivi({ 'meta/foto': !fotoAttiva() }, true); toast(fotoAttiva() ? 'Fotografia visibile a tutti.' : 'Fotografia di nuovo solo per te.'); disegna(); return true; }
-  if (az === 'admCiSto') { grScrivi({ 'meta/cisto': !ciStoAttivo() }, true); toast(ciStoAttivo() ? '"Ci sto" attivo per tutti.' : '"Ci sto" spento per tutti.'); disegna(); return true; }
   if (az === 'admAzzeraAgenda') { chiediConferma('Riportare tutti i giorni al programma proposto dall\'app?', 'Le modifiche di tutti si perdono.', 'Riporta tutti i giorni', () => { azzeraAgenda(); toast('Tutti i giorni sono tornati al programma proposto.'); disegna(); }); return true; }
   const g = gruppo(), uid = el.dataset.uid;
   const conferma = (testo) => { if (el.dataset.conferma) return true; el.dataset.conferma = '1'; el.textContent = testo; return false; };
@@ -1200,7 +1197,7 @@ async function grSincronizza() {
     const tok = await tokenLettura();
     // Una spunta su una voce del gruppo cancellata nel frattempo verrebbe rifiutata e bloccherebbe tutte le altre scritture.
     Object.keys(coda).forEach((k) => { const m = /^cose\/([^/]+)\/fatti\//.exec(k); if (m && !/^b-/.test(m[1]) && !((GR.cose || {})[m[1]]) && !coda['cose/' + m[1]]) delete coda[k]; });
-    const invio = ACC ? Object.assign({}, coda) : {}; // l'ospite non scrive nel gruppo
+    const invio = ACC && superadmin() ? Object.assign({}, coda) : {}; // 10/12: nel gruppo scrive solo l'admin
     if (Object.keys(invio).length) {
       const r = await fetch(grUrl(tok), { method: 'PATCH', body: JSON.stringify(compatta(invio)) });
       if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Non è stato possibile salvare la modifica: forse riguarda qualcosa di un altro. Se si ripete, avvisa l\'app admin.' : 'Il database ha risposto con un errore (' + r.status + ').');
@@ -1213,7 +1210,7 @@ async function grSincronizza() {
     statoGr = { fase: 'ok', errore: '', ultima: Date.now() }; LS.set('rj.grUltima', statoGr.ultima);
     const me = ACC && (GR.persone || {})[ACC.uid];
     if (/\//.test(io().n || '')) { const x = io(); x.n = nomeValido(me && me.n); LS.set('rj.io', x); } // nome sbagliato (es. utente/repo, dall'autocompletamento del browser)
-    if (me && Date.now() - (me.v || 0) > 3600000) { coda['persone/' + ACC.uid + '/v'] = Date.now(); LS.set('rj.grCoda', coda); GRV = null; }
+    if (me && superadmin() && Date.now() - (me.v || 0) > 3600000) { coda['persone/' + ACC.uid + '/v'] = Date.now(); LS.set('rj.grCoda', coda); GRV = null; }
   } catch (e) {
     statoGr.fase = 'errore';
     statoGr.errore = /fetch|Network|Load failed/i.test(e.message) ? 'Rete non raggiungibile: riprovo da solo.' : e.message;
@@ -1365,7 +1362,7 @@ function htmlGoogleInfo(p) {
   return '<span class="voto" data-gi="' + esc(p.pid) + '">' + testoGoogle(gp('i:' + p.pid)) + '</span>';
 }
 function testoGoogle(x) { return x ? testoVoto(x) + (x.s ? (x.r ? '<br>' : '') + '<span class="riassunto">' + esc(x.s) + '</span>' : '') : ''; }
-function autoreDi(p) { return p.base || (p.autore && /\//.test(p.autore.n || '')) ? '' : '<p class="tenue nota">Aggiunto da ' + esc(p.autore && p.autore.id === io().id ? 'te' : (p.autore && p.autore.n) || 'qualcuno') + '</p>'; }
+function autoreDi(p) { return true ? '' : '<p class="tenue nota">Aggiunto da ' + esc(p.autore && p.autore.id === io().id ? 'te' : (p.autore && p.autore.n) || 'qualcuno') + '</p>'; }
 function htmlComandi(p) {
   if (!puoCambiare(p)) return '';
   return '<p class="comandi"><button class="link-btn" data-az="modPosto" data-tappa="' + esc(p.tappa) + '" data-id="' + esc(p.id) + '">Modifica</button> <button class="link-btn pericolo-t" data-az="delPosto" data-tappa="' + esc(p.tappa) + '" data-id="' + esc(p.id) + '">Elimina</button></p>';
@@ -1388,7 +1385,7 @@ function htmlLuoghi(t) {
     h += '<li id="p-' + esc(x.id) + '">' + (pr.length
       ? '<a class="in-prog on" href="#itinerari/' + esc(pr[0].data) + '" data-evid="' + esc(pr[0].id) + '" title="' + esc('Nel programma del ' + pr.map((q) => fmtBreve.format(dataDa(q.data))).join(', ')) + '">' + ICO_CAL + '<span>' + esc(pr.map((q) => q.data.slice(8, 10) + '/' + q.data.slice(5, 7)).join(' ')) + '</span></a>'
       : '<span class="in-prog" title="Non è in nessun programma del giorno">' + ICO_CAL + '<span>no</span></span>');
-    const et = [x.dur ? 'circa ' + fmtMin(x.dur) : '', x.quando === 'tramonto' ? 'al tramonto' : x.quando === 'alba' ? 'all\'alba' : x.quando === 'sera' ? 'di sera' : '', x.base ? '' : 'Aggiunto dal gruppo'].filter(Boolean);
+    const et = [x.dur ? 'circa ' + fmtMin(x.dur) : '', x.quando === 'tramonto' ? 'al tramonto' : x.quando === 'alba' ? 'all\'alba' : x.quando === 'sera' ? 'di sera' : ''].filter(Boolean);
     const testa = '<h3>' + esc(x.n) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + (et.length ? '<span class="etichette">' + et.map((e, i) => '<span class="et' + (i === 0 && x.dur ? ' tempo' : '') + '">' + esc(e) + '</span>').join('') + '</span>' : '');
     h += '<details class="dett"' + (x.pid && !coordPosto(x) ? ' data-posto="' + esc(x.pid) + '"' : '') + '><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + corpoLuogo(t, x) + autoreDi(x) + htmlComandi(x) + '</details></li>';
   });
@@ -1548,6 +1545,7 @@ function htmlDoveDormire(t) {
 let AGG = null; // { tappa, tipo, fase: 'cerca' | 'scheda', pid, n, nota, id (modifica), info, cerco }
 function htmlAggiungi(t, tipo) {
   const etich = { v: 'Aggiungi un luogo da visitare', m: 'Aggiungi un posto per mangiare', d: 'Aggiungi un posto per dormire' }[tipo];
+  if (!superadmin()) return ''; // 10/12: aggiunge posti solo l'admin
   if (!AGG || AGG.tappa !== t.id || AGG.tipo0 !== tipo) return PLACES_KEY ? '<div class="azioni"><button class="chip" data-az="apriAgg" data-tappa="' + esc(t.id) + '" data-tipo="' + tipo + '">' + ICO.piu + etich + '</button></div>' : '';
   const a = AGG;
   let h = '<div class="pannello-agg" id="agg">';
@@ -1972,7 +1970,7 @@ async function privSincronizza() {
   if (rotta.nome === 'itinerari' && !AG.drag && !AG.press) disegnaSePossibile();
 }
 function progMiei(data) { return Object.entries(((priv().programmi || {})[data]) || {}).filter(([, x]) => x && x.b).map(([id, x]) => Object.assign({}, x, { id, k: 'm:' + id })); }
-function progPubblici(data) { return Object.entries(((gruppo().programmi || {})[data]) || {}).filter(([, x]) => x && x.b).map(([id, x]) => Object.assign({}, x, { id, k: 'p:' + id })).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+function progPubblici(data) { return Object.entries(((gruppo().programmi || {})[data]) || {}).filter(([, x]) => x && x.b && x.autore && PROPRIETARI.indexOf(x.autore.id) >= 0).map(([id, x]) => Object.assign({}, x, { id, k: 'p:' + id })).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
 function vistaDi(g) {
   const v = VISTE[g.data] || 'coord';
   if (v.startsWith('m:') && !progMiei(g.data).some((x) => x.k === v)) return 'coord';
@@ -1982,8 +1980,8 @@ function vistaDi(g) {
 function vediProg(data, v) { if (VISTE[data] !== v) AG.edit = false; VISTE[data] = v; LS.set('rj.viste', VISTE); AG.locale = null; AG.sel = null; AG.storia = AG.storia.filter((x) => x.data !== data); }
 function progDi(g, v) { v = v || vistaDi(g); return v === 'coord' ? null : (v.startsWith('m:') ? progMiei(g.data) : progPubblici(g.data)).find((x) => x.k === v) || null; }
 // Nei testi della pagina d'invito: "Ci sto" solo se si sa già che è acceso (prima della sincronizzazione del gruppo non si sa).
-function ciStoNoto() { const m = gruppo().meta; return !!m && m.cisto !== false; }
-function ciStoAttivo() { return ((gruppo().meta || {}).cisto) !== false; } // interruttore in Amministrazione (acceso se non impostato)
+function ciStoNoto() { return false; } // 10/12: "Ci sto" tolto del tutto
+function ciStoAttivo() { return false; } // 10/12: "Ci sto" tolto del tutto (i dati restano nel database)
 function ciSto(data) { return (gruppo().cisto || {})[data] || {}; }
 function chiCiSta(data, v) { return Object.entries(ciSto(data)).filter(([, x]) => x === v).map(([u]) => u); }
 function agDati(g) {
@@ -2127,8 +2125,8 @@ async function agAscolta(data) {
     es.onerror = () => {};
     AG_ES.push(es);
   };
-  apri('programmi'); apri('cisto'); apri('presenza');
-  if (!ACC) return; // l'ospite guarda senza farsi vedere
+  apri('programmi');
+  return; // 10/12: niente più "Ci sto" né presenza
   const ci = () => { const me = io(); grScrivi({ ['presenza/' + data + '/' + me.id]: { n: me.n || '', ts: Date.now() } }); };
   ci(); AG_PRES = setInterval(ci, 60000);
 }
@@ -2179,12 +2177,10 @@ function htmlSchedeProg(g) {
   const pr = progDi(g), mio = pr && pr.autore && pr.autore.id === me, privato = v.startsWith('m:');
   h += '<div class="prog-comandi">';
   const btnInfo = '<button class="chip info-prog" data-az="agInfo" aria-label="Come si usano e si modificano i programmi">' + ICO.info + '</button>';
+  if (!superadmin()) return h + btnInfo + '</div>'; // gli ospiti guardano soltanto
   const btnMod = mio ? '<button class="chip' + (AG.edit ? ' on' : '') + '" data-az="agModifica" aria-pressed="' + !!AG.edit + '">' + (AG.edit ? 'Fine modifiche' : 'Modifica') + '</button>' : '<button class="chip" data-az="agModifica">Modifica una copia del programma</button>';
   if (privato) h += '<p class="tenue">Lo vedi solo tu.</p>' + btnMod + '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPubblica">Rendi pubblico</button><button class="chip" data-az="agElimina">Elimina</button>';
   else {
-    const chi = chiCiSta(g.data, v), io_ = (ciSto(g.data) || {})[me] === v;
-    if (ciStoAttivo()) h += '<p class="tenue">' + (chi.length ? 'Ci sta' + (chi.length > 1 ? 'nno' : '') + ': ' + esc(chi.map(nomeDi).join(', ')) + '.' : 'Ancora nessuno ha detto "Ci sto".') + '</p>';
-    if (ciStoAttivo()) h += '<button class="chip' + (io_ ? ' on' : '') + '" data-az="agCiSto" aria-pressed="' + io_ + '">' + (io_ ? 'Ci sto ✓' : 'Ci sto') + '</button>';
     h += btnMod;
     if (mio) h += '<button class="chip" data-az="agRinomina">Rinomina</button><button class="chip" data-az="agPrivato">Rendi privato</button><button class="chip" data-az="agElimina">Elimina</button>';
   }
@@ -2232,7 +2228,7 @@ document.addEventListener('click', (e) => {
   const x = (AG.calc ? AG.calc.out : []).find((o) => o.k === it.id) || { t: 0 }, t = tappa(it.tappa);
   // Popup del posto, con in testa l'orario nel programma e la nota del coordinatore.
   if (it.rif && postoSosta(it.rif)) { const r = normSosta(it.rif); apriPopup(r.tappa + '|' + r.id, '<p class="pop-prog">Nel programma: ' + (it.t === 'notte' ? esc(it.n) : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + (it.nota ? '. ' + esc(it.nota) : '') + '</p>'); return; }
-  agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + ((it.t === 'pasto' || it.t === 'pausa') ? '<p class="tenue">Il luogo non è indicato: puoi sceglierlo tu' + (progMio(g) ? '' : ' in una tua copia (l\'originale non cambia)') + '.</p>' : '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p>') + '<div class="fila" style="margin-top:12px">' + ((it.t === 'pasto' || it.t === 'pausa') ? '<button class="btn" data-az="agLuogo" data-id="' + esc(it.id) + '">' + ICO.piu + 'Aggiungi il luogo</button>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
+  agFoglio('<h3>' + esc(it.n) + '</h3><p>' + (t ? esc(t.nome) + ' · ' : '') + (it.t === 'notte' ? '' : hhmm(arrot(x.t)) + (it.dur ? '–' + hhmm(arrot(x.t + it.dur)) : '')) + '</p>' + (it.nota ? '<p class="tenue">' + esc(it.nota) + '</p>' : '') + (!superadmin() ? ((it.t === 'pasto' || it.t === 'pausa') ? '<p class="tenue">Il luogo non è indicato.</p>' : '') : (it.t === 'pasto' || it.t === 'pausa') ? '<p class="tenue">Il luogo non è indicato: puoi sceglierlo tu' + (progMio(g) ? '' : ' in una tua copia (l\'originale non cambia)') + '.</p>' : '<p class="tenue">Per cambiarlo tocca "Modifica" sopra il programma.</p>') + '<div class="fila" style="margin-top:12px">' + (superadmin() && (it.t === 'pasto' || it.t === 'pausa') ? '<button class="btn" data-az="agLuogo" data-id="' + esc(it.id) + '">' + ICO.piu + 'Aggiungi il luogo</button>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>');
 });
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-evid]'); if (a) AG_EVID = a.dataset.evid; });
 function disegnaAgenda() {
@@ -2643,10 +2639,10 @@ function azioneAgenda(az, el) {
   if (az === 'agInfo') { // istruzioni dei programmi, nel foglio dal basso
     agFoglio('<h3>Come funzionano i programmi</h3><ul class="info-lista">' +
       '<li><b>Guardare:</b> tocca un blocco per vederne le informazioni; tocca un tratto in pulmino per la mappa e i tempi di Google. Scorri a destra o a sinistra per cambiare giorno.</li>' +
-      '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia del programma" ne crea una tua, che vedi solo tu finché non la rendi pubblica. Serve nome e PIN.</li>' +
+      (!superadmin() ? '<li><b>Programmi:</b> quello del coordinatore e, se ci sono, le versioni preparate dall\'organizzatore. Si guardano soltanto.</li>' : '<li><b>Il programma del coordinatore</b> non si cambia: "Modifica una copia del programma" ne crea una tua, che vedi solo tu finché non la rendi pubblica.</li>' +
       '<li><b>I tuoi programmi:</b> "Modifica" per cambiarli, "Fine modifiche" per tornare in sola lettura; puoi rinominarli, renderli pubblici o privati, eliminarli.</li>' +
       '<li><b>In modifica:</b> tieni premuto un blocco e trascinalo a un altro orario (scatti di 15 minuti); tira la barretta in basso per la durata; toccalo per le altre scelte (durata, orario fisso, dove, togli).</li>' +
-      '<li><b>Aggiungere:</b> con + accanto a una città aggiungi visite, posti per mangiare e pause, anche da Google Maps; tocca uno spazio libero per aggiungere proprio lì. Tira giù la maniglia in fondo a una città per darle più tempo.</li>' +
+      '<li><b>Aggiungere:</b> con + accanto a una città aggiungi visite, posti per mangiare e pause, anche da Google Maps; tocca uno spazio libero per aggiungere proprio lì. Tira giù la maniglia in fondo a una città per darle più tempo.</li>') +
       (ciStoAttivo() ? '<li><b>Ci sto:</b> sui programmi pubblici e su quello del coordinatore dici a quale partecipi, uno al giorno.</li>' : '') +
       '<li><b>Luci per le foto:</b> la colonna a destra mostra alba, ora d\'oro e ora blu; tocca una fascia per gli orari.</li>' +
       '<li><b>Avvisi:</b> in rosso sopra l\'agenda gli orari che non tornano (luoghi chiusi, buio, troppe ore di pulmino).</li>' +
@@ -2957,7 +2953,7 @@ async function montaMappa(cand) {
 
 function htmlImpostazioniGruppo() {
   let h = '<h2 class="sez">Gruppo di viaggio</h2><section class="pannello pieno">';
-  h += '<p>I programmi di ogni giorno si scelgono insieme: un voto a testa per giorno, e ognuno può proporne di nuovi.</p>';
+  h += '<p>Programmi, posti e alberghi del gruppo arrivano dall\'organizzatore; qui si guardano.</p>';
   if (!FIREBASE_DB) return h + '<p class="tenue" style="margin-top:14px">Il voto con i compagni non è ancora attivo.</p></section>';
   if (ACC) {
     h += '<label>Il tuo nome, come lo vedono gli altri<input id="fNome" maxlength="40" value="' + esc(io().n) + '" autocomplete="nickname"></label><div class="azioni"><button class="btn chiaro piccolo" data-az="salvaNome">Salva il nome</button></div>';
@@ -2972,16 +2968,17 @@ function htmlImpostazioniGruppo() {
     if (proprietario() && !superadmin()) h += '<p class="tenue" style="margin-top:10px">Identificativo di questo account: <span class="codice">' + esc(ACC.uid) + '</span></p>';
     return h + '</section>';
   }
-  if (codiceGruppo()) h += '<div style="margin-top:12px">' + htmlEntraConNome(codiceGruppo(), 'Entra con il tuo nome e il tuo PIN.', '') + '</div>';
-  else h += '<p class="tenue" style="margin-top:12px">Per votare coi compagni apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>' + htmlIncollaInvito();
+  if (codiceGruppo()) {
+    h += '<p style="margin-top:10px">Sei nel gruppo. ' + (statoGr.fase === 'errore' ? '<span class="err">' + esc(statoGr.errore) + '</span>' : statoGr.ultima ? 'Aggiornato il ' + esc(fmtOra.format(new Date(statoGr.ultima))) + '.' : '') + '</p><div class="azioni"><button class="btn chiaro piccolo" data-az="grAggiorna">Aggiorna</button></div>';
+  } else h += '<p class="tenue" style="margin-top:12px">Per entrare nel gruppo apri il link d\'invito che trovi nel gruppo WhatsApp del viaggio.</p>' + htmlIncollaInvito();
   h += '<details class="piega" style="margin-top:14px"><summary>Sei l\'app admin?</summary>' + htmlAccesso('Accedi col tuo numero di cellulare per gestire il gruppo.') + '</details>';
   return h + '</section>';
 }
 function vistaGruppo(codice) {
   let h;
   if (!/^[a-z2-9]{16,40}$/.test(codice || '')) h = '<div class="pannello vuoto"><h3>Link non valido</h3><p class="tenue">Chiedi un link d\'invito all\'app admin.</p></div>';
-  else if (codice === codiceGruppo() && ACC) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
-  else h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p class="tenue">Questo link serve solo a chi è già iscritto. Per iscriverti chiedi un link d\'invito all\'app admin.</p>' + htmlEntraConNome(codice, 'Entra con il tuo nome e il tuo PIN.', '') + '</div>';
+  else if (codice === codiceGruppo()) h = '<div class="pannello vuoto"><h3>Sei già nel gruppo</h3><p><a class="chip" href="#viaggio">Vai al viaggio</a></p></div>';
+  else h = '<div class="pannello pieno"><h3>Gruppo di viaggio Tutto Rajasthan</h3><p class="tenue">Per entrare serve il link d\'invito: lo trovi nel gruppo WhatsApp del viaggio o lo chiedi all\'organizzatore.</p>' + htmlIncollaInvito() + '</div>';
   return { titolo: 'Gruppo di viaggio', html: h, indietro: '#viaggio' };
 }
 async function entraNelGruppo(codice, nome) {
