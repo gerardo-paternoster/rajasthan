@@ -867,9 +867,9 @@ input.pin { display: block; margin-top: 6px; font-size: 22px; letter-spacing: .3
 /* Cambio giorno con lo swipe: la pagina entra dal lato giusto */
 @keyframes entra-sx { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
 @keyframes entra-dx { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }
-#vista.swipe-sx { animation: entra-sx .22s ease-out; }
-#vista.swipe-dx { animation: entra-dx .22s ease-out; }
-@media (prefers-reduced-motion: reduce) { #vista.swipe-sx, #vista.swipe-dx { animation: none; } }
+#vista.swipe-sx, .pan-tappa.swipe-sx { animation: entra-sx .22s ease-out; }
+#vista.swipe-dx, .pan-tappa.swipe-dx { animation: entra-dx .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { #vista.swipe-sx, #vista.swipe-dx, .pan-tappa.swipe-sx, .pan-tappa.swipe-dx { animation: none; } }
 /* Nel popup aperto da un blocco: orario nel programma e nota del coordinatore */
 .pop-prog { margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid var(--citta, currentColor); background: color-mix(in srgb, var(--citta, #888) 10%, transparent); border-radius: 6px; }
 /* Barra del giorno con le frecce: resta in alto sotto l'intestazione mentre si scorre il programma */
@@ -975,3 +975,9 @@ body.fuori .tab, body.fuori .top .ing, body.fuori .top a[href="#impostazioni"], 
 .legenda-luoghi .pallino { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--linea); display: inline-block; }
 .legenda-luoghi .pallino.altri { background: #8a8f9c; margin-left: 10px; }
 h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 14px 2px 8px; }
+
+/* Schede della tappa su più righe (10/12), niente scorrimento orizzontale */
+.schede-tappa { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+.schede-tappa { gap: 2px; column-gap: 2px; padding-top: 6px; padding-bottom: 6px; }
+.schede-tappa button { min-height: 34px; padding: 4px 9px; font-size: 14.5px; gap: 5px; }
+.schede-tappa button span { font-size: 11.5px; min-width: 18px; padding: 1px 5px; }

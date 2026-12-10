@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.13';
+const VERSIONE = '2026-12-10.14';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'scadenze', 'bagagli', 'documenti', 'foto', 'simulatore'];
 const LISTE = {
@@ -2232,6 +2232,7 @@ document.addEventListener('input', (e) => { const i = e.target; if (i.classList 
 let SWIPE = null;
 document.addEventListener('touchstart', (e) => {
   SWIPE = null;
+  if (rotta.nome === 'tappa' && e.touches.length === 1 && e.target.closest && !e.target.closest('.mappa-luoghi, #agFoglio, #agVelo, input, textarea, .pop-foto, .nastro')) { const t = e.touches[0]; SWIPE = { x: t.clientX, y: t.clientY, ts: Date.now(), tappa: true }; return; }
   if (rotta.nome !== 'itinerari' || e.touches.length !== 1 || !e.target.closest) return;
   if (e.target.closest('.striscia, .prog-tabs, .volo-scelta, #agFoglio, #agVelo, input, textarea, .mappa-g, .tr-mappa')) return;
   if (AG.edit && e.target.closest('#agenda .ag-bl, #agenda [data-tirac]')) return;
@@ -2239,6 +2240,17 @@ document.addEventListener('touchstart', (e) => {
 }, { passive: true });
 document.addEventListener('touchend', (e) => {
   const s0 = SWIPE; SWIPE = null;
+  if (s0 && s0.tappa) { // tappe: scorrere a destra o a sinistra cambia scheda
+    if (rotta.nome !== 'tappa') return;
+    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (Date.now() - s0.ts > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const bb = [...document.querySelectorAll('.schede-tappa button')], i = bb.findIndex((b) => b.classList.contains('on')), b = bb[i + (dx < 0 ? 1 : -1)];
+    if (!b) return;
+    attivaSchedaTappa(b.dataset.v);
+    const p = document.querySelector('.pan-tappa:not([hidden])'); if (p) { p.classList.remove('swipe-sx', 'swipe-dx'); void p.offsetWidth; p.classList.add(dx < 0 ? 'swipe-sx' : 'swipe-dx'); }
+    const f = $('.fascia'); if (f) { const y = f.offsetTop + f.offsetHeight - 60; if (window.scrollY > y) window.scrollTo(0, y); }
+    return;
+  }
   if (!s0 || AG.drag || AG.press || rotta.nome !== 'itinerari') return;
   const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
   if (Date.now() - s0.ts > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
