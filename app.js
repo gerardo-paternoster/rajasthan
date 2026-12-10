@@ -6,7 +6,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-10.34';
+const VERSIONE = '2026-12-10.35';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -669,8 +669,10 @@ function vistaInvito(t) {
     // 10/12: con il link scaduto solo il messaggio; altrimenti "Sei dentro" col pulsante subito sotto, poi l'installazione (senza numeri: non sono passi).
     if (!(dentro || ok)) h += '<div class="pannello pieno" style="margin-top:18px"><h3>Link scaduto</h3><p class="err">Questo link d\'invito non è più attivo: chiedine uno nuovo all\'app admin.</p></div>';
     else {
-      h += '<div class="pannello pieno" style="margin-top:18px"><h3>Sei dentro</h3><p>Vedi il viaggio, le tappe e i programmi. Non serve registrarsi.</p><div class="azioni" style="margin-top:12px"><a class="btn" href="#viaggio">Vai al viaggio</a></div></div>';
+      // 10/12: prima l'installazione; "Vai al viaggio" in fondo e, se l'app non è installata, come scelta secondaria.
+      h += '<div class="pannello pieno" style="margin-top:18px"><h3>Sei dentro</h3><p>Vedi il viaggio, le tappe e i programmi. Non serve registrarsi.' + (inst ? '' : ' Adesso installa l\'app: così la apri dall\'icona e funziona anche senza rete.') + '</p></div>';
       if (!inst) h += '<h2 class="sez">Installa l\'app</h2><p class="tenue" style="margin:-4px 2px 10px">Le istruzioni restano anche in Impostazioni.</p>' + htmlIstruzioniInstalla();
+      h += '<div class="azioni larghe" style="margin-top:18px"><a class="btn' + (inst ? '' : ' chiaro') + '" href="#viaggio">' + (inst ? 'Vai al viaggio' : 'La installo dopo: vai al viaggio') + '</a></div>';
     }
   }
   return { titolo: 'Invito', html: h, indietro: '#viaggio' };
