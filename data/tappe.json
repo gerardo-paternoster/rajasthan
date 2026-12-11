@@ -3,7 +3,7 @@
  "partenza": "2026-12-20",
  "rientro": "2027-01-05",
  "calendarioStimato": false,
- "avviso": "Calendario e programmi dal programma dettagliato del coordinatore del 5 dicembre: il foglio notizie definitivo può cambiare qualcosa. Gli orari di apertura sono stati controllati a dicembre 2026, ma possono cambiare. Regole e locali vengono da guide di viaggio e da Google Maps: i locali sono indicazioni, non provati sul posto. Le posizioni sulle mappe sono indicative. Il clima è la media del periodo, non una previsione.",
+ "avviso": "Calendario e programmi dal programma dettagliato del coordinatore del 5 dicembre e dal suo piano voli del 10 dicembre. Gli orari di apertura sono stati controllati a dicembre 2026, ma possono cambiare. Regole e locali vengono da guide di viaggio e da Google Maps: i locali sono indicazioni, non provati sul posto. Le posizioni sulle mappe sono indicative. Il clima è la media del periodo, non una previsione.",
  "giorni": [
   {
    "data": "2026-12-20",
@@ -12,7 +12,7 @@
    "voli": [
     {
      "da": "Da Milano via Francoforte",
-     "nota": "In aeroporto alle 04:00",
+     "nota": "Appuntamento alle 03:55 a Malpensa, Terminal 1: area gruppi al piano partenze, banco \"Viaggi nel Mondo\"",
      "tratte": [
       [
        "Malpensa",
