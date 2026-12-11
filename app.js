@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.13';
+const VERSIONE = '2026-12-11.14';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2768,12 +2768,6 @@ function htmlScelteAperte() {
   if (!sc.length) return '';
   return '<div class="pannello"><ul class="schede-foto">' + sc.map((x) => '<li><a href="#scelta/' + esc(x.id) + '"><h3>' + esc(x.titolo) + '</h3><p>' + esc(dataScelta(x)) + '</p>' + ICO.freccia + '</a></li>').join('') + '</ul></div>';
 }
-function testoScelta(x) {
-  const r = [dataScelta(x) + ':', x.titolo, ''];
-  x.opzioni.forEach((o) => r.push('• ' + o.t + (o.pro && o.pro[0] ? ': ' + o.pro[0] : '')));
-  r.push('', 'Pro e contro nell\'app:');
-  return r.join('\n');
-}
 function vistaScelta(arg) {
   const x = scelte().find((q) => q.id === arg);
   if (!x) return { titolo: 'Scelte', html: htmlScelteAperte() || '<div class="pannello vuoto"><h3>Nessuna scelta in programma</h3></div>', indietro: '#itinerari' };
@@ -2788,13 +2782,7 @@ function vistaScelta(arg) {
     if (cmd) h += '<p class="comandi">' + cmd + '</p>';
     h += '</section>';
   });
-  h += '<div class="pannello pieno"><h3>Scegliete nel gruppo</h3><p class="tenue">Condividi il riassunto nel gruppo WhatsApp, poi crea lì un sondaggio con le opzioni: ' + x.opzioni.map((o) => esc(o.t)).join(', ') + '.</p><div class="azioni"><button class="btn" data-az="condScelta" data-id="' + esc(x.id) + '">Condividi</button></div><p class="tenue" id="msgScelta" aria-live="polite"></p></div>';
   return { titolo: 'Scelta', html: h, indietro: '#itinerari/' + x.data };
-}
-async function condividiScelta(x) {
-  const testo = testoScelta(x), link = location.href.split('#')[0] + '#scelta/' + x.id, msg = $('#msgScelta');
-  try { if (navigator.share) { await navigator.share({ title: x.titolo, text: testo, url: link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Testo copiato: incollalo nel gruppo WhatsApp e aggiungi il sondaggio.'; } catch (e) { if (msg) msg.textContent = testo + ' ' + link; }
 }
 
 function tappeUsate() { return CONT.tappe.filter((t) => CONT.giorni.some((g) => (g.tappe || []).indexOf(t.id) >= 0)); }
@@ -3327,7 +3315,6 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
   if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
-  if (az === 'condScelta') { const x = scelte().find((q) => q.id === id); if (x) condividiScelta(x); return; }
   if (az === 'vistaLuoghi') {
     VISTA_LUOGHI = el.dataset.v; const m = VISTA_LUOGHI === 'mappa';
     document.querySelectorAll('[data-az=vistaLuoghi]').forEach((b) => { const on = b.dataset.v === VISTA_LUOGHI; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
