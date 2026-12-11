@@ -438,7 +438,7 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .riga-check input { width: 22px; height: 22px; accent-color: var(--citta); }
 .comandi { margin-top: 6px; display: flex; gap: 16px; }
 .pericolo-t { color: var(--robbia); }
-.riassunto { font-size: 14.5px; color: var(--inchiostro); }
+.riassunto { font-size: 14.5px; color: var(--inchiostro); font-weight: 400; white-space: normal; overflow-wrap: anywhere; }
 .da-wiki { font-size: 15px; margin-top: 6px; }
 
 .ricerca-mappa { margin-top: 8px; }
