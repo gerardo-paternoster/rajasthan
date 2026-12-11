@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.6';
+const VERSIONE = '2026-12-11.7';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2732,7 +2732,9 @@ function vistaGiorni() {
   const oggi = oggiIso();
   const h = htmlSwitchProg('lista') + CONT.giorni.map((g, i) => {
     const t = tappaDelGiorno(g) || tappa('delhi'), r = g.tappe.length ? riassuntoGiornata(g) : '';
-    return '<a class="giorno-carta' + (g.data === oggi ? ' oggi' : g.data < oggi ? ' passato' : '') + '" id="gc-' + esc(g.data) + '" href="#itinerari/' + esc(g.data) + '"' + (t ? stileCitta(t) : '') + '><span class="q">Giorno ' + (i + 1) + ' · ' + esc(fmtLungo.format(dataDa(g.data))) + (g.data === oggi ? ' · oggi' : '') + '</span><h3>' + esc(g.titolo) + '</h3><p>' + esc(g.voli ? 'Voli e appuntamento in aeroporto' : r) + '</p></a>';
+    // 11/12: data a sinistra nel riquadro col calendario, come "in programma" nei Luoghi.
+    const gm = g.data.slice(8).replace(/^0/, '') + '/' + g.data.slice(5, 7).replace(/^0/, ''), gs = new Date(g.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' });
+    return '<a class="giorno-carta' + (g.data === oggi ? ' oggi' : g.data < oggi ? ' passato' : '') + '" id="gc-' + esc(g.data) + '" href="#itinerari/' + esc(g.data) + '"' + (t ? stileCitta(t) : '') + '><span class="in-prog on">' + ICO_CAL + '<span>' + gm + '</span></span><span class="gc-testo"><span class="q">Giorno ' + (i + 1) + ' · ' + esc(gs) + (g.data === oggi ? ' · oggi' : '') + '</span><h3>' + esc(g.titolo) + '</h3><p>' + esc(g.voli ? 'Voli e appuntamento in aeroporto' : r) + '</p></span></a>';
   }).join('');
   return { titolo: 'Programmi', html: h, dopo(sfondo) { if (sfondo) return; const el = document.getElementById('gc-' + oggi); if (el) el.scrollIntoView({ block: 'center' }); } };
 }
