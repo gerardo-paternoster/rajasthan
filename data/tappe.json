@@ -5709,7 +5709,15 @@
      "piatti": [],
      "nota": "È un hotel: chiedere prima, magari tramite il coordinatore."
     }
-   ]
+   ],
+   "foto": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Ghanerao%27s_Natural_Habitat.jpg/1280px-Ghanerao%27s_Natural_Habitat.jpg",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Ghanerao%27s_Natural_Habitat.jpg/500px-Ghanerao%27s_Natural_Habitat.jpg",
+    "autore": "Sharvarism",
+    "licenza": "CC BY-SA 4.0",
+    "soggetto": "Riserva naturale di Ghanerao",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Ghanerao%27s_Natural_Habitat.jpg"
+   }
   },
   {
    "id": "ranakpur",
