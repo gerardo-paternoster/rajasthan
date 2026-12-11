@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.4';
+const VERSIONE = '2026-12-11.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -1990,7 +1990,7 @@ document.addEventListener('touchend', (e) => {
   const i = CONT.giorni.findIndex((g) => g.data === AG.data), g = CONT.giorni[i + (dx < 0 ? 1 : -1)];
   if (!g) return;
   const v = $('#vista'); if (v) { v.classList.remove('swipe-sx', 'swipe-dx'); void v.offsetWidth; v.classList.add(dx < 0 ? 'swipe-sx' : 'swipe-dx'); }
-  location.hash = '#itinerari/' + g.data;
+  location.replace('#itinerari/' + g.data); // 11/12: cambiare giorno non aggiunge passi all'indietro
 }, { passive: true });
 let AG_EVID = null;
 // Sola lettura (predefinita): toccare un blocco ne mostra le informazioni; per cambiare il programma serve "Modifica".
@@ -2629,7 +2629,9 @@ function cambioRotta() {
   const nuovo = location.hash || '#viaggio';
   if (nuovo === HASH_QUI) return;
   const cima = PILA[PILA.length - 1];
+  const traGiorni = /^#itinerari\//.test(HASH_QUI) && /^#itinerari\//.test(nuovo); // 11/12: cambiare giorno nei Programmi non riempie la pila
   if (DA_TAB) PILA.length = 0;
+  else if (traGiorni) { /* l'indietro riporta da dove si era entrati nei Programmi */ }
   else if (cima && cima.h === nuovo) {
     RIPRISTINO = PILA.pop();
     const mt = /^#tappa\/([^/]+)/.exec(nuovo); if (mt && RIPRISTINO.s) salvaSchedaTappa(mt[1], RIPRISTINO.s); // la scheda da cui si era partiti (es. Mangiare)
@@ -3347,7 +3349,13 @@ $('#vista').addEventListener('click', async (e) => {
 
   else if (az === 'installa' && installa) { installa.prompt(); installa = null; }
 });
-$('#back').addEventListener('click', () => { if (PILA.length) history.back(); else location.hash = $('#back').dataset.dove || '#viaggio'; });
+// 11/12: dentro i Programmi, striscia e frecce dei giorni sostituiscono la pagina invece di aggiungerne una: l'indietro (anche quello del telefono) esce dai Programmi.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .giorno-nav a[href^="#itinerari/"]');
+  if (!a || !/^#itinerari\//.test(location.hash) || e.defaultPrevented) return;
+  e.preventDefault(); location.replace(a.getAttribute('href'));
+}, true);
+$('#back').addEventListener('click', () => { if (PILA.length) history.back(); else { DA_TAB = true; location.hash = $('#back').dataset.dove || '#viaggio'; } }); // senza pila: si sale di livello senza mettere la pagina lasciata nella pila (niente giro Giorni ↔ giorno)
 document.querySelector('.tab').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.getAttribute('href') !== location.hash) DA_TAB = true; });
 $('#stato').addEventListener('click', () => { location.hash = '#impostazioni'; });
 // L'avviso viene creato qui se la pagina sul dispositivo è ancora quella vecchia:
