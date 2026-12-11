@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.12';
+const VERSIONE = '2026-12-11.13';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2527,12 +2527,18 @@ function aggiungiIconeTesta() {
   // Interruttore a tre posizioni: automatico, chiaro, scuro (le pagine vecchie avevano un pulsante solo: si sostituisce).
   const vecchio = $('#btnTema'); if (vecchio) vecchio.remove();
   let sw = $('#switchTema');
-  if (!sw) { sw = document.createElement('div'); sw.id = 'switchTema'; sw.className = 'switch-tema'; top.insertBefore(sw, top.querySelector('a.ing[href="#consigli"]') || ing); }
+  if (!sw) { sw = document.createElement('div'); sw.id = 'switchTema'; sw.className = 'switch-tema'; top.insertBefore(sw, ing); }
   sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Tema');
   sw.innerHTML = ['chiaro', 'scuro'].map((k) => '<button role="radio" data-v="' + k + '" aria-label="Tema ' + NOME_TEMA[k] + '">' + ICO_TEMA[k] + '</button>').join('');
   sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; LS.set('rj.tema', b.dataset.v); applicaTema(); aggiornaIconaTema(); });
-  if (!top.querySelector('a[href="#consigli"]')) { const a = document.createElement('a'); a.className = 'ing'; a.href = '#consigli'; a.setAttribute('aria-label', 'Consigli e numeri utili'); a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>'; top.insertBefore(a, ing); }
+  const vecchia = top.querySelector('a.ing[href="#consigli"]'); if (vecchia) vecchia.remove(); // 11/12: Consigli è una scheda in basso
   aggiornaIconaTema();
+}
+function aggiungiSchedaConsigli() {
+  const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="consigli"]')) return;
+  const a = document.createElement('a'); a.href = '#consigli'; a.dataset.tab = 'consigli';
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>Consigli';
+  nav.appendChild(a);
 }
 function aggiungiSchedaItinerari() {
   const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="itinerari"]')) return;
@@ -2687,7 +2693,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { giorni: 'itinerari', detti: 'viaggio', scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { giorni: 'itinerari', detti: 'viaggio', scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni', generali: 'consigli' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -3392,7 +3398,7 @@ setInterval(() => { if (document.visibilityState === 'visible') grSincronizza();
   if (!memoriaOk) mostraAvvisoMemoria();
   leggiRotta();
   aggiungiIconeTesta();
-  aggiungiSchedaItinerari();
+  aggiungiSchedaItinerari(); aggiungiSchedaConsigli();
   await caricaContenuti();
   disegna();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker l'app funziona solo online */ });
