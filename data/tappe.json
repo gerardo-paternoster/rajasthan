@@ -3476,6 +3476,206 @@
    ]
   },
   {
+   "id": "pokhran",
+   "nome": "Pokhran",
+   "quando": "23 dicembre, lungo la strada",
+   "clima": {
+    "min": 9,
+    "max": 25,
+    "nota": "Come Jodhpur."
+   },
+   "vedere": [
+    {
+     "t": "Forte di Pokhran",
+     "d": "Il forte di arenaria rossa dei Champawat, nella città dei test nucleari.",
+     "x": [
+      [
+       "Cos'è",
+       "Fortezza del Cinquecento a circa 110 km da Jaisalmer, oggi in parte hotel e museo. Pokhran è nota in India per i test nucleari del 1974 e del 1998, fatti nel deserto vicino."
+      ],
+      [
+       "Quanto tempo",
+       "Mezz'ora o un'ora, come sosta sulla strada per Jodhpur."
+      ]
+     ],
+     "q": "Pokaran Fort, Pokhran",
+     "c": [
+      26.92,
+      71.92
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
+      "autore": "Archan Dave",
+      "licenza": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
+     },
+     "w": {
+      "it": "Pokaran",
+      "en": "Pokhran"
+     },
+     "dur": 45,
+     "fontiData": "2026-12-04",
+     "orari": [
+      "09:00",
+      "20:00"
+     ],
+     "verifica": "Google Maps indica fino alle 19.",
+     "fonti": [
+      [
+       "Incredible India",
+       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/pokhran"
+      ],
+      [
+       "Google Maps",
+       null
+      ]
+     ],
+     "discordi": true
+    }
+   ],
+   "mangiare": [],
+   "consigli": [],
+   "colore": "#2f6fca",
+   "sigla": "Pok",
+   "w": {
+    "it": "Pokaran",
+    "en": "Pokhran"
+   },
+   "da": [
+    "jodhpur"
+   ],
+   "lat": 26.92,
+   "lon": 71.92,
+   "foto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/1280px-Pokhran_Fort.JPG",
+    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
+    "autore": "Archan Dave",
+    "licenza": "CC BY-SA 3.0",
+    "soggetto": "Forte di Pokhran",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
+   },
+   "notte": false,
+   "locali": [
+    {
+     "id": "pokaran-foodies",
+     "n": "Pokaran Foodies",
+     "zona": "Sardar Bazar, sotto il forte",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "pranzo",
+      "spuntino"
+     ],
+     "tipo": "leggero",
+     "cosa": "Spuntini e piatti veloci.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Pokaran foodies, Sardar Bazar, Pokhran",
+     "pid": "ChIJwUWHno4tRzkRF0psd2K94Nc",
+     "piatti": [],
+     "nota": "Vegetariano: da verificare sul posto."
+    },
+    {
+     "id": "devrang",
+     "n": "Devrang Misthan Bhandar",
+     "zona": "Vicino al forte",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "spuntino",
+      "pranzo"
+     ],
+     "tipo": "leggero",
+     "cosa": "Bottega di dolci con ristorante.",
+     "prezzo": 2,
+     "veg": true,
+     "q": "Hotel Devrang Misthan Bhandar & Restaurant, Pokaran",
+     "pid": "ChIJ9ZyveJ0yRzkRKsr4O8pwYUY",
+     "piatti": []
+    },
+    {
+     "id": "fort-pokaran",
+     "n": "Ristorante del Fort Pokaran",
+     "zona": "Dentro il forte, oggi hotel storico",
+     "vicino": [
+      "Forte di Pokhran"
+     ],
+     "pasti": [
+      "pranzo"
+     ],
+     "tipo": "completo",
+     "cosa": "Pranzo in una sala del forte.",
+     "prezzo": 3,
+     "veg": false,
+     "q": "The Fort Pokaran - A Heritage Hotel, Pokhran",
+     "pid": "ChIJW55fH30tRzkRf1KVISjHl3Q",
+     "piatti": [],
+     "nota": "È un hotel: chiedere prima se servono il pranzo a chi non dorme lì."
+    }
+   ],
+   "artigianato": [
+    {
+     "t": "Ceramica di Pokhran",
+     "d": "Terracotta rosata con incisioni geometriche.",
+     "x": [
+      [
+       "Cos'è",
+       "Terracotta di colore rosato con incisioni geometriche, protetta da indicazione geografica. L'argilla del posto, dura e salata, si batte, si macina e si setaccia prima di lavorarla: da qui il colore chiaro."
+      ],
+      [
+       "Cosa prendere",
+       "La borraccia da viaggio è il pezzo tipico; poi vasi, lampade, salvadanai, piccoli animali."
+      ],
+      [
+       "Chi la fa",
+       "Qualche centinaio di famiglie di vasai; negli ultimi anni lo Stato ha dato torni elettrici per non far sparire il mestiere."
+      ],
+      [
+       "Dove",
+       "Il 23 dicembre il programma passa dal forte: la bottega è all'ingresso."
+      ],
+      [
+       "Viaggio",
+       "Fragile: scegli pezzi piccoli e avvolgili bene."
+      ]
+     ],
+     "dove": [
+      "pokaran-pottery"
+     ],
+     "top": true,
+     "perche": [
+      "Sul percorso"
+     ],
+     "f": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Pokaran_Pottery.jpg/500px-Pokaran_Pottery.jpg",
+      "autore": "Contact Base",
+      "licenza": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pokaran_Pottery.jpg"
+     },
+     "w": [
+      {
+       "n": "Pokhran",
+       "it": "Pokaran",
+       "en": "Pokhran"
+      }
+     ]
+    }
+   ],
+   "negozi": [
+    {
+     "id": "pokaran-pottery",
+     "n": "The Pokaran Pottery",
+     "zona": "Dentro il forte, davanti alla biglietteria",
+     "pid": "ChIJqUyLGLEtRzkRVzkBYXf0kag",
+     "cosa": "Bottega dei vasai di Pokhran: borracce, vasi, piccoli oggetti.",
+     "tipo": "laboratorio",
+     "prezzi": "da trattare"
+    }
+   ]
+  },
+  {
    "id": "bada-bagh",
    "nome": "Bada Bagh",
    "quando": "23 dicembre, arrivando a Jaisalmer",
@@ -4385,206 +4585,6 @@
      "pid": "ChIJ5b1cGSm8RzkRLqKWi8pBDDs",
      "cosa": "Tessuti ricamati e gioielli, prezzi più locali che nel forte.",
      "tipo": "mercato",
-     "prezzi": "da trattare"
-    }
-   ]
-  },
-  {
-   "id": "pokhran",
-   "nome": "Pokhran",
-   "quando": "23 dicembre, lungo la strada",
-   "clima": {
-    "min": 9,
-    "max": 25,
-    "nota": "Come Jodhpur."
-   },
-   "vedere": [
-    {
-     "t": "Forte di Pokhran",
-     "d": "Il forte di arenaria rossa dei Champawat, nella città dei test nucleari.",
-     "x": [
-      [
-       "Cos'è",
-       "Fortezza del Cinquecento a circa 110 km da Jaisalmer, oggi in parte hotel e museo. Pokhran è nota in India per i test nucleari del 1974 e del 1998, fatti nel deserto vicino."
-      ],
-      [
-       "Quanto tempo",
-       "Mezz'ora o un'ora, come sosta sulla strada per Jodhpur."
-      ]
-     ],
-     "q": "Pokaran Fort, Pokhran",
-     "c": [
-      26.92,
-      71.92
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
-      "autore": "Archan Dave",
-      "licenza": "CC BY-SA 3.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
-     },
-     "w": {
-      "it": "Pokaran",
-      "en": "Pokhran"
-     },
-     "dur": 45,
-     "fontiData": "2026-12-04",
-     "orari": [
-      "09:00",
-      "20:00"
-     ],
-     "verifica": "Google Maps indica fino alle 19.",
-     "fonti": [
-      [
-       "Incredible India",
-       "https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer/pokhran"
-      ],
-      [
-       "Google Maps",
-       null
-      ]
-     ],
-     "discordi": true
-    }
-   ],
-   "mangiare": [],
-   "consigli": [],
-   "colore": "#2f6fca",
-   "sigla": "Pok",
-   "w": {
-    "it": "Pokaran",
-    "en": "Pokhran"
-   },
-   "da": [
-    "jodhpur"
-   ],
-   "lat": 26.92,
-   "lon": 71.92,
-   "foto": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/1280px-Pokhran_Fort.JPG",
-    "url2": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pokhran_Fort.JPG/500px-Pokhran_Fort.JPG",
-    "autore": "Archan Dave",
-    "licenza": "CC BY-SA 3.0",
-    "soggetto": "Forte di Pokhran",
-    "pagina": "https://commons.wikimedia.org/wiki/File:Pokhran_Fort.JPG"
-   },
-   "notte": false,
-   "locali": [
-    {
-     "id": "pokaran-foodies",
-     "n": "Pokaran Foodies",
-     "zona": "Sardar Bazar, sotto il forte",
-     "vicino": [
-      "Forte di Pokhran"
-     ],
-     "pasti": [
-      "pranzo",
-      "spuntino"
-     ],
-     "tipo": "leggero",
-     "cosa": "Spuntini e piatti veloci.",
-     "prezzo": 2,
-     "veg": true,
-     "q": "Pokaran foodies, Sardar Bazar, Pokhran",
-     "pid": "ChIJwUWHno4tRzkRF0psd2K94Nc",
-     "piatti": [],
-     "nota": "Vegetariano: da verificare sul posto."
-    },
-    {
-     "id": "devrang",
-     "n": "Devrang Misthan Bhandar",
-     "zona": "Vicino al forte",
-     "vicino": [
-      "Forte di Pokhran"
-     ],
-     "pasti": [
-      "spuntino",
-      "pranzo"
-     ],
-     "tipo": "leggero",
-     "cosa": "Bottega di dolci con ristorante.",
-     "prezzo": 2,
-     "veg": true,
-     "q": "Hotel Devrang Misthan Bhandar & Restaurant, Pokaran",
-     "pid": "ChIJ9ZyveJ0yRzkRKsr4O8pwYUY",
-     "piatti": []
-    },
-    {
-     "id": "fort-pokaran",
-     "n": "Ristorante del Fort Pokaran",
-     "zona": "Dentro il forte, oggi hotel storico",
-     "vicino": [
-      "Forte di Pokhran"
-     ],
-     "pasti": [
-      "pranzo"
-     ],
-     "tipo": "completo",
-     "cosa": "Pranzo in una sala del forte.",
-     "prezzo": 3,
-     "veg": false,
-     "q": "The Fort Pokaran - A Heritage Hotel, Pokhran",
-     "pid": "ChIJW55fH30tRzkRf1KVISjHl3Q",
-     "piatti": [],
-     "nota": "È un hotel: chiedere prima se servono il pranzo a chi non dorme lì."
-    }
-   ],
-   "artigianato": [
-    {
-     "t": "Ceramica di Pokhran",
-     "d": "Terracotta rosata con incisioni geometriche.",
-     "x": [
-      [
-       "Cos'è",
-       "Terracotta di colore rosato con incisioni geometriche, protetta da indicazione geografica. L'argilla del posto, dura e salata, si batte, si macina e si setaccia prima di lavorarla: da qui il colore chiaro."
-      ],
-      [
-       "Cosa prendere",
-       "La borraccia da viaggio è il pezzo tipico; poi vasi, lampade, salvadanai, piccoli animali."
-      ],
-      [
-       "Chi la fa",
-       "Qualche centinaio di famiglie di vasai; negli ultimi anni lo Stato ha dato torni elettrici per non far sparire il mestiere."
-      ],
-      [
-       "Dove",
-       "Il 23 dicembre il programma passa dal forte: la bottega è all'ingresso."
-      ],
-      [
-       "Viaggio",
-       "Fragile: scegli pezzi piccoli e avvolgili bene."
-      ]
-     ],
-     "dove": [
-      "pokaran-pottery"
-     ],
-     "top": true,
-     "perche": [
-      "Sul percorso"
-     ],
-     "f": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Pokaran_Pottery.jpg/500px-Pokaran_Pottery.jpg",
-      "autore": "Contact Base",
-      "licenza": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Pokaran_Pottery.jpg"
-     },
-     "w": [
-      {
-       "n": "Pokhran",
-       "it": "Pokaran",
-       "en": "Pokhran"
-      }
-     ]
-    }
-   ],
-   "negozi": [
-    {
-     "id": "pokaran-pottery",
-     "n": "The Pokaran Pottery",
-     "zona": "Dentro il forte, davanti alla biglietteria",
-     "pid": "ChIJqUyLGLEtRzkRVzkBYXf0kag",
-     "cosa": "Bottega dei vasai di Pokhran: borracce, vasi, piccoli oggetti.",
-     "tipo": "laboratorio",
      "prezzi": "da trattare"
     }
    ]
