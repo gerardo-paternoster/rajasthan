@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.5';
+const VERSIONE = '2026-12-11.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -1899,11 +1899,17 @@ const COLORI_PERS = ['#a8322b', '#23795a', '#7b4bb0', '#b8860b', '#1f6fb2', '#c2
 function colorePers(u) { let h = 0; for (const ch of String(u)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORI_PERS[h % COLORI_PERS.length]; }
 
 /* ---------- Pagina del giorno ---------- */
+// 11/12: interruttore Lista / Dettaglio in cima ai Programmi; la scelta si ricorda (rj.progVista) e vale aprendo la scheda Programmi.
+function htmlSwitchProg(on) {
+  const d = giornoItinerari('');
+  return '<div class="vista-luoghi switch-prog" role="group" aria-label="Come vedere i programmi"><a class="chip' + (on === 'lista' ? ' on' : '') + '" href="#giorni" data-sost="lista" aria-pressed="' + (on === 'lista') + '">Lista</a><a class="chip' + (on === 'dettaglio' ? ' on' : '') + '" href="#itinerari/' + esc(d) + '" data-sost="dettaglio" aria-pressed="' + (on === 'dettaglio') + '">Dettaglio</a></div>';
+}
 function vistaItinerari(arg) {
+  if (!arg && LS.get('rj.progVista', 'dettaglio') === 'lista') return vistaGiorni();
   const data = giornoItinerari(String(arg || '').split('/')[0]), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
   LS.set('rj.itiGiorno', data);
   if (AG.data !== data) { AG.data = data; AG.locale = null; AG.sel = null; }
-  let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
+  let h = htmlSwitchProg('dettaglio') + '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
     const t = tappaDelGiorno(x), m = x.tappe.length && giornoModificato(x);
     return '<a href="#itinerari/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
       '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span>' +
@@ -1913,7 +1919,7 @@ function vistaItinerari(arg) {
   h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
-  if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', indietro: '#giorni', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
+  if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
   if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (g.nota) h += '<p class="tenue intro-giorno">' + esc(g.nota) + '.</p>';
@@ -1923,7 +1929,7 @@ function vistaItinerari(arg) {
     '<div class="ag-barra">' + (AG.edit ? '<button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' : '') + '</div>' +
     '<div class="agenda" id="agenda"></div>';
   h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi del coordinatore; dove lui non li dà, una stima dell\'app. Tocca un tratto per la mappa e i tempi di Google Maps per quel giorno e quell\'ora.</p>';
-  return { titolo: 'Programmi', html: h, indietro: '#giorni', dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
+  return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
 }
 // Schede dei programmi del giorno: coordinatore, i miei (privati o pubblici), quelli pubblici degli altri. Sotto, i comandi.
 function htmlSchedeProg(g) {
@@ -2629,7 +2635,7 @@ function cambioRotta() {
   const nuovo = location.hash || '#viaggio';
   if (nuovo === HASH_QUI) return;
   const cima = PILA[PILA.length - 1];
-  const traGiorni = /^#itinerari\//.test(HASH_QUI) && /^#itinerari\//.test(nuovo); // 11/12: cambiare giorno nei Programmi non riempie la pila
+  const traGiorni = /^#(itinerari|giorni)/.test(HASH_QUI) && /^#(itinerari|giorni)/.test(nuovo); // 11/12: cambiare giorno nei Programmi non riempie la pila
   if (DA_TAB) PILA.length = 0;
   else if (traGiorni) { /* l'indietro riporta da dove si era entrati nei Programmi */ }
   else if (cima && cima.h === nuovo) {
@@ -2724,11 +2730,11 @@ function htmlOggi(g) {
 // 11/12: elenco dei giorni del viaggio (dal Viaggio), ognuno porta al suo programma.
 function vistaGiorni() {
   const oggi = oggiIso();
-  const h = '<p class="tenue" style="margin:0 2px 14px">Tocca un giorno per aprire il programma.</p>' + CONT.giorni.map((g, i) => {
+  const h = htmlSwitchProg('lista') + CONT.giorni.map((g, i) => {
     const t = tappaDelGiorno(g) || tappa('delhi'), r = g.tappe.length ? riassuntoGiornata(g) : '';
     return '<a class="giorno-carta' + (g.data === oggi ? ' oggi' : g.data < oggi ? ' passato' : '') + '" id="gc-' + esc(g.data) + '" href="#itinerari/' + esc(g.data) + '"' + (t ? stileCitta(t) : '') + '><span class="q">Giorno ' + (i + 1) + ' · ' + esc(fmtLungo.format(dataDa(g.data))) + (g.data === oggi ? ' · oggi' : '') + '</span><h3>' + esc(g.titolo) + '</h3><p>' + esc(g.voli ? 'Voli e appuntamento in aeroporto' : r) + '</p></a>';
   }).join('');
-  return { titolo: 'Giorni', html: h, indietro: '#viaggio', dopo(sfondo) { if (sfondo) return; const el = document.getElementById('gc-' + oggi); if (el) el.scrollIntoView({ block: 'center' }); } };
+  return { titolo: 'Programmi', html: h, dopo(sfondo) { if (sfondo) return; const el = document.getElementById('gc-' + oggi); if (el) el.scrollIntoView({ block: 'center' }); } };
 }
 
 // Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp.
@@ -3351,8 +3357,9 @@ $('#vista').addEventListener('click', async (e) => {
 });
 // 11/12: dentro i Programmi, striscia e frecce dei giorni sostituiscono la pagina invece di aggiungerne una: l'indietro (anche quello del telefono) esce dai Programmi.
 document.addEventListener('click', (e) => {
-  const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .giorno-nav a[href^="#itinerari/"]');
-  if (!a || !/^#itinerari\//.test(location.hash) || e.defaultPrevented) return;
+  const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .giorno-nav a[href^="#itinerari/"], a[data-sost]');
+  if (!a || !(a.dataset.sost || /^#itinerari\//.test(location.hash)) || e.defaultPrevented) return;
+  if (a.dataset.sost) LS.set('rj.progVista', a.dataset.sost);
   e.preventDefault(); location.replace(a.getAttribute('href'));
 }, true);
 $('#back').addEventListener('click', () => { if (PILA.length) history.back(); else { DA_TAB = true; location.hash = $('#back').dataset.dove || '#viaggio'; } }); // senza pila: si sale di livello senza mettere la pagina lasciata nella pila (niente giro Giorni ↔ giorno)
