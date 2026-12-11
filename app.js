@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.2';
+const VERSIONE = '2026-12-11.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2468,7 +2468,7 @@ function azioneAgenda(az, el) {
   if (az === 'agRipristina') { chiediConferma('Tornare al programma proposto per questo giorno?', 'Le modifiche del gruppo su questo giorno si perdono.', 'Torna al programma proposto', () => { azzeraAgenda(g.data); disegna(); }); return true; }
   const d = agDati(g);
   if (az === 'agAgg') {
-    const tid = el.dataset.tappa, fila = filaCitta(d, tid);
+    const tid = el.dataset.tappa;
     const id = 'u' + nuovoId(), v = el.dataset.v; let it;
     if (v === 'm' && el.dataset.i) { const p = postoDa(el.dataset.t, el.dataset.i); if (!p) return true; it = { id, t: 'pasto', n: p.n, tappa: tid, rif: { tappa: p.tappa, id: p.id }, c: coordPosto(p), dur: 60 }; }
     else if (el.dataset.t) { const p = postoDa(el.dataset.t, v); if (!p) return true; it = bloccoVisita(p); it.id = id; it.tappa = tid; }
@@ -2663,7 +2663,7 @@ function disegna(sfondo) {
   disegnoRimandato = false;
   const v = $('#vista');
   if (!CONT) { v.innerHTML = '<div class="pannello vuoto"><h3>Contenuti non ancora scaricati</h3><p class="tenue">Apri l\'app una volta con la rete attiva: poi funziona anche senza.</p></div>'; return; }
-  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, detti: vistaDetti, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
+  const viste = { viaggio: vistaViaggio, giorno: vistaItinerari, itinerari: vistaItinerari, giorni: vistaGiorni, proponi: (a) => vistaItinerari(String(a).split('/')[0]), gruppo: vistaGruppo, invito: vistaInvito, installa: vistaInstalla, admin: vistaAdmin, dafare: vistaViaggio, tappe: vistaTappe, tappa: vistaTappa, generali: vistaConsigli, consigli: vistaConsigli, detti: vistaDetti, foto: vistaFoto, impostazioni: vistaImpostazioni, scelta: vistaScelta };
   aggiornaModoOspite();
   const dentro = ammesso(); document.body.classList.toggle('fuori', !dentro);
   if (!dentro && ROTTE_LIBERE.indexOf(rotta.nome) < 0) { rotta = { nome: 'porta', arg: '' }; viste.porta = vistaPorta; }
@@ -2679,7 +2679,7 @@ function disegna(sfondo) {
   if (aperti) { const dd = v.querySelectorAll('details'); if (dd.length === aperti.length) dd.forEach((d, i) => { d.open = aperti[i]; }); }
   $('#titolo').textContent = r.titolo;
   $('#back').hidden = !(r.indietro || PILA.length); $('#back').dataset.dove = r.indietro || '';
-  const tab = { detti: 'viaggio', scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
+  const tab = { giorni: 'itinerari', detti: 'viaggio', scelta: 'itinerari', tappa: 'tappe', giorno: 'itinerari', proponi: 'itinerari', gruppo: 'viaggio', invito: 'viaggio', installa: 'impostazioni', admin: 'impostazioni' }[rotta.nome] || rotta.nome;
   document.querySelectorAll('.tab a').forEach((a) => { const q = a.dataset.tab === tab; a.classList.toggle('qui', q); if (q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   aggiornaStato();
   if (r.dopo) r.dopo(sfondo); // sfondo: ridisegno automatico (meteo, sincronizzazione, Google), senza riportare alle ancore
@@ -2697,28 +2697,36 @@ function vistaViaggio() {
   h += '<p class="tenue date">Da ' + esc(fmtLungo.format(dataDa(p))) + ' a ' + esc(fmtLungo.format(dataDa(r))) + ' ' + dataDa(r).getFullYear() + '</p>';
   h += '<div class="nastro">' + notti().map((t) => '<a href="#tappa/' + esc(t.id) + '" aria-label="' + esc(t.nome) + '">' + arco(t.colore, 40) + '</a>').join('') + '</div>';
   { const nn = notti(); h += '<div class="nastro-leg"><span>' + esc(nn[0].nome) + '</span><span>' + esc(nn[nn.length - 1].nome) + '</span></div>'; }
-  const gOggi = CONT.giorni.find((x) => x.data === oggi), tOggi = tappaDelGiorno(gOggi);
-  const m = tOggi && METEO && METEO.per[tOggi.id];
-  if (m && m.ora) h += '<a class="oggi-meteo" href="#tappa/' + esc(tOggi.id) + '"' + stileCitta(tOggi) + '><span class="gradi">' + gradi(m.ora.t) + '</span><span><b>' + esc(tOggi.nome) + ', ' + esc(cielo(m.ora.c)) + '</b><br>' + (m.aria && m.aria.aqi != null ? 'Aria ' + esc(aria(m.aria.aqi)) : '') + '</span></a>';
+  const gOggi = CONT.giorni.find((x) => x.data === oggi);
   h += htmlDetto(oggi);
-  h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div><h2 class="sez">Giorno per giorno</h2>';
-  h += '<p class="tenue" style="margin-bottom:22px">' + (CONT.calendarioStimato ? 'Calendario stimato: fa fede il programma del coordinatore.' : 'Dal programma dettagliato del coordinatore del 5 dicembre: in viaggio i tempi possono cambiare.') + '</p>';
-  h += '<ol class="filo">';
-  CONT.giorni.forEach((g, i) => {
-    const cl = g.data === oggi ? ' class="oggi"' : (g.data < oggi ? ' class="passato"' : '');
-    const t0 = tappaDelGiorno(g);
-    h += '<li' + cl + stileCitta(t0) + '><span class="perla">' + (i + 1) + '</span><div class="cosa"><span class="quando">' + esc(fmtLungo.format(dataDa(g.data))) + '</span><h3>' + esc(g.titolo) + '</h3>';
-    if (g.nota) h += '<p class="tenue">' + esc(g.nota) + '</p>';
-    if (g.voli) h += htmlVoli(g.voli);
-    h += '<div class="azioni">' + g.tappe.map((id) => { const t = tappa(id); return t ? '<a class="chip citta" href="#tappa/' + esc(id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>' : ''; }).join('');
-    if (g.tappe.length) h += '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma</a>';
-    h += '</div>';
-    if (g.tappe.length) { const r = riassuntoGiornata(g); if (r) h += '<a class="in-testa" href="#itinerari/' + esc(g.data) + '">' + esc(r) + '</a>'; }
-    h += '</div>';
-    h += '</li>';
-  });
-  h += '</ol><p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.</p>';
-  return { titolo: 'Tutto Rajasthan', html: h, dopo() { const o = $('.filo .oggi'); if (o) o.scrollIntoView({ block: 'center' }); } };
+  h += htmlOggi(gOggi);
+  h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div>';
+  // 11/12: il calendario giorno per giorno sta nei Programmi (pagina #giorni); qui solo il collegamento.
+  h += '<a class="pannello pieno vai-giorni" href="#giorni"><span><h3>Il viaggio giorno per giorno</h3><p class="tenue">' + CONT.giorni.length + ' giorni, con il programma del coordinatore e i voli.</p></span>' + ICO.freccia + '</a>';
+  h += '<p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.</p>';
+  return { titolo: 'Tutto Rajasthan', html: h };
+}
+// 11/12: durante il viaggio, in cima al Viaggio, il riquadro "Oggi" (riepilogo, meteo, tramonto, programma).
+function htmlOggi(g) {
+  if (!g) return '';
+  const t = tappaDelGiorno(g) || tappa('delhi'), m = t && METEO && METEO.per[t.id], r = g.tappe.length ? riassuntoGiornata(g) : '';
+  const tr = t ? sole(g.data, t.lat, t.lon, false) : null, nSc = scelte().filter((x) => x.data === g.data).length;
+  let h = '<div class="oggi-carta"' + (t ? stileCitta(t) : '') + '><h3>Oggi: ' + esc(g.titolo) + '</h3>';
+  if (r) h += '<p>' + esc(r) + '</p>';
+  else if (g.voli) h += '<p>Giorno di volo: voli e appuntamento nel programma.</p>';
+  const mt = [m && m.ora ? gradi(m.ora.t) + ' adesso, ' + cielo(m.ora.c) : '', m && m.aria && m.aria.aqi != null ? 'aria ' + aria(m.aria.aqi) : '', tr ? 'tramonto ' + tr : ''].filter(Boolean);
+  if (mt.length) h += '<p class="tenue">' + esc((t ? t.nome + ': ' : '') + mt.join(' · ')) + '</p>';
+  if (nSc) h += '<p class="tenue">' + (nSc === 1 ? 'Una scelta da fare insieme' : nSc + ' scelte da fare insieme') + '</p>';
+  return h + '<div class="azioni" style="margin-top:10px"><a class="btn" href="#itinerari/' + esc(g.data) + '">Programma di oggi</a></div></div>';
+}
+// 11/12: elenco dei giorni del viaggio (dal Viaggio), ognuno porta al suo programma.
+function vistaGiorni() {
+  const oggi = oggiIso();
+  const h = '<p class="tenue" style="margin:0 2px 14px">Tocca un giorno per aprire il programma.</p>' + CONT.giorni.map((g, i) => {
+    const t = tappaDelGiorno(g) || tappa('delhi'), r = g.tappe.length ? riassuntoGiornata(g) : '';
+    return '<a class="giorno-carta' + (g.data === oggi ? ' oggi' : g.data < oggi ? ' passato' : '') + '" id="gc-' + esc(g.data) + '" href="#itinerari/' + esc(g.data) + '"' + (t ? stileCitta(t) : '') + '><span class="q">Giorno ' + (i + 1) + ' · ' + esc(fmtLungo.format(dataDa(g.data))) + (g.data === oggi ? ' · oggi' : '') + '</span><h3>' + esc(g.titolo) + '</h3><p>' + esc(g.voli ? 'Voli e appuntamento in aeroporto' : r) + '</p></a>';
+  }).join('');
+  return { titolo: 'Giorni', html: h, indietro: '#viaggio', dopo(sfondo) { if (sfondo) return; const el = document.getElementById('gc-' + oggi); if (el) el.scrollIntoView({ block: 'center' }); } };
 }
 
 // Scelte da fare insieme (dati in tappe.json → scelte): l'app spiega le opzioni, il gruppo vota su WhatsApp.

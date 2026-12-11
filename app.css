@@ -124,21 +124,7 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .nastro a { flex: 1; min-width: 0; display: block; }
 .nastro svg { width: 100%; height: auto; }
 .nastro-leg { display: flex; justify-content: space-between; font-size: 13px; color: var(--tenue); }
-.oggi-meteo { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: var(--citta); color: var(--su-citta); }
-.oggi-meteo .gradi { font: 400 40px/1 var(--display); }
 
-.filo { position: relative; margin-top: 4px; }
-.filo li { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; padding: 0 0 24px 0; }
-.filo li::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--citta); }
-.filo li:first-child::before { top: 14px; border-radius: 3px 3px 0 0; }
-.filo li:last-child::before { bottom: auto; height: 14px; border-radius: 0 0 3px 3px; }
-.perla { position: relative; z-index: 1; justify-self: center; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--citta); color: var(--su-citta); font: 400 19px/1 var(--display); border: 4px solid var(--calce); margin-top: -6px; }
-.filo .quando { display: block; font-size: 14px; font-weight: 600; color: var(--tenue); text-transform: capitalize; }
-.filo .cosa { min-width: 0; margin-top: -4px; }
-.filo h3 { font: 400 22px/1.2 var(--display); }
-.filo li.passato { opacity: .5; }
-.filo li.oggi .perla { box-shadow: 0 0 0 4px var(--calendula); }
-.filo li.oggi h3::after { content: "oggi"; font: 700 13px/1 var(--testo); background: var(--calendula); color: var(--su-calendula); padding: 4px 8px; border-radius: 10px; margin-left: 10px; vertical-align: 4px; }
 .azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .azioni.larghe { margin: 16px 0 6px; }
 .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 15px; border-radius: 20px; background: var(--foglio); border: 1.5px solid var(--linea); font-size: 15.5px; font-weight: 600; }
@@ -544,9 +530,6 @@ details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
 .giorno-nav a svg { width: 22px; height: 22px; }
 .giorno-nav .quando { font-size: 14px; font-weight: 600; color: var(--tenue); text-transform: capitalize; }
 .giorno-nav h2 { font: 400 22px/1.2 var(--display); }
-.in-testa { display: block; margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.35; }
-.in-testa span { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--citta); color: var(--su-citta); margin-right: 6px; vertical-align: 1px; }
-.in-testa em { font-style: normal; font-weight: 400; color: var(--tenue); font-size: 14px; white-space: nowrap; }
 /* Tratti tra le soste: a piedi (puntinato) e in pulmino (pieno) */
 .soste li.tratto { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 14px; border-bottom: 0; font-size: 14.5px; font-weight: 600; }
 .soste li.sosta:has(+ li.tratto) { border-bottom: 0; }
@@ -866,3 +849,16 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 /* 10/12: partenza con colazione (blocco alto, orari sotto il nome) e nomi lunghi con più link che vanno a capo */
 .ag-bl.partenza.col { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
 .ag-bl.a-capo b { white-space: normal; }
+/* 11/12: Viaggio come cruscotto: riquadro "Oggi", collegamento al giorno per giorno, elenco dei giorni */
+.oggi-carta { margin: 16px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--foglio); border-left: 5px solid var(--citta); }
+.oggi-carta h3 { margin: 0 0 4px; font-size: 18px; }
+.oggi-carta p { margin: 4px 0 0; font-size: 15px; }
+.vai-giorni { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: inherit; text-decoration: none; }
+.vai-giorni span { flex: 1; }
+.vai-giorni h3 { margin: 0 0 4px; }
+.giorno-carta { display: block; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; background: var(--foglio); border-left: 5px solid var(--citta); color: inherit; text-decoration: none; }
+.giorno-carta .q { font-size: 13.5px; color: var(--tenue); }
+.giorno-carta h3 { margin: 2px 0 4px; font-size: 17px; }
+.giorno-carta p { margin: 0; font-size: 14px; color: var(--tenue); }
+.giorno-carta.oggi { box-shadow: 0 0 0 2px var(--citta); }
+.giorno-carta.passato { opacity: .6; }
