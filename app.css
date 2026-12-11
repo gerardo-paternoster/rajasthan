@@ -862,11 +862,13 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .giorno-carta p { margin: 0; font-size: 14px; color: var(--tenue); }
 .giorno-carta.oggi { box-shadow: 0 0 0 2px var(--citta); }
 .giorno-carta.passato { opacity: .6; }
-.tappa-nav { display: flex; justify-content: space-between; gap: 10px; margin: 24px 0 8px; }
-.tappa-nav a { display: flex; align-items: center; gap: 8px; max-width: 48%; padding: 10px 12px; border-radius: 16px; background: var(--foglio); border-left: 4px solid var(--citta); color: inherit; text-decoration: none; font-weight: 600; }
-.tappa-nav a.dopo { border-left: 0; border-right: 4px solid var(--citta); text-align: right; margin-left: auto; }
-.tappa-nav small { display: block; font-size: 12.5px; font-weight: 400; color: var(--tenue); }
-.tappa-nav svg { flex: none; width: 20px; height: 20px; }
+.tappa-nav { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; justify-content: space-between; gap: 8px; }
+.tappa-nav a { display: inline-flex; align-items: center; gap: 4px; max-width: 48%; min-height: 34px; padding: 5px 12px 5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--su-citta) 16%, transparent); color: var(--su-citta); text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.tappa-nav a.dopo { padding: 5px 6px 5px 12px; margin-left: auto; }
+.tappa-nav span { overflow: hidden; text-overflow: ellipsis; }
+.tappa-nav svg { flex: none; width: 18px; height: 18px; }
+.fascia { padding-top: 62px; }
+.fascia.con-foto .tappa-nav a { color: #fff; background: rgba(10, 12, 34, .45); }
 .switch-prog { margin-bottom: 12px; } .switch-prog a.chip { text-decoration: none; }
 .giorno-carta .in-prog { margin-top: 2px; }
 .gc-testo { flex: 1; min-width: 0; }

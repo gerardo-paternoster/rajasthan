@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.8';
+const VERSIONE = '2026-12-11.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2957,7 +2957,11 @@ function vistaTappa(arg) {
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
   const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'foto' || sitT.length || scT.length) && (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
   const sv = schedeTappa()[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
-  let h = '<div' + stileCitta(t) + '><section class="fascia">' + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
+    // 11/12: tappa prima e dopo in cima alla fascia, nell'ordine del viaggio (solo le tappe del programma).
+  const us = tappeUsate(), iT = us.indexOf(t), pr = us[iT - 1], dp = us[iT + 1];
+  const navT = '<nav class="tappa-nav" aria-label="Altre tappe">' + (pr ? '<a href="#tappa/' + esc(pr.id) + '" aria-label="Tappa prima: ' + esc(pr.nome) + '">' + ICO.sx + '<span>' + esc(pr.nome) + '</span></a>' : '<span></span>') +
+    (dp ? '<a class="dopo" href="#tappa/' + esc(dp.id) + '" aria-label="Tappa dopo: ' + esc(dp.nome) + '"><span>' + esc(dp.nome) + '</span>' + ICO.dx + '</a>' : '<span></span>') + '</nav>';
+  let h = '<div' + stileCitta(t) + '><section class="fascia">' + navT + (t.foto && t.foto.url ? '<img class="foto" crossorigin="anonymous" src="' + esc(t.foto.url) + '" alt="' + esc(t.foto.soggetto || t.nome) + '">' : '') + arco(suColore(t.colore), 210, 'sfondo') + '<div class="scritta"><h2 class="titolone">' + esc(t.nome) + '</h2><p>' + esc(t.quando) + (CONT.calendarioStimato ? ', data stimata' : '') + '</p></div></section>';
   h += '<nav class="schede-tappa" role="tablist" aria-label="Sezioni della tappa">' + schede.map(([k, nm]) => '<button role="tab" data-az="schedaT" data-v="' + k + '" aria-selected="' + (k === sch) + '" class="' + (k === sch ? 'on' : '') + '">' + nm + (n[k] ? '<span>' + n[k] + '</span>' : '') + '</button>').join('') + '</nav>';
   const pannello = (k, html) => '<section class="pan-tappa" role="tabpanel" data-scheda="' + k + '"' + (k === sch ? '' : ' hidden') + '>' + html + '</section>';
   h += pannello('vedere', senzaTitolo(htmlLuoghi(t)));
@@ -2984,10 +2988,6 @@ function vistaTappa(arg) {
   if (t.foto && t.foto.url) pie += 'Foto: ' + esc(t.foto.soggetto || '') + ', di ' + esc(t.foto.autore) + ', <a href="' + esc(t.foto.pagina) + '" target="_blank" rel="noopener">' + esc(t.foto.licenza) + ', Wikimedia Commons</a>.';
   if (pie) info += '<p class="pie">' + pie + '</p>';
   h += pannello('info', info);
-  // 11/12: tappa prima e dopo, nell'ordine del viaggio (solo le tappe del programma).
-  { const us = tappeUsate(), i = us.indexOf(t), pr = us[i - 1], dp = us[i + 1];
-    h += '<nav class="tappa-nav" aria-label="Altre tappe">' + (pr ? '<a href="#tappa/' + esc(pr.id) + '"' + stileCitta(pr) + '>' + ICO.sx + '<span><small>Prima</small>' + esc(pr.nome) + '</span></a>' : '<span></span>') +
-      (dp ? '<a class="dopo" href="#tappa/' + esc(dp.id) + '"' + stileCitta(dp) + '><span><small>Dopo</small>' + esc(dp.nome) + '</span>' + ICO.dx + '</a>' : '<span></span>') + '</nav>'; }
   h += '</div>';
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo(sfondo) {
