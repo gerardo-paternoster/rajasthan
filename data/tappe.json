@@ -179,7 +179,6 @@
     "deshnok",
     "bikaner"
    ],
-   "nota": "La sera, possibile cena a casa della guida",
    "programma": [
     {
      "o": "06:30",
@@ -260,8 +259,7 @@
      "k": "c",
      "ta": "bikaner",
      "n": "Cena presso una famiglia locale",
-     "d": 120,
-     "nota": "Forse a casa della guida locale di Bikaner (da confermare)."
+     "d": 120
     }
    ],
    "nc": [
@@ -2957,9 +2955,7 @@
      }
     }
    ],
-   "consigli": [
-    "La sera del 22 è possibile cenare a casa della guida di Bikaner."
-   ],
+   "consigli": [],
    "colore": "#c7772e",
    "lat": 28.0229,
    "lon": 73.3119,

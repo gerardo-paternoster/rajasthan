@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-11.3';
+const VERSIONE = '2026-12-11.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Adesso', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -1913,7 +1913,7 @@ function vistaItinerari(arg) {
   h += '<div class="giorno-nav">' + (prima ? '<a href="#itinerari/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#itinerari/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
-  if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
+  if (!g.tappe.length) { agSmetti(); return { titolo: 'Programmi', indietro: '#giorni', html: h + (g.voli ? htmlVoli(g.voli) : '') + '<div class="pannello vuoto"><h3>Giorno di viaggio</h3><p class="tenue">' + (g.nota ? esc(g.nota) + '. ' : '') + 'Niente da organizzare in questo giorno.</p></div>', dopo: centraStriscia }; }
   h += htmlSchedeProg(g);
   if (g.nc && g.nc.length) h += '<div class="nota-coord"><p><b>Note del coordinatore</b></p><ul>' + g.nc.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (g.nota) h += '<p class="tenue intro-giorno">' + esc(g.nota) + '.</p>';
@@ -1923,7 +1923,7 @@ function vistaItinerari(arg) {
     '<div class="ag-barra">' + (AG.edit ? '<button class="chip" data-az="agAnnulla" id="agAnn">Annulla</button>' : '') + '</div>' +
     '<div class="agenda" id="agenda"></div>';
   h += '<p class="riga-mappa percorso-mappa" id="agMappa"></p><p class="pie">Tratti in pulmino coi tempi del coordinatore; dove lui non li dà, una stima dell\'app. Tocca un tratto per la mappa e i tempi di Google Maps per quel giorno e quell\'ora.</p>';
-  return { titolo: 'Programmi', html: h, dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
+  return { titolo: 'Programmi', html: h, indietro: '#giorni', dopo() { centraStriscia(); disegnaAgenda(); agAscolta(data); } };
 }
 // Schede dei programmi del giorno: coordinatore, i miei (privati o pubblici), quelli pubblici degli altri. Sotto, i comandi.
 function htmlSchedeProg(g) {
@@ -2781,10 +2781,11 @@ async function condividiScelta(x) {
   try { await navigator.clipboard.writeText(testo + ' ' + link); if (msg) msg.textContent = 'Testo copiato: incollalo nel gruppo WhatsApp e aggiungi il sondaggio.'; } catch (e) { if (msg) msg.textContent = testo + ' ' + link; }
 }
 
+function tappeUsate() { return CONT.tappe.filter((t) => CONT.giorni.some((g) => (g.tappe || []).indexOf(t.id) >= 0)); }
 function vistaTappe() {
   let h = '<ul class="tappe">';
   // 10/12: solo le tappe che compaiono nel programma (Fatehpur non c'è più dal 5/12); si contano solo i piatti assaggiati (la spunta "Visto" non esiste più).
-  CONT.tappe.filter((t) => CONT.giorni.some((g) => (g.tappe || []).indexOf(t.id) >= 0)).forEach((t) => {
+  tappeUsate().forEach((t) => {
     const tutti = t.mangiare.map((x) => 'm/' + slug(x.t));
     const fatti = tutti.filter((k) => { const s = voce('segni', t.id + '/' + k); return s && s.fatto; }).length;
     const sp = fatti ? ', ' + fatti + ' di ' + tutti.length + ' piatti assaggiati' : '';
@@ -2973,6 +2974,10 @@ function vistaTappa(arg) {
   if (t.foto && t.foto.url) pie += 'Foto: ' + esc(t.foto.soggetto || '') + ', di ' + esc(t.foto.autore) + ', <a href="' + esc(t.foto.pagina) + '" target="_blank" rel="noopener">' + esc(t.foto.licenza) + ', Wikimedia Commons</a>.';
   if (pie) info += '<p class="pie">' + pie + '</p>';
   h += pannello('info', info);
+  // 11/12: tappa prima e dopo, nell'ordine del viaggio (solo le tappe del programma).
+  { const us = tappeUsate(), i = us.indexOf(t), pr = us[i - 1], dp = us[i + 1];
+    h += '<nav class="tappa-nav" aria-label="Altre tappe">' + (pr ? '<a href="#tappa/' + esc(pr.id) + '"' + stileCitta(pr) + '>' + ICO.sx + '<span><small>Prima</small>' + esc(pr.nome) + '</span></a>' : '<span></span>') +
+      (dp ? '<a class="dopo" href="#tappa/' + esc(dp.id) + '"' + stileCitta(dp) + '><span><small>Dopo</small>' + esc(dp.nome) + '</span>' + ICO.dx + '</a>' : '<span></span>') + '</nav>'; }
   h += '</div>';
   return {
     titolo: t.nome, html: h, indietro: '#tappe', dopo(sfondo) {
