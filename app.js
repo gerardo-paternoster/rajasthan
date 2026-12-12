@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.1';
+const VERSIONE = '2026-12-12.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3178,10 +3178,10 @@ function vistaAdesso(arg) {
   let sc = '';
   usate.forEach((t) => {
     const pr = pres[t.id], tutti = fotoDi('scatto').filter((x) => x.tappa === t.id); if (!tutti.length) return;
-    const dentro = tutti.map((x) => ({ x, m: scattoInProgramma(x, t, data, pr) })), si = dentro.filter((y) => y.m != null).sort((a, b) => a.m - b.m), no = dentro.filter((y) => y.m == null);
+    const dentro = tutti.map((x) => ({ x, m: scattoInProgramma(x, t, data, pr) })), si = dentro.filter((y) => y.m != null).sort((a, b) => a.m - b.m);
+    if (!si.length) return; // 12/12: solo gli scatti negli orari del programma (gli altri sono in un altro giorno o nella scheda Foto della tappa)
     sc += '<h3 class="foto-tappa"' + stileCitta(t) + '>' + arco(t.colore, 18) + '<a href="#tappa/' + esc(t.id) + '/sez-foto">' + esc(t.nome) + '</a><span class="tenue">ci sei ' + hm(pr[0]) + '–' + hm(pr[1]) + '</span></h3>';
-    if (si.length) sc += '<div class="pannello"><ul class="scatti">' + si.map((y) => htmlScatto(y.x, t, data)).join('') + '</ul></div>';
-    if (no.length) sc += '<details class="fuori-prog"><summary>' + (si.length ? 'Altri ' + no.length : no.length) + ' fuori dagli orari del programma</summary><div class="pannello"><ul class="scatti">' + no.map((y) => htmlScatto(y.x, t, data)).join('') + '</ul></div></details>';
+    sc += '<div class="pannello"><ul class="scatti">' + si.map((y) => htmlScatto(y.x, t, data)).join('') + '</ul></div>';
   });
   h += '<h2 class="sez">Scatti del giorno</h2>' + (sc || '<div class="pannello"><p class="tenue">Per questo giorno non ci sono scatti segnalati: guarda le situazioni qui sotto.</p></div>');
   if (!oggi) h += luce;

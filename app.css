@@ -883,9 +883,6 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .foto-tappa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 8px; font-size: 18px; }
 .foto-tappa a { color: inherit; }
 .foto-tappa .tenue { font-size: 14px; font-weight: 400; margin-left: auto; }
-.fuori-prog { margin-top: 8px; }
-.fuori-prog summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--tenue); padding: 6px 0; }
-.fuori-prog .pannello { opacity: .85; }
 .mom-riga { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--linea); background: var(--foglio); color: inherit; font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
 .mom-riga svg { flex: none; width: 20px; height: 20px; }
 .pill-griglia { display: flex; flex-wrap: wrap; gap: 8px; }
