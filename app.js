@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.11';
+const VERSIONE = '2026-12-12.12';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3475,7 +3475,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (az === 'confLeggi') { leggiConf(); return; }
   if (await azioneConf(az, el)) return;
   if (az === 'confSog') { if (CONF) { CONF.sog = el.dataset.v; LS.set('rj.conf', CONF); } disegna(); return; }
-  if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
+  if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro || proprietario() ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
   if (az === 'vistaLuoghi') {
     VISTA_LUOGHI = el.dataset.v; const m = VISTA_LUOGHI === 'mappa';
     document.querySelectorAll('[data-az=vistaLuoghi]').forEach((b) => { const on = b.dataset.v === VISTA_LUOGHI; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
