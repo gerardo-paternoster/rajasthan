@@ -884,3 +884,7 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .pill-griglia { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill-griglia .pill { background: var(--foglio); font: inherit; font-weight: 600; font-size: 15px; }
 .pill-griglia .pill.on { background: var(--inchiostro); color: var(--calce); border-color: var(--inchiostro); }
+.ricette-sit p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; font-weight: 400; }
+.ricette-sit p.pro::before { content: "Pro: "; font-weight: 700; }
+.ricette-sit p.contro { color: var(--tenue); }
+.ricette-sit p.contro::before { content: "Contro: "; font-weight: 700; }

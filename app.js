@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.4';
+const VERSIONE = '2026-12-12.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3101,11 +3101,11 @@ function orariFase(t, iso, fase) {
   return { alba: r(f.alba), oro: r(f.oro1) + ' e ' + r(f.oro2), blu: r(f.blu), mezzogiorno: r(f.mezzo), giorno: hm(f.oro1[1]) + '–' + hm(f.oro2[0]), notte: 'dalle ' + hm(f.blu[1]) }[fase] || '';
 }
 function htmlSituazioneBreve(v, prima) {
-  const r = v.ricetta && ricettaPerChiave(v.ricetta);
+  const rr = ricetteDi(v);
   let h = '<article class="consiglio' + (prima ? ' primo' : '') + '"><h3><a href="#foto/s/' + esc(v.id) + '">' + esc(v.titolo) + '</a></h3><p>' + esc(v.perche || '') + '</p>';
   if (prima && proprietario()) {
     h += '<ul class="imp corta">' + (v.imp || []).slice(0, 3).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span></li>').join('') + '</ul>';
-    if (r) h += '<p class="tenue">Ricetta: <span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</p>';
+    if (rr.length) h += '<p class="tenue">' + (rr.length > 1 ? 'Ricette: ' : 'Ricetta: ') + rr.map((x) => '<span class="slot">' + esc(x.r.slot) + '</span>' + esc(x.r.titolo)).join(' · ') + '</p>';
   }
   return h + '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(v.id) + '">Scheda completa</a></p></article>';
 }
@@ -3236,7 +3236,7 @@ function fotoTutte() {
   (CONT.fotografia || []).forEach((v) => { m[v.id] = Object.assign({}, v); });
   if (proprietario()) voci('foto').forEach((v) => {
     if (!v.tipo && !m[v.id]) return;
-    m[v.id] = m[v.id] ? Object.assign(m[v.id], { imp: v.imp, ricetta: v.ricetta, extra: v.extra, testo: v.testo, fatto: v.fatto }) : v;
+    m[v.id] = m[v.id] ? Object.assign(m[v.id], { imp: v.imp, ricetta: v.ricetta, ricette: v.ricette, extra: v.extra, testo: v.testo, fatto: v.fatto }) : v;
   });
   return Object.values(m);
 }
@@ -3244,6 +3244,11 @@ function fotoVoce(id) { return fotoTutte().find((v) => v.id === id) || null; }
 function fotoDi(tipo) { return fotoTutte().filter((v) => v.tipo === tipo).sort(perOrdine); }
 function fotoAttiva() { return true; } // 10/12: Fotografia per tutti, senza interruttore
 function fotoAperta() { return proprietario() || fotoAttiva(); }
+// 12/12: più ricette per situazione, con pro e contro (la prima è quella consigliata). Le voci vecchie hanno solo "ricetta".
+function ricetteDi(v) {
+  const l = (v.ricette || []).length ? v.ricette : v.ricetta ? [[v.ricetta, '', '']] : [];
+  return l.map((x) => ({ r: ricettaPerChiave(x[0]), pro: x[1], contro: x[2] })).filter((x) => x.r);
+}
 function ricettaPerChiave(k) { return !proprietario() ? null : voci('foto').find((v) => v.tipo === 'ricetta' && v.chiave === k); }
 function htmlNote(v) {
   return '<h2 class="sez">Le mie note</h2><textarea data-campo="foto|' + esc(v.id) + '" rows="3" placeholder="Cosa ha funzionato, cosa cambierei">' + esc(v.testo || '') + '</textarea>';
@@ -3253,11 +3258,11 @@ function vistaFoto(arg) {
   if (!fotoAperta()) return { titolo: 'Fotografia', html: '<div class="pannello vuoto">' + arco('currentColor', 44) + '<h3>Sezione personale</h3><p class="tenue">Qui compaiono le schede di fotografia quando la sincronizzazione è attiva.</p></div>' };
   if (arg.indexOf('s/') === 0) {
     const v = fotoVoce(arg.slice(2)); if (!v || v.tipo !== 'situazione') return vistaFoto('situazioni');
-    const r = v.ricetta && ricettaPerChiave(v.ricetta);
+    const rr = ricetteDi(v);
     let h = '<h2 class="titolone">' + esc(v.titolo) + '</h2><p class="tenue">' + esc(v.sotto || '') + '</p><p class="intro-foto">' + esc(v.perche || '') + '</p>';
     if ((v.fasi || []).length) h += '<p class="tenue">Rende con: ' + esc(v.fasi.map((k) => FASI[k]).filter(Boolean).join(', ').toLowerCase()) + ((v.meteo || []).length ? '; cielo ' + esc(v.meteo.map((k) => METEI[k]).join(' o ').toLowerCase()) : '') + '.</p>';
     if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<p class="perche">' + esc(x[3]) + '</p>' : '') + '</li>').join('') + '</ul></div>';
-    if (r) h += '<div class="pannello rimandi"><a href="#foto/r/' + esc(r.id) + '"><div><span class="k piccolo">Ricetta consigliata</span><h3><span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</h3></div>' + ICO.freccia + '</a></div>';
+    if (rr.length) h += '<h2 class="sez">' + (rr.length > 1 ? 'Ricette' : 'Ricetta') + '</h2><div class="pannello rimandi ricette-sit">' + rr.map((x, i) => '<a href="#foto/r/' + esc(x.r.id) + '"><div>' + (rr.length > 1 && i === 0 ? '<span class="k piccolo">Prima scelta</span>' : '') + '<h3><span class="slot">' + esc(x.r.slot) + '</span>' + esc(x.r.titolo) + '</h3>' + (x.pro ? '<p class="pro">' + esc(x.pro) + '</p>' : '') + (x.contro ? '<p class="contro">' + esc(x.contro) + '</p>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>' + (rr.length > 1 ? '<p class="tenue piccolo">Nel dubbio fai lo stesso scatto con due ricette: girare la ghiera C1–C7 costa un secondo. Il RAW resta comunque, e dal RAW si può rifare il JPEG in macchina (Conversione RAW, nel menu di riproduzione).</p>' : '');
     h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
     const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
     if (sc.length) h += '<h2 class="sez">Dove farla</h2><div class="pannello"><ul class="scatti">' + sc.map((x) => { const tt = tappa(x.tappa); const g = tt && giorniDi(tt.id)[0]; return tt ? htmlScatto(Object.assign({}, x, { titolo: tt.nome + ': ' + x.titolo }), tt, g && g.data, true) : ''; }).join('') + '</ul></div>';
@@ -3273,7 +3278,7 @@ function vistaFoto(arg) {
     let h = '<h2 class="titolone"><span class="slot">' + esc(v.slot) + '</span>' + esc(v.titolo) + '</h2><p class="tenue">Simulazione ' + esc(v.sim) + '</p><p class="intro-foto">' + esc(v.quando || '') + '</p>';
     h += '<div class="pannello"><ul class="voci-testo"><li><h3>Quando rende</h3><p>' + esc(v.generale || '') + '</p></li><li><h3>Attenzione</h3><p>' + esc(v.nota || '') + '</p></li></ul></div>';
     h += '<h2 class="sez">Impostazioni</h2><div class="pannello"><dl class="coppie"><dt>Simulazione</dt><dd>' + esc(v.sim) + '</dd>' + Object.keys(v.s || {}).map((k) => '<dt>' + esc(k) + '</dt><dd>' + esc(v.s[k]) + '</dd>').join('') + '</dl></div>';
-    const usi = fotoDi('situazione').filter((s) => s.ricetta === v.chiave);
+    const usi = fotoDi('situazione').filter((s) => ricetteDi(s).some((x) => x.r.chiave === v.chiave));
     if (usi.length) h += '<h2 class="sez">Situazioni</h2><div class="pannello rimandi">' + usi.map((s) => '<a href="#foto/s/' + esc(s.id) + '"><h3>' + esc(s.titolo) + '</h3>' + ICO.freccia + '</a>').join('') + '</div>';
     h += htmlNote(v);
     if (v.url) h += '<p class="pie">Ricetta di Fuji X Weekly: <a href="' + esc(v.url) + '" target="_blank" rel="noopener">pagina originale</a>.</p>';
@@ -3287,7 +3292,7 @@ function vistaFoto(arg) {
   if (sez === 'adesso') h += vistaAdesso(argT);
   else if (sez === 'situazioni') {
     if (!prop) h += '<p class="tenue" style="margin-bottom:12px">Consigli per le situazioni di luce del viaggio, validi con qualunque fotocamera o telefono.</p>';
-    h += '<div class="pannello"><ul class="schede-foto">' + fotoDi('situazione').map((v) => { const r = v.ricetta && ricettaPerChiave(v.ricetta); return '<li><a href="#foto/s/' + esc(v.id) + '"><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.sotto || '') + (r ? '<br><span class="slot" style="margin-top:6px">' + esc(r.slot) + '</span>' + esc(r.titolo) : '') + '</p>' + ICO.freccia + '</a></li>'; }).join('') + '</ul></div>';
+    h += '<div class="pannello"><ul class="schede-foto">' + fotoDi('situazione').map((v) => { const rr = ricetteDi(v); return '<li><a href="#foto/s/' + esc(v.id) + '"><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.sotto || '') + (rr.length ? '<br>' + rr.map((x) => '<span class="slot" style="margin-top:6px">' + esc(x.r.slot) + '</span>').join('') + (rr.length === 1 ? esc(rr[0].r.titolo) : '') : '') + '</p>' + ICO.freccia + '</a></li>'; }).join('') + '</ul></div>';
   } else if (sez === 'ricette') {
     h += '<p class="tenue" style="margin-bottom:12px">Le sette ricette salvate in fotocamera, con l\'uso consigliato per questo viaggio.</p><div class="pannello"><ul class="schede-foto">' + fotoDi('ricetta').map((v) => '<li><a href="#foto/r/' + esc(v.id) + '"><h3><span class="slot">' + esc(v.slot) + '</span>' + esc(v.titolo) + '</h3><p>' + esc(v.quando || '') + '</p>' + ICO.freccia + '</a></li>').join('') + '</ul></div>';
   } else if (sez === 'fotocamera') {
