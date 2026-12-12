@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.8';
+const VERSIONE = '2026-12-12.9';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3078,10 +3078,10 @@ function orariFase(t, iso, fase) {
   const r = (x) => hm(x[0]) + '–' + hm(x[1]);
   return { alba: r(f.alba), oro: r(f.oro1) + ' e ' + r(f.oro2), blu: r(f.blu), mezzogiorno: r(f.mezzo), giorno: hm(f.oro1[1]) + '–' + hm(f.oro2[0]), notte: 'dalle ' + hm(f.blu[1]) }[fase] || '';
 }
-function htmlScatto(s, t, iso, versoTappa) {
-  const sit = !versoTappa && s.sit && fotoVoce(s.sit);
+function htmlScatto(s, t, iso) {
+  const sit = s.sit && fotoVoce(s.sit);
   return '<li><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(FASI[s.fase] || '') + (iso ? ', ' + esc(orariFase(t, iso, s.fase)) : '') + ' · ' + esc(s.dove || '') + '</p><p>' + esc(s.consiglio || '') + '</p>' +
-    (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : versoTappa ? '<p class="comandi"><a class="link-btn" href="#foto/adesso/' + esc(t.id) + '">Foto a ' + esc(t.nome) + '</a></p>' : '') + '</li>';
+    (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : '') + '</li>';
 }
 // 12/12 (scelta B3 di Gerry): Foto organizzata per giorno. Striscia dei giorni, luci del giorno, scatti di ogni tappa con l'orario
 // in cui il programma ci porta lì; i consigli per un tipo di luce hanno una riga di riepilogo che apre il foglio dal basso.
@@ -3106,6 +3106,12 @@ function finestreFase(t, iso, fase) {
   return { alba: [f.alba], oro: [f.oro1, f.oro2], giorno: [[f.oro1[1], f.oro2[0]]], mezzogiorno: [f.mezzo], blu: [f.blu], notte: [[f.blu[1], 1440]] }[fase] || [];
 }
 // Giorni in cui la tappa ha scatti negli orari del programma (12/12: al posto della scheda Foto della tappa).
+// Il titolo dello scatto nomina un posto che è nel programma di quel giorno? (per scegliere il giorno giusto tra quelli nella stessa città)
+function nelProgrammaDi(g, titolo) {
+  const GEN = ['mahal', 'haveli', 'tramonto', 'mattino', 'forte', 'tempio', 'templi', 'palazzo', 'dall', 'della', 'delle', 'sulle', 'dalle', 'esterno', 'dentro', 'colline', 'città', 'luna', 'piena'];
+  const p = String(titolo).toLowerCase().split(/[^a-zà-ù]+/).filter((w) => w.length > 4 && GEN.indexOf(w) < 0); 
+  try { const C = calcolaAgenda(g, agDati(g)), tl = String(titolo).toLowerCase(); return C.out.some((o) => o.it && o.it.n && o.it.n.length > 4 && tl.indexOf(o.it.n.toLowerCase()) >= 0) ? 2 : C.out.some((o) => o.it && o.it.n && p.some((w) => o.it.n.toLowerCase().indexOf(w) >= 0)) ? 1 : 0; } catch (e) { return 0; }
+}
 function giorniFotoTappa(t) {
   const sc = fotoDi('scatto').filter((x) => x.tappa === t.id); if (!sc.length) return [];
   return giorniDi(t.id).filter((g) => { const pr = presenzeFoto(g)[t.id]; return pr && sc.some((x) => scattoInProgramma(x, t, g.data, pr) != null); }).map((g) => g.data);
@@ -3289,10 +3295,11 @@ function vistaFoto(arg) {
     if (rr.length) h += '<h2 class="sez">' + (rr.length > 1 ? 'Ricette' : 'Ricetta') + '</h2><div class="pannello rimandi ricette-sit">' + rr.map((x, i) => '<a href="#foto/r/' + esc(x.r.id) + '"><div>' + (rr.length > 1 && i === 0 ? '<span class="k piccolo">Prima scelta</span>' : '') + '<h3><span class="slot">' + esc(x.r.slot) + '</span>' + esc(x.r.titolo) + '</h3>' + (x.pro ? '<p class="pro">' + esc(x.pro) + '</p>' : '') + (x.contro ? '<p class="contro">' + esc(x.contro) + '</p>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>' + (rr.length > 1 ? '<p class="tenue piccolo">Nel dubbio fai lo stesso scatto con due ricette: Q, casella A (SELEZ. IMPOST. PERS.), ghiera posteriore sull\'altra C e scatti di nuovo, pochi secondi. Non usare l\'anello per cambiare ricetta: cambia solo la simulazione e la mescola con l\'altra. Il RAW resta comunque, e dal RAW si può rifare il JPEG in macchina (CONVERSIONE RAW, nel menu di riproduzione).</p>' : '');
     h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
     const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
-    if (sc.length) h += '<h2 class="sez">Dove farla</h2><div class="pannello"><ul class="scatti">' + sc.map((x) => { const tt = tappa(x.tappa); const g = tt && giorniDi(tt.id)[0]; return tt ? htmlScatto(Object.assign({}, x, { titolo: tt.nome + ': ' + x.titolo }), tt, g && g.data, true) : ''; }).join('') + '</ul></div>';
+    // 12/12 (scelta A di Gerry): una riga per scatto con città e giorno; il consiglio completo è in Foto → Giorno.
+    const righe = sc.map((x) => { const tt = tappa(x.tappa); if (!tt) return null; const cand = giorniDi(tt.id).map((g) => ({ g, q: scattoInProgramma(x, tt, g.data, presenzeFoto(g)[tt.id]) })).filter((c) => c.q != null); cand.forEach((c) => { c.p = nelProgrammaDi(c.g, x.titolo); }); const sc1 = cand.slice().sort((a, b) => b.p - a.p)[0]; return { x, tt, d: sc1 ? sc1.g.data : null, m: sc1 ? sc1.q : 0 }; }).filter(Boolean)
+      .sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : (a.d || '9') > (b.d || '9') ? 1 : a.m - b.m);
+    if (righe.length) h += '<h2 class="sez">Dove farla</h2><div class="pannello rimandi dove-farla">' + righe.map((r) => '<a href="' + (r.d ? '#foto/adesso/' + esc(r.d) : '#tappa/' + esc(r.tt.id)) + '"' + stileCitta(r.tt) + '>' + arco(r.tt.colore, 16) + '<div><h3>' + esc(r.tt.nome) + ' · ' + esc(r.x.titolo) + '</h3>' + (r.d ? '<span class="tenue">' + esc(fmtBreve.format(dataDa(r.d))) + ', verso le ' + hm(r.m) + '</span>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>';
     if ((v.errori || []).length) h += '<h2 class="sez">Errori tipici</h2><div class="pannello"><ul class="errori">' + v.errori.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
-    const dove = (v.dove || []).map(tappa).filter(Boolean);
-    if (dove.length) h += '<h2 class="sez">Dove</h2><div class="azioni">' + dove.map((t) => '<a class="chip citta" href="#tappa/' + esc(t.id) + '"' + stileCitta(t) + '>' + esc(t.nome) + '</a>').join('') + '</div>';
     if (prop && (v.extra || []).length) h += '<h2 class="sez">Sulla X100VI</h2><div class="pannello"><ul class="punti">' + v.extra.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     if (prop) h += htmlNote(v);
     return { titolo: 'Situazione', html: h, indietro: '#foto/situazioni' };

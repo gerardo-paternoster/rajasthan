@@ -892,3 +892,5 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .avviso-t { color: var(--rosso, #b4472f); font-weight: 600; }
 .conf .coppie { grid-template-columns: 82px 1fr; }
 .conf .coppie dd { text-align: left; font-weight: 400; }
+.dove-farla a { gap: 10px; } .dove-farla h3 { font-size: 16px; } .dove-farla .tenue { font-size: 14px; }
+.dove-farla a > div { flex: 1; min-width: 0; }
