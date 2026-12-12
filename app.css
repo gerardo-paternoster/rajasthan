@@ -498,11 +498,7 @@ a.et.piatto { text-decoration: none; color: var(--inchiostro); }
 .consigli li:first-child { border-top: 0; }
 .consigli li::before { content: ""; position: absolute; left: 2px; top: 21px; width: 9px; height: 9px; border-radius: 2px; background: var(--calendula); transform: rotate(45deg); }
 .consigli .w { color: var(--tenue); font-size: 15.5px; margin-top: 3px; }
-details.perche { margin-top: 4px; }
-details.perche summary { font-size: 14.5px; font-weight: 600; color: var(--indaco); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="chiaro"]) details.perche summary { color: #9cb0ff; } }
-:root[data-tema="scuro"] details.perche summary { color: #9cb0ff; }
-details.perche p { font-size: 15.5px; color: var(--tenue); margin-top: 2px; }
+.imp .perche { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
 
 /* ---------- Invito e installazione ---------- */
 .landing { padding: 8px 0 4px; }

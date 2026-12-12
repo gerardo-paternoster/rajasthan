@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.3';
+const VERSIONE = '2026-12-12.4';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3256,7 +3256,7 @@ function vistaFoto(arg) {
     const r = v.ricetta && ricettaPerChiave(v.ricetta);
     let h = '<h2 class="titolone">' + esc(v.titolo) + '</h2><p class="tenue">' + esc(v.sotto || '') + '</p><p class="intro-foto">' + esc(v.perche || '') + '</p>';
     if ((v.fasi || []).length) h += '<p class="tenue">Rende con: ' + esc(v.fasi.map((k) => FASI[k]).filter(Boolean).join(', ').toLowerCase()) + ((v.meteo || []).length ? '; cielo ' + esc(v.meteo.map((k) => METEI[k]).join(' o ').toLowerCase()) : '') + '.</p>';
-    if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<details class="perche"><summary>Perché</summary><p>' + esc(x[3]) + '</p></details>' : '') + '</li>').join('') + '</ul></div>';
+    if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<p class="perche">' + esc(x[3]) + '</p>' : '') + '</li>').join('') + '</ul></div>';
     if (r) h += '<div class="pannello rimandi"><a href="#foto/r/' + esc(r.id) + '"><div><span class="k piccolo">Ricetta consigliata</span><h3><span class="slot">' + esc(r.slot) + '</span>' + esc(r.titolo) + '</h3></div>' + ICO.freccia + '</a></div>';
     h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
     const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
