@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.16';
+const VERSIONE = '2026-12-12.17';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2713,12 +2713,23 @@ function vistaViaggio() {
   { const nn = notti(); h += '<div class="nastro-leg"><span>' + esc(nn[0].nome) + '</span><span>' + esc(nn[nn.length - 1].nome) + '</span></div>'; }
   const gOggi = CONT.giorni.find((x) => x.data === oggi);
   h += htmlDetto(oggi);
+  h += htmlPromemoria(oggi);
   h += htmlOggi(gOggi);
   h += '</section><h2 class="sez">Temperature del viaggio</h2><div class="pannello pieno">' + graficoViaggio() + '</div>';
   // 11/12: il calendario giorno per giorno sta nei Programmi (pagina #giorni); qui solo il collegamento.
   h += '<a class="pannello pieno vai-giorni" href="#giorni"><span><h3>Il viaggio giorno per giorno</h3><p class="tenue">' + CONT.giorni.length + ' giorni, con il programma del coordinatore e i voli.</p></span>' + ICO.freccia + '</a>';
   h += '<p class="pie">Tutto Rajasthan è l\'app del nostro viaggio: calendario, tappe, piatti, meteo e programmi del giorno, anche senza rete.</p>';
   return { titolo: 'Tutto Rajasthan', html: h };
+}
+// 12/12: fino alla partenza, la prossima scadenza di "Prima di partire" (Consigli), dalle raccomandazioni del coordinatore.
+const fmtScad = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+function dataScad(d) { const s = fmtScad.format(dataDa(d)); return s.charAt(0).toUpperCase() + s.slice(1); }
+function htmlPromemoria(oggi) {
+  if (oggi >= CONT.partenza) return '';
+  const S = ((CONT.consigliViaggio || []).find((c) => c.id === 'prima') || {}).scad || [];
+  const prox = S.filter((x) => x.d >= oggi).map((x) => x.d).sort()[0]; if (!prox) return '';
+  const qui = S.filter((x) => x.d === prox);
+  return '<a class="promemoria" href="#consigli/prima">' + ICO_CAL + '<span><b>' + (prox === oggi ? 'Da oggi' : esc(dataScad(prox))) + ':</b> ' + esc(qui.map((x) => x.t).join(' e ')) + '</span>' + ICO.freccia + '</a>';
 }
 // 11/12: durante il viaggio, in cima al Viaggio, il riquadro "Oggi" (riepilogo, meteo, tramonto, programma).
 function htmlOggi(g) {
@@ -3046,6 +3057,7 @@ function vistaConsigli() {
     h += '<section class="cons" id="c-' + esc(c.id) + '"><h2 class="sez">' + esc(c.t) + '</h2><div class="pannello' + (c.id === 'emergenze' ? ' emergenze' : '') + '">';
     if (c.intro) h += '<p class="tenue" style="padding-top:12px">' + esc(c.intro) + '</p>';
     if (c.numeri) h += '<ul class="numeri">' + c.numeri.map(([n, d, tel]) => '<li><a href="tel:' + esc(tel) + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span>' + ICO.telefono + '</a></li>').join('') + '</ul>';
+    if (c.scad) h += '<ul class="voci-testo scad">' + c.scad.map((x) => '<li' + (x.d === oggiIso() ? ' class="oggi"' : '') + '><p class="scad-d">' + esc(dataScad(x.d)) + '</p><h3>' + esc(x.t) + '</h3><p>' + esc(x.s) + '</p></li>').join('') + '</ul>';
     if (c.punti) h += '<ul class="voci-testo">' + c.punti.map(([t, d]) => '<li><h3>' + esc(t) + '</h3><p>' + esc(d) + '</p></li>').join('') + '</ul>';
     h += '</div></section>';
   });

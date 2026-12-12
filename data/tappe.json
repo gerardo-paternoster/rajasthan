@@ -136,7 +136,8 @@
      "ta": "delhi",
      "n": "Colazione, nomina del cassiere, cambio valuta e incontro con il corrispondente",
      "d": 90,
-     "alb": "prima"
+     "alb": "prima",
+     "nota": "Si raccolgono i 750 € della cassa comune, in euro, e si paga il corrispondente; cambio minimo per il primo giorno."
     },
     {
      "o": "14:00",
@@ -1013,8 +1014,7 @@
      "k": "c",
      "ta": "jaipur",
      "n": "Cena",
-     "d": 90,
-     "nota": "Check-in online per il volo di ritorno."
+     "d": 90
     }
    ],
    "nc": [
@@ -1074,7 +1074,8 @@
      "ta": "agra",
      "n": "Check-in in hotel",
      "d": 60,
-     "alb": true
+     "alb": true,
+     "nota": "Stasera si apre il check-in online del volo di ritorno: Lufthansa 30 ore prima (via Monaco dalle 19:55 circa, via Francoforte dalle 21:35 circa); Turkish di solito 24 ore prima, quindi domattina."
     },
     {
      "o": "19:30",
@@ -12313,6 +12314,43 @@
  ],
  "consigliViaggio": [
   {
+   "id": "prima",
+   "t": "Prima di partire",
+   "intro": "Dalle raccomandazioni del coordinatore del 12 dicembre.",
+   "scad": [
+    {
+     "d": "2026-12-17",
+     "t": "e-Arrival Card",
+     "s": "Si compila online su indianvisaonline.gov.in/earrival, dal 17 dicembre. Come indirizzo in India metti quello del corrispondente: State Express, 1st floor, Bhanot House, 17 Community Center, Gulmohar Enclave Extn, 110050 (State: Delhi, District: New Delhi). Data d'arrivo 21/12/2026, motivo Tourist. Fai uno screenshot della conferma."
+    },
+    {
+     "d": "2026-12-18",
+     "t": "Air Suvidha (modulo SDF)",
+     "s": "Su airsuvidha.civilaviation.gov.in, dal 18 dicembre. Sono parecchi dati: in sostanza si dichiara che il volo non passa da zone con Ebola. Alla fine dà un numero di registrazione: fai lo screenshot, scarica il PDF e, se puoi, stampalo."
+    },
+    {
+     "d": "2026-12-19",
+     "t": "Check-in online",
+     "s": "Lufthansa e Air Dolomiti lo aprono 30 ore prima del volo, Turkish di solito 24 ore prima: per tutti i voli del 20 si apre il 19. Evita problemi di overbooking; il bagaglio va comunque lasciato al banco. In stiva di solito 23 kg: controlla la franchigia sul tuo biglietto."
+    },
+    {
+     "d": "2026-12-19",
+     "t": "Ultimo controllo",
+     "s": "e-Visa stampato a colori, con timbro e QR code ben leggibili; copie dei documenti su carta e nel telefono; medicinali; 750 € in contanti, in euro, per la cassa comune (più i soldi per le spese personali)."
+    }
+   ],
+   "punti": [
+    [
+     "All'immigrazione",
+     "Di solito chiedono visto e passaporto, a volte i biglietti aerei, e quasi sempre che cosa venite a fare e dove andate: \"turisti, diretti in Rajasthan\". Può capitare che chiedano anche che lavoro fai."
+    ],
+    [
+     "All'arrivo a Delhi",
+     "In taxi, in autonomia, fino all'albergo di Delhi Aerocity (indirizzo e telefono nel programma dettagliato del coordinatore). Chi arriva da Milano ha le camere per riposare qualche ora; la mattina del 21 si fanno cassa, cambio e incontro col corrispondente, poi si parte per il Rajasthan."
+    ]
+   ]
+  },
+  {
    "id": "emergenze",
    "t": "Emergenze",
    "intro": "Salva questi numeri nella rubrica prima di partire. I numeri brevi indiani si chiamano gratis; per l'Italia serve il prefisso +39.",
@@ -12381,6 +12419,14 @@
    "id": "soldi",
    "t": "Soldi",
    "punti": [
+    [
+     "Cassa comune",
+     "750 € a testa, in contanti e in euro, guide comprese. Copre gli alberghi (circa 24 € a notte), il pasto principale (circa 10 € al giorno), visite, mance, tuk-tuk e varie (circa 12 € al giorno). Si consegna al cassiere appena arrivati: la prima cosa è pagare il corrispondente per i servizi prenotati. Il cassiere è un volontario del gruppo, altrimenti si estrae a sorte."
+    ],
+    [
+     "Cambio",
+     "All'aeroporto di Delhi cambia il minimo per il primo giorno: ci sono commissioni. Meglio cambiare di città in città, anche con l'aiuto della guida."
+    ],
     [
      "Rupie",
      "La moneta è la rupia indiana (₹). Un turista può portarne dall'estero al massimo 25.000 in contanti, e solo entrando da un aeroporto: conviene prelevarle o cambiarle in India."

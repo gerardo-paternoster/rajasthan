@@ -832,6 +832,12 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .detto3 { display: flex; gap: 10px; align-items: flex-start; width: 100%; margin: 16px 0 4px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--foglio); text-align: left; color: var(--inchiostro); font: inherit; font-size: 15.5px; line-height: 1.35; cursor: pointer; }
 .detto3 svg { flex: none; width: 18px; height: 18px; color: var(--calendula); margin-top: 2px; }
 .detto3 span { display: block; }
+.promemoria { display: flex; gap: 10px; align-items: center; margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--foglio); border-left: 4px solid var(--calendula); color: var(--inchiostro); text-decoration: none; font-size: 15.5px; line-height: 1.35; }
+.promemoria > svg:first-child { flex: none; width: 18px; height: 18px; color: var(--calendula); }
+.promemoria span { flex: 1; }
+.promemoria > svg:last-child { flex: none; width: 16px; height: 16px; color: var(--tenue); }
+.scad .scad-d { margin: 0 0 2px; font-size: 13.5px; font-weight: 700; color: var(--tenue); }
+.scad li.oggi .scad-d { color: var(--calendula); }
 /* Foto → Adesso: scelta di luce e cielo ben visibile nei due temi (10/12) */
 .pill-riga .pill.on { background: var(--inchiostro); color: var(--calce); border-color: var(--inchiostro); }
 /* Previsioni per i tuoi giorni (10/12): una riga per giorno con la barra da minima a massima, come "Di solito in questo periodo" */
