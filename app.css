@@ -850,6 +850,7 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .prev-righe .scala-t { margin: 0; }
 /* 10/12: partenza con colazione (blocco alto, orari sotto il nome) e nomi lunghi con più link che vanno a capo */
 .ag-bl.partenza.col { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+.ag-bl.partenza.col b { flex: initial; max-width: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
 .ag-bl.a-capo b { white-space: normal; }
 /* 11/12: Viaggio come cruscotto: riquadro "Oggi", collegamento al giorno per giorno, elenco dei giorni */
 .oggi-carta { margin: 16px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--foglio); border-left: 5px solid var(--citta); }

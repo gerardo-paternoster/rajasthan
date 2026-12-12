@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.17';
+const VERSIONE = '2026-12-12.18';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -1578,7 +1578,7 @@ function modelloProgramma(g) {
   const add = (x) => { if (b[x.id]) x.id += '-' + (++n); x.pos = (pos += 10); b[x.id] = x; };
   g.programma.forEach((q) => {
     const o = aMin(q.o), t = tappa(q.ta);
-    if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: prefPartenza(trasf, !!q.d, false) + prima.nome, tappa: prima.id, c: [prima.lat, prima.lon], dur: q.d || 0, colaz: !!q.d, lock: true, ora: o });
+    if (q.k === 'p') return add({ id: 'partenza', t: 'partenza', n: (q.np || prefPartenza(trasf, !!q.d, false)) + prima.nome, pre: q.np, nota: q.nota, tappa: prima.id, c: [prima.lat, prima.lon], dur: q.d || 0, colaz: !!q.d, lock: true, ora: o });
     if (q.k === 'v') {
       const p = postoDa(q.ta, 'b-' + q.ta + '-v-' + slug(q.t)); if (!p) return;
       const x = bloccoVisita(p, { dur: q.d, nonPrima: o }); delete x.tram; delete x.alba; if (q.nota) x.nota = q.nota; if (q.cn) x.cn = q.cn; if (q.mz) x.mz = q.mz; if (q.vi) x.via = { min: q.vi[0], km: q.vi[1], sosta: q.vi[2] || 0 }; return add(x);
@@ -1708,7 +1708,7 @@ function bloccoNotte(t, data) {
 // La partenza del mattino è dall'albergo della notte prima; l'ultimo giorno, se c'è un albergo (Delhi Aerocity), compare prima dell'aeroporto.
 function albergoNelModello(g, b, arrivo, trasf) {
   const h = albergoNotte(dataPrima(g.data));
-  if (b.partenza && h) Object.assign(b.partenza, { n: prefPartenza(trasf, b.partenza.colaz, true) + h.n, rif: { tappa: h.tappa, id: h.id } });
+  if (b.partenza && h) Object.assign(b.partenza, { n: (b.partenza.pre || prefPartenza(trasf, b.partenza.colaz, true)) + h.n, rif: { tappa: h.tappa, id: h.id } });
   if (!b.notte && !dormeQui(g) && albergoNotte(g.data)) { const nt = bloccoNotte(arrivo, g.data); nt.n = nt.n.replace(/^Notte da /, '') + ', poi l\'aeroporto'; b.notte = nt; }
 }
 function tappaDiBlocco(g, x) {
