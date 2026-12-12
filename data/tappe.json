@@ -14078,114 +14078,155 @@
    {
     "data": "2026-12-20",
     "t": "Vieni, amato color zafferano, vieni nella mia terra.",
-    "s": "Dal canto popolare «Kesariyā bālam»: «padhāro mhāre des», vieni nella mia terra, è il saluto con cui il Rajasthan accoglie gli ospiti.",
-    "chi": "Canto popolare del Rajasthan"
+    "s": "È il ritornello del canto popolare più famoso del Rajasthan. Kesariyā, color zafferano, è il colore del turbante e della festa; padhāro mhāre des, «venite nella mia terra», è il saluto con cui il Rajasthan accoglie gli ospiti, scritto anche sui cartelli all'ingresso delle città.",
+    "chi": "Canto popolare del Rajasthan",
+    "tipo": "canto",
+    "o": "केसरिया बालम आवो नी, पधारो म्हारे देस",
+    "tr": "Kesariyā bālam āvo nī, padhāro mhāre des"
    },
    {
     "data": "2026-12-21",
     "t": "Tutte e cinque le dita nel ghi.",
-    "s": "Va tutto a meraviglia. Si dice di chi prospera, come i mercanti dello Shekhawati che con i loro guadagni fecero affrescare le haveli di Mandawa.",
-    "chi": "Modo di dire rajasthani"
+    "s": "Il ghi è il burro chiarificato, il condimento della festa: avere le dita nel ghi vuol dire che va tutto a meraviglia. Si dice di chi prospera, come i mercanti dello Shekhawati che con i loro guadagni fecero affrescare le haveli di Mandawa.",
+    "chi": "Modo di dire hindi, comune anche in Rajasthan",
+    "tipo": "modo di dire",
+    "o": "पाँचों उँगलियाँ घी में",
+    "tr": "Pāṁcoṁ uṁgliyāṁ ghī meṁ"
    },
    {
     "data": "2026-12-22",
-    "t": "Cammelli, dolci, donne, oro e gioielli, mercanti: cinque cose prime al mondo. Evviva Bikaner!",
-    "s": "Distico popolare in lode di Bikaner, che si scrive anche sugli aquiloni per la festa della fondazione della città. Oggi Karni Mata a Deshnok e il forte di Junagarh.",
-    "chi": "Distico popolare di Bikaner"
+    "t": "Cammelli, dolci, donne, gioielli d'oro e mercanti: cinque cose prime al mondo. Evviva Bikaner!",
+    "s": "Distico in lode di Bikaner (Bīkāṇo): i cammelli dell'allevamento, i dolci e i bhujia, le donne, l'oro lavorato e i mercanti (sāh) che fecero ricca la città. Si recita per la festa della fondazione, quando si fanno volare gli aquiloni. Oggi Karni Mata a Deshnok e il forte di Junagarh.",
+    "chi": "Distico popolare di Bikaner",
+    "tipo": "detto",
+    "o": "ऊंट मिठाई इस्तरी, सोनो गहणो साह। पांच चीज पिरथी सिरै, वाह बीकाणा वाह॥",
+    "tr": "Ūṁṭ miṭhāī istarī, sono gahṇo sāh; pāṁc cīj pirthī sirai, vāh Bīkāṇā vāh"
    },
    {
     "data": "2026-12-23",
-    "t": "Fatti un cavallo di legno, piedi di pietra e un'armatura di ferro: solo così arrivi a Jaisalmer.",
-    "s": "Il detto più famoso su Jaisalmer, isolata in mezzo al Thar. Oggi ci si arriva in pulmino, ma dopo una giornata intera di strada.",
-    "chi": "Detto popolare"
+    "t": "Fatti un cavallo di legno, un corpo di pietra e un'armatura di ferro: solo così arrivi a Jaisalmer.",
+    "s": "Il detto più famoso su Jaisalmer (Jaisāṇ), isolata in mezzo al Thar: per arrivarci servivano un cavallo che non beve, un corpo che non si stanca e una corazza contro i predoni. Le guide di Jaisalmer lo recitano ancora. Oggi ci si arriva in pulmino, ma dopo una giornata intera di strada.",
+    "chi": "Detto popolare di Jaisalmer",
+    "tipo": "detto",
+    "o": "घोड़ा कीजे काठ का, पिंड कीजे पाषाण, बख्तर कीजे लोह का, जद पहुंचे जैसाण",
+    "tr": "Ghoṛā kīje kāṭh kā, piṇḍ kīje pāṣāṇ, bakhtar kīje loh kā, jad pahuṁce Jaisāṇ"
    },
    {
     "data": "2026-12-24",
     "t": "Vendere il latte è vendere un figlio.",
-    "s": "Detto dei Raika, i pastori di cammelli del Rajasthan: il latte di cammella non si vende, si offre a chi passa. È l'ospitalità del deserto. Oggi il safari verso le dune e la cena tradizionale con musica.",
-    "chi": "Detto dei Raika"
+    "s": "Detto dei Raika, i pastori di cammelli del Rajasthan: il latte di cammella non si vende, si offre a chi passa. È l'ospitalità del deserto, oggi messa in crisi dal calo dei cammelli: alcune famiglie hanno cominciato a venderlo. Oggi il safari verso le dune e la cena tradizionale con musica.",
+    "chi": "Detto dei Raika (riportato in inglese da chi li ha studiati; testo originale non trovato)",
+    "tipo": "detto"
    },
    {
     "data": "2026-12-25",
-    "t": "Il tamburo del cieco lo suona Ramdevji.",
-    "s": "Dio aiuta chi non ha nessuno. Ramdevji è il santo popolare più venerato del Rajasthan occidentale, da indù e musulmani: il suo tempio, a Ramdevra, è a pochi chilometri da Pokhran, sulla strada di oggi.",
-    "chi": "Proverbio rajasthani"
+    "t": "Le mosche del cieco le scaccia Ram.",
+    "s": "Il cieco non vede le mosche che gli si posano addosso: ci pensa Ram, cioè Dio. Vuol dire che chi non ha nessuno è aiutato dal cielo. Sulla strada di oggi, a pochi chilometri da Pokhran, c'è Ramdevra, il tempio di Ramdevji, il santo venerato da indù e musulmani come protettore dei poveri e dei malati.",
+    "chi": "Proverbio rajasthani",
+    "tipo": "proverbio",
+    "o": "अंधा की माखी राम उड़ावै",
+    "tr": "Aṁdhā kī mākhī Rām uṛāvai"
    },
    {
     "data": "2026-12-26",
-    "t": "L'estate è dei poveri, l'inverno dei ricchi.",
-    "s": "D'inverno servono coperte, legna e cibi caldi, e se li può permettere chi ha soldi. Stasera, a cena sui tetti di Jodhpur, servirà il piumino.",
-    "chi": "Proverbio rajasthani"
+    "t": "Al povero l'estate, al ricco l'inverno.",
+    "s": "Siyāḷo è l'inverno, simrath chi ha mezzi. D'estate basta l'ombra; d'inverno servono coperte, scarpe e legna, e se li può permettere chi ha soldi. Stasera, a cena sui tetti di Jodhpur, servirà il piumino.",
+    "chi": "Proverbio rajasthani",
+    "tipo": "proverbio",
+    "o": "गरीबियै री गरमी, सिमरथ रो सियाळो",
+    "tr": "Garībiyai rī garmī, simrath ro siyāḷo"
    },
    {
     "data": "2026-12-27",
     "t": "Mi inchino a chi ha vinto le passioni, a chi si è liberato, alle guide, ai maestri, a tutti i santi del mondo.",
-    "s": "Il Navkār mantra, la preghiera più importante dei jainisti, in una lingua antica, il pracrito. Oggi i templi jainisti di Muchhala Mahavir e di Ranakpur.",
-    "chi": "Navkār mantra, preghiera jainista"
+    "s": "Il Navkār mantra, la preghiera più importante dei jainisti, in pracrito, una lingua antica. Non chiede niente e non nomina nessun dio: saluta cinque tipi di persone che hanno percorso la via della liberazione. Oggi i templi jainisti di Muchhala Mahavir e di Ranakpur.",
+    "chi": "Navkār mantra, preghiera jainista",
+    "tipo": "preghiera",
+    "o": "णमो अरिहंताणं। णमो सिद्धाणं। णमो आयरियाणं। णमो उवज्झायाणं। णमो लोए सव्व साहूणं॥",
+    "tr": "Ṇamo arihantāṇaṁ, ṇamo siddhāṇaṁ, ṇamo āyariyāṇaṁ, ṇamo uvajjhāyāṇaṁ, ṇamo loe savva sāhūṇaṁ"
    },
    {
     "data": "2026-12-28",
     "t": "Madre, metti al mondo figli come Rana Pratap: Akbar dorme e sobbalza, come con un serpente sotto il cuscino.",
-    "s": "Rana Pratap, il re di Mewar che non si sottomise all'imperatore Akbar, nacque a Kumbhalgarh nel 1540. Il distico è del poeta Prithviraj Rathore, suo contemporaneo.",
-    "chi": "Prithviraj Rathore, XVI secolo"
+    "s": "Rana Pratap, il re di Mewar che non si sottomise all'imperatore Akbar, nacque a Kumbhalgarh nel 1540. Il dohā (distico) è attribuito al poeta Prithviraj Rathore, suo contemporaneo, che viveva alla corte di Akbar ma ammirava il nemico.",
+    "chi": "Prithviraj Rathore, XVI secolo",
+    "tipo": "poesia",
+    "o": "माई एहड़ा पूत जण, जेहड़ा राण प्रताप। अकबर सूतो ओझकै, जाण सिराणै साप॥",
+    "tr": "Māī ehṛā pūt jaṇ, jehṛā Rāṇ Pratāp; Akbar sūto ojhkai, jāṇ sirāṇai sāp"
    },
    {
     "data": "2026-12-29",
-    "t": "A tal matrimonio, tali canzoni.",
-    "s": "Ogni occasione ha la sua musica. Stasera, alla Bagore ki Haveli, lo spettacolo Dharohar di danze popolari.",
-    "chi": "Proverbio rajasthani"
+    "t": "Ognuno col suo tamburello e ognuno con la sua melodia.",
+    "s": "La ḍaphlī è il tamburello a cornice delle feste. Si dice di un gruppo dove ognuno suona per conto suo e nessuno si mette d'accordo. Stasera, alla Bagore ki Haveli, lo spettacolo Dharohar: tamburi e danze di regioni diverse, che però sul palco vanno a tempo.",
+    "tipo": "proverbio",
+    "o": "आप आपरी डफली अर आप आप रो राग",
+    "tr": "Āp āprī ḍaphlī ar āp āp ro rāg"
    },
    {
     "data": "2026-12-30",
     "t": "Per me c'è Giridhar Gopal, nessun altro.",
-    "s": "Verso di un canto di Mirabai, la principessa poetessa che visse a Chittorgarh nel Cinquecento e dedicò la vita a Krishna (Giridhar, «colui che solleva il monte»). Nel forte c'è il tempio di Mira.",
-    "chi": "Mirabai, XVI secolo"
+    "s": "Verso di un canto di Mirabai, la principessa poetessa che visse a Chittorgarh nel Cinquecento e lasciò la vita di corte per Krishna. Giridhar è «colui che solleva il monte», Gopāl «il pastore»: due nomi di Krishna. Nel forte c'è il tempio di Mira.",
+    "chi": "Mirabai, XVI secolo",
+    "tipo": "poesia",
+    "o": "मेरे तो गिरधर गोपाल, दूसरो न कोई",
+    "tr": "Mere to Giridhar Gopāl, dūsro na koī"
    },
    {
     "data": "2026-12-31",
-    "t": "D'estate è bella Khatu, d'inverno Ajmer; Nagaur sempre, nella stagione delle piogge Bikaner.",
-    "s": "Distico popolare sulle città nella stagione giusta: oggi tocca ad Ajmer, proprio d'inverno. Poi Pushkar per l'ultima sera dell'anno.",
-    "chi": "Distico popolare"
+    "t": "D'inverno è bella Khatu, d'estate Ajmer; Nagaur sempre, Bikaner nella stagione delle piogge.",
+    "s": "Siyāḷo è l'inverno, ūnāḷo l'estate, sāvaṇ il mese delle piogge: il distico dice in quale stagione ogni città dà il meglio. Khatu e Nagaur sono nel cuore del Rajasthan, tra Bikaner e Ajmer. Oggi siete ad Ajmer d'inverno, che secondo il detto non è la sua stagione; poi Pushkar per l'ultima sera dell'anno. Circola anche una versione con le stagioni invertite.",
+    "chi": "Distico popolare del Marwar",
+    "tipo": "detto",
+    "o": "सियाळो खाटू भलो, ऊनाळो अजमेर। नागाणो नित रो भलो, सावण बीकानेर॥",
+    "tr": "Siyāḷo Khāṭū bhalo, ūnāḷo Ajmer; Nāgāṇo nit ro bhalo, sāvaṇ Bīkāner"
    },
    {
     "data": "2027-01-01",
     "t": "Chi semina, miete.",
-    "s": "Un augurio per l'anno nuovo. Stasera a Jaipur la cena di Capodanno.",
-    "chi": "Proverbio rajasthani"
+    "s": "Bāvai è «semina», lūṇai «miete»: come agisci, così raccogli. Un augurio per l'anno nuovo. Stasera a Jaipur la cena di Capodanno.",
+    "chi": "Proverbio rajasthani",
+    "tipo": "proverbio",
+    "o": "बावै सो लूणै",
+    "tr": "Bāvai so lūṇai"
    },
    {
     "data": "2027-01-02",
     "t": "È più grande il cervello o la bufala?",
-    "s": "L'intelligenza conta più della forza. Lo mostra il Jantar Mantar del maharaja Jai Singh II: strumenti di pietra per misurare il cielo.",
-    "chi": "Proverbio rajasthani"
+    "s": "La bufala è il simbolo della forza e del peso; il proverbio risponde che l'intelligenza conta di più. Lo mostra il Jantar Mantar del maharaja Jai Singh II: strumenti di pietra per misurare il cielo.",
+    "chi": "Proverbio rajasthani",
+    "tipo": "proverbio",
+    "o": "अकल मोटी कै भैंस?",
+    "tr": "Akal moṭī kai bhaiṁs?"
    },
    {
     "data": "2027-01-03",
     "t": "Rahim, conserva l'acqua: senz'acqua tutto è vuoto. Perduta l'acqua, non si salvano la perla, l'uomo e la farina.",
-    "s": "Gioco di parole: «pānī» è l'acqua, ma anche il lustro della perla e l'onore dell'uomo. Rahim era un poeta della corte di Akbar, che oggi si visita a Fatehpur Sikri; la mattina, il pozzo di Chand Baori.",
-    "chi": "Rahim, XVI secolo"
+    "s": "Gioco di parole: pānī è l'acqua, ma anche il lustro della perla e l'onore dell'uomo; senza acqua la farina (cūn) non si impasta. Rahim era un poeta della corte di Akbar, che oggi si visita a Fatehpur Sikri; la mattina, il pozzo di Chand Baori.",
+    "chi": "Rahim, XVI secolo",
+    "tipo": "poesia",
+    "o": "रहिमन पानी राखिए, बिन पानी सब सून। पानी गए न ऊबरे, मोती मानुष चून॥",
+    "tr": "Rahiman pānī rākhiye, bin pānī sab sūn; pānī gae na ūbare, motī mānuṣ cūn"
    },
    {
     "data": "2027-01-04",
     "t": "Mamma, non sono stato io a mangiare il burro.",
-    "s": "Inizio di un canto di Surdas su Krishna bambino che ruba il burro. Krishna è nato a Mathura ed è cresciuto tra i pastori di Vrindavan: le tappe di oggi, dopo il Taj Mahal all'alba.",
-    "chi": "Surdas, XVI secolo"
+    "s": "Inizio di un canto di Surdas, poeta cieco devoto di Krishna: Krishna bambino, con la bocca sporca di burro, giura alla madre Yashoda di non averlo rubato. Krishna è nato a Mathura ed è cresciuto tra i pastori di Vrindavan: le tappe di oggi, dopo il Taj Mahal all'alba.",
+    "chi": "Surdas, XVI secolo",
+    "tipo": "poesia",
+    "o": "मैया मोरी मैं नहिं माखन खायो",
+    "tr": "Maiyā morī maiṁ nahiṁ mākhan khāyo"
    },
    {
     "data": "2027-01-05",
     "t": "Kabir sta in mezzo al mercato e augura il bene a tutti: non è amico di nessuno, né nemico di nessuno.",
-    "s": "Distico di Kabir, poeta mistico del Quattrocento. Per il ritorno: si parte augurando il bene a tutti.",
-    "chi": "Kabir, XV secolo"
+    "s": "Dohā (distico) di Kabir, il tessitore poeta del Quattrocento che parlava a indù e musulmani. Il mercato è il mondo: si attraversa augurando il bene a tutti, senza attaccarsi a niente. Per il ritorno.",
+    "chi": "Kabir, XV secolo",
+    "tipo": "poesia",
+    "o": "कबीरा खड़ा बाज़ार में, मांगे सबकी खैर। ना काहू से दोस्ती, न काहू से बैर॥",
+    "tr": "Kabīrā khaṛā bāzār meṁ, māṁge sabkī khair; nā kāhū se dostī, na kāhū se bair"
    }
   ],
   "altri": [
-   {
-    "tipo": "indovinello",
-    "t": "Tanti cetrioli e un'anguria sola. Che cos'è?",
-    "r": "Le stelle e la luna. I \"cetrioli\" sono le stelle, tante e piccole, come i cetrioli selvatici del Thar; l'\"anguria\" è la luna, una sola e grande, come il matīro, il cocomero del deserto che cresce sulle dune.",
-    "s": "Si pone la sera, sotto il cielo del deserto, tra gli orti delle dune. Prova a indovinare prima di aprire la risposta.",
-    "chi": "Indovinello popolare (testo originale non trovato nelle raccolte)"
-   },
    {
     "tipo": "proverbio",
     "o": "रोयां राबड़ी कुण घालै?",
@@ -14250,13 +14291,6 @@
     "tr": "Ṭhokar khā'r huṁsyār hoy",
     "t": "Inciampando si diventa svegli.",
     "s": "Ṭhokar è l'inciampo, huṁsyār chi è sveglio e accorto. Si impara dai propri errori più che dai consigli."
-   },
-   {
-    "tipo": "proverbio",
-    "o": "आप आपरी डफली अर आप आप रो राग",
-    "tr": "Āp āprī ḍaphlī ar āp āp ro rāg",
-    "t": "Ognuno col suo tamburello e ognuno con la sua melodia.",
-    "s": "La ḍaphlī è il tamburello a cornice delle feste di Holi. Si dice di un gruppo dove ognuno suona per conto suo e nessuno si mette d'accordo. Da tenere a mente in un viaggio di gruppo."
    },
    {
     "tipo": "proverbio",
