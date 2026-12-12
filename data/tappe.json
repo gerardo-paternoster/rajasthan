@@ -14180,89 +14180,111 @@
   ],
   "altri": [
    {
+    "tipo": "indovinello",
     "t": "Tanti cetrioli e un'anguria sola. Che cos'è?",
-    "r": "Le stelle e la luna. I cetrioli sono quelli selvatici del Thar, l'anguria è il matīro, il cocomero del deserto.",
-    "s": "Indovinello del deserto.",
-    "chi": "Indovinello rajasthani"
+    "r": "Le stelle e la luna. I \"cetrioli\" sono le stelle, tante e piccole, come i cetrioli selvatici del Thar; l'\"anguria\" è la luna, una sola e grande, come il matīro, il cocomero del deserto che cresce sulle dune.",
+    "s": "Si pone la sera, sotto il cielo del deserto, tra gli orti delle dune. Prova a indovinare prima di aprire la risposta.",
+    "chi": "Indovinello popolare (testo originale non trovato nelle raccolte)"
    },
    {
-    "t": "Se piangi, chi ti versa la rabri?",
-    "s": "Lamentarsi non serve, bisogna darsi da fare. La rabri (o raab) è la zuppa di miglio e latticello delle campagne.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "रोयां राबड़ी कुण घालै?",
+    "tr": "Royāṁ rābṛī kuṇ ghālai?",
+    "t": "Se piangi, chi ti versa la raab?",
+    "s": "La raab (rābṛī) è la zuppa di farina di miglio e latticello, il pasto povero delle campagne del Thar. Nessuno ti riempie la ciotola perché piangi: per mangiare bisogna lavorare. Si dice a chi si lamenta invece di darsi da fare."
    },
    {
+    "tipo": "proverbio",
+    "o": "आछी म्हारी टाटी, खावां दाल-बाटी",
+    "tr": "Āchhī mhārī ṭāṭī, khāvāṁ dāl-bāṭī",
     "t": "Bella la mia capanna: mangiamo dal baati.",
-    "s": "Meglio la propria casa, anche semplice, con il piatto di tutti i giorni.",
-    "chi": "Proverbio rajasthani"
+    "s": "La ṭāṭī è la capanna di frasche; il dal baati, pagnotte di grano cotte sulla brace con le lenticchie, è il piatto di tutti i giorni. Meglio casa propria e il cibo semplice che invidiare quello degli altri. In originale fa rima: ṭāṭī, bāṭī."
    },
    {
-    "t": "Mangia dal padrone e canta le lodi del fratello.",
-    "s": "Si dà il merito alla persona sbagliata.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "खाय धणी को, गीत गावै बीरै का",
+    "tr": "Khāy dhaṇī ko, gīt gāvai bīrai kā",
+    "t": "Mangia dal marito e canta le lodi del fratello.",
+    "s": "Dhaṇī è il padrone di casa, il marito; bīr è il fratello. È la sposa che vive del pane del marito ma nelle canzoni loda la famiglia da cui viene. Si dice di chi dà il merito a chi non c'entra, o non riconosce chi lo mantiene."
    },
    {
-    "t": "Se a Magh non fa freddo, amico, la pioggia non verrà.",
-    "s": "Detto contadino: se il mese di Magh (gennaio-febbraio) è mite, l'anno dopo c'è siccità.",
+    "tipo": "detto",
+    "o": "माघ मास जो पड़ै ना सीत, मेहा नहीं जांणियो मीत",
+    "tr": "Māgh mās jo paṛai nā sīt, mehā nahīṁ jāṇiyo mīt",
+    "t": "Se nel mese di Magh non fa freddo, amico, non aspettarti la pioggia.",
+    "s": "Detto contadino sul tempo. Magh cade tra gennaio e febbraio: per chi coltiva nel deserto un inverno mite annuncia un monsone scarso e un anno di siccità. Le notti fredde del viaggio, per loro, sono una buona notizia.",
     "chi": "Detto contadino"
    },
    {
-    "t": "La carestia ha i piedi a Pugal, il busto a Kotra, le braccia a Barmer; va e viene da Jodhpur, e abita a Jaisalmer.",
-    "s": "Detto del Rajasthan occidentale sulle zone più colpite dalla siccità.",
-    "chi": "Detto popolare"
+    "tipo": "detto",
+    "o": "पग पूगल धड़ कोटड़ै, बाहां बाड़मेर। आवत-जावत जोधपुर, ठावो जैसलमेर॥",
+    "tr": "Pag Pūgal dhaṛ Koṭṛai, bāhāṁ Bāṛmer; āvat-jāvat Jodhpur, ṭhāvo Jaisalmer",
+    "t": "La carestia ha i piedi a Pugal, il busto a Kotra, le braccia a Barmer; a Jodhpur va e viene, ma casa sua è Jaisalmer.",
+    "s": "È la carestia (akāl) che parla. Pugal è nel deserto di Bikaner, Kotra tra Jaisalmer e Barmer: il distico disegna la mappa delle zone più colpite dalla siccità nel Rajasthan occidentale, la stessa che attraversate tra Bikaner, Jaisalmer e Jodhpur.",
+    "chi": "Dohā (distico) del Rajasthan occidentale"
    },
    {
+    "tipo": "proverbio",
+    "o": "अम्बर कै थेगळी कोनी लागै",
+    "tr": "Ambar kai thegḷī konī lāgai",
     "t": "Al cielo non si mette una toppa.",
-    "s": "Certe cose non si possono aggiustare.",
-    "chi": "Proverbio rajasthani"
+    "s": "La thegḷī è la toppa che si cuce sui vestiti strappati. Quando il danno è grande come il cielo non c'è rimedio: si dice delle disgrazie che non si possono riparare."
    },
    {
-    "t": "Senza giudizio, i cammelli vanno in giro a vuoto.",
-    "s": "Chi non ha giudizio non sa usare quello che ha.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "अक्कल बिना ऊंट उभाणा फिरै",
+    "tr": "Akkal binā ūṁṭ ubhāṇā phirai",
+    "t": "Senza giudizio, i cammelli vanno in giro scalzi.",
+    "s": "Ubhāṇā vuol dire scalzo: il padrone ha i cammelli ma non sa usarli, e vanno a vuoto. Chi non ha giudizio non sa sfruttare i mezzi che ha. Si dice anche in Haryana."
    },
    {
-    "t": "La saggezza non è eredità di nessuno.",
-    "s": "Chiunque può imparare.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "अक्कल कोई कै बाप की कोनी",
+    "tr": "Akkal koī kai bāp kī konī",
+    "t": "Il giudizio non è roba del padre di nessuno.",
+    "s": "Il buon senso non si eredita come la terra o la casa: chiunque può averlo, e nessuno ne ha il monopolio. Si risponde così a chi si crede più furbo per nascita."
    },
    {
-    "t": "Se non muori tu, dov'è il paradiso?",
-    "s": "La fatica va fatta in prima persona.",
-    "chi": "Proverbio rajasthani"
-   },
-   {
+    "tipo": "proverbio",
+    "o": "ठोकर खार हुंस्यार होय",
+    "tr": "Ṭhokar khā'r huṁsyār hoy",
     "t": "Inciampando si diventa svegli.",
-    "s": "Si impara dagli errori.",
-    "chi": "Proverbio rajasthani"
+    "s": "Ṭhokar è l'inciampo, huṁsyār chi è sveglio e accorto. Si impara dai propri errori più che dai consigli."
    },
    {
-    "t": "Tra i ciechi l'orbo è re.",
-    "s": "Tra chi non sa niente basta sapere poco.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "आप आपरी डफली अर आप आप रो राग",
+    "tr": "Āp āprī ḍaphlī ar āp āp ro rāg",
+    "t": "Ognuno col suo tamburello e ognuno con la sua melodia.",
+    "s": "La ḍaphlī è il tamburello a cornice delle feste di Holi. Si dice di un gruppo dove ognuno suona per conto suo e nessuno si mette d'accordo. Da tenere a mente in un viaggio di gruppo."
    },
    {
-    "t": "Ognuno col suo tamburello e la sua melodia.",
-    "s": "Ognuno fa di testa sua, senza mettersi d'accordo.",
-    "chi": "Proverbio rajasthani"
-   },
-   {
+    "tipo": "proverbio",
+    "o": "आठ हाथ की काकड़ी, नौ हाथ को बीज",
+    "tr": "Āṭh hāth kī kākṛī, nau hāth ko bīj",
     "t": "Un cetriolo di otto braccia e un seme di nove.",
-    "s": "Fare il passo più lungo della gamba.",
-    "chi": "Proverbio rajasthani"
+    "s": "Il seme più lungo del frutto è impossibile. Si dice di chi esagera nei racconti, o di chi si imbarca in un'impresa più grande delle sue forze."
    },
    {
-    "t": "Se brucia la capanna, quello che salvi è guadagno.",
-    "s": "Nelle disgrazie conta quello che si riesce a salvare.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "आग लगन्तै झूँपड़ै, जो निकसै सो लाभ",
+    "tr": "Āg lagantai jhūṁpṛai, jo nikasai so lābh",
+    "t": "Quando la capanna brucia, quello che salvi è guadagno.",
+    "s": "Le capanne del deserto (jhūṁpṛā) sono di paglia e rami e bruciano in un attimo. Nelle disgrazie non si piange quello che si perde: si conta quello che si salva."
    },
    {
-    "t": "La figlia è ancora a casa del padre.",
-    "s": "Non è ancora perduto niente: si è in tempo a cambiare idea.",
-    "chi": "Proverbio rajasthani"
+    "tipo": "proverbio",
+    "o": "इब ताणी तो बेटी बाप कै ही है",
+    "tr": "Ib tāṇī to beṭī bāp kai hī hai",
+    "t": "Finora la figlia è ancora a casa del padre.",
+    "s": "Finché la sposa non è partita per la casa del marito, il matrimonio si può ancora disdire. Vuol dire: non è successo niente di irreparabile, si è in tempo a cambiare idea."
    },
    {
-    "t": "Le bucce sono noci di cocco, i semi diamanti: nel granaio di Bikaner i meloni sono dolci.",
-    "s": "In lode del matīro, il cocomero del deserto di Bikaner.",
+    "tipo": "detto",
+    "o": "खुपरी जाण खोपरा, बीज जाण हीरा, बीकाणो भंडार रा मीठा हुवै मतीरा",
+    "tr": "Khuprī jāṇ khoprā, bīj jāṇ hīrā, Bīkāṇo bhaṇḍār rā mīṭhā huvai matīrā",
+    "t": "Le bucce come noci di cocco, i semi come diamanti: nel granaio di Bikaner i meloni sono dolci.",
+    "s": "Il matīro è il cocomero del deserto: cresce sulle dune dopo le piogge, disseta uomini e animali, e i suoi semi si tostano e si mangiano. Bikaner (Bīkāṇo) ne va fiera.",
     "chi": "Distico popolare di Bikaner"
    }
   ]

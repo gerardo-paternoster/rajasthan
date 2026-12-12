@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.10';
+const VERSIONE = '2026-12-12.11';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3019,7 +3019,12 @@ function dettoDi(oggi) {
   if (!(i >= 0 && i < tutti.length)) { i = Math.floor(Math.random() * tutti.length); try { sessionStorage.setItem('rj.dettoCaso', String(i)); } catch (e) { /* niente */ } }
   return tutti[i];
 }
-function htmlVoceDetto(v) { return '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' + (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p><p class="detto-chi">' + esc(v.chi) + '</p>'; }
+const TIPI_DETTO = { proverbio: 'Proverbio', detto: 'Detto', indovinello: 'Indovinello' };
+function htmlVoceDetto(v) {
+  return (v.tipo ? '<p class="detto-tipo ' + esc(v.tipo) + '">' + esc(TIPI_DETTO[v.tipo] || v.tipo) + '</p>' : '') + '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' +
+    (v.o ? '<p class="detto-o" lang="raj">' + esc(v.o) + '</p>' : '') + (v.tr ? '<p class="detto-tr">' + esc(v.tr) + '</p>' : '') +
+    (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p>' + (v.chi ? '<p class="detto-chi">' + esc(v.chi) + '</p>' : '');
+}
 function htmlDetto(oggi) {
   const v = dettoDi(oggi); if (!v) return '';
   return '<button class="detto3" data-az="apriDetto" aria-label="Detto del giorno: ' + esc(v.t) + '">' + ICO.virgolette + '<span>' + esc(v.t) + '</span></button>';
@@ -3029,7 +3034,7 @@ function vistaDetti() {
   let h = '<p class="tenue" style="margin-bottom:16px">Proverbi, detti, versi e preghiere del Rajasthan e dintorni. Traduzioni in italiano dell\'app, libere: alcune parole sono dialettali.</p>';
   h += '<h2 class="sez">Uno per ogni giorno</h2>';
   D.giorni.forEach((v) => { const g = CONT.giorni.find((x) => x.data === v.data); h += '<section class="pannello pieno detto-voce' + (v.data === oggi ? ' oggi' : '') + '" id="d-' + esc(v.data) + '"><p class="detto-et">' + esc(fmtBreve.format(dataDa(v.data))) + (g ? ' · ' + esc(g.titolo) : '') + '</p>' + htmlVoceDetto(v) + '</section>'; });
-  h += '<h2 class="sez">Altri detti</h2>';
+  h += '<h2 class="sez">Proverbi e detti</h2><p class="tenue" style="margin-bottom:10px">Il <b>proverbio</b> è un insegnamento che vale ovunque; il <b>detto</b> è legato a un luogo, al clima o alla vita del Rajasthan. Sotto il testo italiano: l\'originale in caratteri devanagari e la pronuncia.</p>';
   D.altri.forEach((v) => { h += '<section class="pannello pieno detto-voce">' + htmlVoceDetto(v) + '</section>'; });
   return { titolo: 'Detti', html: h, indietro: '#viaggio', dopo(sfondo) { if (sfondo) return; const el = document.getElementById('d-' + oggi); if (el) { el.scrollIntoView(); window.scrollBy(0, -70); } } };
 }
