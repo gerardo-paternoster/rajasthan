@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.2';
+const VERSIONE = '2026-12-12.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2898,7 +2898,7 @@ function htmlMeteo(t) {
   }
   return h + '</div>';
 }
-const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Luoghi'], ['foto', 'Foto'], ['artigianato', 'Artigianato'], ['piatti', 'Cucina'], ['mangiare', 'Dove mangiare'], ['dormire', 'Hotel']];
+const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Luoghi'], ['artigianato', 'Artigianato'], ['piatti', 'Cucina'], ['mangiare', 'Dove mangiare'], ['dormire', 'Hotel']];
 // Artigianato (8/12): prodotti tipici (`artigianato`) e posti dove comprarli (`negozi`, id `n-…`), dai dati dell'app.
 const TIPO_NEG = { mercato: 'Mercato', negozio: 'Negozio', laboratorio: 'Laboratorio', museo: 'Museo con negozio' };
 function htmlArtigianato(t) {
@@ -2935,6 +2935,7 @@ function htmlArtigianato(t) {
 const senzaTitolo = (x) => x.replace(/^<h2 class="sez">[\s\S]*?<\/h2>/, '');
 function vistaTappa(arg) {
   let [id, ancora] = String(arg).split('/');
+  if (ancora === 'sez-foto') ancora = ''; // 12/12: la scheda Foto della tappa non c'è più (le foto sono in Foto → Giorno)
   if (ancora && ancora.startsWith('p-') && migra().posti[ancora.slice(2)]) { const n = normSosta({ tappa: id, id: ancora.slice(2) }); location.replace('#tappa/' + n.tappa + '/p-' + n.id); return { titolo: (tappa(n.tappa) || {}).nome || '', html: '' }; }
   if (!tappa(id)) {
     const cand = CONT.tappe.filter((x) => (x.da || []).indexOf(id) >= 0 || x.id === migra().tappe[id]);
@@ -2946,10 +2947,9 @@ function vistaTappa(arg) {
   const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const sitT = fotoAperta() ? fotoDi('situazione').filter((v) => (v.dove || []).indexOf(t.id) >= 0) : [], scT = fotoAperta() ? scattiPer(t, '') : [];
-  const n = { foto: scT.length, vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, artigianato: (t.artigianato || []).length };
+  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, artigianato: (t.artigianato || []).length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
-  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'foto' || sitT.length || scT.length) && (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
+  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
   const sv = schedeTappa()[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
     // 11/12: tappa prima e dopo in cima alla fascia, nell'ordine del viaggio (solo le tappe del programma).
   const us = tappeUsate(), iT = us.indexOf(t), pr = us[iT - 1], dp = us[iT + 1];
@@ -2963,19 +2963,13 @@ function vistaTappa(arg) {
   h += pannello('piatti', (t.mangiare || []).length ? senzaTitolo(htmlSegni(t, t.mangiare, 'm', 'Cosa mangiare', 'Assaggiato')) : htmlPiattiZona(t, zona));
   h += pannello('mangiare', htmlDoveMangiare(t) + (t.notte === false && zona ? '<p class="tenue" style="margin-top:10px">Altri posti per mangiare nella zona: <a class="link-piatto" href="#tappa/' + esc(zona.id) + '">' + esc(zona.nome) + '</a>.</p>' : ''));
   h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
-  if (sitT.length || scT.length) {
-    let info = '';
-    const g0 = giorniDi(t.id)[0], vivo = momentoVivo(t);
-    info += '<a class="prossima" id="sez-foto" href="#foto/adesso/' + esc(t.id) + '">' + ICO.bussola + '<div><b>' + (vivo ? 'Cosa fotografare adesso' : 'Foto giorno per giorno') + '</b><span>' + (vivo ? esc(FASI[vivo.fase]) + (vivo.meteo ? ', ' + esc(METEI[vivo.meteo].toLowerCase()) : '') : 'Luci e scatti nell\'ordine del programma') + '</span></div></a>';
-    if (scT.length) info += '<div class="pannello"><ul class="scatti">' + scT.map((x) => htmlScatto(x, t, g0 && g0.data)).join('') + '</ul></div>';
-    h += pannello('foto', info);
-  }
 
   if ((t.artigianato || []).length || (t.negozi || []).length) h += pannello('artigianato', htmlArtigianato(t));
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
-  if (gg.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + '</div>';
+  const gf = fotoAperta() ? giorniFotoTappa(t) : [];
+  if (gg.length || gf.length) info += '<div class="azioni larghe" style="margin-top:14px">' + gg.map((g) => '<a class="chip" href="#itinerari/' + esc(g.data) + '">' + ICO.bussola + 'Programma del ' + esc(fmtBreve.format(dataDa(g.data))) + '</a>').join('') + gf.map((d) => '<a class="chip" href="#foto/adesso/' + esc(d) + '">' + ICO.foto + 'Foto del ' + esc(fmtBreve.format(dataDa(d))) + '</a>').join('') + '</div>';
   if (t.consigli && t.consigli.length) info += '<h2 class="sez">' + arco(t.colore, 18) + 'Consigli pratici</h2><div class="pannello"><ul class="punti">' + t.consigli.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   info += '<p class="tenue" style="margin-top:8px"><a class="link" href="#consigli">Consigli per tutto il viaggio e numeri utili</a></p>';
   let pie = METEO ? 'Meteo di Open-Meteo, aggiornato il ' + esc(fmtOra.format(new Date(METEO.t))) + '. ' : '';
@@ -3118,7 +3112,7 @@ function htmlSituazioneBreve(v, prima) {
 function htmlScatto(s, t, iso, versoTappa) {
   const sit = !versoTappa && s.sit && fotoVoce(s.sit);
   return '<li><h3>' + esc(s.titolo) + '</h3><p class="tenue">' + esc(FASI[s.fase] || '') + (iso ? ', ' + esc(orariFase(t, iso, s.fase)) : '') + ' · ' + esc(s.dove || '') + '</p><p>' + esc(s.consiglio || '') + '</p>' +
-    (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : versoTappa ? '<p class="comandi"><a class="link-btn" href="#tappa/' + esc(t.id) + '/sez-foto">Foto a ' + esc(t.nome) + '</a></p>' : '') + '</li>';
+    (sit ? '<p class="comandi"><a class="link-btn" href="#foto/s/' + esc(sit.id) + '">' + esc(sit.titolo) + '</a></p>' : versoTappa ? '<p class="comandi"><a class="link-btn" href="#foto/adesso/' + esc(t.id) + '">Foto a ' + esc(t.nome) + '</a></p>' : '') + '</li>';
 }
 // Automatico: ora indiana di adesso e meteo attuale della tappa scelta (anche prima del viaggio).
 function momentoAuto(t) {
@@ -3146,6 +3140,11 @@ function presenzeFoto(g) {
 function finestreFase(t, iso, fase) {
   const f = finestre(t, iso); if (!f) return [];
   return { alba: [f.alba], oro: [f.oro1, f.oro2], giorno: [[f.oro1[1], f.oro2[0]]], mezzogiorno: [f.mezzo], blu: [f.blu], notte: [[f.blu[1], 1440]] }[fase] || [];
+}
+// Giorni in cui la tappa ha scatti negli orari del programma (12/12: al posto della scheda Foto della tappa).
+function giorniFotoTappa(t) {
+  const sc = fotoDi('scatto').filter((x) => x.tappa === t.id); if (!sc.length) return [];
+  return giorniDi(t.id).filter((g) => { const pr = presenzeFoto(g)[t.id]; return pr && sc.some((x) => scattoInProgramma(x, t, g.data, pr) != null); }).map((g) => g.data);
 }
 function scattoInProgramma(s, t, iso, pr) {
   if (!pr) return null;
@@ -3180,7 +3179,7 @@ function vistaAdesso(arg) {
     const pr = pres[t.id], tutti = fotoDi('scatto').filter((x) => x.tappa === t.id); if (!tutti.length) return;
     const dentro = tutti.map((x) => ({ x, m: scattoInProgramma(x, t, data, pr) })), si = dentro.filter((y) => y.m != null).sort((a, b) => a.m - b.m);
     if (!si.length) return; // 12/12: solo gli scatti negli orari del programma (gli altri sono in un altro giorno o nella scheda Foto della tappa)
-    sc += '<h3 class="foto-tappa"' + stileCitta(t) + '>' + arco(t.colore, 18) + '<a href="#tappa/' + esc(t.id) + '/sez-foto">' + esc(t.nome) + '</a><span class="tenue">ci sei ' + hm(pr[0]) + '–' + hm(pr[1]) + '</span></h3>';
+    sc += '<h3 class="foto-tappa"' + stileCitta(t) + '>' + arco(t.colore, 18) + '<a href="#tappa/' + esc(t.id) + '">' + esc(t.nome) + '</a><span class="tenue">ci sei ' + hm(pr[0]) + '–' + hm(pr[1]) + '</span></h3>';
     sc += '<div class="pannello"><ul class="scatti">' + si.map((y) => htmlScatto(y.x, t, data)).join('') + '</ul></div>';
   });
   h += '<h2 class="sez">Scatti del giorno</h2>' + (sc || '<div class="pannello"><p class="tenue">Per questo giorno non ci sono scatti segnalati: guarda le situazioni qui sotto.</p></div>');
