@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.14';
+const VERSIONE = '2026-12-12.15';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3021,7 +3021,7 @@ function dettoDi(oggi) {
 }
 const TIPI_DETTO = { detto: 'Detto popolare', 'modo di dire': 'Modo di dire', canto: 'Canto popolare', poesia: 'Poesia', preghiera: 'Preghiera', indovinello: 'Indovinello' };
 function htmlVoceDetto(v) {
-  return (v.tipo ? '<p class="detto-tipo ' + esc(v.tipo) + '">' + esc(TIPI_DETTO[v.tipo] || v.tipo) + '</p>' : '') + '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' +
+  return (v.tipo ? '<p class="detto-tipo ' + esc(v.tipo.split(' ')[0]) + '">' + esc(TIPI_DETTO[v.tipo] || v.tipo) + '</p>' : '') + '<blockquote class="detto-t">' + esc(v.t) + '</blockquote>' +
     (v.o ? '<p class="detto-o" lang="raj">' + esc(v.o) + '</p>' : '') + (v.tr ? '<p class="detto-tr">' + esc(v.tr) + '</p>' : '') +
     (v.r ? '<details class="detto-r"><summary>La risposta</summary><p>' + esc(v.r) + '</p></details>' : '') + '<p class="detto-s">' + esc(v.s) + '</p>' + (v.chi ? '<p class="detto-chi">' + esc(v.chi) + '</p>' : '');
 }

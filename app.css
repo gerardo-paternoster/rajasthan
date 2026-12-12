@@ -898,8 +898,9 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .conf-ris { display: flex; flex-direction: column; margin-top: 8px; }
 .riga-ris { text-align: left; background: none; border: 0; border-top: 1px solid var(--linea); padding: 10px 2px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; }
 .conf-mano { background: var(--foglio); border: 1.5px dashed var(--linea); border-radius: 12px; padding: 8px 12px; margin-top: 10px; font-size: 15px; }
-.detto-tipo { display: inline-block; margin: 0 0 6px; padding: 1px 9px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: var(--linea); color: var(--inchiostro); }
-.detto-tipo.detto { background: color-mix(in srgb, var(--calendula) 35%, transparent); }
-.detto-tipo.poesia, .detto-tipo.canto, .detto-tipo.preghiera { background: color-mix(in srgb, var(--indaco, #24306b) 22%, transparent); }
+.detto-tipo { display: inline-block; margin: 0 0 6px; padding: 1px 9px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--inchiostro); background: color-mix(in srgb, #8a90a8 30%, transparent); border: 1px solid color-mix(in srgb, #8a90a8 60%, transparent); }
+.detto-tipo.detto { background: color-mix(in srgb, #f0a202 32%, transparent); border-color: color-mix(in srgb, #f0a202 70%, transparent); }
+.detto-tipo.modo { background: color-mix(in srgb, #2a9d8f 30%, transparent); border-color: color-mix(in srgb, #2a9d8f 70%, transparent); }
+.detto-tipo.poesia, .detto-tipo.canto, .detto-tipo.preghiera { background: color-mix(in srgb, #7a7fd0 32%, transparent); border-color: color-mix(in srgb, #7a7fd0 70%, transparent); }
 .detto-o { margin-top: 8px; font-family: "Mukta", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif; font-size: 17px; line-height: 1.5; color: var(--inchiostro); }
 .detto-tr { margin-top: 2px; font-size: 14.5px; font-style: italic; color: var(--tenue); }
