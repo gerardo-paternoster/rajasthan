@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.15';
+const VERSIONE = '2026-12-12.16';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3329,7 +3329,7 @@ function vistaConf() {
   h += '<h2 class="sez">Proposta</h2><div class="pannello"><h3 style="margin:0"><a href="#foto/s/' + esc(v.id) + '">' + esc(v.titolo) + '</a></h3><p class="tenue" style="margin:4px 0 0">' + esc(v.perche || '') + '</p>' +
     (corr.length ? '<ul class="punti conf-corr">' + corr.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</div>';
   if (rr.length) h += '<h2 class="sez">Ricette</h2><div class="pannello rimandi ricette-sit">' + rr.map((x, i) => '<a href="#foto/r/' + esc(x.r.id) + '"><div>' + (i === 0 ? '<span class="k piccolo">Prima scelta adesso</span>' : '') + '<h3><span class="slot">' + esc(x.r.slot) + '</span>' + esc(x.r.titolo) + '</h3>' + (x.pro ? '<p class="pro">' + esc(x.pro) + '</p>' : '') + (x.contro ? '<p class="contro">' + esc(x.contro) + '</p>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>';
-  if ((v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + v.imp.map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span></li>').join('') + '</ul><p class="comandi"><a class="link-btn" href="#foto/s/' + esc(v.id) + '">Scheda completa della situazione</a></p></div>';
+  if ((v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + v.imp.map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>' + (x[3] || x[2] ? '<p class="perche">' + esc(x[3] || x[2]) + '</p>' : '') + '</li>').join('') + '</ul><p class="comandi"><a class="link-btn" href="#foto/s/' + esc(v.id) + '">Scheda completa della situazione</a></p></div>';
   h += '<p class="pie">Posizione dal telefono; nuvole, visibilità e aria da Open-Meteo per il punto in cui sei; sole calcolato sul telefono. Il GPS non sa se sei al chiuso: in quel caso scegli Interni.</p>';
   return h;
 }
@@ -3341,7 +3341,7 @@ function vistaFoto(arg) {
     const rr = ricetteDi(v);
     let h = '<h2 class="titolone">' + esc(v.titolo) + '</h2><p class="tenue">' + esc(v.sotto || '') + '</p><p class="intro-foto">' + esc(v.perche || '') + '</p>';
     if ((v.fasi || []).length) h += '<p class="tenue">Rende con: ' + esc(v.fasi.map((k) => FASI[k]).filter(Boolean).join(', ').toLowerCase()) + ((v.meteo || []).length ? '; cielo ' + esc(v.meteo.map((k) => METEI[k]).join(' o ').toLowerCase()) : '') + '.</p>';
-    if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span><span class="w">' + esc(x[2]) + '</span>' + (x[3] ? '<p class="perche">' + esc(x[3]) + '</p>' : '') + '</li>').join('') + '</ul></div>';
+    if (prop && (v.imp || []).length) h += '<h2 class="sez">Impostazioni X100VI</h2><div class="pannello"><ul class="imp">' + (v.imp || []).map((x) => '<li><span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>' + (x[3] || x[2] ? '<p class="perche">' + esc(x[3] || x[2]) + '</p>' : '') + '</li>').join('') + '</ul></div>';
     if (rr.length) h += '<h2 class="sez">' + (rr.length > 1 ? 'Ricette' : 'Ricetta') + '</h2><div class="pannello rimandi ricette-sit">' + rr.map((x, i) => '<a href="#foto/r/' + esc(x.r.id) + '"><div>' + (rr.length > 1 && i === 0 ? '<span class="k piccolo">Prima scelta</span>' : '') + '<h3><span class="slot">' + esc(x.r.slot) + '</span>' + esc(x.r.titolo) + '</h3>' + (x.pro ? '<p class="pro">' + esc(x.pro) + '</p>' : '') + (x.contro ? '<p class="contro">' + esc(x.contro) + '</p>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>' + (rr.length > 1 ? '<p class="tenue piccolo">Nel dubbio fai lo stesso scatto con due ricette: Q, casella A (SELEZ. IMPOST. PERS.), ghiera posteriore sull\'altra C e scatti di nuovo, pochi secondi. Non usare l\'anello per cambiare ricetta: cambia solo la simulazione e la mescola con l\'altra. Il RAW resta comunque, e dal RAW si può rifare il JPEG in macchina (CONVERSIONE RAW, nel menu di riproduzione).</p>' : '');
     h += '<h2 class="sez">Consigli</h2><div class="pannello"><ul class="consigli">' + (v.passi || []).map((x) => '<li><p>' + esc(x[0]) + '</p><p class="w">' + esc(x[1]) + '</p></li>').join('') + '</ul></div>';
     const sc = fotoDi('scatto').filter((x) => x.sit === v.id);
