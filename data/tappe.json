@@ -14122,8 +14122,8 @@
     "data": "2026-12-25",
     "t": "Le mosche del cieco le scaccia Ram.",
     "s": "Il cieco non vede le mosche che gli si posano addosso: ci pensa Ram, cioè Dio. Vuol dire che chi non ha nessuno è aiutato dal cielo. Sulla strada di oggi, a pochi chilometri da Pokhran, c'è Ramdevra, il tempio di Ramdevji, il santo venerato da indù e musulmani come protettore dei poveri e dei malati.",
-    "chi": "Proverbio rajasthani",
-    "tipo": "proverbio",
+    "chi": "Detto popolare rajasthani",
+    "tipo": "detto",
     "o": "अंधा की माखी राम उड़ावै",
     "tr": "Aṁdhā kī mākhī Rām uṛāvai"
    },
@@ -14131,8 +14131,8 @@
     "data": "2026-12-26",
     "t": "Al povero l'estate, al ricco l'inverno.",
     "s": "Siyāḷo è l'inverno, simrath chi ha mezzi. D'estate basta l'ombra; d'inverno servono coperte, scarpe e legna, e se li può permettere chi ha soldi. Stasera, a cena sui tetti di Jodhpur, servirà il piumino.",
-    "chi": "Proverbio rajasthani",
-    "tipo": "proverbio",
+    "chi": "Detto popolare rajasthani",
+    "tipo": "detto",
     "o": "गरीबियै री गरमी, सिमरथ रो सियाळो",
     "tr": "Garībiyai rī garmī, simrath ro siyāḷo"
    },
@@ -14158,7 +14158,7 @@
     "data": "2026-12-29",
     "t": "Ognuno col suo tamburello e ognuno con la sua melodia.",
     "s": "La ḍaphlī è il tamburello a cornice delle feste. Si dice di un gruppo dove ognuno suona per conto suo e nessuno si mette d'accordo. Stasera, alla Bagore ki Haveli, lo spettacolo Dharohar: tamburi e danze di regioni diverse, che però sul palco vanno a tempo.",
-    "tipo": "proverbio",
+    "tipo": "modo di dire",
     "o": "आप आपरी डफली अर आप आप रो राग",
     "tr": "Āp āprī ḍaphlī ar āp āp ro rāg"
    },
@@ -14184,17 +14184,17 @@
     "data": "2027-01-01",
     "t": "Chi semina, miete.",
     "s": "Bāvai è «semina», lūṇai «miete»: come agisci, così raccogli. Un augurio per l'anno nuovo. Stasera a Jaipur la cena di Capodanno.",
-    "chi": "Proverbio rajasthani",
-    "tipo": "proverbio",
+    "chi": "Detto popolare rajasthani",
+    "tipo": "detto",
     "o": "बावै सो लूणै",
     "tr": "Bāvai so lūṇai"
    },
    {
     "data": "2027-01-02",
     "t": "È più grande il cervello o la bufala?",
-    "s": "La bufala è il simbolo della forza e del peso; il proverbio risponde che l'intelligenza conta di più. Lo mostra il Jantar Mantar del maharaja Jai Singh II: strumenti di pietra per misurare il cielo.",
-    "chi": "Proverbio rajasthani",
-    "tipo": "proverbio",
+    "s": "La bufala è il simbolo della forza e del peso; il detto risponde che l'intelligenza conta di più. Lo mostra il Jantar Mantar del maharaja Jai Singh II: strumenti di pietra per misurare il cielo.",
+    "chi": "Detto popolare rajasthani",
+    "tipo": "detto",
     "o": "अकल मोटी कै भैंस?",
     "tr": "Akal moṭī kai bhaiṁs?"
    },
@@ -14228,21 +14228,21 @@
   ],
   "altri": [
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "रोयां राबड़ी कुण घालै?",
     "tr": "Royāṁ rābṛī kuṇ ghālai?",
     "t": "Se piangi, chi ti versa la raab?",
     "s": "La raab (rābṛī) è la zuppa di farina di miglio e latticello, il pasto povero delle campagne del Thar. Nessuno ti riempie la ciotola perché piangi: per mangiare bisogna lavorare. Si dice a chi si lamenta invece di darsi da fare."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "आछी म्हारी टाटी, खावां दाल-बाटी",
     "tr": "Āchhī mhārī ṭāṭī, khāvāṁ dāl-bāṭī",
     "t": "Bella la mia capanna: mangiamo dal baati.",
     "s": "La ṭāṭī è la capanna di frasche; il dal baati, pagnotte di grano cotte sulla brace con le lenticchie, è il piatto di tutti i giorni. Meglio casa propria e il cibo semplice che invidiare quello degli altri. In originale fa rima: ṭāṭī, bāṭī."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "खाय धणी को, गीत गावै बीरै का",
     "tr": "Khāy dhaṇī ko, gīt gāvai bīrai kā",
     "t": "Mangia dal marito e canta le lodi del fratello.",
@@ -14265,49 +14265,49 @@
     "chi": "Dohā (distico) del Rajasthan occidentale"
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "अम्बर कै थेगळी कोनी लागै",
     "tr": "Ambar kai thegḷī konī lāgai",
     "t": "Al cielo non si mette una toppa.",
     "s": "La thegḷī è la toppa che si cuce sui vestiti strappati. Quando il danno è grande come il cielo non c'è rimedio: si dice delle disgrazie che non si possono riparare."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "अक्कल बिना ऊंट उभाणा फिरै",
     "tr": "Akkal binā ūṁṭ ubhāṇā phirai",
     "t": "Senza giudizio, i cammelli vanno in giro scalzi.",
     "s": "Ubhāṇā vuol dire scalzo: il padrone ha i cammelli ma non sa usarli, e vanno a vuoto. Chi non ha giudizio non sa sfruttare i mezzi che ha. Si dice anche in Haryana."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "अक्कल कोई कै बाप की कोनी",
     "tr": "Akkal koī kai bāp kī konī",
     "t": "Il giudizio non è roba del padre di nessuno.",
     "s": "Il buon senso non si eredita come la terra o la casa: chiunque può averlo, e nessuno ne ha il monopolio. Si risponde così a chi si crede più furbo per nascita."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "ठोकर खार हुंस्यार होय",
     "tr": "Ṭhokar khā'r huṁsyār hoy",
     "t": "Inciampando si diventa svegli.",
     "s": "Ṭhokar è l'inciampo, huṁsyār chi è sveglio e accorto. Si impara dai propri errori più che dai consigli."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "आठ हाथ की काकड़ी, नौ हाथ को बीज",
     "tr": "Āṭh hāth kī kākṛī, nau hāth ko bīj",
     "t": "Un cetriolo di otto braccia e un seme di nove.",
     "s": "Il seme più lungo del frutto è impossibile. Si dice di chi esagera nei racconti, o di chi si imbarca in un'impresa più grande delle sue forze."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "आग लगन्तै झूँपड़ै, जो निकसै सो लाभ",
     "tr": "Āg lagantai jhūṁpṛai, jo nikasai so lābh",
     "t": "Quando la capanna brucia, quello che salvi è guadagno.",
     "s": "Le capanne del deserto (jhūṁpṛā) sono di paglia e rami e bruciano in un attimo. Nelle disgrazie non si piange quello che si perde: si conta quello che si salva."
    },
    {
-    "tipo": "proverbio",
+    "tipo": "detto",
     "o": "इब ताणी तो बेटी बाप कै ही है",
     "tr": "Ib tāṇī to beṭī bāp kai hī hai",
     "t": "Finora la figlia è ancora a casa del padre.",
