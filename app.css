@@ -894,3 +894,7 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .conf .coppie dd { text-align: left; font-weight: 400; }
 .dove-farla a { gap: 10px; } .dove-farla h3 { font-size: 16px; } .dove-farla .tenue { font-size: 14px; }
 .dove-farla a > div { flex: 1; min-width: 0; }
+.conf-mappa { height: 280px; margin-top: 12px; border-radius: 14px; overflow: hidden; }
+.conf-ris { display: flex; flex-direction: column; margin-top: 8px; }
+.riga-ris { text-align: left; background: none; border: 0; border-top: 1px solid var(--linea); padding: 10px 2px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; }
+.conf-mano { background: var(--foglio); border: 1.5px dashed var(--linea); border-radius: 12px; padding: 8px 12px; margin-top: 10px; font-size: 15px; }

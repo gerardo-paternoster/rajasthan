@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.9';
+const VERSIONE = '2026-12-12.10';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3222,19 +3222,63 @@ function situazioneConf(sog, fase, cielo, luce) {
 }
 async function leggiConf() {
   if (CONF_IN) return; CONF_IN = true; disegna();
-  const fine = (c) => { CONF = c; LS.set('rj.conf', c); CONF_IN = false; disegna(); };
   let pos;
   try { pos = await new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error('Il telefono non dà la posizione.')); navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }); }); }
-  catch (e) { return fine(Object.assign({}, CONF || {}, { err: e && e.code === 1 ? 'Posizione negata: consentila all\'app nelle impostazioni del telefono.' : 'Posizione non disponibile adesso (' + ((e && e.message) || 'errore') + ').', t: Date.now() })); }
-  const c = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), t: Date.now(), sog: '' };
+  catch (e) { CONF = Object.assign({}, CONF || {}, { err: e && e.code === 1 ? 'Posizione negata: consentila all\'app nelle impostazioni del telefono.' : 'Posizione non disponibile adesso (' + ((e && e.message) || 'errore') + ').', t: Date.now() }); LS.set('rj.conf', CONF); CONF_IN = false; disegna(); return; }
+  await completaConf({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), t: Date.now(), sog: '' });
+}
+// Punto scelto a mano (mappa o ricerca), per provare il configuratore lontano dall'India.
+async function confPunto(lat, lon, n) { if (CONF_IN) return; CONF_IN = true; agChiudi(true); disegna(); await completaConf({ lat, lon, acc: 0, t: Date.now(), sog: '', mano: n || 'punto sulla mappa' }); }
+async function completaConf(c) {
   if (navigator.onLine) {
     const q = 'latitude=' + c.lat.toFixed(4) + '&longitude=' + c.lon.toFixed(4) + '&timezone=Asia%2FKolkata';
     try { const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q + '&current=cloud_cover,visibility,weather_code'); if (r.ok) { const j = (await r.json()).current || {}; c.met = { nuv: j.cloud_cover, vis: j.visibility, code: j.weather_code, t: Date.now() }; } } catch (e) { /* senza meteo */ }
     try { const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=us_aqi,pm2_5'); if (r.ok && c.met) { const j = (await r.json()).current || {}; c.met.aqi = j.us_aqi; c.met.pm = j.pm2_5; } } catch (e) { /* l'aria è un di più */ }
   }
-  if (!c.met && CONF && CONF.met && Date.now() - CONF.met.t < 6 * 3600e3) c.met = Object.assign({ vecchio: true }, CONF.met);
-  fine(c);
+  if (!c.met && !c.mano && CONF && CONF.met && Date.now() - CONF.met.t < 6 * 3600e3) c.met = Object.assign({ vecchio: true }, CONF.met);
+  CONF = c; LS.set('rj.conf', c); CONF_IN = false; disegna();
 }
+let CONF_RIS = [];
+function htmlFoglioPunto() {
+  return '<h3>Scegli un punto</h3><p class="tenue">Per provare il configuratore: cerca un posto o tocca la mappa.</p>' +
+    '<div class="fila"><input id="confCerca" type="search" placeholder="Es. Forte di Jaisalmer, Taj Mahal" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-az="confCerca">Cerca</button></div>' +
+    '<div id="confRis" class="conf-ris">' + htmlConfRis() + '</div><div id="confMappa" class="mappa-g conf-mappa"><p class="tenue">Carico la mappa…</p></div>' +
+    '<div class="fila" style="margin-top:12px"><button class="btn" data-az="confMappaUsa" disabled id="confUsa">Usa il punto della mappa</button><button class="btn chiaro" data-az="agChiudi" data-forza="1">Annulla</button></div>';
+}
+function htmlConfRis() { return CONF_RIS.map((r, i) => '<button class="riga-ris" data-az="confRis" data-i="' + i + '"><b>' + esc(r.n) + '</b>' + (r.d ? '<span class="tenue"> · ' + esc(r.d) + '</span>' : '') + '</button>').join(''); }
+async function cercaConf(q) {
+  q = String(q || '').trim(); if (!q) return;
+  const ql = q.toLowerCase(), loc = [];
+  CONT.tappe.forEach((t) => { if (t.nome.toLowerCase().indexOf(ql) >= 0) loc.push({ n: t.nome, d: 'tappa', lat: t.lat, lon: t.lon }); (t.vedere || []).forEach((v) => { if (v.c && v.t.toLowerCase().indexOf(ql) >= 0) loc.push({ n: v.t, d: t.nome + ', luogo dell\'app', lat: v.c[0], lon: v.c[1] }); }); });
+  CONF_RIS = loc.slice(0, 6); const box = $('#confRis'); if (box) box.innerHTML = htmlConfRis() + (PLACES_KEY && navigator.onLine ? '<p class="tenue">Cerco anche su Google Maps…</p>' : '');
+  if (PLACES_KEY && navigator.onLine) {
+    try {
+      const j = await chiamaPlaces('places:searchText', 'places.displayName,places.formattedAddress,places.location', { textQuery: q, languageCode: 'it', regionCode: 'IN', maxResultCount: 6 });
+      (j.places || []).forEach((p) => { if (p.location) CONF_RIS.push({ n: (p.displayName && p.displayName.text) || q, d: p.formattedAddress || '', lat: p.location.latitude, lon: p.location.longitude }); });
+    } catch (e) { CONF_RIS.push({ n: 'Google Maps non risponde', d: e.message, err: true }); }
+    const b2 = $('#confRis'); if (b2) b2.innerHTML = htmlConfRis() || '<p class="tenue">Niente trovato.</p>';
+  }
+}
+let CONF_MK = null;
+async function montaMappaConf() {
+  const box = $('#confMappa'); if (!box) return;
+  try { await caricaMaps(); } catch (e) { box.innerHTML = '<p class="tenue">La mappa non si è caricata (serve la rete): usa la ricerca.</p>'; return; }
+  if (!document.body.contains(box)) return;
+  box.innerHTML = '';
+  const t0 = CONF && CONF.lat != null ? { lat: CONF.lat, lng: CONF.lon } : { lat: 26.9124, lng: 75.7873 };
+  const m = new google.maps.Map(box, { center: t0, zoom: CONF && CONF.lat != null ? 13 : 6, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false });
+  CONF_MK = null;
+  m.addListener('click', (e) => { const p = e.latLng; if (CONF_MK) CONF_MK.setPosition(p); else CONF_MK = new google.maps.Marker({ map: m, position: p }); const u = $('#confUsa'); if (u) u.disabled = false; });
+}
+async function azioneConf(az, el) {
+  if (az === 'confPunto') { CONF_RIS = []; agFoglio(htmlFoglioPunto()); montaMappaConf(); return true; }
+  if (az === 'confCerca') { const i = $('#confCerca'); cercaConf(i && i.value); return true; }
+  if (az === 'confRis') { const r = CONF_RIS[+el.dataset.i]; if (r && !r.err) confPunto(r.lat, r.lon, r.n); return true; }
+  if (az === 'confMappaUsa') { if (CONF_MK) { const p = CONF_MK.getPosition(); confPunto(p.lat(), p.lng(), 'punto sulla mappa'); } return true; }
+  if (az === 'confGps') { leggiConf(); return true; }
+  return false;
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'confCerca') { e.preventDefault(); cercaConf(e.target.value); } });
 function cieloConf(m) {
   if (!m) return '';
   if (m.code === 45 || m.code === 48 || (m.vis != null && m.vis < 3000) || (m.aqi != null && m.aqi >= 150)) return 'foschia';
@@ -3243,7 +3287,7 @@ function cieloConf(m) {
 }
 function vistaConf() {
   let h = '<p class="tenue" style="margin-bottom:12px">Solo per te: legge dove sei e il cielo sopra di te, e propone ricetta e impostazioni della X100VI.</p>';
-  h += '<div class="fila"><button class="btn" data-az="confLeggi"' + (CONF_IN ? ' disabled' : '') + '>' + (CONF_IN ? 'Leggo posizione e meteo…' : CONF && CONF.lat != null ? 'Leggi di nuovo' : 'Leggi posizione e meteo') + '</button></div>';
+  h += '<div class="fila"><button class="btn" data-az="confLeggi"' + (CONF_IN ? ' disabled' : '') + '>' + (CONF_IN ? 'Leggo posizione e meteo…' : CONF && CONF.lat != null && !CONF.mano ? 'Leggi di nuovo' : 'Leggi posizione e meteo') + '</button><button class="btn chiaro" data-az="confPunto"' + (CONF_IN ? ' disabled' : '') + '>Scegli un punto</button></div>';
   if (CONF && CONF.err) h += '<p class="avviso-t" style="margin-top:10px">' + esc(CONF.err) + '</p>';
   if (!CONF || CONF.lat == null) return h;
   const p = [CONF.lat, CONF.lon], V = luogoVicino(p), t = V.luogo ? V.luogo.t : V.tappa.t, ms = Date.now();
@@ -3251,7 +3295,8 @@ function vistaConf() {
   const vecchia = ms - CONF.t > 20 * 60e3;
   // Dove
   const dist = (d) => d < 1 ? Math.round(d * 1000 / 10) * 10 + ' m' : d.toFixed(1).replace('.', ',') + ' km';
-  h += '<p class="tenue piccolo" style="margin-top:10px">Letta alle ' + esc(new Date(CONF.t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })) + (CONF.acc ? ' · precisione ' + CONF.acc + ' m' : '') + (vecchia ? ' · <b>più di 20 minuti fa</b>' : '') + '</p>';
+  if (CONF.mano) h += '<p class="conf-mano">Punto scelto a mano: <b>' + esc(CONF.mano) + '</b>. Ora e sole sono quelli di adesso in India.</p>';
+  h += '<p class="tenue piccolo" style="margin-top:10px">Letta alle ' + esc(new Date(CONF.t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })) + (CONF.acc ? ' · precisione ' + CONF.acc + ' m' : '') + (CONF.mano ? '' : '') + (vecchia && !CONF.mano ? ' · <b>più di 20 minuti fa</b>' : '') + '</p>';
   h += '<div class="pannello conf"><dl class="coppie">';
   h += '<dt>Dove</dt><dd>' + (V.luogo ? '<a href="#tappa/' + esc(V.luogo.t.id) + '/v-' + esc(slug(V.luogo.v.t)) + '">' + esc(V.luogo.v.t) + '</a>, ' + esc(V.luogo.t.nome) + ' · ' + dist(V.luogo.d) : (V.tappa.d < 30 ? 'A ' + dist(V.tappa.d) + ' da ' + esc(V.tappa.t.nome) : 'Lontano dalle tappe: ' + dist(V.tappa.d) + ' da ' + esc(V.tappa.t.nome))) + '</dd>';
   // Luce
@@ -3413,7 +3458,7 @@ $('#vista').addEventListener('change', (e) => {
   if (e.target.dataset && e.target.dataset.a) { aggDaCampo(e.target); return; }
 });
 // Il foglio dei comandi dell'agenda sta fuori da #vista.
-document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
+document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (await azioneConf(el.dataset.az, el)) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
@@ -3423,6 +3468,7 @@ $('#vista').addEventListener('click', async (e) => {
   if (await azioneAdmin(az, el)) return;
   if (await azioneInstalla(az, el)) return;
   if (az === 'confLeggi') { leggiConf(); return; }
+  if (await azioneConf(az, el)) return;
   if (az === 'confSog') { if (CONF) { CONF.sog = el.dataset.v; LS.set('rj.conf', CONF); } disegna(); return; }
   if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
   if (az === 'vistaLuoghi') {
