@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.5';
+const VERSIONE = '2026-12-12.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3054,7 +3054,6 @@ function vistaConsigli() {
    prio (più basso = prima) e solo (tappe in cui ha senso). Gli scatti (tipo "scatto") sono legati a una tappa e a una fase. */
 const FASI = { alba: 'Alba', oro: 'Ora d\'oro', giorno: 'Giorno', mezzogiorno: 'Mezzogiorno', blu: 'Ora blu', notte: 'Notte' };
 const METEI = { sereno: 'Sereno', coperto: 'Coperto', foschia: 'Foschia o nebbia' };
-let MOM = { data: '', tappa: '', fase: '', meteo: '' };   // scelte a mano nei consigli per la luce (per giorno)
 function minuti(hm) { const p = String(hm).split(':'); return +p[0] * 60 + +p[1]; }
 function hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
 function oraIndia() { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); return minuti(p); }
@@ -3079,22 +3078,11 @@ function meteoDa(c, aqi) {
   if (c != null && c >= 3) return 'coperto';
   return 'sereno';
 }
-// Tappa di oggi durante il viaggio (la prima del giorno), altrimenti nessuna.
-function tappaDiOggi() { return tappaDelGiorno(CONT.giorni.find((x) => x.data === isoIndia())); }
-// Stato "adesso" per una tappa: dal vivo se oggi siamo lì, altrimenti null.
-function momentoVivo(t) {
-  const oggi = tappaDiOggi(); if (!oggi || oggi.id !== t.id) return null;
-  const m = oraIndia(), fase = faseDa(t, isoIndia(), m), x = METEO && METEO.per[t.id], fresco = METEO && Date.now() - METEO.t < 3 * 3600e3;
-  const meteo = x && x.ora && fresco ? meteoDa(x.ora.c, x.aria && x.aria.aqi) : '';
-  return { fase, meteo, m };
-}
+// 12/12: situazioniPer, momentoAuto e htmlSituazioneBreve per ora non sono usate: restano per il configuratore della luce (da progettare).
 function situazioniPer(t, fase, meteo) {
   return fotoDi('situazione').filter((v) => (v.fasi || []).indexOf(fase) >= 0 && (!(v.meteo || []).length || !meteo || v.meteo.indexOf(meteo) >= 0) && (!v.solo || v.solo.indexOf(t.id) >= 0))
     .sort((a, b) => (((a.dove || []).indexOf(t.id) < 0) - ((b.dove || []).indexOf(t.id) < 0)) || (a.prio || 99) - (b.prio || 99));
 }
-const VICINE = { alba: ['alba', 'oro'], oro: ['oro', 'alba'], giorno: ['giorno', 'mezzogiorno'], mezzogiorno: ['mezzogiorno', 'giorno'], blu: ['blu', 'notte'], notte: ['notte', 'blu'] };
-function scattiPer(t, fase) { const v = VICINE[fase] || [fase]; return fotoDi('scatto').filter((s) => s.tappa === t.id && (!fase || v.indexOf(s.fase) >= 0)).sort((a, b) => v.indexOf(a.fase) - v.indexOf(b.fase) || perOrdine(a, b)); }
-// Testo con gli orari di una fase in un giorno, per esempio "16:41–17:56 (e 7:30–8:30)".
 function orariFase(t, iso, fase) {
   const f = finestre(t, iso); if (!f) return '';
   const r = (x) => hm(x[0]) + '–' + hm(x[1]);
@@ -3158,7 +3146,6 @@ function scattoInProgramma(s, t, iso, pr) {
 function vistaAdesso(arg) {
   const data = giornoFoto(arg), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
   SS.set('rj.fotoGiorno', data);
-  if (MOM.data !== data) { MOM = { data, tappa: '', fase: '', meteo: '' }; }
   let h = '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
     const t = tappaDelGiorno(x);
     return '<a href="#foto/adesso/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
@@ -3167,12 +3154,10 @@ function vistaAdesso(arg) {
   const giorno = dataDa(data), sett = giorno.toLocaleDateString('it-IT', { weekday: 'long' }), dm = giorno.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
   h += '<p class="tenue foto-quando">' + esc(sett.charAt(0).toUpperCase() + sett.slice(1)) + ' ' + esc(dm) + ' · giorno ' + (gi + 1) + '</p><h2 class="foto-titolo">' + esc(g.titolo) + '</h2>';
   if (!g.tappe.length) return h + '<div class="pannello vuoto"><h3>Giorno di volo</h3><p class="tenue">Niente foto in programma: buon viaggio.</p></div>';
-  const oggi = data === isoIndia(), pres = presenzeFoto(g), usate = g.tappe.map(tappa).filter((t) => t && pres[t.id]);
+  const pres = presenzeFoto(g), usate = g.tappe.map(tappa).filter((t) => t && pres[t.id]);
   // Luci del giorno: la mattina nella prima città, la sera in quella d'arrivo.
   const tm = tappa(g.tappe[0]), ts = tappa(g.tappe[g.tappe.length - 1]), fm = finestre(tm, data), fs = finestre(ts, data);
   if (fm && fs) h += '<div class="pannello luci-giorno"><div><span class="k">Mattina' + (tm.id !== ts.id ? ' a ' + esc(tm.nome) : '') + '</span><p>Alba <b>' + hm(fm.A) + '</b> · ora d\'oro <b>' + hm(fm.oro1[0]) + '–' + hm(fm.oro1[1]) + '</b></p></div><div><span class="k">Sera' + (tm.id !== ts.id ? ' a ' + esc(ts.nome) : '') + '</span><p>Ora d\'oro <b>' + hm(fs.oro2[0]) + '–' + hm(fs.S) + '</b> · tramonto <b>' + hm(fs.S) + '</b> · ora blu <b>' + hm(fs.blu[0]) + '–' + hm(fs.blu[1]) + '</b></p></div><p class="tenue piccolo">Ora indiana, calcolata sul telefono: approssimata di qualche minuto.</p></div>';
-  const luce = htmlLuceFoto(g, data, oggi, pres);
-  if (oggi) h += luce;
   // Scatti del giorno, tappa per tappa nell'ordine del programma.
   let sc = '';
   usate.forEach((t) => {
@@ -3182,52 +3167,10 @@ function vistaAdesso(arg) {
     sc += '<h3 class="foto-tappa"' + stileCitta(t) + '>' + arco(t.colore, 18) + '<a href="#tappa/' + esc(t.id) + '">' + esc(t.nome) + '</a><span class="tenue">ci sei ' + hm(pr[0]) + '–' + hm(pr[1]) + '</span></h3>';
     sc += '<div class="pannello"><ul class="scatti">' + si.map((y) => htmlScatto(y.x, t, data)).join('') + '</ul></div>';
   });
-  h += '<h2 class="sez">Scatti del giorno</h2>' + (sc || '<div class="pannello"><p class="tenue">Per questo giorno non ci sono scatti segnalati: guarda le situazioni qui sotto.</p></div>');
-  if (!oggi) h += luce;
+  h += '<h2 class="sez">Scatti del giorno</h2>' + (sc || '<div class="pannello"><p class="tenue">Per questo giorno non ci sono scatti segnalati: guarda le Situazioni.</p></div>');
   return h;
-}
-// Consigli per un tipo di luce: riepilogo su una riga, scelte nel foglio dal basso.
-function statoLuce(g, data, oggi, pres) {
-  const tt = g.tappe.map(tappa).filter((t) => t && pres[t.id]);
-  let t = tappa(MOM.tappa);
-  if (!t || tt.indexOf(t) < 0) { const m = oraIndia(); t = (oggi && tt.find((x) => m >= pres[x.id][0] && m < pres[x.id][1])) || tappaDelGiorno(g) || tt[0]; }
-  const au = oggi ? momentoAuto(t) : { fase: 'oro', meteo: '' }, autoF = !MOM.fase, autoM = !MOM.meteo;
-  return { tt, t, au, autoF, autoM, fase: autoF ? au.fase : MOM.fase, meteo: autoM ? (au.meteo || 'sereno') : MOM.meteo };
-}
-function htmlLuceFoto(g, data, oggi, pres) {
-  const S = statoLuce(g, data, oggi, pres); if (!S.t) return '';
-  let h = '<h2 class="sez">' + (oggi ? 'Cosa fotografare adesso' : 'Consigli per la luce') + '</h2>';
-  h += '<button class="mom-riga" data-az="momApri"><span><b>' + esc(S.t.nome) + '</b> · ' + esc(FASI[S.fase]) + (S.autoF ? ' (automatica)' : '') + ' · ' + esc(METEI[S.meteo]) + (S.autoM ? ' (automatico)' : '') + '</span>' + ICO.freccia + '</button>';
-  const righe = [];
-  if (S.autoF) righe.push(oggi ? 'A ' + esc(S.t.nome) + ' sono le ' + hm(S.au.m) + ': ' + esc(FASI[S.au.fase].toLowerCase()) : 'In automatico, per un giorno che non è oggi, l\'ora d\'oro');
-  if (S.autoM) righe.push(oggi ? (S.au.meteo ? 'cielo ' + esc(METEI[S.au.meteo].toLowerCase()) + ' secondo il meteo di adesso' : 'meteo attuale non disponibile, considero sereno') : 'cielo sereno');
-  if (!S.autoF) righe.push(esc(FASI[S.fase]) + ': ' + esc(orariFase(S.t, data, S.fase)));
-  h += '<p class="tenue mom-vivo">' + righe.join('; ') + '.</p>';
-  const sit = situazioniPer(S.t, S.fase, S.meteo);
-  h += sit.length ? sit.slice(0, 3).map((v, i) => htmlSituazioneBreve(v, i === 0)).join('') : '<div class="pannello"><p class="tenue">Con questa luce conviene aspettare: guarda gli orari delle luci del giorno in alto.</p></div>';
-  return h;
-}
-function htmlFoglioLuce() {
-  const data = MOM.data, g = CONT.giorni.find((x) => x.data === data); if (!g) return '';
-  const S = statoLuce(g, data, data === isoIndia(), presenzeFoto(g));
-  const pill = (az, k, n, on) => '<button class="pill' + (on ? ' on' : '') + '" data-az="' + az + '" data-v="' + k + '" aria-pressed="' + on + '">' + n + '</button>';
-  let h = '<h3>Luce e cielo</h3>';
-  if (S.tt.length > 1) h += '<p class="k-mom">Dove</p><div class="pill-griglia">' + S.tt.map((t) => pill('momTappa', t.id, esc(t.nome), t === S.t)).join('') + '</div>';
-  h += '<p class="k-mom">Luce</p><div class="pill-griglia">' + pill('momFase', '', 'Automatica', S.autoF) + Object.keys(FASI).map((k) => pill('momFase', k, FASI[k], !S.autoF && k === S.fase)).join('') + '</div>';
-  h += '<p class="k-mom">Cielo</p><div class="pill-griglia">' + pill('momMeteo', '', 'Automatico', S.autoM) + Object.keys(METEI).map((k) => pill('momMeteo', k, METEI[k], !S.autoM && k === S.meteo)).join('') + '</div>';
-  return h + '<div class="fila" style="margin-top:14px"><button class="btn" data-az="agChiudi" data-forza="1">Fatto</button></div>';
-}
-async function azioneMomento(az, el) {
-  if (az === 'momApri') { agFoglio(htmlFoglioLuce()); return true; }
-  if (az === 'momFase' || az === 'momMeteo' || az === 'momTappa') {
-    MOM[{ momFase: 'fase', momMeteo: 'meteo', momTappa: 'tappa' }[az]] = el.dataset.v;
-    if ($('#agFoglio.su')) agFoglio(htmlFoglioLuce());
-    disegna(); return true;
-  }
-  return false;
 }
 // In automatico la vista si aggiorna da sola ogni minuto (cambio di luce) e chiede il meteo se è vecchio.
-setInterval(() => { if (rotta.nome === 'foto' && /^adesso/.test(rotta.arg || LS.get('rj.foto', '')) && (!MOM.fase || !MOM.meteo) && document.visibilityState === 'visible') { aggiornaMeteo(false); disegnaSePossibile(); } }, 60000);
 
 // Fotografia: consigli generici per tutti in tappe.json ("fotografia"); il file privato foto.json aggiunge, solo per il proprietario,
 // le parti X100VI (imp, ricetta, extra), le note, le ricette, le schede della fotocamera e i trucchi specifici.
@@ -3380,7 +3323,7 @@ $('#vista').addEventListener('change', (e) => {
   if (e.target.dataset && e.target.dataset.a) { aggDaCampo(e.target); return; }
 });
 // Il foglio dei comandi dell'agenda sta fuori da #vista.
-document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (await azioneMomento(el.dataset.az, el)) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
+document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
@@ -3388,7 +3331,6 @@ $('#vista').addEventListener('click', async (e) => {
   if (azioneAgenda(az, el)) return;
   if (await azioneGruppo(az, el)) return;
   if (await azioneAdmin(az, el)) return;
-  if (await azioneMomento(az, el)) return;
   if (await azioneInstalla(az, el)) return;
   if (az === 'apriDetto') { const oggi = oggiIso(), v = dettoDi(oggi); if (v) agFoglio(htmlVoceDetto(v) + '<div class="fila" style="margin-top:12px">' + (oggi >= CONT.rientro ? '<a class="btn" href="#detti">Vedi tutti</a>' : '') + '<button class="btn chiaro" data-az="agChiudi" data-forza="1">Chiudi</button></div>'); return; }
   if (az === 'vistaLuoghi') {
