@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-12.18';
+const VERSIONE = '2026-12-13.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -2641,7 +2641,7 @@ function cambioRotta() {
   const nuovo = location.hash || '#viaggio';
   if (nuovo === HASH_QUI) return;
   const cima = PILA[PILA.length - 1];
-  const traGiorni = /^#(itinerari|giorni)/.test(HASH_QUI) && /^#(itinerari|giorni)/.test(nuovo); // 11/12: cambiare giorno nei Programmi non riempie la pila
+  const traGiorni = (/^#(itinerari|giorni)/.test(HASH_QUI) && /^#(itinerari|giorni)/.test(nuovo)) || (/^#foto(\/adesso\/|$)/.test(HASH_QUI) && /^#foto\/adesso\//.test(nuovo)); // 13/12: anche i giorni di Foto // 11/12: cambiare giorno nei Programmi non riempie la pila
   if (DA_TAB) PILA.length = 0;
   else if (traGiorni) { /* l'indietro riporta da dove si era entrati nei Programmi */ }
   else if (cima && cima.h === nuovo) {
@@ -3150,8 +3150,11 @@ function vistaAdesso(arg) {
     return '<a href="#foto/adesso/' + esc(x.data) + '" class="' + (x.data === data ? 'qui' : '') + (x.tappe.length ? '' : ' viaggio') + '"' + (t ? stileCitta(t) : '') + (x.data === data ? ' aria-current="date"' : '') + '>' +
       '<span class="gg">' + esc(fmtGg.format(dataDa(x.data))) + '</span><span class="mm">' + esc(fmtMese.format(dataDa(x.data))) + '</span></a>';
   }).join('') + '</nav>';
-  const giorno = dataDa(data), sett = giorno.toLocaleDateString('it-IT', { weekday: 'long' }), dm = giorno.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
-  h += '<p class="tenue foto-quando">' + esc(sett.charAt(0).toUpperCase() + sett.slice(1)) + ' ' + esc(dm) + ' · giorno ' + (gi + 1) + '</p><h2 class="foto-titolo">' + esc(g.titolo) + '</h2>';
+  // 13/12: frecce giorno prima/dopo come nei Programmi.
+  const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
+  h += '<div class="giorno-nav foto-nav">' + (prima ? '<a href="#foto/adesso/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
+    '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
+    (dopo ? '<a href="#foto/adesso/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) return h + '<div class="pannello vuoto"><h3>Giorno di volo</h3><p class="tenue">Niente foto in programma: buon viaggio.</p></div>';
   const pres = presenzeFoto(g), usate = g.tappe.map(tappa).filter((t) => t && pres[t.id]);
   // Luci del giorno: la mattina nella prima città, la sera in quella d'arrivo.
@@ -3403,7 +3406,7 @@ function vistaFoto(arg) {
       h += '<h2 class="sez">' + x[1] + '</h2><div class="pannello"><ul class="voci-testo">' + l.map((v) => '<li><h3>' + esc(v.titolo) + '</h3><p>' + esc(v.testo_fisso || v.testo || '') + '</p></li>').join('') + '</ul></div>';
     });
   }
-  return { titolo: 'Fotografia', html: h };
+  return { titolo: 'Fotografia', html: h, dopo: sez === 'adesso' ? centraStriscia : undefined };
 }
 
 
@@ -3525,7 +3528,7 @@ $('#vista').addEventListener('click', async (e) => {
 });
 // 11/12: dentro i Programmi, striscia e frecce dei giorni sostituiscono la pagina invece di aggiungerne una: l'indietro (anche quello del telefono) esce dai Programmi.
 document.addEventListener('click', (e) => {
-  const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .striscia a[href^="#foto/adesso/"], .giorno-nav a[href^="#itinerari/"], a[data-sost]');
+  const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .striscia a[href^="#foto/adesso/"], .giorno-nav a[href^="#itinerari/"], .giorno-nav a[href^="#foto/adesso/"], a[data-sost]');
   if (!a || !(a.dataset.sost || /^#(itinerari|foto\/adesso)\//.test(location.hash) || (/^#foto/.test(location.hash) && /^#foto\/adesso\//.test(a.getAttribute('href')))) || e.defaultPrevented) return;
   if (a.dataset.sost) LS.set('rj.progVista', a.dataset.sost);
   e.preventDefault(); location.replace(a.getAttribute('href'));
