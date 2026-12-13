@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-13.1';
+const VERSIONE = '2026-12-13.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3152,7 +3152,7 @@ function vistaAdesso(arg) {
   }).join('') + '</nav>';
   // 13/12: frecce giorno prima/dopo come nei Programmi.
   const prima = CONT.giorni[gi - 1], dopo = CONT.giorni[gi + 1];
-  h += '<div class="giorno-nav foto-nav">' + (prima ? '<a href="#foto/adesso/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
+  h += '<div class="giorno-nav">' + (prima ? '<a href="#foto/adesso/' + esc(prima.data) + '" aria-label="Giorno prima">' + ICO.sx + '</a>' : '<span></span>') +
     '<div><span class="quando">Giorno ' + (gi + 1) + ', ' + esc(fmtLungo.format(dataDa(data))) + '</span><h2>' + esc(g.titolo) + '</h2></div>' +
     (dopo ? '<a href="#foto/adesso/' + esc(dopo.data) + '" aria-label="Giorno dopo">' + ICO.dx + '</a>' : '<span></span>') + '</div>';
   if (!g.tappe.length) return h + '<div class="pannello vuoto"><h3>Giorno di volo</h3><p class="tenue">Niente foto in programma: buon viaggio.</p></div>';
