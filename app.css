@@ -266,9 +266,6 @@ h3 { font: 600 18px/1.3 var(--testo); }
 .errori li { padding: 10px 0 10px 26px; border-top: 1px solid var(--linea); position: relative; }
 .errori li:first-child { border-top: 0; }
 .errori li::before { content: "×"; position: absolute; left: 2px; top: 6px; font: 700 22px/1.3 var(--testo); color: var(--robbia); }
-.imp.base li { grid-template-columns: 34px 1fr; gap: 3px 14px; }
-.imp.base .spunta { grid-row: 1 / span 4; }
-.imp.base li.fatto .v { text-decoration: line-through; color: var(--tenue); }
 .coppie { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; }
 .coppie > * { padding: 9px 0; border-top: 1px solid var(--linea); }
 .coppie > :nth-child(-n+2) { border-top: 0; }
@@ -825,8 +822,6 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .prossima svg { flex: none; width: 30px; height: 30px; }
 .prossima b { display: block; font-weight: 700; line-height: 1.3; }
 .prossima span { font-size: 15px; }
-.progresso { font-size: 14.5px; color: var(--tenue); padding: 0 2px 14px; }
-.progresso span { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--foglia) var(--p), var(--linea) var(--p)); margin-bottom: 6px; }
 
 /* riga del detto */
 .detto3 { display: flex; gap: 10px; align-items: flex-start; width: 100%; margin: 16px 0 4px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--foglio); text-align: left; color: var(--inchiostro); font: inherit; font-size: 15.5px; line-height: 1.35; cursor: pointer; }
