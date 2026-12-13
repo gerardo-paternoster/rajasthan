@@ -909,3 +909,9 @@ h3.sotto-sez { font-size: 15px; font-weight: 700; color: var(--tenue); margin: 1
 .detto-tipo.poesia, .detto-tipo.canto, .detto-tipo.preghiera { background: color-mix(in srgb, #7a7fd0 32%, transparent); border-color: color-mix(in srgb, #7a7fd0 70%, transparent); }
 .detto-o { margin-top: 8px; font-family: "Mukta", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif; font-size: 17px; line-height: 1.5; color: var(--inchiostro); }
 .detto-tr { margin-top: 2px; font-size: 14.5px; font-style: italic; color: var(--tenue); }
+
+/* 13/12: passi "Con la X100VI" nella pagina della situazione */
+.passi-x { margin: 0; padding: 0; list-style: none; counter-reset: px; }
+.passi-x li { counter-increment: px; position: relative; padding: 0 0 12px 34px; line-height: 1.45; }
+.passi-x li:last-child { padding-bottom: 0; }
+.passi-x li::before { content: counter(px); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--inchiostro); color: var(--calce); }

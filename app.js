@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-13.2';
+const VERSIONE = '2026-12-13.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', fotocamera: 'Fotocamera', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole
@@ -3365,7 +3365,7 @@ function vistaFoto(arg) {
       .sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : (a.d || '9') > (b.d || '9') ? 1 : a.m - b.m);
     if (righe.length) h += '<h2 class="sez">Dove farla</h2><div class="pannello rimandi dove-farla">' + righe.map((r) => '<a href="' + (r.d ? '#foto/adesso/' + esc(r.d) : '#tappa/' + esc(r.tt.id)) + '"' + stileCitta(r.tt) + '>' + arco(r.tt.colore, 16) + '<div><h3>' + esc(r.tt.nome) + ' · ' + esc(r.x.titolo) + '</h3>' + (r.d ? '<span class="tenue">' + esc(fmtBreve.format(dataDa(r.d))) + ', verso le ' + hm(r.m) + '</span>' : '') + '</div>' + ICO.freccia + '</a>').join('') + '</div>';
     if ((v.errori || []).length) h += '<h2 class="sez">Errori tipici</h2><div class="pannello"><ul class="errori">' + v.errori.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
-    if (prop && (v.extra || []).length) h += '<h2 class="sez">Sulla X100VI</h2><div class="pannello"><ul class="punti">' + v.extra.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    if (prop && (v.extra || []).length) h += '<h2 class="sez">Con la X100VI</h2><div class="pannello"><ol class="passi-x">' + v.extra.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></div>';
     if (prop) h += htmlNote(v);
     return { titolo: 'Situazione', html: h, indietro: '#foto/situazioni' };
   }
