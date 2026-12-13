@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-13.5';
+const VERSIONE = '2026-12-13.6';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -1537,11 +1537,12 @@ function htmlAvvisoGruppo() {
   return '';
 }
 
+try { ['rj.progVista', 'rj.itiGiorno', 'rj.foto'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* niente */ } // 13/12: ora in sessionStorage
 function giornoItinerari(arg) {
   const ok = (d) => CONT.giorni.some((g) => g.data === d);
   if (ok(arg)) return arg;
   const oggi = oggiIso(); if (ok(oggi)) return oggi;
-  const ult = LS.get('rj.itiGiorno', ''); if (ok(ult)) return ult;
+  const ult = SS.get('rj.itiGiorno', ''); if (ok(ult)) return ult;
   return (CONT.giorni.find((g) => g.tappe.length) || CONT.giorni[0]).data;
 }
 const fmtGg = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric' });
@@ -1905,9 +1906,10 @@ function htmlSwitchProg(on) {
   return '<div class="vista-luoghi switch-prog" role="group" aria-label="Come vedere i programmi"><a class="chip' + (on === 'lista' ? ' on' : '') + '" href="#giorni" data-sost="lista" aria-pressed="' + (on === 'lista') + '">Lista</a><a class="chip' + (on === 'dettaglio' ? ' on' : '') + '" href="#itinerari/' + esc(d) + '" data-sost="dettaglio" aria-pressed="' + (on === 'dettaglio') + '">Dettaglio</a></div>';
 }
 function vistaItinerari(arg) {
-  if (!arg && LS.get('rj.progVista', 'dettaglio') === 'lista') return vistaGiorni();
+  // 13/12: Lista / Dettaglio e giorno visto valgono solo per la sessione; in una sessione nuova il giorno di oggi se è del viaggio, altrimenti la Lista.
+  if (!arg && SS.get('rj.progVista', CONT.giorni.some((g) => g.data === oggiIso()) ? 'dettaglio' : 'lista') === 'lista') return vistaGiorni();
   const data = giornoItinerari(String(arg || '').split('/')[0]), gi = CONT.giorni.findIndex((x) => x.data === data), g = CONT.giorni[gi];
-  LS.set('rj.itiGiorno', data);
+  SS.set('rj.itiGiorno', data);
   if (AG.data !== data) { AG.data = data; AG.locale = null; AG.sel = null; }
   let h = htmlSwitchProg('dettaglio') + '<nav class="striscia" aria-label="Giorni del viaggio">' + CONT.giorni.map((x) => {
     const t = tappaDelGiorno(x), m = x.tappe.length && giornoModificato(x);
@@ -3110,7 +3112,7 @@ function giornoFoto(arg) {
   if (t) { const oggi = isoIndia(), gg = giorniDi(t.id); if (gg.some((x) => x.data === oggi)) return oggi; let best = gg[0], dm = -1; gg.forEach((g) => { const p = presenzeFoto(g)[t.id]; const d = p ? p[1] - p[0] : 0; if (d > dm) { dm = d; best = g; } }); if (best) return best.data; }
   const ss = SS.get('rj.fotoGiorno', ''); if (CONT.giorni.some((x) => x.data === ss)) return ss;
   const oggi = isoIndia(); if (CONT.giorni.some((x) => x.data === oggi)) return oggi;
-  return (CONT.giorni.find((x) => x.tappe.length) || CONT.giorni[0]).data;
+  return CONT.giorni[0].data; // 13/12: in una sessione nuova, fuori dal viaggio, il primo giorno
 }
 // Per ogni tappa del giorno: [inizio, fine] in minuti secondo il programma visualizzato nei Programmi.
 function presenzeFoto(g) {
@@ -3383,8 +3385,8 @@ function vistaFoto(arg) {
   const [sez0, argT] = String(arg).split('/');
   const SEZ = prop ? Object.keys(FOTO) : ['adesso', 'situazioni', 'trucchi'];
   const inViaggio = CONT.giorni.some((x) => x.data === isoIndia());
-  const sez = SEZ.indexOf(sez0) >= 0 ? sez0 : prop && inViaggio ? 'qui' : (SEZ.indexOf(LS.get('rj.foto', '')) >= 0 ? LS.get('rj.foto') : 'adesso'); // in viaggio l'app admin apre su Adesso
-  LS.set('rj.foto', sez);
+  const sez = SEZ.indexOf(sez0) >= 0 ? sez0 : prop && inViaggio ? 'qui' : (SEZ.indexOf(SS.get('rj.foto', '')) >= 0 ? SS.get('rj.foto') : 'adesso'); // 13/12: scheda ricordata solo nella sessione // in viaggio l'app admin apre su Adesso
+  SS.set('rj.foto', sez);
   let h = '<div class="sotto">' + SEZ.map((k) => '<a href="#foto/' + k + '"' + (k === sez ? ' class="qui" aria-current="true"' : '') + '>' + esc(FOTO[k]) + '</a>').join('') + '</div>';
   if (sez === 'qui') h += vistaConf();
   else if (sez === 'adesso') h += vistaAdesso(argT);
@@ -3522,7 +3524,7 @@ $('#vista').addEventListener('click', async (e) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('.striscia a[href^="#itinerari/"], .striscia a[href^="#foto/adesso/"], .giorno-nav a[href^="#itinerari/"], .giorno-nav a[href^="#foto/adesso/"], a[data-sost]');
   if (!a || !(a.dataset.sost || /^#(itinerari|foto\/adesso)\//.test(location.hash) || (/^#foto/.test(location.hash) && /^#foto\/adesso\//.test(a.getAttribute('href')))) || e.defaultPrevented) return;
-  if (a.dataset.sost) LS.set('rj.progVista', a.dataset.sost);
+  if (a.dataset.sost) SS.set('rj.progVista', a.dataset.sost);
   e.preventDefault(); location.replace(a.getAttribute('href'));
 }, true);
 $('#back').addEventListener('click', () => { if (PILA.length) history.back(); else { DA_TAB = true; location.hash = $('#back').dataset.dove || '#viaggio'; } }); // senza pila: si sale di livello senza mettere la pagina lasciata nella pila (niente giro Giorni ↔ giorno)
