@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-13.6';
+const VERSIONE = '2026-12-14.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -220,7 +220,7 @@ function scalaAria(aqi) {
   return '<div class="scala-aria" role="img" aria-label="Qualità dell\'aria ' + esc(aria(aqi)) + ', indice ' + Math.round(aqi) + ' su una scala da 0 a 500"><div class="fasce">' + FASCE_ARIA.map((f) => '<i style="background:' + f[1] + '"></i>').join('') + '<b style="left:' + pos + '%"></b></div><div class="estremi"><span>buona</span><span>pericolosa</span></div></div>';
 }
 function graficoViaggio() {
-  const W = 360, H = 178, x0 = 34, passo = 19, y0 = 14, ph = 112, oggi = oggiIso();
+  const W = 360, H = 152, x0 = 34, passo = 19, y0 = 14, ph = 112, oggi = oggiIso();
   const y = (t) => y0 + ph - (Math.max(T_MIN, Math.min(T_MAX, t)) - T_MIN) / (T_MAX - T_MIN) * ph;
   let s = '<svg class="grafico" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Temperature minime e massime per ogni giorno del viaggio">';
   [0, 10, 20, 30].forEach((g) => { s += '<line class="griglia" x1="' + (x0 - 4) + '" x2="' + (W - 2) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="asse" x="' + (x0 - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '°</text>'; });
@@ -236,7 +236,6 @@ function graficoViaggio() {
     s += '<a href="#tappa/' + esc(t.id) + '"><title>' + esc(fmtBreve.format(dataDa(g.data)) + ', ' + t.nome + ': da ' + Math.round(mn) + '° a ' + Math.round(mx) + '° (' + (p ? 'previsione' : 'media del periodo') + ')') + '</title><rect x="' + (cx - passo / 2) + '" y="' + y0 + '" width="' + passo + '" height="' + (ph + 22) + '" fill="transparent"/>';
     s += p ? '<rect x="' + (cx - 5.5) + '" y="' + yy + '" width="11" height="' + hh + '" rx="5.5" fill="' + esc(t.colore) + '"/>' : '<rect x="' + (cx - 4.25) + '" y="' + (yy + 1.25) + '" width="8.5" height="' + (hh - 2.5) + '" rx="4.25" fill="none" stroke="' + esc(t.colore) + '" stroke-width="2.5"/>';
     s += '</a>';
-    if (prec !== t.id) s += '<text class="asse nome" x="' + (cx - 6) + '" y="' + (y0 + ph + 32) + '">' + esc(t.sigla || '') + '</text>';
     prec = t.id;
   });
   s += '</svg><p class="legenda">' + (previsioni ? '<span><i class="q piena"></i>Previsione</span>' : '') + '<span><i class="q vuota"></i>Media del periodo</span></p>';
@@ -251,9 +250,12 @@ function temaAttuale() {
   if (t !== 'chiaro' && t !== 'scuro') { t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro'; LS.set('rj.tema', t); }
   return t;
 }
+const TESTI = [['normale', 'Normale'], ['grande', 'Grande'], ['molto', 'Molto grande']];
+function testoAttuale() { const t = LS.get('rj.testo', 'normale'); return TESTI.some((x) => x[0] === t) ? t : 'normale'; }
 function applicaTema() {
   const t = temaAttuale(), r = document.documentElement;
   r.setAttribute('data-tema', t);
+  r.setAttribute('data-testo', testoAttuale()); // 14/12: dimensione dei testi piccoli
   const scuro = t === 'scuro';
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', scuro ? '#161a36' : '#24306b');
 }
@@ -711,7 +713,7 @@ let TAP_V = { n: 0, t: 0 };
 document.addEventListener('click', (e) => {
   const el = e.target.closest && e.target.closest('[data-az=tapVersione]'); if (!el) return;
   const ora = Date.now(); TAP_V = ora - TAP_V.t < 1500 ? { n: TAP_V.n + 1, t: ora } : { n: 1, t: ora };
-  if (TAP_V.n >= 7 && !vediAdmin()) { try { sessionStorage.setItem('rj.vediAdmin', '1'); } catch (er) { /* niente */ } TAP_V = { n: 0, t: 0 }; disegna(); setTimeout(() => { const d = $('.accesso-admin, .porta + details'); if (d) d.scrollIntoView({ block: 'center' }); }, 60); }
+  if (TAP_V.n >= 7 && !vediAdmin()) { try { sessionStorage.setItem('rj.vediAdmin', '1'); } catch (er) { /* niente */ } TAP_V = { n: 0, t: 0 }; if (el.closest('#agFoglio') && rotta.nome !== 'impostazioni') { location.hash = '#impostazioni'; return; } disegna(); setTimeout(() => { const d = $('.accesso-admin, .porta + details'); if (d) d.scrollIntoView({ block: 'center' }); }, 60); }
 });
 function ammesso() { return !!(proprietario() || ACC || OSP || codiceGruppo()); }
 const ROTTE_LIBERE = ['invito', 'gruppo', 'installa', 'scelta'];
@@ -2514,27 +2516,13 @@ function toast(t) {
 function centraStriscia() { const q = $('.striscia .qui'); if (q) q.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 // Pagine vecchie in cache: la scheda "Itinerari" la crea lo script.
 // Icone in alto: tema (automatico, chiaro, scuro) e consigli per il viaggio. Le pagine vecchie in cache non le hanno: le crea lo script.
-const ICO_TEMA = {
-  sistema: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>',
-  chiaro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
-  scuro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>'
-};
-const NOME_TEMA = { chiaro: 'chiaro', scuro: 'scuro' };
-function aggiornaIconaTema() {
-  const t = temaAttuale();
-  document.querySelectorAll('#switchTema button').forEach((b) => { const on = b.dataset.v === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-}
 function aggiungiIconeTesta() {
   const top = document.querySelector('header.top'), ing = top && top.querySelector('a.ing[href="#impostazioni"]'); if (!top || !ing) return;
-  // Interruttore a tre posizioni: automatico, chiaro, scuro (le pagine vecchie avevano un pulsante solo: si sostituisce).
-  const vecchio = $('#btnTema'); if (vecchio) vecchio.remove();
-  let sw = $('#switchTema');
-  if (!sw) { sw = document.createElement('div'); sw.id = 'switchTema'; sw.className = 'switch-tema'; top.insertBefore(sw, ing); }
-  sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Tema');
-  sw.innerHTML = ['chiaro', 'scuro'].map((k) => '<button role="radio" data-v="' + k + '" aria-label="Tema ' + NOME_TEMA[k] + '">' + ICO_TEMA[k] + '</button>').join('');
-  sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; LS.set('rj.tema', b.dataset.v); applicaTema(); aggiornaIconaTema(); });
+  // 14/12: il tema sta nelle Impostazioni (foglio dal basso); l'interruttore delle pagine vecchie si toglie.
+  ['#btnTema', '#switchTema'].forEach((q) => { const x = $(q); if (x) x.remove(); });
+  // L'ingranaggio apre il foglio; la pagina #impostazioni resta per "Tutte le impostazioni".
+  if (!ing.dataset.foglio) { ing.dataset.foglio = '1'; ing.addEventListener('click', (e) => { e.preventDefault(); apriImpostazioni(); }); }
   const vecchia = top.querySelector('a.ing[href="#consigli"]'); if (vecchia) vecchia.remove(); // 11/12: Consigli è una scheda in basso
-  aggiornaIconaTema();
 }
 function aggiungiSchedaConsigli() {
   const nav = document.querySelector('.tab'); if (!nav || nav.querySelector('[data-tab="consigli"]')) return;
@@ -3406,9 +3394,32 @@ function vistaFoto(arg) {
 
 
 let installa = null;
+function htmlAspetto() {
+  const t = temaAttuale(), x = testoAttuale();
+  const seg = (az, vv, on) => '<div class="vista-luoghi scelta-seg" role="group">' + vv.map(([k, n]) => '<button class="chip' + (k === on ? ' on' : '') + '" data-az="' + az + '" data-v="' + k + '" aria-pressed="' + (k === on) + '">' + n + '</button>').join('') + '</div>';
+  return '<div class="gruppo-scelta"><p>Tema</p>' + seg('tema', [['chiaro', 'Chiaro'], ['scuro', 'Scuro']], t) + '</div>' +
+    '<div class="gruppo-scelta"><p>Testo</p>' + seg('testo', TESTI, x) + '<p class="tenue" style="font-weight:400;margin-top:6px">Ingrandisce date, note, didascalie e pulsanti; i titoli restano uguali.</p></div>';
+}
+// 14/12: Impostazioni nel foglio dal basso: Aspetto e versione; il resto nella pagina "Tutte le impostazioni".
+function htmlFoglioImp() {
+  return '<div class="imp-foglio"><h3>Impostazioni</h3>' + htmlAspetto() +
+    '<div class="gruppo-scelta"><p>App</p><p class="tenue" style="font-weight:400">' + (versionePronta ? '<b>È pronta una versione nuova.</b>' : '<span class="versione-tap" data-az="tapVersione">Versione ' + esc(VERSIONE) + '.</span>') + '</p>' +
+    '<div class="riga-app"><button class="btn' + (versioneNuova ? '' : ' chiaro') + ' piccolo" data-az="aggiornaApp">Aggiorna l\'app</button><a class="btn chiaro piccolo" href="#impostazioni">Tutte le impostazioni</a></div><p class="tenue" id="msgApp" aria-live="polite"></p></div>' +
+    '<div class="fila"><button class="btn" data-az="agChiudi">Chiudi</button></div></div>';
+}
+function apriImpostazioni() { agFoglio(htmlFoglioImp()); }
+async function azioneImp(az, el) {
+  if (az === 'tema' || az === 'testo') {
+    LS.set(az === 'tema' ? 'rj.tema' : 'rj.testo', el.dataset.v); applicaTema();
+    const F = $('#agFoglio'); if (F && F.classList.contains('su') && F.querySelector('.imp-foglio')) F.innerHTML = htmlFoglioImp();
+    disegna(); return true;
+  }
+  if (az === 'aggiornaApp') { el.disabled = true; await aggiornaApp($('#msgApp')); el.disabled = false; return true; }
+  return false;
+}
 function vistaImpostazioni() {
   const modo = modoSync(), prop = proprietario();
-  let h = '';
+  let h = '<h2 class="sez">Aspetto</h2><section class="pannello pieno imp-foglio">' + htmlAspetto() + '</section>';
   if (prop) {
   h += '<h2 class="sez">Dove stanno i tuoi dati</h2><section class="pannello pieno"><div id="statoDett">' + htmlStatoSync() + '</div>';
   if (modo === 'github') h += '<p class="tenue">Repository: ' + esc(repo()) + '</p><div class="azioni larghe"><button class="btn" data-az="sync">Sincronizza ora</button><button class="btn chiaro" data-az="togliToken">Scollega GitHub</button></div>';
@@ -3473,7 +3484,7 @@ $('#vista').addEventListener('change', (e) => {
   if (e.target.dataset && e.target.dataset.a) { aggDaCampo(e.target); return; }
 });
 // Il foglio dei comandi dell'agenda sta fuori da #vista.
-document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (await azioneConf(el.dataset.az, el)) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
+document.addEventListener('click', async (e) => { const el = e.target.closest && e.target.closest('#agFoglio [data-az], #agVelo'); if (!el) return; if (await azioneImp(el.dataset.az, el)) return; if (await azioneConf(el.dataset.az, el)) return; if (azioneAgenda(el.dataset.az, el)) return; if (await azioneGruppo(el.dataset.az, el)) return; await azioneInstalla(el.dataset.az, el); });
 $('#vista').addEventListener('click', async (e) => {
   const el = e.target.closest('[data-az]'); if (!el) return;
   const az = el.dataset.az, sez = el.dataset.sez, id = el.dataset.id;
@@ -3500,7 +3511,7 @@ $('#vista').addEventListener('click', async (e) => {
   else if (az === 'fotoVoci') { el.disabled = true; await scaricaFotoVoci($('#msgFoto')); el.disabled = false; }
   else if (az === 'aggiornaApp') { el.disabled = true; await aggiornaApp($('#msgApp')); el.disabled = false; }
   else if (az === 'riparaApp') { el.disabled = true; await aggiornaApp($('#msgApp'), true); el.disabled = false; }
-  else if (az === 'tema') { LS.set('rj.tema', el.dataset.v); applicaTema(); disegna(); }
+  else if (az === 'tema' || az === 'testo') { await azioneImp(az, el); }
   else if (az === 'meteo') { el.disabled = true; await aggiornaMeteo(true); disegna(); }
   else if (az === 'togliToken') { LS.del('rj.token'); statoSync.fase = 'fermo'; disegna(); }
   else if (az === 'salvaToken') {
