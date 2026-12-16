@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-14.2';
+const VERSIONE = '2026-12-16.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -250,12 +250,16 @@ function temaAttuale() {
   if (t !== 'chiaro' && t !== 'scuro') { t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro'; LS.set('rj.tema', t); }
   return t;
 }
-const TESTI = [['normale', 'Normale'], ['grande', 'Grande'], ['molto', 'Molto grande']];
-function testoAttuale() { const t = LS.get('rj.testo', 'normale'); return TESTI.some((x) => x[0] === t) ? t : 'normale'; }
+// 16/12: dimensione del testo in percentuale, dal 100 al 150 a passi di 5 (prima Normale/Grande/Molto grande).
+function testoAttuale() {
+  let t = LS.get('rj.testo', 100);
+  if (t === 'grande') t = 115; else if (t === 'molto') t = 130;
+  t = Math.round(Number(t) / 5) * 5; return t >= 100 && t <= 150 ? t : 100;
+}
 function applicaTema() {
   const t = temaAttuale(), r = document.documentElement;
   r.setAttribute('data-tema', t);
-  r.setAttribute('data-testo', testoAttuale()); // 14/12: dimensione dei testi piccoli
+  r.style.setProperty('--k', String(testoAttuale() / 100)); r.removeAttribute('data-testo'); // 16/12: dimensione del testo
   const scuro = t === 'scuro';
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', scuro ? '#161a36' : '#24306b');
 }
@@ -3398,7 +3402,7 @@ function htmlAspetto() {
   const t = temaAttuale(), x = testoAttuale();
   const seg = (az, vv, on) => '<div class="vista-luoghi scelta-seg" role="group">' + vv.map(([k, n]) => '<button class="chip' + (k === on ? ' on' : '') + '" data-az="' + az + '" data-v="' + k + '" aria-pressed="' + (k === on) + '">' + n + '</button>').join('') + '</div>';
   return '<div class="gruppo-scelta"><p>Tema</p>' + seg('tema', [['chiaro', 'Chiaro'], ['scuro', 'Scuro']], t) + '</div>' +
-    '<div class="gruppo-scelta"><p>Testo</p>' + seg('testo', TESTI, x) + '<p class="tenue" style="font-weight:400;margin-top:6px">Ingrandisce date, note, didascalie e pulsanti; i titoli restano uguali.</p></div>';
+    '<div class="gruppo-scelta"><p>Dimensione del testo</p><div class="vista-luoghi passo-testo"><button class="chip" data-az="testo" data-v="' + (x - 5) + '" aria-label="Testo più piccolo"' + (x <= 100 ? ' disabled' : '') + '>−</button><output aria-live="polite">' + x + '%</output><button class="chip" data-az="testo" data-v="' + (x + 5) + '" aria-label="Testo più grande"' + (x >= 150 ? ' disabled' : '') + '>+</button>' + (x !== 100 ? '<button class="chip" data-az="testo" data-v="100">100%</button>' : '') + '</div></div>';
 }
 // 14/12: Impostazioni nel foglio dal basso: Aspetto e versione; il resto nella pagina "Tutte le impostazioni".
 function htmlFoglioImp() {
@@ -3410,7 +3414,7 @@ function htmlFoglioImp() {
 function apriImpostazioni() { agFoglio(htmlFoglioImp()); }
 async function azioneImp(az, el) {
   if (az === 'tema' || az === 'testo') {
-    LS.set(az === 'tema' ? 'rj.tema' : 'rj.testo', el.dataset.v); applicaTema();
+    LS.set(az === 'tema' ? 'rj.tema' : 'rj.testo', az === 'tema' ? el.dataset.v : Math.min(150, Math.max(100, Number(el.dataset.v)))); applicaTema();
     const F = $('#agFoglio'); if (F && F.classList.contains('su') && F.querySelector('.imp-foglio')) F.innerHTML = htmlFoglioImp();
     disegna(); return true;
   }
