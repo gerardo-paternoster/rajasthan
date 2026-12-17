@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-18.1';
+const VERSIONE = '2026-12-18.2';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -2936,7 +2936,7 @@ function htmlArtigianato(t) {
     N.forEach((n) => {
       const cosa = usatoDa(n.id);
       h += '<li class="locale" id="n-' + esc(n.id) + '"><div class="loc-testa"><b>' + esc(n.n) + '</b></div>' + (n.zona ? '<p class="tenue">' + esc(n.zona) + '</p>' : '') + (n.cosa ? '<p>' + esc(n.cosa) + '</p>' : '') +
-        '<span class="etichette"><span class="et">' + esc(TIPO_NEG[n.tipo] || 'Negozio') + '</span>' + (n.prezzi === '?' ? '' : '<span class="et">' + (n.prezzi === 'fissi' ? 'Prezzi fissi' : 'Prezzi da trattare') + '</span>') + '</span>' +
+        '<span class="etichette"><span class="et">' + esc(TIPO_NEG[n.tn || n.tipo] || 'Negozio') + '</span>' + (n.prezzi === '?' ? '' : '<span class="et">' + (n.prezzi === 'fissi' ? 'Prezzi fissi' : 'Prezzi da trattare') + '</span>') + '</span>' +
         (cosa.length ? '<p class="piatti-qui"><span>Qui trovi:</span> ' + cosa.map((p) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/a-' + esc(slug(p.t)) + '">' + esc(p.t) + '</a>').join('') + '</p>' : '') +
         (n.nota ? '<p class="tenue nota">' + esc(n.nota) + '</p>' : '') + '<p>' + linkMappa(n.n + ', ' + t.nome, '', n.pid) + '</p></li>';
     });
