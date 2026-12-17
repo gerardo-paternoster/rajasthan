@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-16.1';
+const VERSIONE = '2026-12-18.1';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -2906,8 +2906,14 @@ function htmlMeteo(t) {
 const SCHEDE_TAPPA = [['info', 'Info'], ['vedere', 'Luoghi'], ['artigianato', 'Artigianato'], ['piatti', 'Cucina'], ['mangiare', 'Dove mangiare'], ['dormire', 'Hotel']];
 // Artigianato (8/12): prodotti tipici (`artigianato`) e posti dove comprarli (`negozi`, id `n-…`), dai dati dell'app.
 const TIPO_NEG = { mercato: 'Mercato', negozio: 'Negozio', laboratorio: 'Laboratorio', museo: 'Museo con negozio' };
+// 18/12: prodotti e negozi solo per l'app admin, dai dati privati (foto.json, voci `tipo: 'art'` e `tipo: 'neg'` con `tappa`).
+function artPrivati(t) {
+  if (!proprietario() || !DB.foto) return { P: [], N: [] };
+  const V = voci('foto').filter((v) => v.tappa === t.id);
+  return { P: V.filter((v) => v.tipo === 'art'), N: V.filter((v) => v.tipo === 'neg') };
+}
 function htmlArtigianato(t) {
-  const P = t.artigianato || [], N = t.negozi || [];
+  const pv = artPrivati(t), P = (t.artigianato || []).concat(pv.P), N = (t.negozi || []).concat(pv.N);
   const nDa = (id) => N.find((x) => x.id === id);
   const usatoDa = (id) => P.filter((p) => (p.dove || []).indexOf(id) >= 0);
   let h = '';
@@ -2919,6 +2925,8 @@ function htmlArtigianato(t) {
       const dove = (x.dove || []).map(nDa).filter(Boolean);
       h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
         (dove.length ? '<p class="piatti-qui"><span>Dove comprarlo:</span> ' + dove.map((n) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/n-' + esc(n.id) + '">' + esc(n.n) + '</a>').join('') + '</p>' : '') +
+        (x.link ? '<p class="tenue" style="margin-top:10px">Per approfondire:</p><ul class="link-est">' + x.link.map(([n, u]) => '<li><a class="link" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a></li>').join('') + '</ul>' : '') +
+        (x.rimando ? '<p><a class="link" href="' + esc(x.rimando) + '">Apri la scheda completa</a></p>' : '') +
         (x.w ? '<p class="wiki-righe">' + (Array.isArray(x.w) ? x.w : [x.w]).map((w) => linkWiki(w, w.n ? w.n + ':' : '')).join('<br>') + '</p>' : '') + '</details></li>';
     });
     h += '</ul></div>';
@@ -2928,7 +2936,7 @@ function htmlArtigianato(t) {
     N.forEach((n) => {
       const cosa = usatoDa(n.id);
       h += '<li class="locale" id="n-' + esc(n.id) + '"><div class="loc-testa"><b>' + esc(n.n) + '</b></div>' + (n.zona ? '<p class="tenue">' + esc(n.zona) + '</p>' : '') + (n.cosa ? '<p>' + esc(n.cosa) + '</p>' : '') +
-        '<span class="etichette"><span class="et">' + esc(TIPO_NEG[n.tipo] || 'Negozio') + '</span><span class="et">' + (n.prezzi === 'fissi' ? 'Prezzi fissi' : 'Prezzi da trattare') + '</span></span>' +
+        '<span class="etichette"><span class="et">' + esc(TIPO_NEG[n.tipo] || 'Negozio') + '</span>' + (n.prezzi === '?' ? '' : '<span class="et">' + (n.prezzi === 'fissi' ? 'Prezzi fissi' : 'Prezzi da trattare') + '</span>') + '</span>' +
         (cosa.length ? '<p class="piatti-qui"><span>Qui trovi:</span> ' + cosa.map((p) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/a-' + esc(slug(p.t)) + '">' + esc(p.t) + '</a>').join('') + '</p>' : '') +
         (n.nota ? '<p class="tenue nota">' + esc(n.nota) + '</p>' : '') + '<p>' + linkMappa(n.n + ', ' + t.nome, '', n.pid) + '</p></li>';
     });
@@ -2952,9 +2960,9 @@ function vistaTappa(arg) {
   const t = tappa(id); if (!t) return vistaTappe();
   if (AGG && AGG.tappa !== id) AGG = null;
   T_CORRENTE = t;
-  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, artigianato: (t.artigianato || []).length };
+  const n = { vedere: postiDi(t.id, 'v').length, piatti: (t.mangiare || []).length, mangiare: postiDi(t.id, 'm').length, artigianato: (t.artigianato || []).length + artPrivati(t).P.length };
   // Nelle tappe di passaggio non compaiono le schede vuote (resta quella aperta per aggiungere un posto).
-  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'artigianato' || n[k] || (t.negozi || []).length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
+  const schede = SCHEDE_TAPPA.filter(([k]) => (k !== 'artigianato' || n[k] || (t.negozi || []).length || artPrivati(t).N.length) && (t.notte !== false || k !== 'dormire' || postiDi(t.id, 'd').length || (AGG && AGG.tappa === t.id && AGG.tipo0 === 'd')));
   const sv = schedeTappa()[t.id]; const sch = schede.some(([k]) => k === sv) ? sv : 'info';
     // 11/12: tappa prima e dopo in cima alla fascia, nell'ordine del viaggio (solo le tappe del programma).
   const us = tappeUsate(), iT = us.indexOf(t), pr = us[iT - 1], dp = us[iT + 1];
@@ -2969,7 +2977,7 @@ function vistaTappa(arg) {
   h += pannello('mangiare', htmlDoveMangiare(t) + (t.notte === false && zona ? '<p class="tenue" style="margin-top:10px">Altri posti per mangiare nella zona: <a class="link-piatto" href="#tappa/' + esc(zona.id) + '">' + esc(zona.nome) + '</a>.</p>' : ''));
   h += pannello('dormire', senzaTitolo(htmlDoveDormire(t)));
 
-  if ((t.artigianato || []).length || (t.negozi || []).length) h += pannello('artigianato', htmlArtigianato(t));
+  if ((t.artigianato || []).length || (t.negozi || []).length || artPrivati(t).P.length) h += pannello('artigianato', htmlArtigianato(t));
   let info = htmlMeteo(t);
   if (t.w) info += '<p class="wiki-citta">' + linkWiki(t.w, t.w2 ? t.w.it + ':' : '') + (t.w2 ? '<br>' + linkWiki(t.w2, t.w2.it + ':') : '') + '</p>';
   const gg = giorniDi(t.id);
