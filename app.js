@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-18.4';
+const VERSIONE = '2026-12-18.5';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -2809,6 +2809,7 @@ const PICCANTE = ['Non piccante', 'Poco piccante', 'Piccante', 'Molto piccante']
 function htmlEtichette(x) {
   if (x.piccante == null && x.veg == null) return '';
   let h = '<span class="etichette">' + (x.top ? (x.perche && x.perche.length ? x.perche.map((m) => '<span class="et et-top">' + esc(m) + '</span>').join('') : '<span class="et et-top">Da non perdere</span>') : '');
+  if (x.psico) h += '<span class="et et-psico">Psicoattivo</span>'; // 18/12: bhang
   if (x.piccante != null) h += '<span class="et pic p' + x.piccante + '"><i></i><i></i><i></i>' + PICCANTE[x.piccante] + '</span>';
   if (x.veg != null) h += '<span class="et">' + (x.veg ? 'Vegetariano' : 'Con carne') + '</span>';
   return h + '</span>';

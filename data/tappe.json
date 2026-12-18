@@ -4315,10 +4315,7 @@
      "w": {
       "en": "Bhang"
      },
-     "perche": [
-      "Psicoattivo",
-      "Solo negli spacci autorizzati"
-     ]
+     "psico": true
     }
    ],
    "consigli": [
@@ -12127,9 +12124,7 @@
       ]
      ],
      "rimando": "#tappa/jaisalmer/m-bhang",
-     "perche": [
-      "Psicoattivo"
-     ]
+     "psico": true
     }
    ],
    "consigli": [
