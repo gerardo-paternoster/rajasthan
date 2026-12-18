@@ -7,7 +7,7 @@
    - Meteo: Open-Meteo quando c'è rete, altrimenti le medie del periodo. */
 
 // A ogni pubblicazione cambiare insieme questo valore e quello in versione.json.
-const VERSIONE = '2026-12-18.2';
+const VERSIONE = '2026-12-18.3';
 // Ogni sezione è un file a sé nel repository privato dei dati (sincronizzazione con GitHub).
 const SEZIONI = ['segni', 'foto'];
 const FOTO = { qui: 'Adesso', adesso: 'Giorno', situazioni: 'Situazioni', ricette: 'Ricette', trucchi: 'Regole' }; // chiave "trucchi" tenuta per i link vecchi; dal 10/12 solo le regole; dal 13/12 niente Fotocamera (i dati restano in foto.json)
@@ -2866,6 +2866,11 @@ async function scaricaFotoVoci(msg) {
   }
   msg.textContent = ko ? ok + ' foto salvate, ' + ko + ' non scaricate: riprova più tardi.' : 'Tutte le ' + ok + ' foto sono salvate e si vedranno anche offline.';
 }
+// 18/12: link esterni di approfondimento (campo `link` = [[testo, url]]) e rimando a un'altra scheda (`rimando`).
+function htmlLinkEst(x) {
+  return (x.link ? '<p class="tenue" style="margin-top:10px">Per approfondire:</p><ul class="link-est">' + x.link.map(([n, u]) => '<li><a class="link" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a></li>').join('') + '</ul>' : '') +
+    (x.rimando ? '<p><a class="link" href="' + esc(x.rimando) + '">Apri la scheda completa</a></p>' : '');
+}
 function htmlSegni(t, lista, k, titolo, etichetta) {
   if (!lista.length) return '';
   let h = '<h2 class="sez">' + arco(t.colore, 18) + titolo + '</h2><div class="pannello"><ul class="segni">';
@@ -2874,7 +2879,7 @@ function htmlSegni(t, lista, k, titolo, etichetta) {
     h += '<li id="' + k + '-' + esc(slug(x.t)) + '"><button class="spunta' + (on ? ' on' : '') + '" data-az="segno" data-id="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + esc(etichetta + ': ' + x.t) + '"></button>';
     const testa = '<h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + htmlEtichette(x);
     if (x.x && x.x.length) {
-      h += '<details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + x.x.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + (k === 'm' ? conLinkPiatti(r[1], t, x.t).h : esc(r[1])) + '</dd>').join('') + '</dl>' + (k === 'v' && x.q ? '<p class="riga-mappa">' + linkMappa(x.q) + '</p>' : '') + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') + htmlDoveProvarlo(t, x) + '</details>';
+      h += '<details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + x.x.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + (k === 'm' ? conLinkPiatti(r[1], t, x.t).h : esc(r[1])) + '</dd>').join('') + '</dl>' + (k === 'v' && x.q ? '<p class="riga-mappa">' + linkMappa(x.q) + '</p>' : '') + htmlLinkEst(x) + (x.w ? '<p class="riga-wiki">' + linkWiki(x.w) + '</p>' : '') + htmlDoveProvarlo(t, x) + '</details>';
     } else h += '<div>' + testa + '</div>';
     h += '</li>';
   });
@@ -2925,8 +2930,7 @@ function htmlArtigianato(t) {
       const dove = (x.dove || []).map(nDa).filter(Boolean);
       h += '<li id="a-' + esc(slug(x.t)) + '"><details class="dett"><summary><div>' + testa + '</div>' + ICO.giu + '</summary>' + htmlFotoVoce(x) + '<dl>' + (x.x || []).map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
         (dove.length ? '<p class="piatti-qui"><span>Dove comprarlo:</span> ' + dove.map((n) => '<a class="et piatto" href="#tappa/' + esc(t.id) + '/n-' + esc(n.id) + '">' + esc(n.n) + '</a>').join('') + '</p>' : '') +
-        (x.link ? '<p class="tenue" style="margin-top:10px">Per approfondire:</p><ul class="link-est">' + x.link.map(([n, u]) => '<li><a class="link" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a></li>').join('') + '</ul>' : '') +
-        (x.rimando ? '<p><a class="link" href="' + esc(x.rimando) + '">Apri la scheda completa</a></p>' : '') +
+        htmlLinkEst(x) +
         (x.w ? '<p class="wiki-righe">' + (Array.isArray(x.w) ? x.w : [x.w]).map((w) => linkWiki(w, w.n ? w.n + ':' : '')).join('<br>') + '</p>' : '') + '</details></li>';
     });
     h += '</ul></div>';

@@ -4257,6 +4257,90 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Laddu_Sweet.JPG",
       "nota": "Foto indicativa: laddu generici"
      }
+    },
+    {
+     "t": "Bhang",
+     "d": "Foglie di cannabis in pasta, nel lassi, nel thandai, in palline e dolci. Legale solo negli spacci con licenza dello stato: è una sostanza psicoattiva.",
+     "veg": true,
+     "x": [
+      [
+       "Cos'è",
+       "Foglie e germogli della pianta di cannabis pestati con acqua, latte, ghee e spezie fino a una pasta verde. Si consuma mangiandolo o bevendolo, non fumandolo. Il principio attivo è lo stesso della marijuana (THC); la forza cambia molto da un preparato all'altro e non è scritta da nessuna parte."
+      ],
+      [
+       "Le forme",
+       "Bhang lassi (yogurt), thandai (latte con mandorle, finocchio, pepe, cardamomo, rose), palline da masticare (goli), biscotti, cioccolatini, torte, succhi e frullati. Allo spaccio di Jaisalmer (vedi Dove mangiare) di solito c'è un listino con più gradazioni, indicate in modo generico (leggero, medio, forte)."
+      ],
+      [
+       "Tradizione",
+       "È legato a Shiva: si offre nei templi e si beve nelle feste, soprattutto a Holi (marzo) e a Mahashivratri. In Rajasthan e nell'India del nord si usa da secoli anche in matrimoni e riunioni di famiglia. A dicembre non ci sono feste di questo tipo: troverai il bhang solo negli spacci."
+      ],
+      [
+       "È legale?",
+       "In India la legge nazionale sugli stupefacenti (NDPS Act, 1985) vieta resina (charas) e infiorescenze (ganja), ma esclude le foglie, cioè il bhang, e lascia agli stati il compito di regolarlo. In Rajasthan è vietato coltivarlo, mentre vendita e consumo passano dagli spacci con licenza dell'Excise Department (\"Government authorised bhang shop\"). Anche l'Uttar Pradesh (Agra, Mathura) ha spacci governativi. Fuori dagli spacci, cioè prodotti venduti in strada o \"bhang\" offerto da sconosciuti, non sai cosa contiene."
+      ],
+      [
+       "Non portarlo con te",
+       "Portarlo fuori dal Rajasthan, sui voli o in Italia non è consentito: in Italia la cannabis è vietata e importarla è reato. Ai controlli dell'aeroporto di Delhi e all'arrivo in Europa i cani antidroga sono normali. Consumalo solo dove lo compri."
+      ],
+      [
+       "Cosa aspettarsi",
+       "Mangiato o bevuto, l'effetto arriva tardi, tra mezz'ora e tre ore, e dura molto più che fumato: diverse ore, a volte fino al giorno dopo (stanchezza, testa pesante). Il ritardo è il motivo più comune dei guai: si pensa che non faccia niente e se ne prende ancora."
+      ],
+      [
+       "Rischi",
+       "Ansia, paranoia o attacchi di panico, battito accelerato, capogiri, nausea e vomito, pressione bassa alzandosi, sonnolenza, perdita dell'orientamento. Più rischioso se hai problemi di cuore o di pressione, se hai avuto disturbi d'ansia o psichiatrici, o se non hai mai usato cannabis. Raramente può scatenare episodi psicotici."
+      ],
+      [
+       "Con alcol e farmaci",
+       "Con l'alcol gli effetti si sommano e la nausea aumenta. Possono interagire anche farmaci che dai sonno o agiscono sul sistema nervoso (sedativi, ansiolitici, antistaminici, alcuni antidepressivi, antidolorifici forti). Se prendi farmaci, anche quelli della farmacia da viaggio, chiedi al medico o al farmacista prima di partire."
+      ],
+      [
+       "Igiene",
+       "Lassi e thandai sono fatti con latte e acqua del posto, a volte con ghiaccio: valgono le stesse attenzioni dello street food per lo stomaco."
+      ],
+      [
+       "Nel programma",
+       "Lo spaccio è a Jaisalmer, dove si è il 24/12: mattina al forte e alle haveli, pranzo al Gadisar, nel pomeriggio le dune (cammello o jeep), la sera cena nel deserto con musica e forse la notte in tenda, vicino a 0 °C. Il 25 colazione alle 7, partenza alle 8 e circa 4 ore e mezza di pulmino. Bastioni senza parapetti, cammelli, dune al buio e freddo della notte sono situazioni in cui equilibrio e lucidità contano. A Mathura (4/1) la sosta è breve e in mezzo a templi e folla."
+      ],
+      [
+       "Se va male",
+       "Non restare da solo: avvisa un compagno di viaggio o il coordinatore. Siediti o sdraiati in un posto tranquillo e al caldo, bevi acqua a piccoli sorsi, mangia qualcosa di zuccherato; l'ansia passa con il tempo. Per dolore al petto, svenimento, confusione grave o vomito che non si ferma: 112 (o 108 in Rajasthan) e assistenza dell'assicurazione."
+      ],
+      [
+       "Assicurazione",
+       "Molte polizze di viaggio escludono i danni legati all'uso di sostanze stupefacenti o psicotrope. Controlla le esclusioni della tua polizza sanitaria prima di decidere."
+      ]
+     ],
+     "link": [
+      [
+       "TripSit Wiki: Cannabis (effetti, rischi, riduzione del danno)",
+       "https://wiki.tripsit.me/wiki/Cannabis"
+      ],
+      [
+       "TripSit: tabella delle combinazioni tra sostanze",
+       "https://combo.tripsit.me/"
+      ],
+      [
+       "PsychonautWiki: Cannabis",
+       "https://psychonautwiki.org/wiki/Cannabis"
+      ],
+      [
+       "DanceSafe (riduzione del danno)",
+       "https://dancesafe.org/"
+      ],
+      [
+       "Agenzia UE sulle droghe (EUDA): scheda cannabis",
+       "https://euda.europa.eu/publications/drug-profiles/cannabis_en"
+      ]
+     ],
+     "w": {
+      "en": "Bhang"
+     },
+     "perche": [
+      "Psicoattivo",
+      "Solo negli spacci autorizzati"
+     ]
     }
    ],
    "consigli": [
@@ -4431,6 +4515,24 @@
      "piatti": [
       "Ker sangri",
       "Gatte ki sabzi"
+     ]
+    },
+    {
+     "id": "bhang-shop",
+     "n": "Government Authorised Bhang Shop",
+     "zona": "Gopa Chowk, accanto alla porta del forte",
+     "vicino": [
+      "Forte di Jaisalmer"
+     ],
+     "pasti": [
+      "spuntino"
+     ],
+     "tipo": "leggero",
+     "cosa": "Lo spaccio con licenza statale più noto del Rajasthan, della stessa famiglia dagli anni '70 (il titolare si fa chiamare \"Dr. Bhang\"): bhang lassi, thandai, biscotti, cioccolatini, succhi. Prezzi e orari da verificare sul posto.",
+     "veg": true,
+     "q": "Government Authorised Bhang Shop, Jaisalmer",
+     "piatti": [
+      "Bhang"
      ]
     }
    ],
@@ -12031,6 +12133,25 @@
       "licenza": "CC BY 3.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Pera_-_Sweet_-_Banke_Bihari_Mandir_Area_-_Vrindavan_-_2013-02-22_4793.JPG"
      }
+    },
+    {
+     "t": "Bhang",
+     "d": "Anche a Mathura (Uttar Pradesh) ci sono spacci governativi di bhang.",
+     "veg": true,
+     "x": [
+      [
+       "Scheda completa",
+       "Cos'è, legge, rischi, cosa fare se va male e link di riduzione del danno sono nella scheda del bhang di Jaisalmer."
+      ],
+      [
+       "Qui",
+       "La sosta del 4/1 è breve (Janmasthan alle 15, poi Vrindavan e circa 3 ore di pulmino fino a Delhi, la sera prima del volo di ritorno). Non portare niente verso l'aeroporto."
+      ]
+     ],
+     "rimando": "#tappa/jaisalmer/m-bhang",
+     "perche": [
+      "Psicoattivo"
+     ]
     }
    ],
    "consigli": [
@@ -12038,7 +12159,26 @@
    ],
    "colore": "#c23b2e",
    "sigla": "Mat",
-   "locali": [],
+   "locali": [
+    {
+     "id": "sarkari-bhang",
+     "n": "Sarkari Bhang Theka",
+     "zona": "Mathura, posizione da verificare",
+     "vicino": [
+      "Shri Krishna Janmasthan"
+     ],
+     "pasti": [
+      "spuntino"
+     ],
+     "tipo": "leggero",
+     "cosa": "Spaccio governativo di bhang: palline (goli) e lassi. Citato nelle guide di viaggio, posizione non verificata.",
+     "veg": true,
+     "q": "Sarkari Bhang Theka, Mathura",
+     "piatti": [
+      "Bhang"
+     ]
+    }
+   ],
    "w": {
     "it": "Mathura",
     "en": "Mathura"
